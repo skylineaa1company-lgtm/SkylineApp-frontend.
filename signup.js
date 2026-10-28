@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ✅ CRITICAL: Use absolute URL for Render backend
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ── PASSWORD VISIBILITY TOGGLE ──
+    // ─ PASSWORD VISIBILITY TOGGLE ──
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-target');
@@ -27,28 +27,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ── GOOGLE OAUTH HANDLER ──
+    // ── GOOGLE OAUTH HANDLER ─
     if (googleBtn) {
         googleBtn.addEventListener('click', async function() {
             try {
-                // ✅ FIXED: Absolute URL to Render backend
+                // Show loading state immediately
+                const originalHTML = this.innerHTML;
+                this.disabled = true;
+                this.innerHTML = '<span class="spinner"></span> Connecting...';
+
                 const res = await fetch(`${BACKEND_URL}/api/auth/google`, { 
                     method: 'GET',
                     credentials: 'include' 
                 });
                 
-                if (!res.ok) throw new Error('Google OAuth not configured');
+                if (!res.ok) throw new Error(`Server returned ${res.status}`);
                 const data = await res.json();
                 
-                if (data.url) {
-                    // ✅ Redirect browser directly to Google OAuth
-                    window.location.href = `${BACKEND_URL}${data.url}`;
+                // ✅ Use the FULL URL returned by backend directly
+                if (data.url && typeof data.url === 'string' && data.url.startsWith('http')) {
+                    window.location.href = data.url;
                 } else {
-                    throw new Error('No redirect URL received');
+                    throw new Error('Invalid or missing redirect URL from server');
                 }
             } catch (err) {
                 console.error('Google OAuth error:', err);
                 alert('Google sign-in is currently unavailable. Please use email registration.');
+                
+                // Restore button state on failure
+                this.disabled = false;
+                this.innerHTML = originalHTML;
             }
         });
     }
@@ -99,7 +107,6 @@ document.addEventListener('DOMContentLoaded', function() {
             createBtn.innerHTML = '<span class="spinner"></span> Creating account...';
 
             try {
-                // ✅ FIXED: Absolute URL + credentials for CORS
                 const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -113,7 +120,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     throw new Error(data.message || 'Registration failed');
                 }
 
-                // Store token and redirect per existing auth flow
                 if (data.token) localStorage.setItem('token', data.token);
                 window.location.href = data.redirectUrl || '/dashboard';
 
