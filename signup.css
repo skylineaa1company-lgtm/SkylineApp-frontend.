@@ -1,0 +1,379 @@
+/* ── RESET & BASE ─ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg-main: #070D0E;
+    --text-primary: #F5F6F8;
+    --text-secondary: #9299A8;
+    --text-placeholder: #707887;
+    --card-bg: rgba(16, 23, 24, 0.78);
+    --input-bg: rgba(17, 22, 25, 0.65);
+    --input-border: #414950;
+    --card-border: #273536;
+    --primary-green: #45D6A4;
+    --green-highlight: #57E7BB;
+    --link-green: #4DE0AC;
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html { font-size: 16px; }
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ── AMBIENT BACKGROUND SPHERE ─ */
+.ambient-sphere {
+    position: fixed;
+    top: -25%;
+    right: -20%;
+    width: 90vw;
+    height: 90vw;
+    max-width: 900px;
+    max-height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 40%,
+        rgba(69, 214, 164, 0.08) 0%,
+        rgba(138, 92, 246, 0.06) 40%,
+        transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(40px);
+}
+
+/* ── HEADER ─ */
+.signup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    position: relative;
+    z-index: 10;
+}
+
+.brand-section { display: flex; align-items: center; gap: 16px; }
+
+.logo-mark {
+    width: 70px;
+    height: 65px;
+    filter: drop-shadow(0 0 8px rgba(69, 214, 164, 0.3));
+}
+
+.brand-text { display: flex; flex-direction: column; }
+
+.brand-name {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+.brand-subtitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    margin-top: 2px;
+}
+
+.menu-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+}
+
+/* ── MAIN CONTENT ─ */
+.signup-main {
+    max-width: 864px;
+    margin: 0 auto;
+    padding: 40px 50px 60px;
+    position: relative;
+    z-index: 10;
+}
+
+.hero-section { margin-bottom: 40px; }
+
+.main-heading {
+    font-size: 55px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.05;
+    margin-bottom: 16px;
+}
+
+.supporting-desc {
+    font-size: 30px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+/* ── FORM CARD ─ */
+.form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 40px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── GOOGLE BUTTON ─ */
+.google-btn {
+    width: 100%;
+    height: 73px;
+    background: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1A1A1A;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-family: var(--font-main);
+}
+
+.google-btn:hover { background: #F0F0F0; }
+.google-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.google-icon { flex-shrink: 0; }
+
+/* ── DIVIDER ─ */
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--input-border);
+}
+
+.divider-text {
+    font-size: 16px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* ── FORM GROUPS ─ */
+.form-group { margin-bottom: 28px; }
+
+.field-label {
+    display: block;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    height: 70px;
+    transition: border-color 0.2s;
+}
+
+.input-wrapper:focus-within { border-color: var(--primary-green); }
+.input-wrapper.has-error { border-color: var(--primary-green); }
+
+.input-icon {
+    position: absolute;
+    left: 20px;
+    pointer-events: none;
+}
+
+.input-wrapper input {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 17px;
+    padding-left: 56px;
+    padding-right: 56px;
+}
+
+.input-wrapper input::placeholder { color: var(--text-placeholder); }
+
+.input-wrapper.has-toggle input { padding-right: 56px; }
+
+.toggle-password {
+    position: absolute;
+    right: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.error-msg {
+    display: block;
+    font-size: 14px;
+    color: var(--primary-green);
+    margin-top: 8px;
+    min-height: 20px;
+}
+
+/* ── TERMS ROW ─ */
+.terms-row { margin-bottom: 28px; }
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.custom-checkbox {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    background: transparent;
+    border: 2px solid var(--input-border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 2px;
+}
+
+.checkbox-label input:checked + .custom-checkbox {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+}
+
+.terms-text {
+    font-size: 17px;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.terms-link {
+    color: var(--link-green);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.terms-link:hover { text-decoration: underline; }
+
+/* ── CREATE BUTTON ─ */
+.create-btn {
+    width: 100%;
+    height: 76px;
+    background: linear-gradient(135deg, var(--primary-green), var(--green-highlight));
+    border: none;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    font-family: var(--font-main);
+    box-shadow: 0 4px 20px rgba(69, 214, 164, 0.25);
+}
+
+.create-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(69, 214, 164, 0.35); }
+.create-btn:active { transform: translateY(0); }
+.create-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ── LOGIN LINK ─ */
+.login-link {
+    text-align: center;
+    font-size: 19px;
+    color: var(--text-secondary);
+    margin-top: 28px;
+}
+
+.login-link a {
+    color: var(--link-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-link a:hover { text-decoration: underline; }
+
+/* ── FOOTER  */
+.signup-footer {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 40px 0 20px;
+}
+
+.signup-footer a {
+    font-size: 17px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 400;
+}
+
+.signup-footer a:hover { color: var(--text-primary); }
+
+/* ── RESPONSIVE ─ */
+@media (max-width: 768px) {
+    .signup-header { padding: 16px 24px; }
+    .logo-mark { width: 50px; height: 46px; }
+    .brand-name { font-size: 28px; }
+    .brand-subtitle { font-size: 12px; letter-spacing: 3px; }
+    
+    .signup-main { padding: 24px 24px 40px; }
+    .main-heading { font-size: 36px; }
+    .supporting-desc { font-size: 20px; }
+    
+    .form-card { padding: 24px; border-radius: 20px; }
+    .google-btn { height: 60px; font-size: 16px; }
+    .field-label { font-size: 17px; }
+    .input-wrapper { height: 60px; }
+    .input-wrapper input { font-size: 16px; padding-left: 48px; }
+    .input-icon { left: 16px; }
+    .create-btn { height: 64px; font-size: 17px; }
+    .terms-text { font-size: 15px; }
+    .login-link { font-size: 16px; }
+    .signup-footer { gap: 20px; padding: 30px 0 16px; }
+    .signup-footer a { font-size: 15px; }
+}
+
+@media (max-width: 380px) {
+    .signup-header { padding: 12px 16px; }
+    .brand-name { font-size: 24px; }
+    .signup-main { padding: 16px 16px 32px; }
+    .main-heading { font-size: 30px; }
+    .supporting-desc { font-size: 17px; }
+    .form-card { padding: 20px; }
+}
