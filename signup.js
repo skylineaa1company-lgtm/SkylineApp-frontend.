@@ -4,6 +4,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const createBtn = document.getElementById('createBtn');
     const toggleButtons = document.querySelectorAll('.toggle-password');
 
+    // ✅ CRITICAL: Use absolute URL for Render backend
+    const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
+
     // ── PASSWORD VISIBILITY TOGGLE ──
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -28,11 +31,21 @@ document.addEventListener('DOMContentLoaded', function() {
     if (googleBtn) {
         googleBtn.addEventListener('click', async function() {
             try {
-                const res = await fetch('/api/auth/google', { method: 'GET' });
+                // ✅ FIXED: Absolute URL to Render backend
+                const res = await fetch(`${BACKEND_URL}/api/auth/google`, { 
+                    method: 'GET',
+                    credentials: 'include' 
+                });
+                
                 if (!res.ok) throw new Error('Google OAuth not configured');
                 const data = await res.json();
-                if (data.url) window.location.href = data.url;
-                else throw new Error('No redirect URL received');
+                
+                if (data.url) {
+                    // ✅ Redirect browser directly to Google OAuth
+                    window.location.href = `${BACKEND_URL}${data.url}`;
+                } else {
+                    throw new Error('No redirect URL received');
+                }
             } catch (err) {
                 console.error('Google OAuth error:', err);
                 alert('Google sign-in is currently unavailable. Please use email registration.');
@@ -40,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ── FORM VALIDATION & SUBMISSION ──
+    // ── FORM VALIDATION & SUBMISSION ─
     if (form) {
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -86,9 +99,11 @@ document.addEventListener('DOMContentLoaded', function() {
             createBtn.innerHTML = '<span class="spinner"></span> Creating account...';
 
             try {
-                const res = await fetch('/api/auth/register', {
+                // ✅ FIXED: Absolute URL + credentials for CORS
+                const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify({ fullName, email, password })
                 });
 
