@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ✅ CRITICAL: Use absolute URL for Render backend
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ─ PASSWORD VISIBILITY TOGGLE ──
+    // ── PASSWORD VISIBILITY TOGGLE ──
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-target');
@@ -27,41 +27,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ── GOOGLE OAUTH HANDLER ─
+    // ── GOOGLE OAUTH HANDLER ──
+    // ✅ FIXED: Direct navigation lets browser handle Passport's 302 redirect
     if (googleBtn) {
-        googleBtn.addEventListener('click', async function() {
-            try {
-                // Show loading state immediately
-                const originalHTML = this.innerHTML;
-                this.disabled = true;
-                this.innerHTML = '<span class="spinner"></span> Connecting...';
-
-                const res = await fetch(`${BACKEND_URL}/api/auth/google`, { 
-                    method: 'GET',
-                    credentials: 'include' 
-                });
-                
-                if (!res.ok) throw new Error(`Server returned ${res.status}`);
-                const data = await res.json();
-                
-                // ✅ Use the FULL URL returned by backend directly
-                if (data.url && typeof data.url === 'string' && data.url.startsWith('http')) {
-                    window.location.href = data.url;
-                } else {
-                    throw new Error('Invalid or missing redirect URL from server');
-                }
-            } catch (err) {
-                console.error('Google OAuth error:', err);
-                alert('Google sign-in is currently unavailable. Please use email registration.');
-                
-                // Restore button state on failure
-                this.disabled = false;
-                this.innerHTML = originalHTML;
-            }
+        googleBtn.addEventListener('click', function() {
+            window.location.href = `${BACKEND_URL}/api/auth/google`;
         });
     }
 
-    // ── FORM VALIDATION & SUBMISSION ─
+    // ── FORM VALIDATION & SUBMISSION ──
     if (form) {
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
