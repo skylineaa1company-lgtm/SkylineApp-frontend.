@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ✅ CRITICAL: Use absolute URL for Render backend
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ── PASSWORD VISIBILITY TOGGLE ──
+    // ── PASSWORD VISIBILITY TOGGLE ─
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-target');
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
+                    credentials: 'include', // ✅ Ensures HttpOnly cookie is set
                     body: JSON.stringify({ fullName, email, password })
                 });
 
@@ -94,8 +94,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     throw new Error(data.message || 'Registration failed');
                 }
 
-                if (data.token) localStorage.setItem('token', data.token);
-                window.location.href = data.redirectUrl || '/dashboard';
+                // ✅ Token already stored as HttpOnly cookie by backend
+                // No localStorage needed — navigate directly to Home
+                window.location.href = '/Home.html';
 
             } catch (err) {
                 console.error('Registration error:', err);
