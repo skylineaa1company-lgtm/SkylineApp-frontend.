@@ -1,0 +1,315 @@
+/* ── RESET & BASE ─ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg-main: #090A0D;
+    --bg-card: #111216;
+    --bg-icon: #1B1D25;
+    --border-color: #30313A;
+    --text-primary: #F4F4F7;
+    --text-secondary: #9698A8;
+    --text-muted: #777C8B;
+    --green-primary: #12B96B;
+    --green-active: #26E894;
+    --purple-history: #A35BFF;
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html { font-size: 16px; }
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.home-container {
+    max-width: 864px;
+    margin: 0 auto;
+    padding: 30px 30px calc(120px + env(safe-area-inset-bottom)) 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ── BRAND HEADER ─ */
+.brand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+}
+
+.logo-mark {
+    width: 71px;
+    height: 71px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.brand-text { display: flex; flex-direction: column; margin-left: 16px; flex: 1; }
+.brand-name { font-size: 34px; font-weight: 700; color: var(--text-primary); line-height: 1.1; }
+.brand-subtitle { font-size: 17px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 4px; margin-top: 2px; }
+
+.menu-btn {
+    width: 80px;
+    height: 80px;
+    background: var(--bg-icon);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ── HOME INDICATOR ─ */
+.home-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(38, 232, 148, 0.1);
+    border: 1px solid rgba(38, 232, 148, 0.3);
+    border-radius: 999px;
+    padding: 12px 24px;
+    width: fit-content;
+}
+.home-indicator span { color: var(--green-active); font-weight: 600; font-size: 16px; }
+
+/* ── HERO SECTION ─ */
+.hero-section { margin-top: 8px; }
+.main-heading { font-size: 57px; font-weight: 700; color: var(--text-primary); line-height: 1.05; }
+.supporting-desc { font-size: 28px; color: var(--text-secondary); font-weight: 400; margin-top: 20px; }
+
+/* ── SEARCH TEXTAREA ─ */
+.search-wrapper {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    padding: 24px;
+    min-height: 242px;
+    margin: 8px 0;
+}
+
+.search-icon { position: absolute; top: 24px; left: 24px; pointer-events: none; }
+
+#searchInput {
+    width: 100%;
+    height: 100%;
+    min-height: 194px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 26px;
+    resize: none;
+    padding-left: 44px;
+    padding-right: 60px;
+}
+#searchInput::placeholder { color: var(--text-secondary); }
+
+.char-counter {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    font-size: 16px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── CHIPS ROW ─ */
+.chips-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+.chips-row::-webkit-scrollbar { display: none; }
+
+.chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: var(--font-main);
+}
+.chip:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+/* ── FIND BUTTON ─ */
+.find-btn {
+    width: 100%;
+    height: 87px;
+    background: var(--green-primary);
+    border: none;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+    font-family: var(--font-main);
+}
+.find-btn:hover { background: var(--green-active); }
+.find-btn:active { transform: scale(0.98); }
+
+/* ── RECENT SEARCHES CARD ─ */
+.recent-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 21px;
+    padding: 24px;
+    min-height: 346px;
+}
+
+.recent-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.history-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(163, 91, 255, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.recent-title { font-size: 23px; font-weight: 700; color: var(--text-primary); flex: 1; }
+
+.view-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 21px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.view-all:hover { color: var(--text-primary); }
+
+.recent-divider { height: 1px; background: var(--border-color); margin-bottom: 16px; }
+
+.recent-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+.recent-row:hover { opacity: 0.8; }
+
+.row-icon-box {
+    width: 77px;
+    height: 77px;
+    background: var(--bg-icon);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.row-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.row-query { font-size: 21px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-date { font-size: 19px; color: var(--text-secondary); }
+.row-chevron { flex-shrink: 0; }
+
+.row-divider { height: 1px; background: var(--border-color); margin: 16px 0; }
+
+/* ─ BOTTOM NAVIGATION ─ */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    background: var(--bg-main);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text-secondary);
+    gap: 6px;
+    flex: 1;
+    height: 100%;
+    position: relative;
+    transition: color 0.2s;
+}
+
+.nav-item svg { stroke: currentColor; transition: stroke 0.2s; }
+.nav-item span { font-size: 14px; font-weight: 500; }
+
+.nav-item.active { color: var(--green-active); }
+.active-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green-active);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 12px;
+}
+
+/* ── RESPONSIVE ─ */
+@media (max-width: 768px) {
+    .home-container { padding: 20px 20px calc(100px + env(safe-area-inset-bottom)) 20px; }
+    .brand-name { font-size: 28px; }
+    .brand-subtitle { font-size: 14px; }
+    .menu-btn { width: 60px; height: 60px; }
+    .main-heading { font-size: 40px; }
+    .supporting-desc { font-size: 20px; }
+    #searchInput { font-size: 20px; }
+    .find-btn { height: 72px; font-size: 20px; padding: 0 24px; }
+    .recent-title { font-size: 20px; }
+    .view-all { font-size: 18px; }
+    .row-query { font-size: 18px; }
+    .row-date { font-size: 16px; }
+    .row-icon-box { width: 60px; height: 60px; }
+}
+
+@media (max-width: 380px) {
+    .brand-name { font-size: 24px; }
+    .main-heading { font-size: 32px; }
+    .supporting-desc { font-size: 17px; }
+    .chip { padding: 10px 16px; font-size: 14px; }
+    .find-btn { height: 64px; font-size: 18px; }
+}
