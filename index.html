@@ -71,6 +71,16 @@
                     <span class="error-msg" id="fullNameError"></span>
                 </div>
 
+                <!-- ✅ NEW: Username Field -->
+                <div class="form-group">
+                    <label for="username" class="field-label">Username</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="username" name="username" placeholder="habeebullah" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" />
+                    </div>
+                    <span class="error-msg" id="usernameError"></span>
+                </div>
+
                 <!-- Email -->
                 <div class="form-group">
                     <label for="email" class="field-label">Email address</label>
@@ -128,7 +138,7 @@
                 </button>
 
                 <!-- Existing Account Link -->
-                <p class="login-link">Already have an account? <a href="/login">Log in</a></p>
+                <p class="login-link">Already have an account? <a href="Login.html">Log in</a></p>
             </form>
         </div>
 
@@ -142,4 +152,4 @@
 
     <script src="signup.js"></script>
 </body>
-  </html>
+                </html>
