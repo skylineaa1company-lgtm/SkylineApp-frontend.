@@ -56,7 +56,7 @@ body {
     min-height: 100vh;
 }
 
-/* ── BRAND BLOCK ─ */
+/* ── BRAND BLOCK  */
 .brand-block {
     display: flex;
     flex-direction: column;
@@ -113,6 +113,19 @@ body {
     text-align: center;
     font-weight: 400;
     margin-bottom: 40px;
+}
+
+/* ─ OAUTH ERROR MESSAGE ─ */
+.oauth-error-msg {
+    background: rgba(255, 85, 85, 0.1);
+    border: 1px solid rgba(255, 85, 85, 0.3);
+    color: #FF5555;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-size: 16px;
+    text-align: center;
+    line-height: 1.5;
 }
 
 /* ── GOOGLE BUTTON ─ */
@@ -294,41 +307,132 @@ body {
 .login-footer a:hover { color: var(--text-primary); }
 .footer-sep { color: #454650; font-size: 20px; }
 
-/* ── RESPONSIVE ─ */
-@media (max-width: 768px) {
-    .login-container { padding: 40px 20px 30px; }
-    .brand-block { margin-bottom: 36px; }
-    .heartbeat-logo { width: 90px; height: 62px; }
-    .brand-name { font-size: 36px; }
-    .brand-subtitle { font-size: 14px; letter-spacing: 4px; }
-    
-    .login-card { padding: 40px 24px 36px; border-radius: 24px; }
-    .card-heading { font-size: 40px; }
-    .card-subtitle { font-size: 22px; margin-bottom: 28px; }
-    
-    .google-btn { height: 68px; font-size: 22px; border-radius: 14px; }
-    .google-icon { width: 32px; height: 32px; }
-    .divider { margin: 24px 0; }
-    .divider-text { font-size: 18px; }
-    
-    .field-label { font-size: 18px; }
-    .input-wrapper { height: 60px; border-radius: 12px; }
-    .input-wrapper input { font-size: 18px; padding-left: 52px; padding-right: 52px; }
-    .input-icon { left: 18px; width: 20px; height: 20px; }
-    .toggle-password { right: 14px; }
-    
-    .forgot-link { font-size: 18px; margin-bottom: 20px; }
-    .primary-btn { height: 66px; font-size: 21px; border-radius: 15px; margin-bottom: 20px; }
-    .signup-prompt { font-size: 18px; }
-    
-    .login-footer { margin-top: 32px; gap: 16px; }
-    .login-footer a { font-size: 16px; }
-    .footer-sep { font-size: 16px; }
+/* ═══════════════════════════════════════════════════
+   ✅ UNIVERSAL RESPONSIVENESS BREAKPOINTS
+   Covers: iPhone SE → iPad → Laptop → 27" Monitor → Ultra-Wide
+   ════════════════════════════════════════════════════ */
+
+/* Small Tablets (600px - 768px): iPad Mini, large phones landscape */
+@media (min-width: 600px) and (max-width: 768px) {
+    .login-container { padding: 40px 24px 30px; }
+    .login-card { padding: 48px 32px 40px; max-width: 480px; }
+    .brand-name { font-size: 40px; }
+    .card-heading { font-size: 44px; }
+    .card-subtitle { font-size: 24px; }
+    .field-label { font-size: 20px; }
+    .input-wrapper { height: 64px; }
+    .input-wrapper input { font-size: 20px; padding-left: 56px; padding-right: 56px; }
+    .input-icon { left: 20px; width: 22px; height: 22px; }
+    .toggle-password { right: 16px; }
+    .primary-btn { height: 72px; font-size: 24px; }
+    .google-btn { height: 72px; font-size: 24px; }
+    .divider-text { font-size: 20px; }
+    .forgot-link { font-size: 20px; }
+    .signup-prompt { font-size: 20px; }
 }
 
-@media (max-width: 380px) {
-    .brand-name { font-size: 30px; }
-    .card-heading { font-size: 32px; }
-    .card-subtitle { font-size: 18px; }
-    .login-card { padding: 32px 20px 28px; }
-      }
+/* Tablet Portrait (769px - 1024px): iPad Air, iPad Pro 11" */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .login-container { padding: 60px 32px 40px; max-width: 900px; }
+    .login-card { padding: 56px 44px 48px; max-width: 560px; }
+    .brand-name { font-size: 44px; }
+    .card-heading { font-size: 50px; }
+    .card-subtitle { font-size: 26px; }
+    .field-label { font-size: 22px; }
+    .input-wrapper { height: 68px; }
+    .input-wrapper input { font-size: 22px; }
+    .primary-btn { height: 76px; font-size: 26px; }
+    .google-btn { height: 76px; font-size: 26px; }
+}
+
+/* Large Desktop (1025px - 1439px): MacBook Pro 14", standard laptops */
+@media (min-width: 1025px) and (max-width: 1439px) {
+    .login-container { max-width: 1000px; padding: 80px 40px 50px; }
+    .login-card { max-width: 580px; padding: 64px 48px 54px; }
+    .brand-name { font-size: 50px; }
+    .card-heading { font-size: 56px; }
+    .card-subtitle { font-size: 30px; }
+    .field-label { font-size: 25px; }
+    .input-wrapper { height: 76px; }
+    .input-wrapper input { font-size: 25px; }
+    .primary-btn { height: 84px; font-size: 28px; }
+    .google-btn { height: 84px; font-size: 28px; }
+}
+
+/* Extra Large Desktop (1440px - 1919px): MacBook Pro 16", 24" monitors */
+@media (min-width: 1440px) and (max-width: 1919px) {
+    .login-container { max-width: 1200px; padding: 100px 48px 60px; }
+    .login-card { max-width: 640px; padding: 72px 56px 60px; border-radius: 36px; }
+    .brand-name { font-size: 54px; }
+    .card-heading { font-size: 60px; }
+    .card-subtitle { font-size: 32px; margin-bottom: 48px; }
+    .field-label { font-size: 26px; }
+    .input-wrapper { height: 80px; border-radius: 18px; }
+    .input-wrapper input { font-size: 26px; padding-left: 72px; padding-right: 72px; }
+    .input-icon { left: 28px; width: 28px; height: 28px; }
+    .toggle-password { right: 24px; }
+    .primary-btn { height: 88px; font-size: 30px; border-radius: 22px; }
+    .google-btn { height: 88px; font-size: 30px; border-radius: 22px; }
+    .google-icon { width: 44px; height: 44px; }
+    .divider-text { font-size: 26px; }
+    .forgot-link { font-size: 26px; }
+    .signup-prompt { font-size: 26px; }
+    .login-footer a { font-size: 22px; }
+    .footer-sep { font-size: 22px; }
+}
+
+/* Ultra-Wide (1920px+): 27" 4K monitors, ultrawides */
+@media (min-width: 1920px) {
+    .login-container { max-width: 1400px; padding: 120px 60px 80px; }
+    .login-card { max-width: 720px; padding: 80px 64px 68px; border-radius: 40px; }
+    .brand-name { font-size: 58px; }
+    .card-heading { font-size: 64px; }
+    .card-subtitle { font-size: 34px; margin-bottom: 56px; }
+    .field-label { font-size: 28px; }
+    .input-wrapper { height: 86px; border-radius: 20px; }
+    .input-wrapper input { font-size: 28px; padding-left: 80px; padding-right: 80px; }
+    .input-icon { left: 32px; width: 30px; height: 30px; }
+    .toggle-password { right: 28px; }
+    .primary-btn { height: 94px; font-size: 32px; border-radius: 24px; }
+    .google-btn { height: 94px; font-size: 32px; border-radius: 24px; }
+    .google-icon { width: 48px; height: 48px; }
+    .divider-text { font-size: 28px; }
+    .forgot-link { font-size: 28px; }
+    .signup-prompt { font-size: 28px; }
+    .login-footer a { font-size: 24px; }
+    .footer-sep { font-size: 24px; }
+}
+
+/* Mobile fallback (below 600px): iPhone SE, small Android phones */
+@media (max-width: 599px) {
+    .login-container { padding: 32px 16px 24px; }
+    .brand-block { margin-bottom: 32px; }
+    .heartbeat-logo { width: 80px; height: 56px; }
+    .brand-name { font-size: 32px; }
+    .brand-subtitle { font-size: 13px; letter-spacing: 4px; }
+    
+    .login-card { padding: 32px 20px 28px; border-radius: 24px; }
+    .card-heading { font-size: 34px; }
+    .card-subtitle { font-size: 18px; margin-bottom: 24px; }
+    
+    .google-btn { height: 60px; font-size: 18px; border-radius: 14px; }
+    .google-icon { width: 28px; height: 28px; }
+    .divider { margin: 20px 0; gap: 14px; }
+    .divider-text { font-size: 16px; }
+    
+    .field-label { font-size: 16px; margin-bottom: 8px; }
+    .input-wrapper { height: 54px; border-radius: 12px; }
+    .input-wrapper input { font-size: 16px; padding-left: 44px; padding-right: 44px; }
+    .input-icon { left: 14px; width: 18px; height: 18px; }
+    .toggle-password { right: 10px; padding: 6px; }
+    
+    .forgot-link { font-size: 16px; margin-bottom: 18px; }
+    .primary-btn { height: 58px; font-size: 18px; border-radius: 14px; margin-bottom: 20px; }
+    .signup-prompt { font-size: 16px; }
+    
+    .login-footer { margin-top: 24px; gap: 12px; }
+    .login-footer a { font-size: 14px; }
+    .footer-sep { font-size: 14px; }
+    
+    .oauth-error-msg { font-size: 14px; padding: 12px 16px; }
+    }
