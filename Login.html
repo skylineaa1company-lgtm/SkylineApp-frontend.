@@ -97,5 +97,25 @@
     </main>
 
     <script src="Login.js"></script>
+    
+    <!-- ✅ NEW: Display OAuth error messages from URL params -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        const attempts = params.get('attempts');
+        
+        if (error === 'no_google_account') {
+            const msgEl = document.createElement('div');
+            msgEl.className = 'oauth-error-msg';
+            msgEl.textContent = attempts 
+                ? `No Skyline account found for this Google account. ${attempts} attempt(s) remaining before redirect to signup.`
+                : 'No Skyline account found. Please create one first.';
+            
+            const card = document.querySelector('.login-card');
+            card.insertBefore(msgEl, card.firstChild);
+        }
+    });
+    </script>
 </body>
-      </html>
+    </html>
