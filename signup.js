@@ -27,21 +27,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ── GOOGLE OAUTH HANDLER ──
-    // ✅ FIXED: Direct navigation lets browser handle Passport's 302 redirect
+    // ── GOOGLE OAUTH HANDLER ─
     if (googleBtn) {
         googleBtn.addEventListener('click', function() {
             window.location.href = `${BACKEND_URL}/api/auth/google`;
         });
     }
 
-    // ── FORM VALIDATION & SUBMISSION ──
+    // ── FORM VALIDATION & SUBMISSION 
     if (form) {
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
             clearErrors();
 
             const fullName = document.getElementById('fullName').value.trim();
+            const username = document.getElementById('username').value.trim(); // ✅ Added
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
@@ -51,6 +51,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (!fullName) {
                 showError('fullNameError', 'Full name is required');
+                isValid = false;
+            }
+
+            // ✅ New username validation
+            if (!username) {
+                showError('usernameError', 'Username is required');
+                isValid = false;
+            } else if (username.length < 3 || username.length > 30) {
+                showError('usernameError', 'Username must be 3–30 characters');
+                isValid = false;
+            } else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                showError('usernameError', 'Username can only contain letters, numbers, and underscores');
                 isValid = false;
             }
 
@@ -84,8 +96,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include', // ✅ Ensures HttpOnly cookie is set
-                    body: JSON.stringify({ fullName, email, password })
+                    credentials: 'include',
+                    // ✅ Include username in payload
+                    body: JSON.stringify({ fullName, username, email, password })
                 });
 
                 const data = await res.json();
@@ -95,7 +108,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 // ✅ Token already stored as HttpOnly cookie by backend
-                // No localStorage needed — navigate directly to Home
                 window.location.href = '/Home.html';
 
             } catch (err) {
@@ -108,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ── HELPER FUNCTIONS ──
+    // ── HELPER FUNCTIONS ─
     function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
