@@ -27,8 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ── GOOGLE OAUTH HANDLER ─
-    // ✅ SIMPLIFIED: Direct navigation; browser handles Passport's 302 natively
+    // ── GOOGLE OAUTH HANDLER ──
     if (googleBtn) {
         googleBtn.addEventListener('click', function() {
             window.location.href = `${BACKEND_URL}/api/auth/google`;
@@ -43,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const identifier = document.getElementById('loginIdentifier').value.trim();
             const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
 
             let isValid = true;
 
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ identifier, password })
+                    body: JSON.stringify({ identifier, password, rememberMe })
                 });
 
                 const data = await res.json();
