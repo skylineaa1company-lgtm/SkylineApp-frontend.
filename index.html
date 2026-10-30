@@ -10,38 +10,26 @@
     <link rel="stylesheet" href="signup.css" />
 </head>
 <body>
-    <!-- Ambient Background Sphere -->
-    <div class="ambient-sphere"></div>
+    <!-- Decorative Background Curves -->
+    <div class="bg-curve-top-left"></div>
+    <div class="bg-curve-mid-left"></div>
+    <div class="bg-curve-bottom-right"></div>
 
-    <!-- Header -->
-    <header class="signup-header">
-        <div class="brand-section">
-            <svg class="logo-mark" viewBox="0 0 70 65" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5 35 C15 35, 20 10, 30 35 C40 60, 45 10, 55 35 C60 45, 65 35, 65 35" 
-                      stroke="#45D6A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="brand-text">
-                <h1 class="brand-name">Skyline AI</h1>
-                <span class="brand-subtitle">COMPANY RESEARCH</span>
-            </div>
-        </div>
-        <button class="menu-btn" aria-label="Open menu">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9299A8" stroke-width="2" stroke-linecap="round">
-                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-            </svg>
-        </button>
-    </header>
+    <main class="signup-wrapper">
+        <!-- Brand Section -->
+        <header class="brand-section">
+            <!-- ✅ Traced S Logo Canvas -->
+            <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
+            <h1 class="company-name">Skyline AI</h1>
+            <span class="subtitle">COMPANY RESEARCH</span>
+        </header>
 
-    <main class="signup-main">
-        <!-- Heading & Description -->
-        <div class="hero-section">
-            <h2 class="main-heading">Create your<br/>Skyline account</h2>
-            <p class="supporting-desc">Find and understand better companies<br/>for your business.</p>
-        </div>
+        <!-- Signup Card -->
+        <div class="signup-card">
+            <h2 class="card-heading">Create your Skyline account</h2>
+            <p class="card-subtitle">Start researching companies with a focused workspace.</p>
 
-        <!-- Signup Form Card -->
-        <div class="form-card">
-            <!-- Google OAuth Button -->
+            <!-- Google Button -->
             <button type="button" class="google-btn" id="googleBtn">
                 <svg class="google-icon" viewBox="0 0 24 24" width="24" height="24">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -59,72 +47,63 @@
                 <span class="divider-line"></span>
             </div>
 
-            <!-- Registration Form -->
+            <!-- Form -->
             <form id="signupForm" novalidate>
                 <!-- Full Name -->
                 <div class="form-group">
-                    <label for="fullName" class="field-label">Full name</label>
+                    <label for="fullName" class="field-label">Full name <span class="required">*</span></label>
                     <div class="input-wrapper">
-                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <input type="text" id="fullName" name="fullName" placeholder="Habeebullah" autocomplete="name" required />
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="fullName" name="fullName" autocomplete="name" required placeholder="Habeebullah" />
                     </div>
                     <span class="error-msg" id="fullNameError"></span>
                 </div>
 
-                <!-- ✅ NEW: Username Field -->
-                <div class="form-group">
-                    <label for="username" class="field-label">Username</label>
-                    <div class="input-wrapper">
-                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <input type="text" id="username" name="username" placeholder="habeebullah" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" />
-                    </div>
-                    <span class="error-msg" id="usernameError"></span>
-                </div>
-
                 <!-- Email -->
                 <div class="form-group">
-                    <label for="email" class="field-label">Email address</label>
+                    <label for="email" class="field-label">Email address <span class="required">*</span></label>
                     <div class="input-wrapper">
-                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        <input type="email" id="email" name="email" autocomplete="email" required placeholder="you@example.com" />
                     </div>
                     <span class="error-msg" id="emailError"></span>
                 </div>
 
                 <!-- Password -->
                 <div class="form-group">
-                    <label for="password" class="field-label">Password</label>
+                    <label for="password" class="field-label">Password <span class="required">*</span></label>
                     <div class="input-wrapper has-toggle">
-                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" placeholder="••••••••" />
                         <button type="button" class="toggle-password" data-target="password" aria-label="Toggle password visibility">
-                            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                         </button>
                     </div>
+                    <span class="helper-text">At least 8 characters</span>
                     <span class="error-msg" id="passwordError"></span>
                 </div>
 
                 <!-- Confirm Password -->
                 <div class="form-group">
-                    <label for="confirmPassword" class="field-label">Confirm password</label>
+                    <label for="confirmPassword" class="field-label">Confirm password <span class="required">*</span></label>
                     <div class="input-wrapper has-toggle">
-                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required minlength="8" />
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required minlength="8" placeholder="••••••••" />
                         <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Toggle confirm password visibility">
-                            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#707887" stroke-width="2" stroke-linecap="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                         </button>
                     </div>
                     <span class="error-msg" id="confirmPasswordError"></span>
                 </div>
 
-                <!-- Terms Agreement -->
+                <!-- Terms Checkbox -->
                 <div class="terms-row">
                     <label class="checkbox-label">
                         <input type="checkbox" id="termsCheck" name="terms" required />
                         <span class="custom-checkbox">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#070D0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#030918" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
                         <span class="terms-text">I agree to the <a href="/terms" class="terms-link">Terms of Service</a> and <a href="/privacy" class="terms-link">Privacy Policy</a>.</span>
                     </label>
@@ -132,24 +111,100 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="create-btn" id="createBtn">
-                    Create account
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </button>
+                <button type="submit" class="create-btn" id="createBtn">Create account</button>
 
-                <!-- Existing Account Link -->
-                <p class="login-link">Already have an account? <a href="Login.html">Log in</a></p>
+                <!-- Security Indicator -->
+                <div class="security-indicator">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Secure account creation</span>
+                </div>
             </form>
         </div>
+
+        <!-- Login Link -->
+        <p class="login-prompt">Already have an account? <a href="Login.html">Log in</a></p>
 
         <!-- Footer -->
         <footer class="signup-footer">
             <a href="/privacy">Privacy</a>
+            <span class="footer-sep">•</span>
             <a href="/terms">Terms</a>
-            <a href="/contact">Contact</a>
+            <span class="footer-sep">•</span>
+            <a href="/contact">Contact support</a>
         </footer>
     </main>
 
     <script src="signup.js"></script>
+    
+    <!-- ✅ Traced S Logo Renderer (Same as Login Page) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const canvas = document.getElementById('skylineLogo');
+        if (!canvas) return;
+        
+        const DATA = {
+            w: 1620, h: 1080,
+            navy: "#00235C", blue: "#006EFE",
+            navyPaths: [
+                [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
+                [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
+                [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
+                [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
+                [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
+                [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
+                [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
+                [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
+                [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
+            ],
+            bluePaths: [
+                [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
+            ]
+        };
+
+        function renderLogo() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            
+            const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
+            const offsetX = (rect.width - DATA.w * scale) / 2;
+            const offsetY = (rect.height - DATA.h * scale) / 2;
+            
+            ctx.save();
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(scale, scale);
+            
+            function buildPath(points) {
+                const p = new Path2D();
+                p.moveTo(points[0][0], points[0][1]);
+                for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
+                p.closePath();
+                return p;
+            }
+            
+            ctx.fillStyle = DATA.navy;
+            for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
+            ctx.fillStyle = DATA.blue;
+            for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
+            ctx.restore();
+        }
+
+        renderLogo();
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(renderLogo, 50);
+        });
+        const observer = new ResizeObserver(() => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(renderLogo, 50);
+        });
+        observer.observe(canvas);
+    });
+    </script>
 </body>
-                </html>
+                        </html>
