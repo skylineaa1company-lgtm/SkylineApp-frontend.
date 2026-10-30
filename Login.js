@@ -46,11 +46,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             let isValid = true;
 
+            // ✅ UPDATED: Only check if identifier is present, not if it's an email
             if (!identifier) {
-                showError('identifierError', 'Email address is required');
-                isValid = false;
-            } else if (!isValidEmail(identifier)) {
-                showError('identifierError', 'Please enter a valid email address');
+                showError('identifierError', 'Username or email is required');
                 isValid = false;
             }
 
@@ -90,10 +88,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ── HELPER FUNCTIONS ──
-    function isValidEmail(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
     function showError(elementId, message) {
         const el = document.getElementById(elementId);
         if (el) {
