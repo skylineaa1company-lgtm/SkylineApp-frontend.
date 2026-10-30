@@ -17,7 +17,7 @@
     <main class="login-wrapper">
         <!-- Brand Section -->
         <header class="brand-section">
-            <!-- ✅ REPLACED: Canvas-rendered traced S logo instead of SVG -->
+            <!-- ✅ Traced S Logo Canvas -->
             <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
             <h1 class="company-name">Skyline AI</h1>
             <span class="subtitle">COMPANY RESEARCH</span>
@@ -48,11 +48,12 @@
 
             <!-- Form -->
             <form id="loginForm" novalidate>
+                <!-- ✅ UPDATED: Label and Input for Username OR Email -->
                 <div class="form-group">
-                    <label for="loginIdentifier" class="field-label">Email address</label>
+                    <label for="loginIdentifier" class="field-label">Username or Email</label>
                     <div class="input-wrapper">
-                        <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                        <input type="email" id="loginIdentifier" autocomplete="username" required placeholder="you@example.com" />
+                        <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="loginIdentifier" autocomplete="username" required placeholder="habeebullah or you@example.com" />
                     </div>
                     <span class="error-msg" id="identifierError"></span>
                 </div>
@@ -163,17 +164,12 @@
             ctx.restore();
         }
 
-        // Initial render
         renderLogo();
-        
-        // Re-render on resize for crisp rendering at any size
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(renderLogo, 50);
         });
-        
-        // Re-render when card dimensions change (e.g., font scaling)
         const observer = new ResizeObserver(() => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(renderLogo, 50);
@@ -182,4 +178,4 @@
     });
     </script>
 </body>
-                                               </html>
+    </html>
