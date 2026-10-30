@@ -86,9 +86,12 @@ body {
     flex-shrink: 0;
 }
 
+/* ✅ UPDATED: Canvas logo styling instead of SVG */
 .skyline-s-logo {
     width: clamp(80px, 12vw, 140px);
     height: clamp(70px, 10vw, 120px);
+    display: block;
+    /* Canvas renders crisply at any DPR via JS scaling */
 }
 
 .company-name {
@@ -362,7 +365,6 @@ body {
 .footer-sep { color: rgba(90, 107, 138, 0.5); font-size: clamp(10px, 1.2vw, 16px); }
 
 /* ── SHORT SCREEN ADAPTATION ─ */
-/* When viewport height is too short for one-screen fit, reduce gaps instead of hiding content */
 @media (max-height: 700px) {
     .login-wrapper { gap: clamp(6px, 1vh, 12px); padding-top: 12px; padding-bottom: 12px; }
     .brand-section { gap: 4px; }
@@ -382,4 +384,4 @@ body {
 @media (max-width: 359px) {
     .options-row { flex-direction: column; align-items: flex-start; gap: 8px; }
     .forgot-link { align-self: flex-end; }
-    }
+                   }
