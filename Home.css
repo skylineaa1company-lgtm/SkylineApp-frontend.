@@ -2,16 +2,17 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --bg-main: #090A0D;
-    --bg-card: #111216;
-    --bg-icon: #1B1D25;
-    --border-color: #30313A;
-    --text-primary: #F4F4F7;
-    --text-secondary: #9698A8;
-    --text-muted: #777C8B;
-    --green-primary: #12B96B;
-    --green-active: #26E894;
-    --purple-history: #A35BFF;
+    --bg-main: #080A0D;
+    --bg-secondary: #101217;
+    --bg-card: #11141A;
+    --bg-input: #111319;
+    --text-primary: #F5F6FA;
+    --text-secondary: #9295A5;
+    --border-color: #30333F;
+    --green-active: #00E99A;
+    --green-start: #00D98B;
+    --green-end: #009B61;
+    --purple-accent: #A855F7;
     --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -29,39 +30,41 @@ body {
 .home-container {
     max-width: 864px;
     margin: 0 auto;
-    padding: 30px 30px calc(120px + env(safe-area-inset-bottom)) 30px;
+    padding: 32px 32px calc(130px + env(safe-area-inset-bottom)) 32px;
     display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
-/* ── BRAND HEADER ─ */
-.brand-header {
+/* ── TOP APPLICATION HEADER ─ */
+.app-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding-top: 10px;
 }
 
+.brand-group { display: flex; align-items: center; gap: 16px; }
+
 .logo-mark {
-    width: 71px;
-    height: 71px;
+    width: 72px;
+    height: 72px;
     background: #FFFFFF;
-    border-radius: 20px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
-.brand-text { display: flex; flex-direction: column; margin-left: 16px; flex: 1; }
-.brand-name { font-size: 34px; font-weight: 700; color: var(--text-primary); line-height: 1.1; }
-.brand-subtitle { font-size: 17px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 4px; margin-top: 2px; }
+.brand-text { display: flex; flex-direction: column; }
+.brand-name { font-size: 32px; font-weight: 700; color: var(--text-primary); line-height: 1.1; }
+.brand-subtitle { font-size: 14px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 3px; margin-top: 2px; }
 
 .menu-btn {
-    width: 80px;
-    height: 80px;
-    background: var(--bg-icon);
+    width: 86px;
+    height: 86px;
+    background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 50%;
     display: flex;
@@ -71,32 +74,19 @@ body {
     flex-shrink: 0;
 }
 
-/* ── HOME INDICATOR ─ */
-.home-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(38, 232, 148, 0.1);
-    border: 1px solid rgba(38, 232, 148, 0.3);
-    border-radius: 999px;
-    padding: 12px 24px;
-    width: fit-content;
-}
-.home-indicator span { color: var(--green-active); font-weight: 600; font-size: 16px; }
-
-/* ─ HERO SECTION ─ */
+/* ── MAIN PAGE HEADING ─ */
 .hero-section { margin-top: 8px; }
-.main-heading { font-size: 57px; font-weight: 700; color: var(--text-primary); line-height: 1.05; }
-.supporting-desc { font-size: 28px; color: var(--text-secondary); font-weight: 400; margin-top: 20px; }
+.main-heading { font-size: clamp(32px, 5vw, 64px); font-weight: 800; color: var(--text-primary); line-height: 1.05; }
+.supporting-desc { font-size: clamp(18px, 2.5vw, 32px); color: var(--text-secondary); font-weight: 400; margin-top: 12px; }
 
-/* ─ SEARCH TEXTAREA ─ */
+/* ── COMPANY SEARCH INPUT ─ */
 .search-wrapper {
     position: relative;
-    background: var(--bg-card);
+    background: var(--bg-input);
     border: 1px solid var(--border-color);
     border-radius: 22px;
     padding: 24px;
-    min-height: 242px;
+    min-height: 238px;
     margin: 8px 0;
 }
 
@@ -105,15 +95,15 @@ body {
 #searchInput {
     width: 100%;
     height: 100%;
-    min-height: 194px;
+    min-height: 190px;
     background: transparent;
     border: none;
     outline: none;
     color: var(--text-primary);
     font-family: var(--font-main);
-    font-size: 26px;
+    font-size: 27px;
     resize: none;
-    padding-left: 44px;
+    padding-left: 48px;
     padding-right: 60px;
 }
 #searchInput::placeholder { color: var(--text-secondary); }
@@ -122,12 +112,12 @@ body {
     position: absolute;
     bottom: 24px;
     right: 24px;
-    font-size: 16px;
-    color: var(--text-muted);
+    font-size: 20px;
+    color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
-/* ── CHIPS ROW ─ */
+/* ── QUICK SEARCH SUGGESTIONS ─ */
 .chips-row {
     display: flex;
     gap: 12px;
@@ -141,7 +131,7 @@ body {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 999px;
-    padding: 12px 20px;
+    padding: 14px 20px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -152,37 +142,38 @@ body {
     white-space: nowrap;
     transition: all 0.2s;
     font-family: var(--font-main);
+    height: 64px;
 }
 .chip:hover { border-color: var(--text-secondary); color: var(--text-primary); }
 
-/* ── FIND BUTTON ─ */
+/* ── FIND COMPANIES BUTTON ─ */
 .find-btn {
     width: 100%;
-    height: 87px;
-    background: var(--green-primary);
-    border: none;
-    border-radius: 18px;
+    height: 94px;
+    background: linear-gradient(135deg, var(--green-start), var(--green-end));
+    border: 1px solid rgba(0, 233, 154, 0.3);
+    border-radius: 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 32px;
-    font-size: 24px;
+    font-size: 27px;
     font-weight: 700;
     color: #FFFFFF;
     cursor: pointer;
-    transition: transform 0.1s, background-color 0.2s;
+    transition: transform 0.1s, box-shadow 0.2s;
     font-family: var(--font-main);
 }
-.find-btn:hover { background: var(--green-active); }
+.find-btn:hover { box-shadow: 0 4px 20px rgba(0, 217, 139, 0.3); }
 .find-btn:active { transform: scale(0.98); }
 
 /* ── RECENT SEARCHES CARD ─ */
 .recent-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 21px;
-    padding: 24px;
-    min-height: 346px;
+    border-radius: 20px;
+    padding: 26px;
+    min-height: 300px;
 }
 
 .recent-header {
@@ -193,9 +184,9 @@ body {
 }
 
 .history-icon {
-    width: 48px;
-    height: 48px;
-    background: rgba(163, 91, 255, 0.15);
+    width: 54px;
+    height: 54px;
+    background: rgba(168, 85, 247, 0.15);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -203,14 +194,14 @@ body {
     flex-shrink: 0;
 }
 
-.recent-title { font-size: 23px; font-weight: 700; color: var(--text-primary); flex: 1; }
+.recent-title { font-size: 26px; font-weight: 700; color: var(--text-primary); flex: 1; }
 
 .view-all {
     display: flex;
     align-items: center;
     gap: 6px;
     color: var(--text-secondary);
-    font-size: 21px;
+    font-size: 22px;
     text-decoration: none;
     font-weight: 500;
 }
@@ -218,20 +209,22 @@ body {
 
 .recent-divider { height: 1px; background: var(--border-color); margin-bottom: 16px; }
 
-.recent-row {
+/* Dynamic List Items */
+.recent-item {
     display: flex;
     align-items: center;
     gap: 20px;
     padding: 16px 0;
     text-decoration: none;
     transition: opacity 0.2s;
+    cursor: pointer;
 }
-.recent-row:hover { opacity: 0.8; }
+.recent-item:hover { opacity: 0.8; }
 
-.row-icon-box {
+.item-icon-box {
     width: 77px;
     height: 77px;
-    background: var(--bg-icon);
+    background: var(--bg-secondary);
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -239,20 +232,28 @@ body {
     flex-shrink: 0;
 }
 
-.row-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-.row-query { font-size: 21px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-date { font-size: 19px; color: var(--text-secondary); }
-.row-chevron { flex-shrink: 0; }
+.item-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.item-query { font-size: 21px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-date { font-size: 19px; color: var(--text-secondary); }
+.item-chevron { flex-shrink: 0; color: var(--text-secondary); }
 
-.row-divider { height: 1px; background: var(--border-color); margin: 16px 0; }
+.item-divider { height: 1px; background: var(--border-color); margin: 16px 0; }
 
-/* ─ BOTTOM NAVIGATION ─ */
+/* Skeleton Loading State */
+.skeleton-row { display: flex; gap: 20px; padding: 16px 0; }
+.skeleton-icon { width: 77px; height: 77px; background: var(--bg-secondary); border-radius: 16px; }
+.skeleton-text { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.skeleton-line { height: 20px; background: var(--bg-secondary); border-radius: 4px; }
+.skeleton-line.short { width: 40%; }
+.skeleton-line.long { width: 70%; }
+
+/* ── BOTTOM NAVIGATION ─ */
 .bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 120px;
+    height: 130px;
     background: var(--bg-main);
     border-top: 1px solid var(--border-color);
     display: flex;
@@ -277,186 +278,44 @@ body {
 }
 
 .nav-item svg { stroke: currentColor; transition: stroke 0.2s; }
-.nav-item span { font-size: 14px; font-weight: 500; }
+.nav-item span { font-size: 21px; font-weight: 400; }
 
 .nav-item.active { color: var(--green-active); }
 .active-dot {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     background: var(--green-active);
     border-radius: 50%;
     position: absolute;
-    bottom: 12px;
+    bottom: 18px;
 }
 
-/* ═══════════════════════════════════════════════════
-   ✅ UNIVERSAL RESPONSIVENESS BREAKPOINTS
-   Covers: iPhone SE → iPad → Laptop → 27" Monitor → Ultra-Wide
-   ════════════════════════════════════════════════════ */
-
-/* Small Tablets (600px - 768px): iPad Mini, large phones landscape */
-@media (min-width: 600px) and (max-width: 768px) {
-    .home-container { padding: 24px 24px calc(110px + env(safe-area-inset-bottom)) 24px; gap: 20px; }
-    .brand-name { font-size: 30px; }
-    .brand-subtitle { font-size: 15px; letter-spacing: 3px; }
-    .menu-btn { width: 68px; height: 68px; }
-    .main-heading { font-size: 44px; }
-    .supporting-desc { font-size: 22px; }
-    #searchInput { font-size: 22px; }
-    .search-wrapper { padding: 20px; min-height: 200px; border-radius: 20px; }
-    .search-icon { top: 20px; left: 20px; }
-    .char-counter { bottom: 20px; right: 20px; font-size: 14px; }
-    .chip { padding: 10px 18px; font-size: 15px; }
-    .find-btn { height: 76px; font-size: 22px; padding: 0 28px; border-radius: 16px; }
-    .recent-card { padding: 20px; border-radius: 19px; min-height: 300px; }
-    .history-icon { width: 42px; height: 42px; }
-    .recent-title { font-size: 21px; }
-    .view-all { font-size: 19px; }
-    .row-icon-box { width: 68px; height: 68px; }
-    .row-query { font-size: 19px; }
-    .row-date { font-size: 17px; }
-    .bottom-nav { height: 110px; }
-    .nav-item span { font-size: 13px; }
-}
-
-/* Tablet Portrait (769px - 1024px): iPad Air, iPad Pro 11" */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .home-container { padding: 28px 28px calc(115px + env(safe-area-inset-bottom)) 28px; max-width: 900px; gap: 22px; }
-    .brand-name { font-size: 32px; }
-    .menu-btn { width: 72px; height: 72px; }
-    .main-heading { font-size: 50px; }
-    .supporting-desc { font-size: 24px; }
-    #searchInput { font-size: 24px; }
-    .search-wrapper { padding: 22px; min-height: 220px; }
-    .find-btn { height: 80px; font-size: 23px; padding: 0 30px; }
-    .recent-card { padding: 22px; min-height: 320px; }
+/* ── RESPONSIVE ─ */
+@media (max-width: 768px) {
+    .home-container { padding: 20px 20px calc(110px + env(safe-area-inset-bottom)) 20px; gap: 20px; }
+    .logo-mark { width: 60px; height: 60px; }
+    .brand-name { font-size: 28px; }
+    .menu-btn { width: 70px; height: 70px; }
+    .main-heading { font-size: 40px; }
+    .supporting-desc { font-size: 20px; }
+    #searchInput { font-size: 20px; }
+    .search-wrapper { min-height: 180px; padding: 20px; }
+    .search-icon { width: 28px; height: 28px; top: 20px; left: 20px; }
+    .find-btn { height: 72px; font-size: 20px; padding: 0 24px; }
     .recent-title { font-size: 22px; }
-    .view-all { font-size: 20px; }
-    .row-icon-box { width: 72px; height: 72px; }
-    .row-query { font-size: 20px; }
-    .row-date { font-size: 18px; }
-    .bottom-nav { height: 115px; }
-}
-
-/* Large Desktop (1025px - 1439px): MacBook Pro 14", standard laptops */
-@media (min-width: 1025px) and (max-width: 1439px) {
-    .home-container { padding: 32px 32px calc(118px + env(safe-area-inset-bottom)) 32px; max-width: 1000px; gap: 24px; }
-    .brand-name { font-size: 34px; }
-    .menu-btn { width: 76px; height: 76px; }
-    .main-heading { font-size: 54px; }
-    .supporting-desc { font-size: 26px; }
-    #searchInput { font-size: 25px; }
-    .search-wrapper { padding: 24px; min-height: 236px; }
-    .find-btn { height: 84px; font-size: 24px; padding: 0 32px; }
-    .recent-card { padding: 24px; min-height: 340px; }
-    .recent-title { font-size: 23px; }
-    .view-all { font-size: 21px; }
-    .row-icon-box { width: 75px; height: 75px; }
-    .row-query { font-size: 21px; }
-    .row-date { font-size: 19px; }
-    .bottom-nav { height: 118px; }
-}
-
-/* Extra Large Desktop (1440px - 1919px): MacBook Pro 16", 24" monitors */
-@media (min-width: 1440px) and (max-width: 1919px) {
-    .home-container { padding: 36px 36px calc(125px + env(safe-area-inset-bottom)) 36px; max-width: 1200px; gap: 28px; }
-    .brand-name { font-size: 38px; }
-    .brand-subtitle { font-size: 18px; letter-spacing: 5px; }
-    .menu-btn { width: 84px; height: 84px; }
-    .main-heading { font-size: 62px; }
-    .supporting-desc { font-size: 30px; margin-top: 24px; }
-    #searchInput { font-size: 28px; }
-    .search-wrapper { padding: 28px; min-height: 260px; border-radius: 24px; }
-    .search-icon { top: 28px; left: 28px; width: 30px; height: 30px; }
-    .char-counter { bottom: 28px; right: 28px; font-size: 17px; }
-    .chip { padding: 14px 24px; font-size: 17px; }
-    .find-btn { height: 92px; font-size: 26px; padding: 0 36px; border-radius: 20px; }
-    .recent-card { padding: 28px; min-height: 370px; border-radius: 23px; }
-    .history-icon { width: 52px; height: 52px; }
-    .recent-title { font-size: 25px; }
-    .view-all { font-size: 23px; }
-    .row-icon-box { width: 82px; height: 82px; border-radius: 18px; }
-    .row-query { font-size: 23px; }
-    .row-date { font-size: 21px; }
-    .bottom-nav { height: 125px; }
-    .nav-item span { font-size: 15px; }
-    .active-dot { bottom: 14px; width: 7px; height: 7px; }
-}
-
-/* Ultra-Wide (1920px+): 27" 4K monitors, ultrawides */
-@media (min-width: 1920px) {
-    .home-container { padding: 40px 40px calc(135px + env(safe-area-inset-bottom)) 40px; max-width: 1400px; gap: 32px; }
-    .brand-name { font-size: 42px; }
-    .brand-subtitle { font-size: 19px; letter-spacing: 6px; }
-    .menu-btn { width: 90px; height: 90px; }
-    .main-heading { font-size: 68px; }
-    .supporting-desc { font-size: 32px; margin-top: 28px; }
-    #searchInput { font-size: 30px; }
-    .search-wrapper { padding: 32px; min-height: 280px; border-radius: 26px; }
-    .search-icon { top: 32px; left: 32px; width: 32px; height: 32px; }
-    .char-counter { bottom: 32px; right: 32px; font-size: 18px; }
-    .chip { padding: 16px 28px; font-size: 18px; }
-    .find-btn { height: 98px; font-size: 28px; padding: 0 40px; border-radius: 22px; }
-    .recent-card { padding: 32px; min-height: 400px; border-radius: 25px; }
-    .history-icon { width: 56px; height: 56px; }
-    .recent-title { font-size: 27px; }
-    .view-all { font-size: 25px; }
-    .row-icon-box { width: 88px; height: 88px; border-radius: 20px; }
-    .row-query { font-size: 25px; }
-    .row-date { font-size: 23px; }
-    .bottom-nav { height: 135px; }
+    .view-all { font-size: 18px; }
+    .item-query { font-size: 18px; }
+    .item-date { font-size: 16px; }
+    .item-icon-box { width: 60px; height: 60px; }
+    .bottom-nav { height: 110px; }
+    .nav-item svg { width: 32px; height: 32px; }
     .nav-item span { font-size: 16px; }
-    .active-dot { bottom: 16px; width: 8px; height: 8px; }
 }
 
-/* Mobile fallback (below 600px): iPhone SE, small Android phones */
-@media (max-width: 599px) {
-    .home-container { padding: 16px 16px calc(90px + env(safe-area-inset-bottom)) 16px; gap: 16px; }
-    .brand-header { padding-top: 6px; }
-    .logo-mark { width: 56px; height: 56px; border-radius: 16px; }
-    .brand-text { margin-left: 12px; }
-    .brand-name { font-size: 26px; }
-    .brand-subtitle { font-size: 13px; letter-spacing: 3px; }
-    .menu-btn { width: 52px; height: 52px; border-radius: 50%; }
-    
-    .home-indicator { padding: 8px 16px; }
-    .home-indicator span { font-size: 14px; }
-    
-    .main-heading { font-size: 34px; }
-    .supporting-desc { font-size: 18px; margin-top: 14px; }
-    
-    .search-wrapper { padding: 16px; min-height: 160px; border-radius: 18px; }
-    .search-icon { top: 16px; left: 16px; width: 22px; height: 22px; }
-    #searchInput { font-size: 18px; padding-left: 36px; padding-right: 48px; min-height: 128px; }
-    .char-counter { bottom: 16px; right: 16px; font-size: 13px; }
-    
-    .chips-row { gap: 8px; }
-    .chip { padding: 8px 14px; font-size: 13px; gap: 6px; }
-    .chip svg { width: 14px; height: 14px; }
-    
-    .find-btn { height: 64px; font-size: 18px; padding: 0 20px; border-radius: 14px; }
-    .find-btn svg:first-child { width: 20px; height: 20px; }
-    .find-btn svg:last-child { width: 20px; height: 20px; }
-    
-    .recent-card { padding: 16px; border-radius: 17px; min-height: 240px; }
-    .recent-header { gap: 12px; margin-bottom: 14px; }
-    .history-icon { width: 38px; height: 38px; }
-    .history-icon svg { width: 20px; height: 20px; }
-    .recent-title { font-size: 18px; }
-    .view-all { font-size: 16px; gap: 4px; }
-    .view-all svg { width: 14px; height: 14px; }
-    .recent-divider { margin-bottom: 12px; }
-    
-    .recent-row { gap: 14px; padding: 12px 0; }
-    .row-icon-box { width: 56px; height: 56px; border-radius: 12px; }
-    .row-icon-box svg { width: 24px; height: 24px; }
-    .row-query { font-size: 16px; }
-    .row-date { font-size: 14px; }
-    .row-chevron { width: 16px; height: 16px; }
-    .row-divider { margin: 12px 0; }
-    
-    .bottom-nav { height: 90px; }
-    .nav-item svg { width: 20px; height: 20px; }
-    .nav-item span { font-size: 11px; }
-    .active-dot { bottom: 8px; width: 5px; height: 5px; }
+@media (max-width: 380px) {
+    .brand-name { font-size: 24px; }
+    .main-heading { font-size: 32px; }
+    .supporting-desc { font-size: 17px; }
+    .chip { padding: 10px 16px; font-size: 14px; height: 56px; }
+    .find-btn { height: 64px; font-size: 18px; }
     }
