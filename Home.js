@@ -5,11 +5,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const recentList = document.getElementById('recentList');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ── CHARACTER COUNTER ──
+    // ── CHARACTER COUNTER & AUTOCOMPLETE TRIGGER ──
     if (searchInput && charCounter) {
         searchInput.addEventListener('input', function() {
             const len = this.value.length;
             charCounter.textContent = `${len} / 500`;
+            handleSearchInput(this.value); // Trigger suggestions
         });
     }
 
@@ -63,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     loadRecentSearches();
 
-    // ── REAL LOCATION MODAL LOGIC ──
+    // ── LOCATION MODAL LOGIC ──
     const locationBtn = document.getElementById('locationFilterBtn');
     const locationModal = document.getElementById('locationModal');
     const closeModalBtn = document.getElementById('closeModalBtn');
@@ -71,38 +72,25 @@ document.addEventListener('DOMContentLoaded', function() {
     const locationList = document.getElementById('locationList');
     const selectedLocationText = document.getElementById('selectedLocationText');
 
-    let allLocations = []; // Will store real API data
+    let allLocations = [];
     let currentSelection = null;
 
-    // 1. Fetch Real Countries from RestCountries API
     async function fetchLocations() {
         locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Loading locations...</div>';
-        
         try {
-            // Fetching name, flag, and region for all countries
             const response = await fetch('https://restcountries.com/v3.1/all?fields=name,flags,region');
             if (!response.ok) throw new Error('API Error');
-            
             const data = await response.json();
-            
-            // Map API data to our format
             allLocations = data.map(country => ({
                 name: country.name.common,
-                flag: country.flags.svg || '🌍', // Use SVG flag or fallback
+                flag: country.flags.svg || '🌍',
                 region: country.region
             }));
-
-            // Sort alphabetically
             allLocations.sort((a, b) => a.name.localeCompare(b.name));
-
-            // Add "Global" option manually at the top
             allLocations.unshift({ name: "Global / Worldwide", flag: "🌍", region: "All" });
-
             renderLocations();
-
         } catch (error) {
             console.error("Failed to fetch locations:", error);
-            // Fallback to a small static list if API fails
             allLocations = [
                 { name: "United States", flag: "🇺🇸" },
                 { name: "United Kingdom", flag: "🇬🇧" },
@@ -114,67 +102,105 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // 2. Render the list based on search filter
     function renderLocations(filter = "") {
         locationList.innerHTML = "";
-        
-        const filtered = allLocations.filter(loc => 
-            loc.name.toLowerCase().includes(filter.toLowerCase()) ||
-            (loc.region && loc.region.toLowerCase().includes(filter.toLowerCase()))
-        );
-
+        const filtered = allLocations.filter(loc => loc.name.toLowerCase().includes(filter.toLowerCase()));
         if (filtered.length === 0) {
             locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">No locations found</div>';
             return;
         }
-
-        // Limit display to first 100 results for performance if list is huge
-        const displayList = filtered.slice(0, 100);
-
-        displayList.forEach(loc => {
+        filtered.slice(0, 100).forEach(loc => {
             const item = document.createElement('div');
             item.className = `location-item ${currentSelection === loc.name ? 'selected' : ''}`;
-            // Using img tag for SVG flags for better quality
-            item.innerHTML = `
-                <img src="${loc.flag}" alt="flag" style="width:24px; height:auto; border-radius:4px;">
-                <span>${loc.name}</span>
-            `;
-            
+            item.innerHTML = `<img src="${loc.flag}" alt="flag" style="width:24px; height:auto; border-radius:4px;"><span>${loc.name}</span>`;
             item.addEventListener('click', () => {
                 currentSelection = loc.name;
                 selectedLocationText.textContent = loc.name;
                 selectedLocationText.style.color = "#FFFFFF";
                 locationModal.classList.remove('active');
             });
-            
             locationList.appendChild(item);
         });
     }
 
-    // 3. Event Listeners
     locationBtn.addEventListener('click', () => {
         locationModal.classList.add('active');
         locationSearchInput.value = "";
         locationSearchInput.focus();
-        // If data hasn't loaded yet, fetch it
         if (allLocations.length === 0) fetchLocations();
         else renderLocations();
     });
 
-    closeModalBtn.addEventListener('click', () => {
-        locationModal.classList.remove('active');
-    });
-
+    closeModalBtn.addEventListener('click', () => locationModal.classList.remove('active'));
     locationModal.addEventListener('click', (e) => {
-        if (e.target === locationModal) {
-            locationModal.classList.remove('active');
+        if (e.target === locationModal) locationModal.classList.remove('active');
+    });
+    locationSearchInput.addEventListener('input', (e) => renderLocations(e.target.value));
+    fetchLocations();
+
+
+    // ── ✅ NEW: SEARCH BOX AUTOCOMPLETE LOGIC ──
+    let debounceTimer;
+    const suggestionsDropdown = document.createElement('div');
+    suggestionsDropdown.className = 'suggestions-dropdown';
+    searchInput.parentElement.appendChild(suggestionsDropdown);
+
+    function handleSearchInput(value) {
+        clearTimeout(debounceTimer);
+        
+        if (value.length < 2) {
+            suggestionsDropdown.classList.remove('active');
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetchSearchSuggestions(value);
+        }, 300); // Wait 300ms after typing stops
+    }
+
+    async function fetchSearchSuggestions(query) {
+        try {
+            // Filter our existing country list first for instant results
+            const localMatches = allLocations.filter(loc => 
+                loc.name.toLowerCase().includes(query.toLowerCase())
+            ).slice(0, 5);
+
+            if (localMatches.length > 0) {
+                showSuggestions(localMatches);
+                return;
+            }
+
+            // If no local matches, hide dropdown to allow normal keyword search
+            suggestionsDropdown.classList.remove('active');
+
+        } catch (err) {
+            console.error("Suggestion error:", err);
+        }
+    }
+
+    function showSuggestions(matches) {
+        suggestionsDropdown.innerHTML = '';
+        matches.forEach(match => {
+            const item = document.createElement('div');
+            item.className = 'suggestion-item';
+            item.innerHTML = `
+                <img src="${match.flag}" class="suggestion-flag">
+                <span>${match.name}</span>
+            `;
+            item.addEventListener('click', () => {
+                searchInput.value = match.name; // Fill the search box
+                suggestionsDropdown.classList.remove('active'); // Hide dropdown
+                charCounter.textContent = `${match.name.length} / 500`; // Update counter
+            });
+            suggestionsDropdown.appendChild(item);
+        });
+        suggestionsDropdown.classList.add('active');
+    }
+
+    // Close suggestions when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !suggestionsDropdown.contains(e.target)) {
+            suggestionsDropdown.classList.remove('active');
         }
     });
-
-    locationSearchInput.addEventListener('input', (e) => {
-        renderLocations(e.target.value);
-    });
-
-    // Initial fetch on page load so it's ready when clicked
-    fetchLocations();
 });
