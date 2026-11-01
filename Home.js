@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let currentSelection = null;
     let retryCount = 0;
-    let currentAbortController = null; // ✅ For cancelling old requests
+    let currentAbortController = null;
 
     async function fetchLocationsFromBackend(query = "") {
         // Cancel any previous pending request
@@ -87,15 +87,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         currentAbortController = new AbortController();
 
-        // Show loading state
-        locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Searching...</div>';
+        // Show friendly loading state
+        locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Finding locations...</div>';
         
         try {
             const url = query 
                 ? `${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`
                 : `${BACKEND_URL}/api/locations/search?query=world`;
 
-            // Pass the signal to fetch
             const res = await fetch(url, { signal: currentAbortController.signal });
             
             if (!res.ok) {
@@ -114,13 +113,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
             console.error("Failed to fetch locations:", error);
             
-            // Retry logic
+            // Retry logic: Silent retries without showing counter
             if (retryCount < 3) {
                 retryCount++;
-                locationList.innerHTML = `<div style="padding:20px; text-align:center; color:#8FA3C4;">Retrying... (${retryCount}/3)</div>`;
+                // Keep the "Finding locations..." message or show a gentle "Just a moment..."
+                locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Just a moment...</div>';
                 setTimeout(() => fetchLocationsFromBackend(query), 2000);
             } else {
-                locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#FF5555;">Could not load locations. Please check your connection.</div>';
+                // Friendly final error message
+                locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">We couldn\'t reach our location service. Please try again in a bit.</div>';
             }
         }
     }
@@ -175,13 +176,13 @@ document.addEventListener('DOMContentLoaded', function() {
         modalDebounce = setTimeout(() => {
             retryCount = 0;
             fetchLocationsFromBackend(e.target.value);
-        }, 500); // ✅ Increased debounce to 500ms for stability
+        }, 500);
     });
 
 
     // ── ✅ SEARCH BOX AUTOCOMPLETE (The Core Feature) ──
     let debounceTimer;
-    let autocompleteAbortController = null; // ✅ For cancelling autocomplete requests
+    let autocompleteAbortController = null;
     const suggestionsDropdown = document.createElement('div');
     suggestionsDropdown.className = 'suggestions-dropdown';
     searchInput.parentElement.appendChild(suggestionsDropdown);
@@ -196,11 +197,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         debounceTimer = setTimeout(() => {
             fetchSearchSuggestions(value);
-        }, 500); // ✅ Increased debounce to 500ms
+        }, 500);
     }
 
     async function fetchSearchSuggestions(query) {
-        // Cancel previous autocomplete request
         if (autocompleteAbortController) {
             autocompleteAbortController.abort();
         }
