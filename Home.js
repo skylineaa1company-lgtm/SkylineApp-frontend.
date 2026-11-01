@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             const url = query 
                 ? `${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`
-                : `${BACKEND_URL}/api/locations/search?query=world`;
+                : `${BACKEND_URL}/api/locations/search?query=world`; // Default broad search
 
             const res = await fetch(url);
             if (!res.ok) throw new Error('API Error');
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function() {
         locationModal.classList.add('active');
         locationSearchInput.value = "";
         locationSearchInput.focus();
-        fetchLocationsFromBackend("");
+        fetchLocationsFromBackend(""); // Load initial broad results
     });
 
     closeModalBtn.addEventListener('click', () => locationModal.classList.remove('active'));
@@ -141,6 +141,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.target === locationModal) locationModal.classList.remove('active');
     });
     
+    // Debounce search in modal
     let modalDebounce;
     locationSearchInput.addEventListener('input', (e) => {
         clearTimeout(modalDebounce);
