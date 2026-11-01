@@ -58,11 +58,13 @@
 
             <!-- Search Filters -->
             <div class="filters-row">
-                <div class="filter-dropdown">
+                <!-- ✅ Added ID: locationFilterBtn & Span ID: selectedLocationText -->
+                <div class="filter-dropdown" id="locationFilterBtn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span>Location</span>
+                    <span id="selectedLocationText">Location</span>
                     <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
+                
                 <div class="filter-dropdown">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     <span>Industry</span>
@@ -145,6 +147,25 @@
         </a>
     </nav>
 
+    <!-- ✅ LOCATION MODAL OVERLAY -->
+    <div id="locationModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Location</h3>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-search-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="locationSearchInput" placeholder="Search countries or regions..." />
+            </div>
+
+            <div class="modal-list" id="locationList">
+                <!-- Locations will be populated by JS -->
+            </div>
+        </div>
+    </div>
+
     <script src="Home.js"></script>
 </body>
-                        </html>
+    </html>
