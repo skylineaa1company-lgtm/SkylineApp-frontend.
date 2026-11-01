@@ -78,31 +78,49 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectedLocationText = document.getElementById('selectedLocationText');
 
     let currentSelection = null;
+    let retryCount = 0;
 
     async function fetchLocationsFromBackend(query = "") {
+        // Show loading state
         locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Searching...</div>';
         
         try {
             const url = query 
                 ? `${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`
-                : `${BACKEND_URL}/api/locations/search?query=world`; // Default broad search
+                : `${BACKEND_URL}/api/locations/search?query=world`;
 
             const res = await fetch(url);
-            if (!res.ok) throw new Error('API Error');
+            
+            // Handle non-OK responses (like 502 during deploy)
+            if (!res.ok) {
+                throw new Error(`Server returned ${res.status}`);
+            }
             
             const data = await res.json();
+            
+            // Reset retry count on success
+            retryCount = 0; 
             renderLocationList(data);
 
         } catch (error) {
             console.error("Failed to fetch locations:", error);
-            locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#FF5555;">Error loading locations</div>';
+            
+            // Retry logic: If it fails, wait 2 seconds and try again (up to 3 times)
+            if (retryCount < 3) {
+                retryCount++;
+                locationList.innerHTML = `<div style="padding:20px; text-align:center; color:#8FA3C4;">Retrying... (${retryCount}/3)</div>`;
+                setTimeout(() => fetchLocationsFromBackend(query), 2000);
+            } else {
+                // Only show error after 3 failed attempts
+                locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#FF5555;">Could not load locations. Please check your connection.</div>';
+            }
         }
     }
 
     function renderLocationList(locations) {
         locationList.innerHTML = "";
         
-        if (locations.length === 0) {
+        if (!locations || locations.length === 0) {
             locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">No locations found</div>';
             return;
         }
@@ -133,6 +151,7 @@ document.addEventListener('DOMContentLoaded', function() {
         locationModal.classList.add('active');
         locationSearchInput.value = "";
         locationSearchInput.focus();
+        retryCount = 0; // Reset retries when modal opens
         fetchLocationsFromBackend(""); // Load initial broad results
     });
 
@@ -146,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
     locationSearchInput.addEventListener('input', (e) => {
         clearTimeout(modalDebounce);
         modalDebounce = setTimeout(() => {
+            retryCount = 0; // Reset retries for new searches
             fetchLocationsFromBackend(e.target.value);
         }, 400);
     });
