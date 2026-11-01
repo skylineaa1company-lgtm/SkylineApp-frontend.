@@ -19,7 +19,6 @@
         <!-- Top Branding -->
         <header class="brand-header">
             <div class="logo-mark">
-                <!-- Custom 3D Futuristic S Logo SVG -->
                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="sGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -54,11 +53,11 @@
             <div class="textarea-wrapper">
                 <textarea id="searchInput" placeholder="Example: marketing agencies in Lagos serving small businesses" maxlength="500"></textarea>
                 <span class="char-counter" id="charCounter">0 / 500</span>
+                <!-- ✅ Autocomplete Dropdown will be injected here by JS -->
             </div>
 
             <!-- Search Filters -->
             <div class="filters-row">
-                <!-- ✅ Added ID: locationFilterBtn & Span ID: selectedLocationText -->
                 <div class="filter-dropdown" id="locationFilterBtn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <span id="selectedLocationText">Location</span>
@@ -90,7 +89,6 @@
                 <a href="/history" class="view-all-link">View all <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
             </div>
             <div class="recent-list" id="recentList">
-                <!-- Dynamic Content -->
                 <div class="skeleton-item">
                     <div class="skeleton-icon"></div>
                     <div class="skeleton-text"></div>
@@ -147,25 +145,21 @@
         </a>
     </nav>
 
-    <!-- ✅ LOCATION MODAL OVERLAY -->
+    <!-- Location Modal Overlay -->
     <div id="locationModal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Select Location</h3>
                 <button id="closeModalBtn" class="close-btn">&times;</button>
             </div>
-            
             <div class="modal-search-wrapper">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="locationSearchInput" placeholder="Search countries or regions..." />
             </div>
-
-            <div class="modal-list" id="locationList">
-                <!-- Locations will be populated by JS -->
-            </div>
+            <div class="modal-list" id="locationList"></div>
         </div>
     </div>
 
     <script src="Home.js"></script>
 </body>
-    </html>
+                                                                                                                                                                                </html>
