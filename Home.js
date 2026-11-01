@@ -25,7 +25,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchInput.focus();
                 return;
             }
-            // You can now send selectedLocationData along with the query if needed
             console.log("Searching for:", query, "in", selectedLocationData);
             window.location.href = `/results?q=${encodeURIComponent(query)}`;
         });
@@ -79,8 +78,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let currentSelection = null;
     let retryCount = 0;
+    let currentAbortController = null; // ✅ For cancelling old requests
 
     async function fetchLocationsFromBackend(query = "") {
+        // Cancel any previous pending request
+        if (currentAbortController) {
+            currentAbortController.abort();
+        }
+        currentAbortController = new AbortController();
+
         // Show loading state
         locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Searching...</div>';
         
@@ -89,9 +95,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? `${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`
                 : `${BACKEND_URL}/api/locations/search?query=world`;
 
-            const res = await fetch(url);
+            // Pass the signal to fetch
+            const res = await fetch(url, { signal: currentAbortController.signal });
             
-            // Handle non-OK responses (like 502 during deploy)
             if (!res.ok) {
                 throw new Error(`Server returned ${res.status}`);
             }
@@ -103,15 +109,17 @@ document.addEventListener('DOMContentLoaded', function() {
             renderLocationList(data);
 
         } catch (error) {
+            // Ignore errors if the request was intentionally cancelled
+            if (error.name === 'AbortError') return;
+
             console.error("Failed to fetch locations:", error);
             
-            // Retry logic: If it fails, wait 2 seconds and try again (up to 3 times)
+            // Retry logic
             if (retryCount < 3) {
                 retryCount++;
                 locationList.innerHTML = `<div style="padding:20px; text-align:center; color:#8FA3C4;">Retrying... (${retryCount}/3)</div>`;
                 setTimeout(() => fetchLocationsFromBackend(query), 2000);
             } else {
-                // Only show error after 3 failed attempts
                 locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#FF5555;">Could not load locations. Please check your connection.</div>';
             }
         }
@@ -151,8 +159,8 @@ document.addEventListener('DOMContentLoaded', function() {
         locationModal.classList.add('active');
         locationSearchInput.value = "";
         locationSearchInput.focus();
-        retryCount = 0; // Reset retries when modal opens
-        fetchLocationsFromBackend(""); // Load initial broad results
+        retryCount = 0;
+        fetchLocationsFromBackend("");
     });
 
     closeModalBtn.addEventListener('click', () => locationModal.classList.remove('active'));
@@ -165,14 +173,15 @@ document.addEventListener('DOMContentLoaded', function() {
     locationSearchInput.addEventListener('input', (e) => {
         clearTimeout(modalDebounce);
         modalDebounce = setTimeout(() => {
-            retryCount = 0; // Reset retries for new searches
+            retryCount = 0;
             fetchLocationsFromBackend(e.target.value);
-        }, 400);
+        }, 500); // ✅ Increased debounce to 500ms for stability
     });
 
 
     // ── ✅ SEARCH BOX AUTOCOMPLETE (The Core Feature) ──
     let debounceTimer;
+    let autocompleteAbortController = null; // ✅ For cancelling autocomplete requests
     const suggestionsDropdown = document.createElement('div');
     suggestionsDropdown.className = 'suggestions-dropdown';
     searchInput.parentElement.appendChild(suggestionsDropdown);
@@ -187,12 +196,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
         debounceTimer = setTimeout(() => {
             fetchSearchSuggestions(value);
-        }, 400);
+        }, 500); // ✅ Increased debounce to 500ms
     }
 
     async function fetchSearchSuggestions(query) {
+        // Cancel previous autocomplete request
+        if (autocompleteAbortController) {
+            autocompleteAbortController.abort();
+        }
+        autocompleteAbortController = new AbortController();
+
         try {
-            const res = await fetch(`${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`);
+            const res = await fetch(`${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`, {
+                signal: autocompleteAbortController.signal
+            });
+            
             if (!res.ok) throw new Error('API Error');
             
             const matches = await res.json();
@@ -204,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
         } catch (err) {
+            if (err.name === 'AbortError') return;
             console.error("Suggestion error:", err);
         }
     }
@@ -221,10 +240,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
             item.addEventListener('click', () => {
-                // ✅ STORE THE STRUCTURED LOCATION
                 selectedLocationData = match; 
-                
-                // Update UI
                 searchInput.value = match.name;
                 suggestionsDropdown.classList.remove('active');
                 charCounter.textContent = `${match.name.length} / 500`;
