@@ -53,7 +53,6 @@
             <div class="textarea-wrapper">
                 <textarea id="searchInput" placeholder="Example: marketing agencies in Lagos serving small businesses" maxlength="500"></textarea>
                 <span class="char-counter" id="charCounter">0 / 500</span>
-                <!-- ✅ Autocomplete Dropdown will be injected here by JS -->
             </div>
 
             <!-- Search Filters -->
@@ -64,11 +63,16 @@
                     <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
                 
-                <div class="filter-dropdown">
+                <!-- ✅ UPDATED: Industry Multi-Select Container -->
+                <div class="filter-dropdown industry-filter-container">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    <span>Industry</span>
-                    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    <div class="industry-input-wrapper">
+                        <input type="text" id="industrySearchInput" placeholder="Select industries..." />
+                        <div id="industryTags" class="industry-tags"></div>
+                    </div>
+                    <div id="industrySuggestions" class="suggestions-dropdown"></div>
                 </div>
+
                 <div class="filter-dropdown">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span>Company size</span>
@@ -162,4 +166,4 @@
 
     <script src="Home.js"></script>
 </body>
-    </html>
+                                                                                                                                                                                                             </html>
