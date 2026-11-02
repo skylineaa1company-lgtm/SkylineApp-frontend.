@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ✅ STORE SELECTED LOCATION STRUCTURE
     let selectedLocationData = null; 
+    // ✅ STORE SELECTED INDUSTRIES
+    let selectedIndustries = [];
 
     // ── CHARACTER COUNTER & AUTOCOMPLETE TRIGGER ──
     if (searchInput && charCounter) {
@@ -18,15 +20,24 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ── FIND BUTTON LOGIC ──
-    if (findBtn && searchInput) {
+    if (findBtn) {
         findBtn.addEventListener('click', function() {
             const query = searchInput.value.trim();
-            if (!query) {
+            if (!query && selectedIndustries.length === 0) {
                 searchInput.focus();
                 return;
             }
-            console.log("Searching for:", query, "in", selectedLocationData);
-            window.location.href = `/results?q=${encodeURIComponent(query)}`;
+            
+            // Prepare structured payload for Understanding Layer
+            const payload = {
+                query: query,
+                location: selectedLocationData,
+                industries: selectedIndustries.map(ind => ({ id: ind._id, name: ind.name }))
+            };
+            
+            console.log("Sending to Understanding Layer:", payload);
+            // In a real app, you'd send this via POST or encode it in URL
+            window.location.href = `/results?q=${encodeURIComponent(query)}&industries=${JSON.stringify(payload.industries)}`;
         });
     }
 
@@ -81,13 +92,9 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentAbortController = null;
 
     async function fetchLocationsFromBackend(query = "") {
-        // Cancel any previous pending request
-        if (currentAbortController) {
-            currentAbortController.abort();
-        }
+        if (currentAbortController) currentAbortController.abort();
         currentAbortController = new AbortController();
 
-        // Show friendly loading state
         locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Finding locations...</div>';
         
         try {
@@ -96,31 +103,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 : `${BACKEND_URL}/api/locations/search?query=world`;
 
             const res = await fetch(url, { signal: currentAbortController.signal });
-            
-            if (!res.ok) {
-                throw new Error(`Server returned ${res.status}`);
-            }
+            if (!res.ok) throw new Error(`Server returned ${res.status}`);
             
             const data = await res.json();
-            
-            // Reset retry count on success
             retryCount = 0; 
             renderLocationList(data);
 
         } catch (error) {
-            // Ignore errors if the request was intentionally cancelled
             if (error.name === 'AbortError') return;
-
             console.error("Failed to fetch locations:", error);
             
-            // Retry logic: Silent retries without showing counter
             if (retryCount < 3) {
                 retryCount++;
-                // Keep the "Finding locations..." message or show a gentle "Just a moment..."
                 locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">Just a moment...</div>';
                 setTimeout(() => fetchLocationsFromBackend(query), 2000);
             } else {
-                // Friendly final error message
                 locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">We couldn\'t reach our location service. Please try again in a bit.</div>';
             }
         }
@@ -128,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function renderLocationList(locations) {
         locationList.innerHTML = "";
-        
         if (!locations || locations.length === 0) {
             locationList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">No locations found</div>';
             return;
@@ -144,14 +140,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     <span style="font-size:12px; color:#8FA3C4;">${loc.city ? loc.city + ', ' : ''}${loc.country || ''}</span>
                 </div>
             `;
-            
             item.addEventListener('click', () => {
                 currentSelection = loc.name;
                 selectedLocationText.textContent = loc.name;
                 selectedLocationText.style.color = "#FFFFFF";
                 locationModal.classList.remove('active');
             });
-            
             locationList.appendChild(item);
         });
     }
@@ -169,7 +163,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.target === locationModal) locationModal.classList.remove('active');
     });
     
-    // Debounce search in modal
     let modalDebounce;
     locationSearchInput.addEventListener('input', (e) => {
         clearTimeout(modalDebounce);
@@ -189,37 +182,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function handleSearchInput(value) {
         clearTimeout(debounceTimer);
-        
         if (value.length < 2) {
             suggestionsDropdown.classList.remove('active');
             return;
         }
-
-        debounceTimer = setTimeout(() => {
-            fetchSearchSuggestions(value);
-        }, 500);
+        debounceTimer = setTimeout(() => fetchSearchSuggestions(value), 500);
     }
 
     async function fetchSearchSuggestions(query) {
-        if (autocompleteAbortController) {
-            autocompleteAbortController.abort();
-        }
+        if (autocompleteAbortController) autocompleteAbortController.abort();
         autocompleteAbortController = new AbortController();
 
         try {
             const res = await fetch(`${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`, {
                 signal: autocompleteAbortController.signal
             });
-            
             if (!res.ok) throw new Error('API Error');
-            
             const matches = await res.json();
             
-            if (matches.length > 0) {
-                showSuggestions(matches);
-            } else {
-                suggestionsDropdown.classList.remove('active');
-            }
+            if (matches.length > 0) showSuggestions(matches);
+            else suggestionsDropdown.classList.remove('active');
 
         } catch (err) {
             if (err.name === 'AbortError') return;
@@ -255,4 +237,80 @@ document.addEventListener('DOMContentLoaded', function() {
             suggestionsDropdown.classList.remove('active');
         }
     });
+
+    // ── ✅ INDUSTRY AUTOCOMPLETE LOGIC ──
+    const industrySearchInput = document.getElementById('industrySearchInput');
+    const industryTagsContainer = document.getElementById('industryTags');
+    const industrySuggestions = document.getElementById('industrySuggestions');
+
+    if (industrySearchInput) {
+        let industryDebounce;
+        
+        industrySearchInput.addEventListener('input', (e) => {
+            clearTimeout(industryDebounce);
+            const query = e.target.value.trim();
+            
+            if (query.length < 2) {
+                industrySuggestions.classList.remove('active');
+                return;
+            }
+
+            industryDebounce = setTimeout(async () => {
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/industries/search?q=${encodeURIComponent(query)}`);
+                    const data = await res.json();
+                    
+                    if (data.success && data.results.length > 0) {
+                        renderIndustrySuggestions(data.results);
+                    } else {
+                        industrySuggestions.classList.remove('active');
+                    }
+                } catch (err) {
+                    console.error("Industry search error:", err);
+                }
+            }, 400);
+        });
+
+        function renderIndustrySuggestions(industries) {
+            industrySuggestions.innerHTML = '';
+            industries.forEach(ind => {
+                if (selectedIndustries.some(s => s._id === ind._id)) return;
+
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `
+                    <span>${ind.name}</span>
+                    <span style="font-size:12px; color:#8FA3C4;">${ind.category || ''}</span>
+                `;
+                item.addEventListener('click', () => addIndustryTag(ind));
+                industrySuggestions.appendChild(item);
+            });
+            industrySuggestions.classList.add('active');
+        }
+
+        function addIndustryTag(industry) {
+            selectedIndustries.push(industry);
+            renderTags();
+            industrySearchInput.value = '';
+            industrySuggestions.classList.remove('active');
+        }
+
+        window.removeIndustryTag = function(id) {
+            selectedIndustries = selectedIndustries.filter(ind => ind._id !== id);
+            renderTags();
+        }
+
+        function renderTags() {
+            industryTagsContainer.innerHTML = '';
+            selectedIndustries.forEach(ind => {
+                const tag = document.createElement('div');
+                tag.className = 'industry-tag';
+                tag.innerHTML = `
+                    ${ind.name}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="removeIndustryTag('${ind._id}')"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                `;
+                industryTagsContainer.appendChild(tag);
+            });
+        }
+    }
 });
