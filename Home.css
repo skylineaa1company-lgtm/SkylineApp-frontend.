@@ -230,6 +230,73 @@ body {
 .filter-dropdown span { flex: 1; font-size: 14px; color: var(--accent-blue); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chevron { opacity: 0.7; flex-shrink: 0; }
 
+/* ── INDUSTRY FILTER SPECIFICS ─ */
+.industry-filter-container {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 14px;
+    position: relative; /* For dropdown positioning */
+}
+
+.industry-input-wrapper {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 24px;
+    align-items: center;
+}
+
+#industrySearchInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    flex: 1;
+    min-width: 100px;
+    padding: 2px 0;
+}
+
+#industrySearchInput::placeholder {
+    color: var(--accent-blue);
+    opacity: 0.7;
+}
+
+.industry-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.industry-tag {
+    background: rgba(108, 166, 255, 0.2);
+    color: var(--accent-cyan);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.2s ease;
+}
+
+.industry-tag svg {
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
+    transition: color 0.2s;
+}
+
+.industry-tag svg:hover {
+    color: #FFFFFF;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
 /* ── FIND BUTTON ─ */
 .find-btn {
     width: 100%;
@@ -522,4 +589,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-}
+    }
