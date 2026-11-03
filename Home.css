@@ -221,9 +221,9 @@ body {
     border-radius: 12px;
     padding: 12px 14px;
     display: flex;
-    flex-direction: column; /* Changed to column for tags/input layout */
+    flex-direction: column;
     gap: 8px;
-    cursor: default; /* Default cursor since we are clicking inputs inside */
+    cursor: default;
     transition: border-color 0.2s;
     position: relative;
 }
@@ -274,15 +274,15 @@ body {
 }
 
 /* Tag Areas */
-.location-tags, .industry-tags {
+.location-tags, .industry-tags, .size-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    min-height: 0; /* Allow collapsing if empty */
+    min-height: 0;
     margin-bottom: 4px;
 }
 
-.location-tag, .industry-tag {
+.location-tag, .industry-tag, .size-tag {
     background: rgba(108, 166, 255, 0.2);
     color: var(--accent-cyan);
     padding: 2px 8px;
@@ -294,15 +294,57 @@ body {
     animation: fadeIn 0.2s ease;
 }
 
-.location-tag svg, .industry-tag svg {
+.location-tag svg, .industry-tag svg, .size-tag svg {
     cursor: pointer;
     width: 14px;
     height: 14px;
     transition: color 0.2s;
 }
 
-.location-tag svg:hover, .industry-tag svg:hover {
+.location-tag svg:hover, .industry-tag svg:hover, .size-tag svg:hover {
     color: #FFFFFF;
+}
+
+/* Custom Size Inputs */
+.custom-size-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed rgba(108, 166, 255, 0.2);
+}
+
+.custom-size-inputs input {
+    width: 100%;
+    background: rgba(5, 7, 10, 0.4);
+    border: 1px solid var(--border-blue);
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+}
+
+.custom-size-inputs span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+#addCustomSizeBtn {
+    background: var(--accent-blue);
+    color: #050A08;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#addCustomSizeBtn:hover {
+    background: var(--accent-cyan);
 }
 
 @keyframes fadeIn {
@@ -613,4 +655,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-        }
+    }
