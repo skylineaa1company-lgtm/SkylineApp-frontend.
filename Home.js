@@ -28,18 +28,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let selectedIndustries = [];
     let selectedSizes = [];
 
-    // Pre-defined Size Ranges
-    const sizeRanges = [
-        "1–10 employees",
-        "11–50 employees",
-        "51–200 employees",
-        "201–500 employees",
-        "501–1,000 employees",
-        "1,001–5,000 employees",
-        "5,001–10,000 employees",
-        "10,001+ employees"
-    ];
-
     // ── CHARACTER COUNTER & AUTOCOMPLETE TRIGGER ──
     if (searchInput && charCounter) {
         searchInput.addEventListener('input', function() {
@@ -315,15 +303,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // ── COMPANY SIZE MODAL LOGIC ──
+    // ── COMPANY SIZE MODAL LOGIC (Custom Min/Max Only) ──
     const sizeFilterBtn = document.getElementById('sizeFilterBtn');
     const sizeModal = document.getElementById('sizeModal');
     const closeSizeModalBtn = document.getElementById('closeSizeModalBtn');
-    const sizeModalSearchInput = document.getElementById('sizeModalSearchInput');
-    const sizeList = document.getElementById('sizeList');
     const sizeCounter = document.getElementById('sizeCounter');
     const selectedSizeText = document.getElementById('selectedSizeText');
-    const customSizeInputs = document.getElementById('customSizeInputs');
     const minEmployeesInput = document.getElementById('minEmployees');
     const maxEmployeesInput = document.getElementById('maxEmployees');
     const addCustomSizeBtn = document.getElementById('addCustomSizeBtn');
@@ -332,93 +317,56 @@ document.addEventListener('DOMContentLoaded', function() {
         // Open Modal
         sizeFilterBtn.addEventListener('click', () => {
             sizeModal.classList.add('active');
-            sizeModalSearchInput.value = "";
-            sizeModalSearchInput.focus();
-            renderSizeList(""); // Show all initially
+            minEmployeesInput.value = "";
+            maxEmployeesInput.value = "";
+            minEmployeesInput.focus();
         });
 
         // Close Modal
         closeSizeModalBtn.addEventListener('click', () => {
             sizeModal.classList.remove('active');
-            customSizeInputs.style.display = 'none';
         });
 
         sizeModal.addEventListener('click', (e) => {
             if (e.target === sizeModal) {
                 sizeModal.classList.remove('active');
-                customSizeInputs.style.display = 'none';
             }
         });
-
-        // Search inside Modal
-        sizeModalSearchInput.addEventListener('input', (e) => {
-            const val = e.target.value.trim().toLowerCase();
-            if (val === 'custom') {
-                customSizeInputs.style.display = 'flex';
-                sizeList.innerHTML = ''; // Clear list when showing custom inputs
-            } else {
-                customSizeInputs.style.display = 'none';
-                renderSizeList(val);
-            }
-        });
-
-        function renderSizeList(query) {
-            sizeList.innerHTML = "";
-            const filtered = query 
-                ? sizeRanges.filter(r => r.toLowerCase().includes(query))
-                : sizeRanges;
-
-            if (filtered.length === 0) {
-                sizeList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">No ranges found</div>';
-                return;
-            }
-
-            filtered.forEach(range => {
-                const isSelected = selectedSizes.some(s => s === range);
-                const item = document.createElement('div');
-                item.className = `size-item ${isSelected ? 'selected' : ''}`;
-                item.innerHTML = `<span>${range}</span>`;
-                
-                if (!isSelected) {
-                    item.addEventListener('click', () => {
-                        if (selectedSizes.length < MAX_SELECTIONS) {
-                            selectedSizes.push(range);
-                            updateSizeUI();
-                            // Optional: Close modal on selection or keep open for multi-select
-                            // sizeModal.classList.remove('active'); 
-                        } else {
-                            alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
-                        }
-                    });
-                }
-                sizeList.appendChild(item);
-            });
-        }
 
         // Handle Custom Size Addition
         if (addCustomSizeBtn) {
             addCustomSizeBtn.addEventListener('click', () => {
-                const min = minEmployeesInput.value;
-                const max = maxEmployeesInput.value;
+                const minVal = parseInt(minEmployeesInput.value);
+                const maxVal = parseInt(maxEmployeesInput.value);
                 
-                if (!min && !max) return;
-                
-                let label = "";
-                if (min && max) label = `${min}–${max} employees`;
-                else if (min) label = `${min}+ employees`;
-                else label = `Up to ${max} employees`;
-
-                if (selectedSizes.length < MAX_SELECTIONS) {
-                    selectedSizes.push(label);
-                    updateSizeUI();
-                    minEmployeesInput.value = '';
-                    maxEmployeesInput.value = '';
-                    customSizeInputs.style.display = 'none';
-                    sizeModalSearchInput.value = '';
-                    renderSizeList("");
-                } else {
-                    alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+                // Validation: Both must be numbers
+                if (isNaN(minVal) || isNaN(maxVal)) {
+                    alert("Please enter valid numbers for both Minimum and Maximum.");
+                    return;
                 }
+
+                // Validation: Min cannot be greater than Max
+                if (minVal > maxVal) {
+                    alert("Minimum value cannot be greater than Maximum value.");
+                    return;
+                }
+
+                // Validation: Check limit
+                if (selectedSizes.length >= MAX_SELECTIONS) {
+                    alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+                    return;
+                }
+
+                // Create Tag Label in (Min-Max) format
+                const label = `(${minVal}-${maxVal})`;
+                
+                selectedSizes.push(label);
+                updateSizeUI();
+                
+                // Clear inputs and close modal
+                minEmployeesInput.value = '';
+                maxEmployeesInput.value = '';
+                sizeModal.classList.remove('active');
             });
         }
 
