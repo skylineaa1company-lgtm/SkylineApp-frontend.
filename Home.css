@@ -322,49 +322,6 @@ body {
     color: #FFFFFF;
 }
 
-/* Custom Size Inputs (Inside Modal) */
-.custom-size-inputs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 8px 24px;
-    padding: 8px 0;
-    border-top: 1px dashed rgba(108, 166, 255, 0.2);
-    border-bottom: 1px dashed rgba(108, 166, 255, 0.2);
-}
-
-.custom-size-inputs input {
-    width: 100%;
-    background: rgba(5, 7, 10, 0.4);
-    border: 1px solid var(--border-blue);
-    border-radius: 6px;
-    padding: 8px 12px;
-    color: var(--text-primary);
-    font-size: 14px;
-    outline: none;
-}
-
-.custom-size-inputs span {
-    color: var(--text-secondary);
-    font-size: 14px;
-}
-
-#addCustomSizeBtn {
-    background: var(--accent-blue);
-    color: #050A08;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-#addCustomSizeBtn:hover {
-    background: var(--accent-cyan);
-}
-
 @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.9); }
     to { opacity: 1; transform: scale(1); }
@@ -586,6 +543,7 @@ body {
 }
 .close-btn:hover { color: var(--text-primary); }
 
+/* Location Modal Specifics */
 .modal-search-wrapper {
     padding: 16px 24px;
     position: relative;
@@ -599,7 +557,7 @@ body {
     transform: translateY(-50%);
 }
 
-#locationSearchInput, #sizeModalSearchInput {
+#locationSearchInput {
     width: 100%;
     background: rgba(5, 7, 10, 0.4);
     border: 1px solid var(--border-blue);
@@ -610,7 +568,7 @@ body {
     font-size: 16px;
     outline: none;
 }
-#locationSearchInput:focus, #sizeModalSearchInput:focus { 
+#locationSearchInput:focus { 
     border-color: var(--accent-cyan); 
 }
 
@@ -620,7 +578,7 @@ body {
     flex: 1;
 }
 
-.location-item, .size-item {
+.location-item {
     padding: 14px 20px;
     margin: 4px 8px;
     border-radius: 12px;
@@ -632,12 +590,12 @@ body {
     gap: 12px;
 }
 
-.location-item:hover, .size-item:hover {
+.location-item:hover {
     background: rgba(108, 166, 255, 0.1);
     color: var(--text-primary);
 }
 
-.location-item.selected, .size-item.selected {
+.location-item.selected {
     background: rgba(0, 229, 255, 0.15);
     color: var(--accent-cyan);
     border: 1px solid rgba(0, 229, 255, 0.3);
@@ -646,6 +604,55 @@ body {
 .modal-list::-webkit-scrollbar { width: 6px; }
 .modal-list::-webkit-scrollbar-track { background: transparent; }
 .modal-list::-webkit-scrollbar-thumb { background: var(--border-blue); border-radius: 3px; }
+
+/* ✅ SIZE MODAL SPECIFICS */
+.custom-size-inputs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+}
+
+.custom-size-inputs input {
+    width: 100%;
+    background: rgba(5, 7, 10, 0.4);
+    border: 1px solid var(--border-blue);
+    border-radius: 8px;
+    padding: 12px;
+    color: var(--text-primary);
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+}
+
+.custom-size-inputs input:focus {
+    border-color: var(--accent-cyan);
+}
+
+.custom-size-inputs span {
+    color: var(--text-secondary);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#addCustomSizeBtn {
+    width: calc(100% - 48px);
+    margin: 0 24px 24px 24px;
+    background: var(--accent-blue);
+    color: #050A08;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#addCustomSizeBtn:hover {
+    background: var(--accent-cyan);
+}
 
 /* ═══════════════════════════════════════════════════
    ✅ UNIVERSAL RESPONSIVENESS BREAKPOINTS
@@ -675,4 +682,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-        }
+}
