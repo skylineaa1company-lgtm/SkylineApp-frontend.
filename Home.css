@@ -221,55 +221,68 @@ body {
     border-radius: 12px;
     padding: 12px 14px;
     display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
+    flex-direction: column; /* Changed to column for tags/input layout */
+    gap: 8px;
+    cursor: default; /* Default cursor since we are clicking inputs inside */
     transition: border-color 0.2s;
+    position: relative;
 }
 .filter-dropdown:hover { border-color: var(--accent-cyan); }
-.filter-dropdown span { flex: 1; font-size: 14px; color: var(--accent-blue); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chevron { opacity: 0.7; flex-shrink: 0; }
 
-/* ── INDUSTRY FILTER SPECIFICS ─ */
-.industry-filter-container {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 8px 14px;
-    position: relative; /* For dropdown positioning */
-}
-
-.industry-input-wrapper {
-    position: relative;
+/* Filter Header (Icon + Counter) */
+.filter-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-height: 24px;
+    justify-content: space-between;
     align-items: center;
+    width: 100%;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(108, 166, 255, 0.1);
 }
 
-#industrySearchInput {
+.selection-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Input Wrapper */
+.input-wrapper {
+    width: 100%;
+}
+
+.input-wrapper input {
+    width: 100%;
     background: transparent;
     border: none;
     outline: none;
     color: var(--text-primary);
     font-size: 14px;
-    flex: 1;
-    min-width: 100px;
-    padding: 2px 0;
+    padding: 4px 0;
 }
 
-#industrySearchInput::placeholder {
+.input-wrapper input::placeholder {
     color: var(--accent-blue);
     opacity: 0.7;
 }
 
-.industry-tags {
+.input-wrapper input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Tag Areas */
+.location-tags, .industry-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    min-height: 0; /* Allow collapsing if empty */
+    margin-bottom: 4px;
 }
 
-.industry-tag {
+.location-tag, .industry-tag {
     background: rgba(108, 166, 255, 0.2);
     color: var(--accent-cyan);
     padding: 2px 8px;
@@ -281,67 +294,15 @@ body {
     animation: fadeIn 0.2s ease;
 }
 
-.industry-tag svg {
+.location-tag svg, .industry-tag svg {
     cursor: pointer;
     width: 14px;
     height: 14px;
     transition: color 0.2s;
 }
 
-.industry-tag svg:hover {
+.location-tag svg:hover, .industry-tag svg:hover {
     color: #FFFFFF;
-}
-
-/* ── LOCATION FILTER SPECIFICS ─ */
-.location-filter-container {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 8px 14px;
-    position: relative;
-}
-
-.location-input-wrapper {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-height: 24px;
-    align-items: center;
-}
-
-#locationSearchInputMain {
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text-primary);
-    font-size: 14px;
-    flex: 1;
-    min-width: 100px;
-    padding: 2px 0;
-}
-
-.location-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.location-tag {
-    background: rgba(108, 166, 255, 0.2);
-    color: var(--accent-cyan);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    animation: fadeIn 0.2s ease;
-}
-
-.location-tag svg {
-    cursor: pointer;
-    width: 14px;
-    height: 14px;
 }
 
 @keyframes fadeIn {
@@ -652,4 +613,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-    }
+        }
