@@ -83,10 +83,24 @@
                     <div id="industrySuggestions" class="suggestions-dropdown"></div>
                 </div>
 
-                <div class="filter-dropdown">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    <span>Company size</span>
-                    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                <!-- ✅ NEW: Company Size Multi-Select with Counter -->
+                <div class="filter-dropdown size-filter-container">
+                    <div class="filter-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="selection-counter" id="sizeCounter">0/3</span>
+                    </div>
+                    <div id="sizeTags" class="size-tags"></div>
+                    <div class="input-wrapper">
+                        <input type="text" id="sizeSearchInput" placeholder="Select size range..." />
+                    </div>
+                    <!-- Custom Min/Max Inputs (Hidden by default) -->
+                    <div id="customSizeInputs" class="custom-size-inputs" style="display: none;">
+                        <input type="number" id="minEmployees" placeholder="Min" min="1" />
+                        <span>-</span>
+                        <input type="number" id="maxEmployees" placeholder="Max" />
+                        <button id="addCustomSizeBtn">Add</button>
+                    </div>
+                    <div id="sizeSuggestions" class="suggestions-dropdown"></div>
                 </div>
             </div>
 
@@ -161,4 +175,4 @@
 
     <script src="Home.js"></script>
 </body>
-    </html>
+                    </html>
