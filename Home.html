@@ -83,24 +83,11 @@
                     <div id="industrySuggestions" class="suggestions-dropdown"></div>
                 </div>
 
-                <!-- ✅ NEW: Company Size Multi-Select with Counter -->
-                <div class="filter-dropdown size-filter-container">
-                    <div class="filter-header">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span class="selection-counter" id="sizeCounter">0/3</span>
-                    </div>
-                    <div id="sizeTags" class="size-tags"></div>
-                    <div class="input-wrapper">
-                        <input type="text" id="sizeSearchInput" placeholder="Select size range..." />
-                    </div>
-                    <!-- Custom Min/Max Inputs (Hidden by default) -->
-                    <div id="customSizeInputs" class="custom-size-inputs" style="display: none;">
-                        <input type="number" id="minEmployees" placeholder="Min" min="1" />
-                        <span>-</span>
-                        <input type="number" id="maxEmployees" placeholder="Max" />
-                        <button id="addCustomSizeBtn">Add</button>
-                    </div>
-                    <div id="sizeSuggestions" class="suggestions-dropdown"></div>
+                <!-- ✅ UPDATED: Company Size Trigger Button -->
+                <div class="filter-dropdown size-trigger-btn" id="sizeFilterBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span id="selectedSizeText">Company size</span>
+                    <span class="selection-counter" id="sizeCounter">0/3</span>
                 </div>
             </div>
 
@@ -173,6 +160,43 @@
         </a>
     </nav>
 
+    <!-- Location Modal Overlay -->
+    <div id="locationModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Location</h3>
+                <button id="closeLocationModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-search-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="locationSearchInput" placeholder="Search countries or regions..." />
+            </div>
+            <div class="modal-list" id="locationList"></div>
+        </div>
+    </div>
+
+    <!-- ✅ NEW: Company Size Modal Overlay -->
+    <div id="sizeModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Company Size</h3>
+                <button id="closeSizeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-search-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="sizeModalSearchInput" placeholder="Search ranges or type 'custom'..." />
+            </div>
+            <!-- Custom Min/Max Inputs (Hidden by default) -->
+            <div id="customSizeInputs" class="custom-size-inputs" style="display: none;">
+                <input type="number" id="minEmployees" placeholder="Min" min="1" />
+                <span>-</span>
+                <input type="number" id="maxEmployees" placeholder="Max" />
+                <button id="addCustomSizeBtn">Add</button>
+            </div>
+            <div class="modal-list" id="sizeList"></div>
+        </div>
+    </div>
+
     <script src="Home.js"></script>
 </body>
-                    </html>
+    </html>
