@@ -315,80 +315,84 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // ── MULTI-SELECT COMPANY SIZE LOGIC ──
-    const sizeSearchInput = document.getElementById('sizeSearchInput');
-    const sizeTagsContainer = document.getElementById('sizeTags');
-    const sizeSuggestions = document.getElementById('sizeSuggestions');
+    // ── COMPANY SIZE MODAL LOGIC ──
+    const sizeFilterBtn = document.getElementById('sizeFilterBtn');
+    const sizeModal = document.getElementById('sizeModal');
+    const closeSizeModalBtn = document.getElementById('closeSizeModalBtn');
+    const sizeModalSearchInput = document.getElementById('sizeModalSearchInput');
+    const sizeList = document.getElementById('sizeList');
     const sizeCounter = document.getElementById('sizeCounter');
+    const selectedSizeText = document.getElementById('selectedSizeText');
     const customSizeInputs = document.getElementById('customSizeInputs');
     const minEmployeesInput = document.getElementById('minEmployees');
     const maxEmployeesInput = document.getElementById('maxEmployees');
     const addCustomSizeBtn = document.getElementById('addCustomSizeBtn');
 
-    if (sizeSearchInput) {
-        // Toggle Custom Inputs when user types "custom" or clicks a specific trigger if we had one
-        // For now, we'll show it if they type "custom"
-        sizeSearchInput.addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            if (val === 'custom') {
-                customSizeInputs.style.display = 'flex';
-                sizeSuggestions.classList.remove('active');
-            } else {
+    if (sizeFilterBtn) {
+        // Open Modal
+        sizeFilterBtn.addEventListener('click', () => {
+            sizeModal.classList.add('active');
+            sizeModalSearchInput.value = "";
+            sizeModalSearchInput.focus();
+            renderSizeList(""); // Show all initially
+        });
+
+        // Close Modal
+        closeSizeModalBtn.addEventListener('click', () => {
+            sizeModal.classList.remove('active');
+            customSizeInputs.style.display = 'none';
+        });
+
+        sizeModal.addEventListener('click', (e) => {
+            if (e.target === sizeModal) {
+                sizeModal.classList.remove('active');
                 customSizeInputs.style.display = 'none';
-                renderSizeSuggestions(val);
             }
         });
 
-        function renderSizeSuggestions(query) {
-            if (!query || query.length < 1) {
-                // Show all ranges if empty
-                showAllSizeRanges();
-                return;
-            }
-            
-            sizeSuggestions.innerHTML = '';
-            const filtered = sizeRanges.filter(r => r.toLowerCase().includes(query.toLowerCase()));
-            
-            if (filtered.length > 0) {
-                filtered.forEach(range => {
-                    if (selectedSizes.some(s => s === range)) return;
-                    
-                    const item = document.createElement('div');
-                    item.className = 'suggestion-item';
-                    item.innerHTML = `<span>${range}</span>`;
-                    item.addEventListener('click', () => addSizeTag(range));
-                    sizeSuggestions.appendChild(item);
-                });
-                sizeSuggestions.classList.add('active');
+        // Search inside Modal
+        sizeModalSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim().toLowerCase();
+            if (val === 'custom') {
+                customSizeInputs.style.display = 'flex';
+                sizeList.innerHTML = ''; // Clear list when showing custom inputs
             } else {
-                sizeSuggestions.classList.remove('active');
+                customSizeInputs.style.display = 'none';
+                renderSizeList(val);
             }
-        }
+        });
 
-        function showAllSizeRanges() {
-            sizeSuggestions.innerHTML = '';
-            sizeRanges.forEach(range => {
-                if (selectedSizes.some(s => s === range)) return;
-                
-                const item = document.createElement('div');
-                item.className = 'suggestion-item';
-                item.innerHTML = `<span>${range}</span>`;
-                item.addEventListener('click', () => addSizeTag(range));
-                sizeSuggestions.appendChild(item);
-            });
-            sizeSuggestions.classList.add('active');
-        }
+        function renderSizeList(query) {
+            sizeList.innerHTML = "";
+            const filtered = query 
+                ? sizeRanges.filter(r => r.toLowerCase().includes(query))
+                : sizeRanges;
 
-        function addSizeTag(size) {
-            if (selectedSizes.length >= MAX_SELECTIONS) {
-                alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+            if (filtered.length === 0) {
+                sizeList.innerHTML = '<div style="padding:20px; text-align:center; color:#8FA3C4;">No ranges found</div>';
                 return;
             }
-            selectedSizes.push(size);
-            updateSizeUI();
-            sizeSearchInput.value = '';
-            customSizeInputs.style.display = 'none';
-            sizeSuggestions.classList.remove('active');
+
+            filtered.forEach(range => {
+                const isSelected = selectedSizes.some(s => s === range);
+                const item = document.createElement('div');
+                item.className = `size-item ${isSelected ? 'selected' : ''}`;
+                item.innerHTML = `<span>${range}</span>`;
+                
+                if (!isSelected) {
+                    item.addEventListener('click', () => {
+                        if (selectedSizes.length < MAX_SELECTIONS) {
+                            selectedSizes.push(range);
+                            updateSizeUI();
+                            // Optional: Close modal on selection or keep open for multi-select
+                            // sizeModal.classList.remove('active'); 
+                        } else {
+                            alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+                        }
+                    });
+                }
+                sizeList.appendChild(item);
+            });
         }
 
         // Handle Custom Size Addition
@@ -404,42 +408,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 else if (min) label = `${min}+ employees`;
                 else label = `Up to ${max} employees`;
 
-                addSizeTag(label);
-                minEmployeesInput.value = '';
-                maxEmployeesInput.value = '';
+                if (selectedSizes.length < MAX_SELECTIONS) {
+                    selectedSizes.push(label);
+                    updateSizeUI();
+                    minEmployeesInput.value = '';
+                    maxEmployeesInput.value = '';
+                    customSizeInputs.style.display = 'none';
+                    sizeModalSearchInput.value = '';
+                    renderSizeList("");
+                } else {
+                    alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+                }
             });
-        }
-
-        window.removeSizeTag = function(size) {
-            selectedSizes = selectedSizes.filter(s => s !== size);
-            updateSizeUI();
         }
 
         function updateSizeUI() {
-            sizeTagsContainer.innerHTML = '';
-            selectedSizes.forEach(size => {
-                const tag = document.createElement('div');
-                tag.className = 'size-tag';
-                tag.innerHTML = `
-                    ${size}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="removeSizeTag('${size}')"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                `;
-                sizeTagsContainer.appendChild(tag);
-            });
-
+            // Update Counter in Filter Button
             if (sizeCounter) sizeCounter.textContent = `${selectedSizes.length}/${MAX_SELECTIONS}`;
-            sizeSearchInput.disabled = selectedSizes.length >= MAX_SELECTIONS;
-            sizeSearchInput.placeholder = selectedSizes.length >= MAX_SELECTIONS ? "Limit reached" : "Select size range...";
             
-            if (selectedSizes.length >= MAX_SELECTIONS) {
-                customSizeInputs.style.display = 'none';
+            // Update Text in Filter Button
+            if (selectedSizes.length > 0) {
+                selectedSizeText.textContent = `${selectedSizes.length} size${selectedSizes.length > 1 ? 's' : ''} selected`;
+                selectedSizeText.style.color = "#FFFFFF";
+            } else {
+                selectedSizeText.textContent = "Company size";
+                selectedSizeText.style.color = "var(--accent-blue)";
             }
         }
-        
-        // Initial show of all ranges when focused
-        sizeSearchInput.addEventListener('focus', () => {
-            if (sizeSearchInput.value.length < 1) showAllSizeRanges();
-        });
     }
 
     // ── SEARCH BOX AUTOCOMPLETE (Locations) ──
