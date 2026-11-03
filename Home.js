@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const recentList = document.getElementById('recentList');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
     
-    // ✅ MAX SELECTIONS LIMIT
+    // ✅ MAX SELECTIONS LIMIT (General)
     const MAX_SELECTIONS = 3;
 
     // ✅ SKELETON LOADING LOGIC
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let selectedLocationData = []; 
     let selectedIndustries = [];
-    let selectedSizes = [];
+    let selectedSizes = []; // Will now hold max 1 item
 
     // ── CHARACTER COUNTER & AUTOCOMPLETE TRIGGER ──
     if (searchInput && charCounter) {
@@ -303,11 +303,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // ── COMPANY SIZE MODAL LOGIC (Custom Min/Max Only) ──
+    // ── COMPANY SIZE MODAL LOGIC (Single Selection & Direct Display) ──
     const sizeFilterBtn = document.getElementById('sizeFilterBtn');
     const sizeModal = document.getElementById('sizeModal');
     const closeSizeModalBtn = document.getElementById('closeSizeModalBtn');
-    const sizeCounter = document.getElementById('sizeCounter');
     const selectedSizeText = document.getElementById('selectedSizeText');
     const minEmployeesInput = document.getElementById('minEmployees');
     const maxEmployeesInput = document.getElementById('maxEmployees');
@@ -317,8 +316,18 @@ document.addEventListener('DOMContentLoaded', function() {
         // Open Modal
         sizeFilterBtn.addEventListener('click', () => {
             sizeModal.classList.add('active');
-            minEmployeesInput.value = "";
-            maxEmployeesInput.value = "";
+            // Pre-fill with existing values if they exist
+            if (selectedSizes.length > 0) {
+                const current = selectedSizes[0];
+                const match = current.match(/\((\d+)-(\d+)\)/);
+                if (match) {
+                    minEmployeesInput.value = match[1];
+                    maxEmployeesInput.value = match[2];
+                }
+            } else {
+                minEmployeesInput.value = "";
+                maxEmployeesInput.value = "";
+            }
             minEmployeesInput.focus();
         });
 
@@ -351,16 +360,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
 
-                // Validation: Check limit
-                if (selectedSizes.length >= MAX_SELECTIONS) {
-                    alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
-                    return;
-                }
-
                 // Create Tag Label in (Min-Max) format
                 const label = `(${minVal}-${maxVal})`;
                 
-                selectedSizes.push(label);
+                // Replace existing size (Single Selection Logic)
+                selectedSizes = [label];
                 updateSizeUI();
                 
                 // Clear inputs and close modal
@@ -371,12 +375,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function updateSizeUI() {
-            // Update Counter in Filter Button
-            if (sizeCounter) sizeCounter.textContent = `${selectedSizes.length}/${MAX_SELECTIONS}`;
-            
-            // Update Text in Filter Button
+            // Update Text in Filter Button directly
             if (selectedSizes.length > 0) {
-                selectedSizeText.textContent = `${selectedSizes.length} size${selectedSizes.length > 1 ? 's' : ''} selected`;
+                selectedSizeText.textContent = selectedSizes[0]; // Shows e.g., "(2-4)"
                 selectedSizeText.style.color = "#FFFFFF";
             } else {
                 selectedSizeText.textContent = "Company size";
