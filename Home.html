@@ -83,11 +83,10 @@
                     <div id="industrySuggestions" class="suggestions-dropdown"></div>
                 </div>
 
-                <!-- ✅ UPDATED: Company Size Trigger Button -->
+                <!-- ✅ UPDATED: Company Size Trigger Button (No Counter) -->
                 <div class="filter-dropdown size-trigger-btn" id="sizeFilterBtn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span id="selectedSizeText">Company size</span>
-                    <span class="selection-counter" id="sizeCounter">0/3</span>
                 </div>
             </div>
 
@@ -175,9 +174,13 @@
         </div>
     </div>
 
-    <!-- ✅ UPDATED: Company Size Modal (Custom Input Only) -->
+    <!-- ✅ UPDATED: Company Size Modal with Beautiful Background -->
     <div id="sizeModal" class="modal-overlay hidden">
-        <div class="modal-content">
+        <!-- Background Effects for Modal -->
+        <div class="modal-bg-sphere-1"></div>
+        <div class="modal-bg-sphere-2"></div>
+        
+        <div class="modal-content size-modal-content">
             <div class="modal-header">
                 <h3>Select Company Size</h3>
                 <button id="closeSizeModalBtn" class="close-btn">&times;</button>
@@ -191,7 +194,7 @@
             </div>
             
             <div style="padding: 0 24px 24px 24px;">
-                <button id="addCustomSizeBtn" style="width: 100%;">Submit Range</button>
+                <button id="addCustomSizeBtn" class="submit-size-btn">Submit Range</button>
             </div>
         </div>
     </div>
