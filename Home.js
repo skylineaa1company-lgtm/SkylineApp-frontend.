@@ -26,6 +26,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let selectedLocationData = []; 
     let selectedIndustries = [];
+    let selectedSizes = [];
+
+    // Pre-defined Size Ranges
+    const sizeRanges = [
+        "1–10 employees",
+        "11–50 employees",
+        "51–200 employees",
+        "201–500 employees",
+        "501–1,000 employees",
+        "1,001–5,000 employees",
+        "5,001–10,000 employees",
+        "10,001+ employees"
+    ];
 
     // ── CHARACTER COUNTER & AUTOCOMPLETE TRIGGER ──
     if (searchInput && charCounter) {
@@ -40,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (findBtn) {
         findBtn.addEventListener('click', function() {
             const query = searchInput.value.trim();
-            if (!query && selectedIndustries.length === 0 && selectedLocationData.length === 0) {
+            if (!query && selectedIndustries.length === 0 && selectedLocationData.length === 0 && selectedSizes.length === 0) {
                 searchInput.focus();
                 return;
             }
@@ -49,11 +62,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const payload = {
                 query: query,
                 locations: selectedLocationData.map(loc => ({ id: loc.name, name: loc.name })),
-                industries: selectedIndustries.map(ind => ({ id: ind._id, name: ind.name }))
+                industries: selectedIndustries.map(ind => ({ id: ind._id, name: ind.name })),
+                sizes: selectedSizes
             };
             
             console.log("Sending to Understanding Layer:", payload);
-            window.location.href = `/results?q=${encodeURIComponent(query)}&industries=${JSON.stringify(payload.industries)}&locations=${JSON.stringify(payload.locations)}`;
+            window.location.href = `/results?q=${encodeURIComponent(query)}&industries=${JSON.stringify(payload.industries)}&locations=${JSON.stringify(payload.locations)}&sizes=${JSON.stringify(payload.sizes)}`;
         });
     }
 
@@ -166,7 +180,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function updateLocationUI() {
-            // Update Tags
             locationTagsContainer.innerHTML = '';
             selectedLocationData.forEach(loc => {
                 const tag = document.createElement('div');
@@ -178,12 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 locationTagsContainer.appendChild(tag);
             });
 
-            // Update Counter
-            if (locationCounter) {
-                locationCounter.textContent = `${selectedLocationData.length}/${MAX_SELECTIONS}`;
-            }
-
-            // Lock/Unlock Input
+            if (locationCounter) locationCounter.textContent = `${selectedLocationData.length}/${MAX_SELECTIONS}`;
             locationSearchInputMain.disabled = selectedLocationData.length >= MAX_SELECTIONS;
             locationSearchInputMain.placeholder = selectedLocationData.length >= MAX_SELECTIONS ? "Limit reached" : "Select locations...";
         }
@@ -290,7 +298,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function updateIndustryUI() {
-            // Update Tags
             industryTagsContainer.innerHTML = '';
             selectedIndustries.forEach(ind => {
                 const tag = document.createElement('div');
@@ -302,15 +309,137 @@ document.addEventListener('DOMContentLoaded', function() {
                 industryTagsContainer.appendChild(tag);
             });
 
-            // Update Counter
-            if (industryCounter) {
-                industryCounter.textContent = `${selectedIndustries.length}/${MAX_SELECTIONS}`;
-            }
-
-            // Lock/Unlock Input
+            if (industryCounter) industryCounter.textContent = `${selectedIndustries.length}/${MAX_SELECTIONS}`;
             industrySearchInput.disabled = selectedIndustries.length >= MAX_SELECTIONS;
             industrySearchInput.placeholder = selectedIndustries.length >= MAX_SELECTIONS ? "Limit reached" : "Select industries...";
         }
+    }
+
+    // ── MULTI-SELECT COMPANY SIZE LOGIC ──
+    const sizeSearchInput = document.getElementById('sizeSearchInput');
+    const sizeTagsContainer = document.getElementById('sizeTags');
+    const sizeSuggestions = document.getElementById('sizeSuggestions');
+    const sizeCounter = document.getElementById('sizeCounter');
+    const customSizeInputs = document.getElementById('customSizeInputs');
+    const minEmployeesInput = document.getElementById('minEmployees');
+    const maxEmployeesInput = document.getElementById('maxEmployees');
+    const addCustomSizeBtn = document.getElementById('addCustomSizeBtn');
+
+    if (sizeSearchInput) {
+        // Toggle Custom Inputs when user types "custom" or clicks a specific trigger if we had one
+        // For now, we'll show it if they type "custom"
+        sizeSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            if (val === 'custom') {
+                customSizeInputs.style.display = 'flex';
+                sizeSuggestions.classList.remove('active');
+            } else {
+                customSizeInputs.style.display = 'none';
+                renderSizeSuggestions(val);
+            }
+        });
+
+        function renderSizeSuggestions(query) {
+            if (!query || query.length < 1) {
+                // Show all ranges if empty
+                showAllSizeRanges();
+                return;
+            }
+            
+            sizeSuggestions.innerHTML = '';
+            const filtered = sizeRanges.filter(r => r.toLowerCase().includes(query.toLowerCase()));
+            
+            if (filtered.length > 0) {
+                filtered.forEach(range => {
+                    if (selectedSizes.some(s => s === range)) return;
+                    
+                    const item = document.createElement('div');
+                    item.className = 'suggestion-item';
+                    item.innerHTML = `<span>${range}</span>`;
+                    item.addEventListener('click', () => addSizeTag(range));
+                    sizeSuggestions.appendChild(item);
+                });
+                sizeSuggestions.classList.add('active');
+            } else {
+                sizeSuggestions.classList.remove('active');
+            }
+        }
+
+        function showAllSizeRanges() {
+            sizeSuggestions.innerHTML = '';
+            sizeRanges.forEach(range => {
+                if (selectedSizes.some(s => s === range)) return;
+                
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `<span>${range}</span>`;
+                item.addEventListener('click', () => addSizeTag(range));
+                sizeSuggestions.appendChild(item);
+            });
+            sizeSuggestions.classList.add('active');
+        }
+
+        function addSizeTag(size) {
+            if (selectedSizes.length >= MAX_SELECTIONS) {
+                alert(`You can only select up to ${MAX_SELECTIONS} size ranges.`);
+                return;
+            }
+            selectedSizes.push(size);
+            updateSizeUI();
+            sizeSearchInput.value = '';
+            customSizeInputs.style.display = 'none';
+            sizeSuggestions.classList.remove('active');
+        }
+
+        // Handle Custom Size Addition
+        if (addCustomSizeBtn) {
+            addCustomSizeBtn.addEventListener('click', () => {
+                const min = minEmployeesInput.value;
+                const max = maxEmployeesInput.value;
+                
+                if (!min && !max) return;
+                
+                let label = "";
+                if (min && max) label = `${min}–${max} employees`;
+                else if (min) label = `${min}+ employees`;
+                else label = `Up to ${max} employees`;
+
+                addSizeTag(label);
+                minEmployeesInput.value = '';
+                maxEmployeesInput.value = '';
+            });
+        }
+
+        window.removeSizeTag = function(size) {
+            selectedSizes = selectedSizes.filter(s => s !== size);
+            updateSizeUI();
+        }
+
+        function updateSizeUI() {
+            sizeTagsContainer.innerHTML = '';
+            selectedSizes.forEach(size => {
+                const tag = document.createElement('div');
+                tag.className = 'size-tag';
+                tag.innerHTML = `
+                    ${size}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="removeSizeTag('${size}')"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                `;
+                sizeTagsContainer.appendChild(tag);
+            });
+
+            if (sizeCounter) sizeCounter.textContent = `${selectedSizes.length}/${MAX_SELECTIONS}`;
+            sizeSearchInput.disabled = selectedSizes.length >= MAX_SELECTIONS;
+            sizeSearchInput.placeholder = selectedSizes.length >= MAX_SELECTIONS ? "Limit reached" : "Select size range...";
+            
+            if (selectedSizes.length >= MAX_SELECTIONS) {
+                customSizeInputs.style.display = 'none';
+            }
+        }
+        
+        // Initial show of all ranges when focused
+        sizeSearchInput.addEventListener('focus', () => {
+            if (sizeSearchInput.value.length < 1) showAllSizeRanges();
+        });
     }
 
     // ── SEARCH BOX AUTOCOMPLETE (Locations) ──
@@ -362,7 +491,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
             item.addEventListener('click', () => {
-                // For main search box, we just fill the text
                 searchInput.value = match.name;
                 suggestionsDropdown.classList.remove('active');
                 charCounter.textContent = `${match.name.length} / 500`;
