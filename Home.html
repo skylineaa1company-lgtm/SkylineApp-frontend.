@@ -175,28 +175,27 @@
         </div>
     </div>
 
-    <!-- ✅ NEW: Company Size Modal Overlay -->
+    <!-- ✅ UPDATED: Company Size Modal (Custom Input Only) -->
     <div id="sizeModal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Select Company Size</h3>
                 <button id="closeSizeModalBtn" class="close-btn">&times;</button>
             </div>
-            <div class="modal-search-wrapper">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" id="sizeModalSearchInput" placeholder="Search ranges or type 'custom'..." />
-            </div>
-            <!-- Custom Min/Max Inputs (Hidden by default) -->
-            <div id="customSizeInputs" class="custom-size-inputs" style="display: none;">
-                <input type="number" id="minEmployees" placeholder="Min" min="1" />
+            
+            <!-- Custom Min/Max Inputs -->
+            <div class="custom-size-inputs">
+                <input type="number" id="minEmployees" placeholder="Minimum" min="1" />
                 <span>-</span>
-                <input type="number" id="maxEmployees" placeholder="Max" />
-                <button id="addCustomSizeBtn">Add</button>
+                <input type="number" id="maxEmployees" placeholder="Maximum" />
             </div>
-            <div class="modal-list" id="sizeList"></div>
+            
+            <div style="padding: 0 24px 24px 24px;">
+                <button id="addCustomSizeBtn" style="width: 100%;">Submit Range</button>
+            </div>
         </div>
     </div>
 
     <script src="Home.js"></script>
 </body>
-    </html>
+                </html>
