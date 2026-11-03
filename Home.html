@@ -57,22 +57,28 @@
 
             <!-- Search Filters -->
             <div class="filters-row">
-                <!-- ✅ UPDATED: Location Multi-Select Container -->
+                <!-- ✅ UPDATED: Location Multi-Select with Counter -->
                 <div class="filter-dropdown location-filter-container">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <div class="location-input-wrapper">
+                    <div class="filter-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span class="selection-counter" id="locationCounter">0/3</span>
+                    </div>
+                    <div id="locationTags" class="location-tags"></div>
+                    <div class="input-wrapper">
                         <input type="text" id="locationSearchInputMain" placeholder="Select locations..." />
-                        <div id="locationTags" class="location-tags"></div>
                     </div>
                     <div id="locationSuggestionsMain" class="suggestions-dropdown"></div>
                 </div>
                 
-                <!-- ✅ Industry Multi-Select Container -->
+                <!-- ✅ UPDATED: Industry Multi-Select with Counter -->
                 <div class="filter-dropdown industry-filter-container">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    <div class="industry-input-wrapper">
+                    <div class="filter-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        <span class="selection-counter" id="industryCounter">0/3</span>
+                    </div>
+                    <div id="industryTags" class="industry-tags"></div>
+                    <div class="input-wrapper">
                         <input type="text" id="industrySearchInput" placeholder="Select industries..." />
-                        <div id="industryTags" class="industry-tags"></div>
                     </div>
                     <div id="industrySuggestions" class="suggestions-dropdown"></div>
                 </div>
