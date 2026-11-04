@@ -120,10 +120,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     const res = await fetch(`${BACKEND_URL}/api/locations/search?query=${encodeURIComponent(query)}`);
                     const data = await res.json();
                     
+                    // ✅ REMOVED: renderCustomOption for Location
                     if (data && data.length > 0) {
                         renderLocationSuggestions(data);
                     } else {
-                        renderCustomOption(query, 'location');
+                        locationSuggestionsMain.classList.remove('active');
                     }
                 } catch (err) {
                     console.error("Location search error:", err);
@@ -208,10 +209,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     const res = await fetch(`${BACKEND_URL}/api/industries/search?q=${encodeURIComponent(query)}`);
                     const data = await res.json();
                     
+                    // ✅ REMOVED: renderCustomOption for Industry
                     if (data.success && data.results.length > 0) {
                         renderIndustrySuggestions(data.results);
                     } else {
-                        renderCustomOption(query, 'industry');
+                        industrySuggestions.classList.remove('active');
                     }
                 } catch (err) {
                     console.error("Industry search error:", err);
@@ -233,39 +235,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 item.addEventListener('click', () => addIndustryTag(ind));
                 industrySuggestions.appendChild(item);
             });
-            industrySuggestions.classList.add('active');
-        }
-
-        function renderCustomOption(query, type) {
-            industrySuggestions.innerHTML = '';
-            const item = document.createElement('div');
-            item.className = 'suggestion-item';
-            item.innerHTML = `
-                <span style="color: var(--accent-cyan);">+ Add "${query}" as custom ${type}</span>
-            `;
-            item.addEventListener('click', () => {
-                if (type === 'industry') {
-                    if (selectedIndustries.length >= MAX_SELECTIONS) {
-                        alert(`You can only select up to ${MAX_SELECTIONS} industries.`);
-                        return;
-                    }
-                    const customInd = { _id: `custom-${Date.now()}`, name: query, category: 'Custom' };
-                    selectedIndustries.push(customInd);
-                    updateIndustryUI();
-                } else if (type === 'location') {
-                    if (selectedLocationData.length >= MAX_SELECTIONS) {
-                        alert(`You can only select up to ${MAX_SELECTIONS} locations.`);
-                        return;
-                    }
-                    const customLoc = { name: query, city: '', country: 'Custom' };
-                    selectedLocationData.push(customLoc);
-                    updateLocationUI();
-                }
-                industrySearchInput.value = '';
-                if(type === 'location') locationSearchInputMain.value = '';
-                industrySuggestions.classList.remove('active');
-            });
-            industrySuggestions.appendChild(item);
             industrySuggestions.classList.add('active');
         }
 
