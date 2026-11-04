@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="Home.css" /> <!-- Reusing Home.css for global styles -->
-    <link rel="stylesheet" href="Results.css" /> <!-- New specific styles -->
+    <link rel="stylesheet" href="Home.css" /> <!-- Global styles -->
+    <link rel="stylesheet" href="Results.css" /> <!-- Specific styles -->
 </head>
 <body>
     <!-- Background Effects -->
@@ -47,54 +47,113 @@
             <p class="search-description" id="searchDescription">Loading query...</p>
         </div>
 
-        <!-- Results Summary Card -->
-        <div class="summary-card">
-            <div class="summary-row">
-                <div class="results-count" id="resultsCount">0 companies found</div>
-                <div class="summary-controls">
-                    <button class="refine-btn" id="refineBtn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                        Refine search
-                    </button>
-                    <div class="sort-dropdown" id="sortDropdown">
-                        <span>Sort: Relevance</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        <!-- Research Progress Card -->
+        <div class="research-card">
+            <div class="card-header">
+                <h3 class="card-title">Researching companies</h3>
+                <span class="research-status" id="researchStatus">Research in progress</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+
+            <!-- 5-Stage Timeline -->
+            <div class="timeline">
+                <!-- Stage 1 -->
+                <div class="stage-item" id="stage-s1">
+                    <div class="stage-indicator">
+                        <div class="indicator-circle"></div>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="stage-content">
+                        <div class="stage-title">Understanding your search</div>
+                        <div class="stage-label">Waiting</div>
+                    </div>
+                </div>
+
+                <!-- Stage 2 -->
+                <div class="stage-item" id="stage-s2">
+                    <div class="stage-indicator">
+                        <div class="indicator-circle"></div>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="stage-content">
+                        <div class="stage-title">Applying your filters</div>
+                        <div class="stage-label">Waiting</div>
+                    </div>
+                </div>
+
+                <!-- Stage 3 -->
+                <div class="stage-item" id="stage-s3">
+                    <div class="stage-indicator">
+                        <div class="indicator-circle"></div>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="stage-content">
+                        <div class="stage-title">Discovering relevant companies</div>
+                        <div class="stage-label">Waiting</div>
+                    </div>
+                </div>
+
+                <!-- Stage 4 -->
+                <div class="stage-item" id="stage-s4">
+                    <div class="stage-indicator">
+                        <div class="indicator-circle"></div>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="stage-content">
+                        <div class="stage-title">Checking company information</div>
+                        <div class="stage-label">Waiting</div>
+                    </div>
+                </div>
+
+                <!-- Stage 5 -->
+                <div class="stage-item" id="stage-s5">
+                    <div class="stage-indicator">
+                        <div class="indicator-circle"></div>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="stage-content">
+                        <div class="stage-title">Preparing your results</div>
+                        <div class="stage-label">Waiting</div>
                     </div>
                 </div>
             </div>
+
+            <!-- Leave Page Info -->
+            <div class="leave-info">
+                <div class="divider"></div>
+                <div class="info-row">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>You can leave this page and return later.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Company Results Placeholder -->
+        <div class="results-placeholder" id="resultsPlaceholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11" cy="14" r="3"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <div class="placeholder-text">
+                <strong>New company results will appear here</strong>
+                <span>when research is complete.</span>
+            </div>
+        </div>
+
+        <!-- Actual Results List (Hidden initially) -->
+        <div class="results-list" id="resultsList" style="display: none;"></div>
+
+        <!-- Recent Result Sets -->
+        <div class="recent-section">
+            <div class="divider-wide"></div>
+            <h3 class="section-title">Recent result sets</h3>
+            <p class="section-subtitle">Previous research</p>
             
-            <!-- Active Filters -->
-            <div class="active-filters" id="activeFilters">
-                <!-- Chips will be injected here by JS -->
+            <div class="recent-list" id="recentList">
+                <!-- Dynamic recent items will be injected here -->
             </div>
         </div>
-
-        <!-- Company Results List -->
-        <div class="results-list" id="resultsList">
-            <!-- Skeleton Loading State -->
-            <div class="skeleton-card">
-                <div class="skeleton-logo"></div>
-                <div class="skeleton-content">
-                    <div class="skeleton-title"></div>
-                    <div class="skeleton-meta"></div>
-                    <div class="skeleton-desc"></div>
-                </div>
-            </div>
-            <div class="skeleton-card">
-                <div class="skeleton-logo"></div>
-                <div class="skeleton-content">
-                    <div class="skeleton-title"></div>
-                    <div class="skeleton-meta"></div>
-                    <div class="skeleton-desc"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Load More Button -->
-        <button class="load-more-btn" id="loadMoreBtn" style="display: none;">
-            Load more companies
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
 
         <!-- Footer -->
         <footer class="page-footer">
@@ -129,4 +188,4 @@
 
     <script src="Results.js"></script>
 </body>
-                            </html>
+                        </html>
