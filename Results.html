@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Skyline AI · Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="Home.css" /> <!-- Reusing Home.css for global styles -->
+    <link rel="stylesheet" href="Results.css" /> <!-- New specific styles -->
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-sphere-top-right"></div>
+    <div class="bg-sphere-bottom-left"></div>
+    <div class="bg-grid"></div>
+
+    <main class="results-container">
+        <!-- Top Branding -->
+        <header class="brand-header">
+            <div class="logo-mark">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="sGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0039C7" />
+                            <stop offset="100%" stop-color="#006EFE" />
+                        </linearGradient>
+                        <linearGradient id="sGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00E5FF" />
+                            <stop offset="100%" stop-color="#006EFE" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M75 25 C60 15, 40 15, 25 25 C15 35, 15 50, 25 60 C35 70, 65 70, 75 60 C85 50, 85 35, 75 25 Z" stroke="url(#sGrad1)" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.8"/>
+                    <path d="M75 25 C60 15, 40 15, 25 25 C15 35, 15 50, 25 60 C35 70, 65 70, 75 60 C85 50, 85 35, 75 25 Z" stroke="url(#sGrad2)" stroke-width="4" stroke-linecap="round" fill="none" transform="translate(2, 2)"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1 class="brand-name">Skyline AI</h1>
+                <span class="brand-subtitle">COMPANY RESEARCH</span>
+            </div>
+        </header>
+
+        <!-- Main Heading -->
+        <div class="results-header">
+            <h2 class="page-heading">Search results</h2>
+            <p class="search-description" id="searchDescription">Loading query...</p>
+        </div>
+
+        <!-- Results Summary Card -->
+        <div class="summary-card">
+            <div class="summary-row">
+                <div class="results-count" id="resultsCount">0 companies found</div>
+                <div class="summary-controls">
+                    <button class="refine-btn" id="refineBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        Refine search
+                    </button>
+                    <div class="sort-dropdown" id="sortDropdown">
+                        <span>Sort: Relevance</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Filters -->
+            <div class="active-filters" id="activeFilters">
+                <!-- Chips will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Company Results List -->
+        <div class="results-list" id="resultsList">
+            <!-- Skeleton Loading State -->
+            <div class="skeleton-card">
+                <div class="skeleton-logo"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-meta"></div>
+                    <div class="skeleton-desc"></div>
+                </div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-logo"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-meta"></div>
+                    <div class="skeleton-desc"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Load More Button -->
+        <button class="load-more-btn" id="loadMoreBtn" style="display: none;">
+            Load more companies
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <!-- Footer -->
+        <footer class="page-footer">
+            <a href="/privacy">Privacy</a>
+            <span class="footer-sep">•</span>
+            <a href="/terms">Terms</a>
+            <span class="footer-sep">•</span>
+            <a href="/contact">Contact support</a>
+        </footer>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="Home.html" class="nav-item">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="Results.html" class="nav-item active">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Results</span>
+            <div class="active-indicator"></div>
+        </a>
+        <a href="/saved" class="nav-item">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>Saved</span>
+        </a>
+        <a href="/settings" class="nav-item">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <script src="Results.js"></script>
+</body>
+  </html>
