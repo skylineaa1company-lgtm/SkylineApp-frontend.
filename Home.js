@@ -55,7 +55,15 @@ document.addEventListener('DOMContentLoaded', function() {
             };
             
             console.log("Sending to Understanding Layer:", payload);
-            window.location.href = `/results?q=${encodeURIComponent(query)}&industries=${JSON.stringify(payload.industries)}&locations=${JSON.stringify(payload.locations)}&sizes=${JSON.stringify(payload.sizes)}`;
+            
+            // ✅ UPDATED: Redirect to Results.html with all parameters using URLSearchParams
+            const params = new URLSearchParams();
+            if (query) params.append('q', query);
+            if (payload.locations.length) params.append('locations', JSON.stringify(payload.locations));
+            if (payload.industries.length) params.append('industries', JSON.stringify(payload.industries));
+            if (payload.sizes.length) params.append('sizes', JSON.stringify(payload.sizes));
+            
+            window.location.href = `/Results.html?${params.toString()}`;
         });
     }
 
@@ -80,7 +88,8 @@ document.addEventListener('DOMContentLoaded', function() {
             searches.slice(0, 3).forEach(item => {
                 const row = document.createElement('a');
                 row.className = 'recent-item';
-                row.href = `/results?q=${encodeURIComponent(item.query)}`;
+                // Note: Recent searches might need to be updated to include filters if you store them in history
+                row.href = `/Results.html?q=${encodeURIComponent(item.query)}`;
                 row.innerHTML = `
                     <div class="item-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
