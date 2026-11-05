@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const researchStatus = document.getElementById('researchStatus');
     const resultsPlaceholder = document.getElementById('resultsPlaceholder');
     const resultsList = document.getElementById('resultsList');
-    const recentList = document.getElementById('recentList');
+    const recentSection = document.querySelector('.recent-section'); // Select the whole section
+    const researchCard = document.querySelector('.research-card'); // Select the card
 
     // Get query params
     const urlParams = new URLSearchParams(window.location.search);
@@ -21,7 +22,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function init() {
         updateHeader();
-        loadRecentResults();
+        
+        // If there are no search parameters, just show recent results
+        if (!query && locations.length === 0 && industries.length === 0 && sizes.length === 0) {
+            researchCard.style.display = 'none';
+            resultsPlaceholder.style.display = 'none';
+            recentSection.style.display = 'block';
+            loadRecentResults();
+            return;
+        }
+
+        // Hide recent results while searching
+        recentSection.style.display = 'none';
+        
+        // Reset UI states
+        resetTimeline();
+        
+        loadRecentResults(); // Load in background
         startResearchStream();
     }
 
@@ -30,6 +47,19 @@ document.addEventListener('DOMContentLoaded', function() {
         if (locations.length) descText += ` in ${locations.map(l => l.name).join(', ')}`;
         if (industries.length) descText += ` for ${industries.map(i => i.name).join(', ')}`;
         searchDescription.textContent = descText || "All companies";
+    }
+
+    function resetTimeline() {
+        // Ensure all stages are in 'waiting' state initially
+        const stages = ['s1', 's2', 's3', 's4', 's5'];
+        stages.forEach(s => {
+            const el = document.getElementById(`stage-${s}`);
+            el.className = 'stage-item';
+            el.querySelector('.stage-label').textContent = 'Waiting';
+        });
+        progressFill.style.width = '0%';
+        researchStatus.textContent = "Research in progress";
+        researchStatus.style.color = "#A9B9F5";
     }
 
     function startResearchStream() {
@@ -79,6 +109,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function handleStageUpdate(event) {
         const { stage, data } = event;
         
+        // Show the card immediately on first update if it was hidden
+        researchCard.style.display = 'flex';
+
         // Update Progress Bar
         const stages = ['s1', 's2', 's3', 's4', 's5'];
         const currentIndex = stages.indexOf(stage);
@@ -114,6 +147,9 @@ document.addEventListener('DOMContentLoaded', function() {
             resultsPlaceholder.style.display = 'none';
             resultsList.style.display = 'flex';
             
+            // Show recent results again below
+            recentSection.style.display = 'block';
+
             if (data && data.companies) {
                 renderCompanies(data.companies);
             }
@@ -123,10 +159,19 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderCompanies(companies) {
         resultsList.innerHTML = '';
         companies.forEach(company => {
-            const card = document.createElement('div');
-            card.className = 'company-card'; // Reuse from Home.css or define specific
-            // ... (Implementation similar to previous Results.js logic)
-            // For brevity, assuming you have the render logic from previous steps
+            // ... (Your existing company card rendering logic) ...
+             const card = document.createElement('div');
+            card.className = 'company-card'; 
+            card.innerHTML = `
+                <div class="company-logo">
+                    ${company.logo ? `<img src="${company.logo}" alt="${company.name}">` : company.name.substring(0,2).toUpperCase()}
+                </div>
+                <div class="company-info">
+                    <h3>${company.name}</h3>
+                    <p>${company.description}</p>
+                </div>
+            `;
+            resultsList.appendChild(card);
         });
     }
 
