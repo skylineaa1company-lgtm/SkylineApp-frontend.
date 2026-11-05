@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const researchStatus = document.getElementById('researchStatus');
     const resultsPlaceholder = document.getElementById('resultsPlaceholder');
     const resultsList = document.getElementById('resultsList');
-    const recentSection = document.querySelector('.recent-section'); // Select the whole section
-    const researchCard = document.querySelector('.research-card'); // Select the card
+    const recentSection = document.querySelector('.recent-section');
+    const researchCard = document.querySelector('.research-card');
 
     // Get query params
     const urlParams = new URLSearchParams(window.location.search);
@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!query && locations.length === 0 && industries.length === 0 && sizes.length === 0) {
             researchCard.style.display = 'none';
             resultsPlaceholder.style.display = 'none';
+            resultsList.style.display = 'none';
             recentSection.style.display = 'block';
             loadRecentResults();
             return;
@@ -54,8 +55,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const stages = ['s1', 's2', 's3', 's4', 's5'];
         stages.forEach(s => {
             const el = document.getElementById(`stage-${s}`);
-            el.className = 'stage-item';
-            el.querySelector('.stage-label').textContent = 'Waiting';
+            if (el) {
+                el.className = 'stage-item';
+                el.querySelector('.stage-label').textContent = 'Waiting';
+            }
         });
         progressFill.style.width = '0%';
         researchStatus.textContent = "Research in progress";
@@ -110,7 +113,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const { stage, data } = event;
         
         // Show the card immediately on first update if it was hidden
-        researchCard.style.display = 'flex';
+        if (researchCard.style.display === 'none') {
+            researchCard.style.display = 'flex';
+        }
 
         // Update Progress Bar
         const stages = ['s1', 's2', 's3', 's4', 's5'];
@@ -123,6 +128,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Update Timeline UI
         stages.forEach((s, index) => {
             const el = document.getElementById(`stage-${s}`);
+            if (!el) return;
+            
             const label = el.querySelector('.stage-label');
             
             if (index < currentIndex) {
@@ -145,13 +152,15 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Hide placeholder and show results
             resultsPlaceholder.style.display = 'none';
-            resultsList.style.display = 'flex';
+            resultsList.style.display = 'flex'; // Use flex to match CSS gap
             
             // Show recent results again below
             recentSection.style.display = 'block';
 
-            if (data && data.companies) {
+            if (data && data.companies && data.companies.length > 0) {
                 renderCompanies(data.companies);
+            } else {
+                resultsList.innerHTML = '<p style="text-align:center; color:#A9B9F5; padding:20px;">No companies found matching your criteria.</p>';
             }
         }
     }
@@ -159,16 +168,33 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderCompanies(companies) {
         resultsList.innerHTML = '';
         companies.forEach(company => {
-            // ... (Your existing company card rendering logic) ...
-             const card = document.createElement('div');
-            card.className = 'company-card'; 
+            const card = document.createElement('div');
+            card.className = 'company-card';
+            
+            // Fallback for logo
+            const logoHtml = company.logo 
+                ? `<img src="${company.logo}" alt="${company.name} logo" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">` 
+                : `<div style="font-size:24px; font-weight:700; color:#078BDF;">${company.name.substring(0,2).toUpperCase()}</div>`;
+
             card.innerHTML = `
-                <div class="company-logo">
-                    ${company.logo ? `<img src="${company.logo}" alt="${company.name}">` : company.name.substring(0,2).toUpperCase()}
+                <div class="company-logo" style="width:60px; height:60px; border-radius:8px; background:rgba(7,139,223,0.1); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                    ${logoHtml}
                 </div>
-                <div class="company-info">
-                    <h3>${company.name}</h3>
-                    <p>${company.description}</p>
+                <div class="company-info" style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                    <h3 style="font-size:18px; font-weight:700; color:white; margin:0;">${company.name}</h3>
+                    <div style="display:flex; gap:12px; font-size:13px; color:#A9B9F5; margin-bottom:4px;">
+                        <span>${company.industry || 'Unknown Industry'}</span>
+                        <span>•</span>
+                        <span>${company.location || 'Unknown Location'}</span>
+                        <span>•</span>
+                        <span>${company.employeeRange || 'Unknown Size'}</span>
+                    </div>
+                    <p style="font-size:14px; color:#A9B9F5; margin:0; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                        ${company.description || 'No description available.'}
+                    </p>
+                    <div style="margin-top:8px; display:flex; gap:8px;">
+                        <a href="${company.website || '#'}" target="_blank" style="font-size:12px; color:#08C8F5; text-decoration:none; border:1px solid #08C8F5; padding:4px 8px; border-radius:4px;">View Website</a>
+                    </div>
                 </div>
             `;
             resultsList.appendChild(card);
