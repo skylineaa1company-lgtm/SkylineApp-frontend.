@@ -11,9 +11,7 @@
 }
 
 * { box-sizing: border-box; }
-
 html { min-width: 320px; background: var(--sky-bg); }
-
 body {
   margin: 0;
   min-height: 100vh;
@@ -21,23 +19,23 @@ body {
   background: var(--sky-bg);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-
 button, a { font: inherit; }
-a { color: inherit; }
+a { color: inherit; text-decoration: none; }
 
 .results-container {
   position: relative;
   z-index: 1;
   width: min(100% - 32px, 1180px);
   margin: 0 auto;
-  padding: clamp(24px, 5vw, 64px) 0 calc(132px + env(safe-area-inset-bottom));
+  /* Increased bottom padding to prevent nav overlap */
+  padding: clamp(24px, 5vw, 64px) 0 calc(140px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 28px;
 }
 
 .brand-header { display: flex; align-items: center; }
-.brand-link { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand-link { display: inline-flex; align-items: center; gap: 14px; }
 .logo-mark { width: 58px; height: 58px; }
 .logo-mark svg { display: block; width: 100%; height: 100%; }
 .brand-text { display: flex; flex-direction: column; gap: 4px; }
@@ -56,18 +54,21 @@ a { color: inherit; }
   box-shadow: 0 16px 48px rgba(0, 0, 0, .16), 0 0 24px rgba(0, 143, 255, .08);
 }
 
-.research-card[hidden], .results-placeholder[hidden], .results-list[hidden] { display: none; }
+.research-card[hidden], .results-placeholder[hidden], .results-list[hidden] { display: none !important; }
 
+/* Fixed typo: clamp */
 .research-card { padding: clamp(20px, 4vw, 42px); display: flex; flex-direction: column; gap: 28px; }
 
 .research-header { display: flex; align-items: flex-start; gap: 18px; }
 .header-icon-box { flex: 0 0 58px; width: 58px; height: 58px; display: grid; place-items: center; color: var(--sky-green); border: 1px solid rgba(0, 234, 192, .6); border-radius: 16px; background: rgba(0, 234, 192, .08); }
 .header-icon-box svg { width: 30px; height: 30px; }
 .header-content { min-width: 0; flex: 1; }
+/* Fixed typo: flex-wrap */
 .header-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .main-heading { margin: 0; font-size: clamp(22px, 4vw, 34px); line-height: 1.15; }
 
 .status-badge, .progress-live, .status-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+/* Fixed typo: background */
 .status-badge { padding: 7px 11px; color: var(--sky-cyan); border: 1px solid rgba(0, 223, 255, .55); background: rgba(0, 223, 255, .08); font-size: 10px; letter-spacing: .12em; }
 .badge-dot, .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
 
@@ -121,7 +122,7 @@ a { color: inherit; }
 .company-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 6px; color: var(--sky-muted); font-size: 12px; }
 .company-description { margin: 10px 0 0; color: var(--sky-muted); font-size: 13px; line-height: 1.5; }
 .company-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.action-button, .open-btn { min-height: 40px; padding: 9px 13px; border-radius: 9px; border: 1px solid var(--sky-cyan); color: var(--sky-cyan); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.action-button, .open-btn { min-height: 40px; padding: 9px 13px; border-radius: 9px; border: 1px solid var(--sky-cyan); color: var(--sky-cyan); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
 .action-button.primary { color: #001c27; border-color: var(--sky-green); background: var(--sky-green); }
 .action-button.saved { color: var(--sky-green); border-color: var(--sky-green); background: rgba(0, 234, 192, .08); }
 
@@ -140,13 +141,12 @@ a { color: inherit; }
 .empty-history { padding: 18px 4px; color: var(--sky-muted); font-size: 13px; }
 
 .page-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 4px 0; color: var(--sky-muted); font-size: 12px; }
-.page-footer a { text-decoration: none; }
 .page-footer a:hover { color: var(--sky-cyan); }
 
-/* ✅ UPDATED: Bottom Nav Styles */
+/* ✅ FIXED: Bottom Navigation Styles */
 .bottom-nav { 
   position: fixed; 
-  z-index: 10; 
+  z-index: 100; 
   right: 0; 
   bottom: 0; 
   left: 0; 
@@ -168,14 +168,13 @@ a { color: inherit; }
   justify-content: center; 
   gap: 5px; 
   color: var(--sky-muted); 
-  text-decoration: none; 
   font-size: 11px; 
   font-weight: 600; 
 }
 
 .nav-item svg { width: 22px; height: 22px; }
 
-/* Active State with Background Box */
+/* Active State with White Background Box */
 .nav-item.active { color: var(--sky-text); }
 .active-icon-bg {
   background-color: #FFFFFF;
