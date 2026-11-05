@@ -33,7 +33,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Hide recent results while searching
+        // ✅ FORCE SHOW RESEARCH CARD IMMEDIATELY
+        researchCard.style.display = 'flex';
+        resultsPlaceholder.style.display = 'flex'; // Show placeholder while waiting
+        resultsList.style.display = 'none';
         recentSection.style.display = 'none';
         
         // Reset UI states
@@ -112,11 +115,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function handleStageUpdate(event) {
         const { stage, data } = event;
         
-        // Show the card immediately on first update if it was hidden
-        if (researchCard.style.display === 'none') {
-            researchCard.style.display = 'flex';
-        }
-
         // Update Progress Bar
         const stages = ['s1', 's2', 's3', 's4', 's5'];
         const currentIndex = stages.indexOf(stage);
@@ -152,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Hide placeholder and show results
             resultsPlaceholder.style.display = 'none';
-            resultsList.style.display = 'flex'; // Use flex to match CSS gap
+            resultsList.style.display = 'flex';
             
             // Show recent results again below
             recentSection.style.display = 'block';
