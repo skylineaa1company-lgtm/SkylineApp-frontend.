@@ -47,88 +47,134 @@
             <p class="search-description" id="searchDescription">Loading query...</p>
         </div>
 
-        <!-- Research Progress Card -->
-        <div class="research-card">
-            <div class="card-header">
-                <h3 class="card-title">Researching companies</h3>
-                <span class="research-status" id="researchStatus">Research in progress</span>
-            </div>
-
-            <!-- Progress Bar -->
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
-            </div>
-
-            <!-- 5-Stage Timeline -->
-            <div class="timeline">
-                <!-- Stage 1 -->
-                <div class="stage-item" id="stage-s1">
-                    <div class="stage-indicator">
-                        <div class="indicator-circle"></div>
-                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        <!-- ✅ UPDATED: Research Progress Card (High-Fidelity Design) -->
+        <div class="research-card" id="researchCard" style="display: none;">
+            <!-- Header Section -->
+            <div class="research-header">
+                <div class="header-icon-box">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00EAC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </div>
+                <div class="header-content">
+                    <div class="header-title-row">
+                        <h2 class="main-heading">Researching companies</h2>
+                        <span class="status-badge" id="statusBadge">
+                            <span class="badge-dot"></span>
+                            IN PROGRESS
+                        </span>
                     </div>
-                    <div class="stage-content">
+                    <p class="search-query-desc" id="searchQueryDesc">Marketing agencies in Lagos serving small businesses</p>
+                </div>
+            </div>
+
+            <!-- Progress Label & Bar -->
+            <div class="progress-section">
+                <div class="progress-label">Company research in progress</div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Five-Stage Timeline -->
+            <div class="timeline-container">
+                
+                <!-- Stage 1 -->
+                <div class="stage-row" id="stage-s1">
+                    <div class="stage-indicator-wrapper">
+                        <div class="stage-circle completed">
+                            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                    <div class="stage-text">
                         <div class="stage-title">Understanding your search</div>
-                        <div class="stage-label">Waiting</div>
+                        <div class="stage-desc">Interpreting your company criteria</div>
+                    </div>
+                    <div class="stage-status">
+                        <span class="status-pill completed">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            Complete
+                        </span>
                     </div>
                 </div>
 
                 <!-- Stage 2 -->
-                <div class="stage-item" id="stage-s2">
-                    <div class="stage-indicator">
-                        <div class="indicator-circle"></div>
-                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <div class="stage-row" id="stage-s2">
+                    <div class="stage-indicator-wrapper">
+                        <div class="stage-circle completed">
+                            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
                     </div>
-                    <div class="stage-content">
+                    <div class="stage-text">
                         <div class="stage-title">Applying your filters</div>
-                        <div class="stage-label">Waiting</div>
+                        <div class="stage-desc">Matching location, industry, and size</div>
+                    </div>
+                    <div class="stage-status">
+                        <span class="status-pill completed">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            Complete
+                        </span>
                     </div>
                 </div>
 
-                <!-- Stage 3 -->
-                <div class="stage-item" id="stage-s3">
-                    <div class="stage-indicator">
-                        <div class="indicator-circle"></div>
-                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <!-- Stage 3 (Active Highlight Container) -->
+                <div class="stage-row active-highlight" id="stage-s3">
+                    <div class="stage-indicator-wrapper">
+                        <div class="stage-circle active">
+                            <div class="active-center"></div>
+                        </div>
                     </div>
-                    <div class="stage-content">
+                    <div class="stage-text">
                         <div class="stage-title">Discovering relevant companies</div>
-                        <div class="stage-label">Waiting</div>
+                        <div class="stage-desc">Finding companies that match your request</div>
+                    </div>
+                    <div class="stage-status">
+                        <span class="status-pill in-progress">
+                            <span class="pulse-dot"></span>
+                            In progress
+                        </span>
                     </div>
                 </div>
 
                 <!-- Stage 4 -->
-                <div class="stage-item" id="stage-s4">
-                    <div class="stage-indicator">
-                        <div class="indicator-circle"></div>
-                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <div class="stage-row" id="stage-s4">
+                    <div class="stage-indicator-wrapper">
+                        <div class="stage-circle upcoming"></div>
                     </div>
-                    <div class="stage-content">
+                    <div class="stage-text">
                         <div class="stage-title">Checking company information</div>
-                        <div class="stage-label">Waiting</div>
+                        <div class="stage-desc">Validating available company details</div>
+                    </div>
+                    <div class="stage-status">
+                        <span class="status-pill next">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Next
+                        </span>
                     </div>
                 </div>
 
                 <!-- Stage 5 -->
-                <div class="stage-item" id="stage-s5">
-                    <div class="stage-indicator">
-                        <div class="indicator-circle"></div>
-                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <div class="stage-row" id="stage-s5">
+                    <div class="stage-indicator-wrapper">
+                        <div class="stage-circle upcoming"></div>
                     </div>
-                    <div class="stage-content">
+                    <div class="stage-text">
                         <div class="stage-title">Preparing your results</div>
-                        <div class="stage-label">Waiting</div>
+                        <div class="stage-desc">Organising your research results</div>
+                    </div>
+                    <div class="stage-status">
+                        <span class="status-pill next">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Next
+                        </span>
                     </div>
                 </div>
+
             </div>
 
-            <!-- Leave Page Info -->
-            <div class="leave-info">
-                <div class="divider"></div>
-                <div class="info-row">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>You can leave this page and return later.</span>
-                </div>
+            <!-- Bottom Divider & Info -->
+            <div class="timeline-divider"></div>
+            <div class="info-footer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A9B9EE" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>Research continues securely if you leave this page.</span>
             </div>
         </div>
 
@@ -188,4 +234,4 @@
 
     <script src="Results.js"></script>
 </body>
-                        </html>
+    </html>
