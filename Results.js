@@ -35,14 +35,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // ✅ FORCE SHOW RESEARCH CARD IMMEDIATELY
         researchCard.style.display = 'flex';
-        resultsPlaceholder.style.display = 'flex'; // Show placeholder while waiting
+        resultsPlaceholder.style.display = 'flex';
         resultsList.style.display = 'none';
         recentSection.style.display = 'none';
         
-        // Reset UI states
         resetTimeline();
-        
-        loadRecentResults(); // Load in background
+        loadRecentResults();
         startResearchStream();
     }
 
@@ -54,7 +52,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function resetTimeline() {
-        // Ensure all stages are in 'waiting' state initially
         const stages = ['s1', 's2', 's3', 's4', 's5'];
         stages.forEach(s => {
             const el = document.getElementById(`stage-${s}`);
@@ -151,12 +148,15 @@ document.addEventListener('DOMContentLoaded', function() {
             // Hide placeholder and show results
             resultsPlaceholder.style.display = 'none';
             resultsList.style.display = 'flex';
-            
-            // Show recent results again below
             recentSection.style.display = 'block';
 
-            if (data && data.companies && data.companies.length > 0) {
-                renderCompanies(data.companies);
+            // Extract companies from the data object
+            const companies = data?.companies || data?.meta?.companies || [];
+            
+            console.log("🏢 Final Companies Data:", companies);
+
+            if (companies.length > 0) {
+                renderCompanies(companies);
             } else {
                 resultsList.innerHTML = '<p style="text-align:center; color:#A9B9F5; padding:20px;">No companies found matching your criteria.</p>';
             }
@@ -165,11 +165,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function renderCompanies(companies) {
         resultsList.innerHTML = '';
+        
+        // ✅ SAVE TO LOCAL STORAGE (For Leads Page)
+        let existingLeads = []; 
+        try { 
+            const stored = localStorage.getItem('skyline_leads_data'); 
+            if (stored) existingLeads = JSON.parse(stored); 
+        } catch (e) {}
+        
+        const existingEmails = new Set(existingLeads.map(l => l.email?.toLowerCase()));
+        const newUniqueLeads = companies.filter(c => !existingEmails.has(c.email?.toLowerCase()));
+        
+        if (newUniqueLeads.length > 0) {
+            localStorage.setItem('skyline_leads_data', JSON.stringify([...newUniqueLeads, ...existingLeads]));
+        }
+
+        // Render UI
         companies.forEach(company => {
             const card = document.createElement('div');
             card.className = 'company-card';
             
-            // Fallback for logo
             const logoHtml = company.logo 
                 ? `<img src="${company.logo}" alt="${company.name} logo" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">` 
                 : `<div style="font-size:24px; font-weight:700; color:#078BDF;">${company.name.substring(0,2).toUpperCase()}</div>`;
@@ -184,19 +199,30 @@ document.addEventListener('DOMContentLoaded', function() {
                         <span>${company.industry || 'Unknown Industry'}</span>
                         <span>•</span>
                         <span>${company.location || 'Unknown Location'}</span>
-                        <span>•</span>
-                        <span>${company.employeeRange || 'Unknown Size'}</span>
                     </div>
                     <p style="font-size:14px; color:#A9B9F5; margin:0; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                         ${company.description || 'No description available.'}
                     </p>
-                    <div style="margin-top:8px; display:flex; gap:8px;">
-                        <a href="${company.website || '#'}" target="_blank" style="font-size:12px; color:#08C8F5; text-decoration:none; border:1px solid #08C8F5; padding:4px 8px; border-radius:4px;">View Website</a>
-                    </div>
                 </div>
             `;
             resultsList.appendChild(card);
         });
+
+        // ✅ ADD "VIEW LEADS" BUTTON
+        if (newUniqueLeads.length > 0) {
+            const viewLeadsBtn = document.createElement('button');
+            viewLeadsBtn.className = 'load-more-btn';
+            viewLeadsBtn.innerHTML = `
+                View ${newUniqueLeads.length} new leads in Leads Page
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            `;
+            viewLeadsBtn.style.marginTop = '20px';
+            viewLeadsBtn.style.cursor = 'pointer';
+            viewLeadsBtn.addEventListener('click', () => {
+                window.location.href = 'leads.html';
+            });
+            resultsList.appendChild(viewLeadsBtn);
+        }
     }
 
     async function loadRecentResults() {
