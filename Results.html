@@ -1,237 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Skyline AI · Results</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="Home.css" /> <!-- Global styles -->
-    <link rel="stylesheet" href="Results.css" /> <!-- Specific styles -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#031529" />
+  <title>Skyline AI · Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="Home.css" />
+  <link rel="stylesheet" href="Results.css" />
 </head>
 <body>
-    <!-- Background Effects -->
-    <div class="bg-sphere-top-right"></div>
-    <div class="bg-sphere-bottom-left"></div>
-    <div class="bg-grid"></div>
+  <div class="bg-sphere-top-right" aria-hidden="true"></div>
+  <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-    <main class="results-container">
-        <!-- Top Branding -->
-        <header class="brand-header">
-            <div class="logo-mark">
-                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="sGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#0039C7" />
-                            <stop offset="100%" stop-color="#006EFE" />
-                        </linearGradient>
-                        <linearGradient id="sGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00E5FF" />
-                            <stop offset="100%" stop-color="#006EFE" />
-                        </linearGradient>
-                    </defs>
-                    <path d="M75 25 C60 15, 40 15, 25 25 C15 35, 15 50, 25 60 C35 70, 65 70, 75 60 C85 50, 85 35, 75 25 Z" stroke="url(#sGrad1)" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.8"/>
-                    <path d="M75 25 C60 15, 40 15, 25 25 C15 35, 15 50, 25 60 C35 70, 65 70, 75 60 C85 50, 85 35, 75 25 Z" stroke="url(#sGrad2)" stroke-width="4" stroke-linecap="round" fill="none" transform="translate(2, 2)"/>
-                </svg>
-            </div>
-            <div class="brand-text">
-                <h1 class="brand-name">Skyline AI</h1>
-                <span class="brand-subtitle">COMPANY RESEARCH</span>
-            </div>
-        </header>
-
-        <!-- Main Heading -->
-        <div class="results-header">
-            <h2 class="page-heading">Search results</h2>
-            <p class="search-description" id="searchDescription">Loading query...</p>
+  <main class="results-container">
+    <header class="brand-header" aria-label="Skyline AI">
+      <a class="brand-link" href="Home.html" aria-label="Skyline AI home">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skylineLogoBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0039C7" />
+                <stop offset="100%" stop-color="#006EFE" />
+              </linearGradient>
+              <linearGradient id="skylineLogoCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00E5FF" />
+                <stop offset="100%" stop-color="#006EFE" />
+              </linearGradient>
+            </defs>
+            <path d="M75 25C60 15 40 15 25 25C15 35 15 50 25 60C35 70 65 70 75 60C85 50 85 35 75 25Z" stroke="url(#skylineLogoBlue)" stroke-width="8" stroke-linecap="round" />
+            <path d="M75 25C60 15 40 15 25 25C15 35 15 50 25 60C35 70 65 70 75 60C85 50 85 35 75 25Z" stroke="url(#skylineLogoCyan)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)" />
+          </svg>
         </div>
-
-        <!-- ✅ UPDATED: Research Progress Card (High-Fidelity Design) -->
-        <div class="research-card" id="researchCard" style="display: none;">
-            <!-- Header Section -->
-            <div class="research-header">
-                <div class="header-icon-box">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00EAC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                </div>
-                <div class="header-content">
-                    <div class="header-title-row">
-                        <h2 class="main-heading">Researching companies</h2>
-                        <span class="status-badge" id="statusBadge">
-                            <span class="badge-dot"></span>
-                            IN PROGRESS
-                        </span>
-                    </div>
-                    <p class="search-query-desc" id="searchQueryDesc">Marketing agencies in Lagos serving small businesses</p>
-                </div>
-            </div>
-
-            <!-- Progress Label & Bar -->
-            <div class="progress-section">
-                <div class="progress-label">Company research in progress</div>
-                <div class="progress-track">
-                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
-                </div>
-            </div>
-
-            <!-- Five-Stage Timeline -->
-            <div class="timeline-container">
-                
-                <!-- Stage 1 -->
-                <div class="stage-row" id="stage-s1">
-                    <div class="stage-indicator-wrapper">
-                        <div class="stage-circle completed">
-                            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                    </div>
-                    <div class="stage-text">
-                        <div class="stage-title">Understanding your search</div>
-                        <div class="stage-desc">Interpreting your company criteria</div>
-                    </div>
-                    <div class="stage-status">
-                        <span class="status-pill completed">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                            Complete
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Stage 2 -->
-                <div class="stage-row" id="stage-s2">
-                    <div class="stage-indicator-wrapper">
-                        <div class="stage-circle completed">
-                            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                    </div>
-                    <div class="stage-text">
-                        <div class="stage-title">Applying your filters</div>
-                        <div class="stage-desc">Matching location, industry, and size</div>
-                    </div>
-                    <div class="stage-status">
-                        <span class="status-pill completed">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                            Complete
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Stage 3 (Active Highlight Container) -->
-                <div class="stage-row active-highlight" id="stage-s3">
-                    <div class="stage-indicator-wrapper">
-                        <div class="stage-circle active">
-                            <div class="active-center"></div>
-                        </div>
-                    </div>
-                    <div class="stage-text">
-                        <div class="stage-title">Discovering relevant companies</div>
-                        <div class="stage-desc">Finding companies that match your request</div>
-                    </div>
-                    <div class="stage-status">
-                        <span class="status-pill in-progress">
-                            <span class="pulse-dot"></span>
-                            In progress
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Stage 4 -->
-                <div class="stage-row" id="stage-s4">
-                    <div class="stage-indicator-wrapper">
-                        <div class="stage-circle upcoming"></div>
-                    </div>
-                    <div class="stage-text">
-                        <div class="stage-title">Checking company information</div>
-                        <div class="stage-desc">Validating available company details</div>
-                    </div>
-                    <div class="stage-status">
-                        <span class="status-pill next">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            Next
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Stage 5 -->
-                <div class="stage-row" id="stage-s5">
-                    <div class="stage-indicator-wrapper">
-                        <div class="stage-circle upcoming"></div>
-                    </div>
-                    <div class="stage-text">
-                        <div class="stage-title">Preparing your results</div>
-                        <div class="stage-desc">Organising your research results</div>
-                    </div>
-                    <div class="stage-status">
-                        <span class="status-pill next">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            Next
-                        </span>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Bottom Divider & Info -->
-            <div class="timeline-divider"></div>
-            <div class="info-footer">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A9B9EE" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>Research continues securely if you leave this page.</span>
-            </div>
+        <div class="brand-text">
+          <span class="brand-name">Skyline AI</span>
+          <span class="brand-subtitle">COMPANY RESEARCH</span>
         </div>
+      </a>
+    </header>
 
-        <!-- New Company Results Placeholder -->
-        <div class="results-placeholder" id="resultsPlaceholder">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11" cy="14" r="3"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <div class="placeholder-text">
-                <strong>New company results will appear here</strong>
-                <span>when research is complete.</span>
-            </div>
+    <section class="results-header" aria-labelledby="pageHeading">
+      <p class="eyebrow">COMPANY RESEARCH</p>
+      <h1 class="page-heading" id="pageHeading">Search results</h1>
+      <p class="search-description" id="searchDescription">Loading your search…</p>
+    </section>
+
+    <section class="research-card" id="researchCard" aria-live="polite" hidden>
+      <div class="research-header">
+        <div class="header-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5" />
+            <path d="m20 20-3.7-3.7M11 7.5v3.5l2.2 1.3" />
+          </svg>
         </div>
-
-        <!-- Actual Results List (Hidden initially) -->
-        <div class="results-list" id="resultsList" style="display: none;"></div>
-
-        <!-- Recent Result Sets -->
-        <div class="recent-section">
-            <div class="divider-wide"></div>
-            <h3 class="section-title">Recent result sets</h3>
-            <p class="section-subtitle">Previous research</p>
-            
-            <div class="recent-list" id="recentList">
-                <!-- Dynamic recent items will be injected here -->
-            </div>
+        <div class="header-content">
+          <div class="header-title-row">
+            <h2 class="main-heading">Researching companies</h2>
+            <span class="status-badge" id="statusBadge"><span class="badge-dot"></span> IN PROGRESS</span>
+          </div>
+          <p class="search-query-desc" id="searchQueryDesc">Your company search</p>
         </div>
+      </div>
 
-        <!-- Footer -->
-        <footer class="page-footer">
-            <a href="/privacy">Privacy</a>
-            <span class="footer-sep">•</span>
-            <a href="/terms">Terms</a>
-            <span class="footer-sep">•</span>
-            <a href="/contact">Contact support</a>
-        </footer>
-    </main>
+      <div class="progress-section">
+        <div class="progress-label-row">
+          <span class="progress-label">Company research in progress</span>
+          <span class="progress-live">LIVE</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Company research progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-        <a href="Home.html" class="nav-item">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>
-            <span>Home</span>
-        </a>
-        <a href="Results.html" class="nav-item active">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Results</span>
-            <div class="active-indicator"></div>
-        </a>
-        <a href="/saved" class="nav-item">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            <span>Saved</span>
-        </a>
-        <a href="/settings" class="nav-item">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Settings</span>
-        </a>
-    </nav>
+      <div class="timeline-container" id="timelineContainer">
+        <div class="stage-row" id="stage-s1">
+          <div class="stage-indicator-wrapper"><div class="stage-circle upcoming"></div></div>
+          <div class="stage-text"><div class="stage-title">Understanding your search</div><div class="stage-desc">Interpreting your company criteria</div></div>
+          <div class="stage-status"><span class="status-pill next">Next</span></div>
+        </div>
+        <div class="stage-row" id="stage-s2">
+          <div class="stage-indicator-wrapper"><div class="stage-circle upcoming"></div></div>
+          <div class="stage-text"><div class="stage-title">Applying your filters</div><div class="stage-desc">Matching location, industry, and size</div></div>
+          <div class="stage-status"><span class="status-pill next">Next</span></div>
+        </div>
+        <div class="stage-row" id="stage-s3">
+          <div class="stage-indicator-wrapper"><div class="stage-circle upcoming"></div></div>
+          <div class="stage-text"><div class="stage-title">Discovering relevant companies</div><div class="stage-desc">Finding companies that match your request</div></div>
+          <div class="stage-status"><span class="status-pill next">Next</span></div>
+        </div>
+        <div class="stage-row" id="stage-s4">
+          <div class="stage-indicator-wrapper"><div class="stage-circle upcoming"></div></div>
+          <div class="stage-text"><div class="stage-title">Checking company information</div><div class="stage-desc">Validating available company details</div></div>
+          <div class="stage-status"><span class="status-pill next">Next</span></div>
+        </div>
+        <div class="stage-row" id="stage-s5">
+          <div class="stage-indicator-wrapper"><div class="stage-circle upcoming"></div></div>
+          <div class="stage-text"><div class="stage-title">Preparing your results</div><div class="stage-desc">Organising your research results</div></div>
+          <div class="stage-status"><span class="status-pill next">Next</span></div>
+        </div>
+      </div>
 
-    <script src="Results.js"></script>
+      <div class="timeline-divider"></div>
+      <div class="info-footer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10.5v5M12 7.5h.01" /></svg>
+        <span>Research continues securely if you leave this page.</span>
+      </div>
+    </section>
+
+    <section class="results-placeholder" id="resultsPlaceholder" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 15h8M8 11h3" /></svg>
+      <div class="placeholder-text"><strong>New company results will appear here</strong><span>when research is complete.</span></div>
+    </section>
+
+    <section class="results-list" id="resultsList" aria-live="polite" hidden></section>
+
+    <section class="recent-section" id="recentSection">
+      <div class="section-heading-row">
+        <div><p class="eyebrow">YOUR HISTORY</p><h2 class="section-title">Recent result sets</h2><p class="section-subtitle">Previous company research</p></div>
+      </div>
+      <div class="recent-list" id="recentList"><div class="empty-history">Loading previous research…</div></div>
+    </section>
+
+    <footer class="page-footer"><a href="/privacy">Privacy</a><span>•</span><a href="/terms">Terms</a><span>•</span><a href="/contact">Contact support</a></footer>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="Home.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M9 21v-7h6v7" /></svg><span>Home</span></a>
+    <a href="Results.html" class="nav-item active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7.5" /><path d="m20 20-3.7-3.7" /></svg><span>Results</span><span class="active-indicator"></span></a>
+    <a href="Saved.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg><span>Saved</span></a>
+    <a href="Settings.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.8v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3.8v-2.8h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L5 8.1l2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.8V5a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.8h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg><span>Settings</span></a>
+  </nav>
+
+  <script src="Results.js" defer></script>
 </body>
-    </html>
+</html>
