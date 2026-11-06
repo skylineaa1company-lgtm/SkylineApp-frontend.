@@ -1,6 +1,6 @@
 /* Results.js — Skyline AI Results page
- * Matches the reference layout exactly.
- * No hardcoded example data. All dynamic values from URL params / backend.
+ * BACKEND_ENABLED = false → shows the RESEARCHING UI with no network calls.
+ * Flip to true when you're ready to wire /api/search/stream.
  */
 
 (() => {
@@ -8,6 +8,7 @@
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const STATE_KEY = 'skyline_results_state_v3';
+  const BACKEND_ENABLED = false;   // ← set to true to enable SSE
 
   const el = {
     queryLine:    document.getElementById('queryLine'),
@@ -23,7 +24,6 @@
   };
 
   let currentParams = null;
-  let eventSource = null;
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -36,12 +36,7 @@
     const p = new URLSearchParams(location.search);
     const q = (p.get('q') || '').trim();
     if (!q) return null;
-    return {
-      q,
-      locations:  p.getAll('locations').filter(Boolean).map(name  => ({ name })),
-      industries: p.getAll('industries').filter(Boolean).map(name => ({ name })),
-      sizes:      p.getAll('sizes').filter(Boolean),
-    };
+    return { q };
   }
 
   /* ---------- session state ---------- */
@@ -73,7 +68,6 @@
     el.failedCard.hidden = false;
   }
   function showIdle() {
-    // no query → no research running; keep card hidden
     el.researchCard.hidden = true;
     el.placeholder.hidden = true;
     el.resultsList.hidden = true;
@@ -130,11 +124,12 @@
 
   /* ---------- recent result sets ---------- */
   async function loadRecent() {
+    if (!BACKEND_ENABLED) { renderRecentEmpty(); return; }
     try {
       const res = await fetch(`${API_BASE}/api/history/recent`, { credentials: 'include' });
       if (!res.ok) throw new Error('recent fetch failed');
       const data = await res.json();
-      const items = Array.isArray(data) ? data : (data.items || data.history || []);
+      const items = Array.isArray(data) ? data : (data.items || data.history || data.searches || []);
       renderRecent(items);
     } catch {
       renderRecentEmpty();
@@ -190,7 +185,7 @@
     }).join('');
   }
 
-  /* ---------- SSE handling ---------- */
+  /* ---------- SSE (disabled while BACKEND_ENABLED = false) ---------- */
   function startResearch(params) {
     currentParams = params;
     showResearching();
@@ -201,6 +196,11 @@
     setStage(4, 'waiting');
     setStage(5, 'waiting');
     saveState('RESEARCHING');
+
+    if (!BACKEND_ENABLED) {
+      // UI-only preview mode — no network request
+      return;
+    }
 
     streamSearch(params).catch(err => {
       console.error('stream error:', err);
@@ -214,7 +214,12 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
       credentials: 'include',
-      body: JSON.stringify(params),
+      body: JSON.stringify({
+        q: params.q,
+        locations: [],
+        industries: [],
+        sizes: [],
+      }),
     });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -273,7 +278,6 @@
     markAllComplete();
     setTimeout(() => {
       if (companies.length === 0) {
-        // Keep placeholder; show completed status
         el.researchCard.hidden = false;
         setStatusText('Research completed · no matching companies');
         showResearching();
@@ -317,7 +321,7 @@
       showFailed();
       return;
     }
-    // default → start (covers no saved, RESEARCHING, or COMPLETE-with-zero)
+    // Show RESEARCHING UI; network call is skipped while BACKEND_ENABLED = false
     startResearch(params);
   }
 
