@@ -1,13 +1,14 @@
 /* Results.js — Skyline AI Results page
  * BACKEND_ENABLED = true → SSE from /api/search/stream drives the timeline.
  * Only RESEARCHING state shows the 5-stage research card.
+ * COMPLETE state renders companies into the #recentList area.
  */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const STATE_KEY = 'skyline_results_state_v4';
+  const STATE_KEY = 'skyline_results_state_v5';
   const BACKEND_ENABLED = true;
 
   const el = {
@@ -21,10 +22,15 @@
     failedCard:   document.getElementById('failedCard'),
     retryBtn:     document.getElementById('retryBtn'),
     recentList:   document.getElementById('recentList'),
+    // Heading elements above #recentList (may or may not exist in HTML)
+    recentHead:   document.querySelector('.recent-head'),
+    recentTitle:  document.querySelector('.recent-title'),
+    recentSub:    document.querySelector('.recent-sub'),
   };
 
   let currentParams = null;
   let lastCompanies = [];
+  let cachedRecentHTML = null;   // preserve recent history so we can restore it
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -48,12 +54,31 @@
     try { const r = sessionStorage.getItem(STATE_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
   };
 
+  /* ---------- headings ---------- */
+  // When showing companies in the #recentList area, repurpose the heading.
+  // When showing recent history, restore original heading.
+  const HEADING_ORIGINAL = {
+    title: 'Recent result sets',
+    sub:   'Previous research',
+  };
+  function setHeading(mode) {
+    if (!el.recentTitle) return;
+    if (mode === 'results') {
+      if (el.recentTitle) el.recentTitle.textContent = 'Company results';
+      if (el.recentSub)   el.recentSub.textContent   = 'Companies that match your search';
+    } else {
+      if (el.recentTitle) el.recentTitle.textContent = HEADING_ORIGINAL.title;
+      if (el.recentSub)   el.recentSub.textContent   = HEADING_ORIGINAL.sub;
+    }
+  }
+
   /* ---------- state transitions ----------
    * Exactly one visual mode is active at a time.
    * Only RESEARCHING shows the research card (5 stages).
+   * COMPLETE renders companies INTO #recentList.
    */
   function applyState(mode, companies = []) {
-    // hide everything first
+    // hide top-area elements first
     el.researchCard.hidden = true;
     el.placeholder.hidden   = true;
     el.resultsList.hidden   = true;
@@ -62,19 +87,44 @@
     if (mode === 'RESEARCHING') {
       el.researchCard.hidden = false;
       el.placeholder.hidden  = false;
+      // show recent history in the bottom area during research
+      restoreRecentArea();
+      setHeading('recent');
     } else if (mode === 'COMPLETE') {
+      setHeading('results');
       if (companies.length > 0) {
-        el.resultsList.hidden = false;
-        el.resultsList.innerHTML = companies.map(companyCard).join('');
+        // render company cards INTO the recentList area
+        el.recentList.innerHTML = companies.map(companyCard).join('');
       } else {
-        // completed but no matches → show placeholder only, no stages
+        // completed with no matches → keep the top placeholder + empty message below
         el.placeholder.hidden = false;
+        el.recentList.innerHTML = `
+          <div class="recent-empty">
+            <span class="re-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+              </svg>
+            </span>
+            <span>No companies matched your search. Try a different description.</span>
+          </div>
+        `;
       }
     } else if (mode === 'FAILED') {
       el.failedCard.hidden = false;
+      restoreRecentArea();
+      setHeading('recent');
     } else {
-      // IDLE — no query, no result. Show placeholder as a calm empty state.
+      // IDLE — no query. Show placeholder + recent history below.
       el.placeholder.hidden = false;
+      restoreRecentArea();
+      setHeading('recent');
+    }
+  }
+
+  // Restore whatever was in #recentList before we replaced it with results
+  function restoreRecentArea() {
+    if (cachedRecentHTML !== null) {
+      el.recentList.innerHTML = cachedRecentHTML;
     }
   }
 
@@ -110,6 +160,10 @@
     const location = c.location || c.city || '';
     const desc = c.companyInformation || 'No description available.';
     const size = c.size || c.employeeCount || '';
+    const domain = c.domain || '';
+    const email = c.email || '';
+    const emailPredicted = c.emailStatus === 'predicted';
+
     return `
       <article class="company">
         <div class="company-logo">${esc(initials(name))}</div>
@@ -118,9 +172,13 @@
           <div class="company-meta">
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
+            ${domain ? `<span class="meta">${esc(domain)}</span>` : ''}
           </div>
           <p class="company-desc">${esc(desc)}</p>
-          ${size ? `<span class="company-size">${esc(String(size))}</span>` : ''}
+          <div class="company-foot">
+            ${size ? `<span class="company-size">${esc(String(size))}</span>` : ''}
+            ${email ? `<span class="company-size${emailPredicted ? ' is-predicted' : ''}">${esc(email)}${emailPredicted ? ' (predicted)' : ''}</span>` : ''}
+          </div>
         </div>
       </article>
     `;
@@ -151,6 +209,7 @@
         <span>No previous research yet. Start a search from the Home page.</span>
       </div>
     `;
+    cachedRecentHTML = el.recentList.innerHTML;
   }
 
   function renderRecent(items) {
@@ -187,6 +246,7 @@
         </article>
       `;
     }).join('');
+    cachedRecentHTML = el.recentList.innerHTML;
   }
 
   /* ---------- SSE ---------- */
