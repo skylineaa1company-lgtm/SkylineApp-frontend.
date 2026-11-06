@@ -1,14 +1,20 @@
 /* Results.js — Skyline AI Results page
- * BACKEND_ENABLED = true → SSE from /api/search/stream drives the timeline.
- * On boot, loads saved leads from GET /api/leads so results survive refresh.
- * Company results render into the #recentList area.
+ *
+ * Two result areas:
+ *   Area A — #placeholder region: shows ONLY the fresh companies from the
+ *            pipeline run triggered by a Find click on Home.
+ *   Area B — #recentList region: always shows saved leads from /api/leads,
+ *            with a skeleton while loading.
+ *
+ * Research pipeline runs ONLY when ?new=1 is present in the URL. That param
+ * is stripped immediately via history.replaceState so a refresh never
+ * re-triggers the pipeline.
  */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const STATE_KEY = 'skyline_results_state_v6';   // ✅ bumped
   const BACKEND_ENABLED = true;
 
   const el = {
@@ -28,7 +34,6 @@
 
   let currentParams = null;
   let lastCompanies = [];
-  let cachedRecentHTML = null;
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -36,21 +41,24 @@
   }[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
-  /* ---------- URL params ---------- */
+  /* ---------- URL parsing ---------- */
+  // Read ?q, ?new. Then strip ?new via replaceState so refresh won't
+  // re-trigger the pipeline.
   function readParamsFromURL() {
     const p = new URLSearchParams(location.search);
     const q = (p.get('q') || '').trim();
-    if (!q) return null;
-    return { q };
+    const isNew = p.get('new') === '1';
+    if (!q) return { q: null, isNew: false };
+    return { q, isNew };
   }
 
-  /* ---------- session state ---------- */
-  const saveState = (state, extra = {}) => {
-    try { sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, params: currentParams, ...extra, ts: Date.now() })); } catch {}
-  };
-  const loadState = () => {
-    try { const r = sessionStorage.getItem(STATE_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
-  };
+  function stripNewParam() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has('new')) return;
+    p.delete('new');
+    const newUrl = `${location.pathname}${p.toString() ? '?' + p.toString() : ''}`;
+    history.replaceState(null, '', newUrl);
+  }
 
   /* ---------- headings ---------- */
   const HEADING_ORIGINAL = { title: 'Recent result sets', sub: 'Previous research' };
@@ -65,52 +73,97 @@
     }
   }
 
-  /* ---------- state transitions ---------- */
-  function applyState(mode, companies = []) {
-    el.researchCard.hidden = true;
-    el.placeholder.hidden   = true;
-    el.resultsList.hidden   = true;
-    el.failedCard.hidden    = true;
-
-    if (mode === 'RESEARCHING') {
-      el.researchCard.hidden = false;
-      el.placeholder.hidden  = false;
-      restoreRecentArea();
-      setHeading('recent');
-    } else if (mode === 'COMPLETE') {
-      setHeading('results');
-      if (companies.length > 0) {
-        el.recentList.innerHTML = companies.map(companyCard).join('');
-      } else {
-        el.placeholder.hidden = false;
-        el.recentList.innerHTML = `
-          <div class="recent-empty">
-            <span class="re-empty-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
-                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-              </svg>
-            </span>
-            <span>No companies matched your search. Try a different description.</span>
+  /* ---------- skeleton for Area B ---------- */
+  function showRecentSkeleton() {
+    el.recentList.innerHTML = `
+      <div class="recent-skeleton">
+        <div class="skeleton-row">
+          <div class="sk-icon"></div>
+          <div class="sk-body">
+            <div class="sk-line sk-line-lg"></div>
+            <div class="sk-line sk-line-sm"></div>
           </div>
-        `;
-      }
-    } else if (mode === 'FAILED') {
-      el.failedCard.hidden = false;
-      restoreRecentArea();
-      setHeading('recent');
-    } else {
+          <div class="sk-button"></div>
+        </div>
+        <div class="skeleton-row">
+          <div class="sk-icon"></div>
+          <div class="sk-body">
+            <div class="sk-line sk-line-lg"></div>
+            <div class="sk-line sk-line-sm"></div>
+          </div>
+          <div class="sk-button"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- view transitions ---------- */
+  // Area A: #placeholder (or fresh companies after a run)
+  // Area B: #recentList (saved leads)
+  function showResearching() {
+    el.researchCard.hidden = false;
+    el.failedCard.hidden   = true;
+    // Area A keeps the dashed placeholder while pipeline runs
+    el.placeholder.hidden = false;
+    el.placeholder.innerHTML = `
+      <span class="ph-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+          <path d="M20 4v6h6"/>
+          <circle cx="16" cy="17" r="3.5"/>
+          <path d="M18.5 19.5L21 22"/>
+        </svg>
+      </span>
+      <div class="ph-text">
+        <div class="ph-title">New company results will appear here</div>
+        <div class="ph-sub">when research is complete.</div>
+      </div>
+    `;
+    el.resultsList.hidden = true;
+  }
+
+  function showAreaAComplete(companies) {
+    el.researchCard.hidden = true;
+    el.failedCard.hidden   = true;
+    if (!companies || companies.length === 0) {
+      // No results: keep calm placeholder saying nothing was found
       el.placeholder.hidden = false;
-      restoreRecentArea();
-      setHeading('recent');
+      el.placeholder.innerHTML = `
+        <span class="ph-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+          </svg>
+        </span>
+        <div class="ph-text">
+          <div class="ph-title">No companies matched your search</div>
+          <div class="ph-sub">Try a different description on Home.</div>
+        </div>
+      `;
+      el.resultsList.hidden = true;
+      return;
     }
+    el.placeholder.hidden = true;
+    el.resultsList.hidden = false;
+    el.resultsList.innerHTML = companies.map(companyCard).join('');
   }
 
-  function restoreRecentArea() {
-    if (cachedRecentHTML !== null) el.recentList.innerHTML = cachedRecentHTML;
+  function showAreaAIdle() {
+    el.researchCard.hidden = true;
+    el.failedCard.hidden   = true;
+    el.resultsList.hidden  = true;
+    el.placeholder.hidden  = true;   // no active research → Area A stays empty
   }
 
+  function showFailed() {
+    el.researchCard.hidden = true;
+    el.resultsList.hidden  = true;
+    el.placeholder.hidden  = true;
+    el.failedCard.hidden   = false;
+  }
+
+  /* ---------- query line ---------- */
   function renderQueryLine(params) {
-    el.queryLine.textContent = params ? params.q : 'No search yet';
+    el.queryLine.textContent = params && params.q ? params.q : 'No search yet';
   }
 
   /* ---------- timeline ---------- */
@@ -122,8 +175,7 @@
     if (!node) return;
     node.dataset.state = state;
     node.querySelector('.tstatus').textContent = STAGE_LABEL[state] || 'Waiting';
-    const fill = STAGE_PROGRESS[n] || 0;
-    el.progressFill.style.width = `${fill}%`;
+    el.progressFill.style.width = `${STAGE_PROGRESS[n] || 0}%`;
     el.progressFill.classList.toggle('is-complete', state === 'complete');
   }
   function markAllComplete() {
@@ -135,14 +187,14 @@
 
   /* ---------- company card ---------- */
   function companyCard(c) {
-    const name = c.companyName || c.name || 'Unknown company';
+    const name     = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || c.sector || '';
     const location = c.location || c.city || '';
-    const desc = c.companyInformation || c.description || 'No description available.';
-    const size = c.size || c.employeeCount || '';
-    const domain = c.domain || '';
-    const email = c.email || '';
-    const emailPredicted = c.emailStatus === 'predicted';
+    const desc     = c.companyInformation || c.description || 'No description available.';
+    const size     = c.size || c.employeeCount || '';
+    const domain   = c.domain || '';
+    const email    = c.email || '';
+    const predicted = c.emailStatus === 'predicted';
 
     return `
       <article class="company">
@@ -157,50 +209,60 @@
           <p class="company-desc">${esc(desc)}</p>
           <div class="company-foot">
             ${size ? `<span class="company-size">${esc(String(size))}</span>` : ''}
-            ${email ? `<span class="company-size${emailPredicted ? ' is-predicted' : ''}">${esc(email)}${emailPredicted ? ' (predicted)' : ''}</span>` : ''}
+            ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
           </div>
         </div>
       </article>
     `;
   }
 
-  /* ---------- recent history (for #recentList when NOT showing results) ---------- */
-  async function loadRecentHistory() {
-    if (!BACKEND_ENABLED) { renderRecentEmpty(); return; }
+  /* ---------- /api/leads ---------- */
+  async function fetchLeads() {
+    if (!BACKEND_ENABLED) return [];
     try {
       const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
       if (!res.ok) throw new Error('leads fetch failed');
       const data = await res.json();
-      const leads = Array.isArray(data?.leads) ? data.leads : [];
-      renderRecent(leads);
-    } catch {
-      renderRecentEmpty();
+      return Array.isArray(data?.leads) ? data.leads : [];
+    } catch (err) {
+      console.warn('[Results] /api/leads error:', err);
+      return null;
     }
   }
 
-  function renderRecentEmpty() {
-    el.recentList.innerHTML = `
-      <div class="recent-empty">
-        <span class="re-empty-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-          </svg>
-        </span>
-        <span>No previous research yet. Start a search from the Home page.</span>
-      </div>
-    `;
-    cachedRecentHTML = el.recentList.innerHTML;
-  }
-
-  function renderRecent(leads) {
-    if (!leads || !leads.length) { renderRecentEmpty(); return; }
+  function renderLeadsIntoAreaB(leads) {
+    if (leads === null) {
+      el.recentList.innerHTML = `
+        <div class="recent-empty">
+          <span class="re-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+            </svg>
+          </span>
+          <span>Could not load saved leads.</span>
+        </div>
+      `;
+      return;
+    }
+    if (leads.length === 0) {
+      el.recentList.innerHTML = `
+        <div class="recent-empty">
+          <span class="re-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+            </svg>
+          </span>
+          <span>No previous research yet. Start a search from the Home page.</span>
+        </div>
+      `;
+      return;
+    }
     el.recentList.innerHTML = leads.slice(0, 20).map(r => {
       const q = r.query || 'Untitled search';
       const count = Array.isArray(r.companies) ? r.companies.length : null;
       const date = r.createdAt;
-      const id = r.id || '';
       const dateStr = date ? new Date(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-      const target = `Results.html?${new URLSearchParams({ q, id })}`;
+      const target = `Results.html?${new URLSearchParams({ q })}`;
       return `
         <article class="recent-card">
           <div class="recent-icon" aria-hidden="true">
@@ -226,46 +288,25 @@
         </article>
       `;
     }).join('');
-    cachedRecentHTML = el.recentList.innerHTML;
   }
 
-  /* ---------- fetch a saved lead for the current query ---------- */
-  // Returns array of companies if a saved lead exists for this query, else null.
-  async function findSavedLead(query) {
-    if (!BACKEND_ENABLED) return null;
-    try {
-      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const leads = Array.isArray(data?.leads) ? data.leads : [];
-      const match = leads.find(l =>
-        String(l.query || '').trim().toLowerCase() === query.trim().toLowerCase()
-      );
-      return match && Array.isArray(match.companies) ? match.companies : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /* ---------- SSE ---------- */
+  /* ---------- SSE pipeline (only runs when ?new=1 was present) ---------- */
   function startResearch(params) {
     currentParams = params;
     lastCompanies = [];
-    applyState('RESEARCHING');
+    showResearching();
     setStatusText('Research in progress');
     setStage(1, 'complete');
     setStage(2, 'complete');
     setStage(3, 'active');
     setStage(4, 'waiting');
     setStage(5, 'waiting');
-    saveState('RESEARCHING');
 
     if (!BACKEND_ENABLED) return;
 
     streamSearch(params).catch(err => {
       console.error('stream error:', err);
-      applyState('FAILED');
-      saveState('FAILED');
+      showFailed();
     });
   }
 
@@ -274,12 +315,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
       credentials: 'include',
-      body: JSON.stringify({
-        q: params.q,
-        locations: [],
-        industries: [],
-        sizes: [],
-      }),
+      body: JSON.stringify({ q: params.q, locations: [], industries: [], sizes: [] }),
     });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -296,10 +332,14 @@
         const frame = buf.slice(0, idx);
         buf = buf.slice(idx + 2);
         handleFrame(frame);
-        if (['COMPLETE','FAILED'].includes(loadState()?.state)) return;
+        if (loadState() === 'COMPLETE' || loadState() === 'FAILED') return;
       }
     }
   }
+
+  let pipelineState = null;
+  const loadState = () => pipelineState;
+  const saveState = (s) => { pipelineState = s; };
 
   function handleFrame(frame) {
     let event = 'message';
@@ -332,8 +372,8 @@
         break;
       }
       case 'error':
-        applyState('FAILED');
         saveState('FAILED');
+        showFailed();
         break;
       default:
         if (payload && Array.isArray(payload.companies) && payload.companies.length) {
@@ -343,69 +383,60 @@
     }
   }
 
-  function onComplete(companies) {
+  async function onComplete(companies) {
     markAllComplete();
-    setTimeout(() => {
-      if (!companies || companies.length === 0) {
-        setStatusText('Research completed · no matching companies');
-        applyState('COMPLETE', []);
-        saveState('COMPLETE', { companies: [] });
-        return;
-      }
-      applyState('COMPLETE', companies);
-      saveState('COMPLETE', { companies });
-    }, 500);
+    saveState('COMPLETE');
+    // Area A: show fresh companies from this run
+    setTimeout(() => showAreaAComplete(companies), 500);
+    // Area B: re-fetch so the just-finished run also lands in saved list
+    const leads = await fetchLeads();
+    renderLeadsIntoAreaB(leads);
   }
 
   /* ---------- retry ---------- */
   el.retryBtn.addEventListener('click', () => {
+    // Retry re-runs the pipeline regardless of ?new — user explicitly asked
     if (currentParams) startResearch(currentParams);
     else location.href = 'Home.html';
   });
 
   /* ---------- boot ---------- */
   async function boot() {
-    // Load recent history first so it's visible during research state
-    await loadRecentHistory();
+    const { q, isNew } = readParamsFromURL();
 
-    const params = readParamsFromURL();
-    if (!params) {
-      renderQueryLine(null);
-      applyState('IDLE');
-      return;
-    }
-    currentParams = params;
-    renderQueryLine(params);
+    // 1. Always strip ?new immediately so refresh won't re-trigger pipeline
+    if (isNew) stripNewParam();
 
-    // ✅ NEW: check DB for a saved lead matching this query before starting research
-    const savedCompanies = await findSavedLead(params.q);
-    if (savedCompanies && savedCompanies.length > 0) {
-      // Already saved and non-expired → show instantly, no pipeline rerun
-      markAllComplete();
-      applyState('COMPLETE', savedCompanies);
-      saveState('COMPLETE', { companies: savedCompanies });
+    // 2. Area B: show skeleton immediately, then fetch leads in background
+    showRecentSkeleton();
+    const leadsPromise = fetchLeads();
+
+    // 3. Query line
+    renderQueryLine(q ? { q } : null);
+
+    // 4. If no query at all → idle, only Area B
+    if (!q) {
+      showAreaAIdle();
+      const leads = await leadsPromise;
+      renderLeadsIntoAreaB(leads);
       return;
     }
 
-    // Fall back to sessionStorage (mid-flight or same-session cached)
-    const saved = loadState();
-    const matches = saved && JSON.stringify(saved.params) === JSON.stringify(params);
+    currentParams = { q };
 
-    if (matches && saved.state === 'COMPLETE') {
-      const companies = Array.isArray(saved.companies) ? saved.companies : [];
-      if (companies.length > 0) {
-        markAllComplete();
-        applyState('COMPLETE', companies);
-      } else {
-        applyState('COMPLETE', []);
-      }
+    // 5. If not a fresh Find click → NO pipeline. Just load leads into Area B.
+    //    Area A stays empty.
+    if (!isNew) {
+      showAreaAIdle();
+      const leads = await leadsPromise;
+      renderLeadsIntoAreaB(leads);
       return;
     }
-    if (matches && saved.state === 'FAILED') {
-      applyState('FAILED');
-      return;
-    }
-    startResearch(params);
+
+    // 6. Fresh Find click → pipeline starts
+    const leads = await leadsPromise;
+    renderLeadsIntoAreaB(leads);
+    startResearch(currentParams);
   }
 
   document.addEventListener('DOMContentLoaded', boot);
