@@ -1,6 +1,5 @@
 /* Results.js — Skyline AI Results page
- * BACKEND_ENABLED = false → shows the RESEARCHING UI with no network calls.
- * Flip to true when you're ready to wire /api/search/stream.
+ * BACKEND_ENABLED = true → SSE from /api/search/stream drives the timeline.
  */
 
 (() => {
@@ -8,7 +7,7 @@
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const STATE_KEY = 'skyline_results_state_v3';
-  const BACKEND_ENABLED = false;   // ← set to true to enable SSE
+  const BACKEND_ENABLED = true;   // ← SSE enabled
 
   const el = {
     queryLine:    document.getElementById('queryLine'),
@@ -24,6 +23,8 @@
   };
 
   let currentParams = null;
+  // ✅ stash companies from s5 so research_completed can use them
+  let lastCompanies = [];
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -185,9 +186,10 @@
     }).join('');
   }
 
-  /* ---------- SSE (disabled while BACKEND_ENABLED = false) ---------- */
+  /* ---------- SSE ---------- */
   function startResearch(params) {
     currentParams = params;
+    lastCompanies = [];
     showResearching();
     setStatusText('Research in progress');
     setStage(1, 'complete');
@@ -197,10 +199,7 @@
     setStage(5, 'waiting');
     saveState('RESEARCHING');
 
-    if (!BACKEND_ENABLED) {
-      // UI-only preview mode — no network request
-      return;
-    }
+    if (!BACKEND_ENABLED) return;
 
     streamSearch(params).catch(err => {
       console.error('stream error:', err);
@@ -258,10 +257,18 @@
       case 's2': setStage(2, 'complete'); break;
       case 's3': setStage(3, 'complete'); setStage(4, 'active'); break;
       case 's4': setStage(4, 'complete'); setStage(5, 'active'); break;
-      case 's5': setStage(5, 'complete'); break;
+      case 's5': {
+        // ✅ stash the companies from s5 before research_completed
+        lastCompanies = Array.isArray(payload?.companies) ? payload.companies : [];
+        setStage(5, 'complete');
+        break;
+      }
       case 'research_completed':
       case 'done': {
-        const companies = payload && Array.isArray(payload.companies) ? payload.companies : [];
+        // ✅ prefer whatever arrived on this frame, fall back to s5 stash
+        const companies = Array.isArray(payload?.companies) && payload.companies.length
+          ? payload.companies
+          : lastCompanies;
         onComplete(companies);
         break;
       }
@@ -270,14 +277,17 @@
         saveState('FAILED');
         break;
       default:
-        if (payload && Array.isArray(payload.companies)) onComplete(payload.companies);
+        if (payload && Array.isArray(payload.companies) && payload.companies.length) {
+          lastCompanies = payload.companies;
+          onComplete(payload.companies);
+        }
     }
   }
 
   function onComplete(companies) {
     markAllComplete();
     setTimeout(() => {
-      if (companies.length === 0) {
+      if (!companies || companies.length === 0) {
         el.researchCard.hidden = false;
         setStatusText('Research completed · no matching companies');
         showResearching();
@@ -321,7 +331,6 @@
       showFailed();
       return;
     }
-    // Show RESEARCHING UI; network call is skipped while BACKEND_ENABLED = false
     startResearch(params);
   }
 
