@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ── FIND BUTTON → navigate to Results.html only (no backend) ──
+    // ── FIND BUTTON → navigate to Results.html?q=...&new=1 ──
     if (findBtn) {
         findBtn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -25,13 +25,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const params = new URLSearchParams();
             params.append('q', query);
+            params.append('new', '1');   // ✅ signal: this is a fresh Find click
 
-            // Relative path so it works on any host (Vercel, localhost, file://)
             window.location.href = `Results.html?${params.toString()}`;
         });
     }
 
-    // ── RECENT SEARCHES ──
+    // ── RECENT SEARCHES (kept as before) ──
     async function loadRecentSearches() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/history/recent`, {
