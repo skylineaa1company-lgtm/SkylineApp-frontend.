@@ -607,3 +607,48 @@ body {
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
   }
+/* ============ RECENT AREA SKELETON ============ */
+.recent-skeleton { display: flex; flex-direction: column; gap: 12px; }
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 120px;
+  gap: 16px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-blue);
+  border-radius: 13px;
+  padding: 16px;
+  opacity: 0.85;
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+.sk-icon {
+  width: 68px; height: 68px;
+  border-radius: 14px;
+  background: rgba(0, 223, 255, 0.06);
+  border: 1px solid var(--border-blue);
+}
+.sk-body { display: flex; flex-direction: column; gap: 10px; }
+.sk-line {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(169, 185, 245, 0.12);
+}
+.sk-line-lg { width: 55%; }
+.sk-line-sm { width: 35%; }
+.sk-button {
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(169, 185, 245, 0.10);
+}
+
+@keyframes sk-pulse {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 0.45; }
+}
+
+@media (max-width: 640px) {
+  .skeleton-row { grid-template-columns: 48px 1fr; }
+  .sk-icon { width: 48px; height: 48px; border-radius: 12px; }
+  .sk-button { grid-column: 1 / -1; height: 36px; }
+}
