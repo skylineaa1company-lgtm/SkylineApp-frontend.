@@ -12,17 +12,22 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ── FIND BUTTON (description only) ──
+    // ── FIND BUTTON → navigate to Results.html only (no backend) ──
     if (findBtn) {
-        findBtn.addEventListener('click', function() {
-            const query = searchInput.value.trim();
+        findBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            const query = (searchInput?.value || '').trim();
             if (!query) {
-                searchInput.focus();
+                searchInput?.focus();
                 return;
             }
+
             const params = new URLSearchParams();
             params.append('q', query);
-            window.location.href = `/Results.html?${params.toString()}`;
+
+            // Relative path so it works on any host (Vercel, localhost, file://)
+            window.location.href = `Results.html?${params.toString()}`;
         });
     }
 
@@ -34,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 credentials: 'include'
             });
             if (!res.ok) throw new Error('Failed to load history');
-            
+
             const data = await res.json();
             const searches = data.searches || [];
             recentList.innerHTML = '';
@@ -47,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
             searches.slice(0, 3).forEach(item => {
                 const row = document.createElement('a');
                 row.className = 'recent-item';
-                row.href = `/Results.html?q=${encodeURIComponent(item.query)}`;
+                row.href = `Results.html?q=${encodeURIComponent(item.query)}`;
                 row.innerHTML = `
                     <div class="item-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
