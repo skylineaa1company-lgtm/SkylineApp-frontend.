@@ -55,41 +55,6 @@
                 <span class="char-counter" id="charCounter">0 / 500</span>
             </div>
 
-            <!-- Search Filters -->
-            <div class="filters-row">
-                <!-- ✅ UPDATED: Location Multi-Select with Counter -->
-                <div class="filter-dropdown location-filter-container">
-                    <div class="filter-header">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        <span class="selection-counter" id="locationCounter">0/3</span>
-                    </div>
-                    <div id="locationTags" class="location-tags"></div>
-                    <div class="input-wrapper">
-                        <input type="text" id="locationSearchInputMain" placeholder="Select locations..." />
-                    </div>
-                    <div id="locationSuggestionsMain" class="suggestions-dropdown"></div>
-                </div>
-                
-                <!-- ✅ UPDATED: Industry Multi-Select with Counter -->
-                <div class="filter-dropdown industry-filter-container">
-                    <div class="filter-header">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                        <span class="selection-counter" id="industryCounter">0/3</span>
-                    </div>
-                    <div id="industryTags" class="industry-tags"></div>
-                    <div class="input-wrapper">
-                        <input type="text" id="industrySearchInput" placeholder="Select industries..." />
-                    </div>
-                    <div id="industrySuggestions" class="suggestions-dropdown"></div>
-                </div>
-
-                <!-- ✅ UPDATED: Company Size Trigger Button (No Counter) -->
-                <div class="filter-dropdown size-trigger-btn" id="sizeFilterBtn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    <span id="selectedSizeText">Company size</span>
-                </div>
-            </div>
-
             <button class="find-btn" id="findBtn">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050A08" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 Find companies
@@ -145,7 +110,6 @@
             <span>Home</span>
             <div class="active-indicator"></div>
         </a>
-        <!-- ✅ UPDATED: Point to Results.html -->
         <a href="Results.html" class="nav-item">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>Results</span>
@@ -160,46 +124,6 @@
         </a>
     </nav>
 
-    <!-- Location Modal Overlay -->
-    <div id="locationModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Select Location</h3>
-                <button id="closeLocationModalBtn" class="close-btn">&times;</button>
-            </div>
-            <div class="modal-search-wrapper">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" id="locationSearchInput" placeholder="Search countries or regions..." />
-            </div>
-            <div class="modal-list" id="locationList"></div>
-        </div>
-    </div>
-
-    <!-- ✅ UPDATED: Company Size Modal with Beautiful Background -->
-    <div id="sizeModal" class="modal-overlay hidden">
-        <!-- Background Effects for Modal -->
-        <div class="modal-bg-sphere-1"></div>
-        <div class="modal-bg-sphere-2"></div>
-        
-        <div class="modal-content size-modal-content">
-            <div class="modal-header">
-                <h3>Select Company Size</h3>
-                <button id="closeSizeModalBtn" class="close-btn">&times;</button>
-            </div>
-            
-            <!-- Custom Min/Max Inputs -->
-            <div class="custom-size-inputs">
-                <input type="number" id="minEmployees" placeholder="Minimum" min="1" />
-                <span>-</span>
-                <input type="number" id="maxEmployees" placeholder="Maximum" />
-            </div>
-            
-            <div style="padding: 0 24px 24px 24px;">
-                <button id="addCustomSizeBtn" class="submit-size-btn">Submit Range</button>
-            </div>
-        </div>
-    </div>
-
     <script src="Home.js"></script>
 </body>
-    </html>
+                    </html>
