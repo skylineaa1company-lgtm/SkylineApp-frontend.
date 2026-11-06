@@ -1,36 +1,34 @@
 /* Results.js — Skyline AI Results page
  * BACKEND_ENABLED = true → SSE from /api/search/stream drives the timeline.
- * Only RESEARCHING state shows the 5-stage research card.
- * COMPLETE state renders companies into the #recentList area.
+ * On boot, loads saved leads from GET /api/leads so results survive refresh.
+ * Company results render into the #recentList area.
  */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const STATE_KEY = 'skyline_results_state_v5';
+  const STATE_KEY = 'skyline_results_state_v6';   // ✅ bumped
   const BACKEND_ENABLED = true;
 
   const el = {
-    queryLine:    document.getElementById('queryLine'),
-    researchCard: document.getElementById('researchCard'),
+    queryLine:      document.getElementById('queryLine'),
+    researchCard:   document.getElementById('researchCard'),
     researchStatus: document.getElementById('researchStatus'),
-    progressFill: document.getElementById('progressFill'),
-    timeline:     document.getElementById('timeline'),
-    placeholder:  document.getElementById('placeholder'),
-    resultsList:  document.getElementById('resultsList'),
-    failedCard:   document.getElementById('failedCard'),
-    retryBtn:     document.getElementById('retryBtn'),
-    recentList:   document.getElementById('recentList'),
-    // Heading elements above #recentList (may or may not exist in HTML)
-    recentHead:   document.querySelector('.recent-head'),
-    recentTitle:  document.querySelector('.recent-title'),
-    recentSub:    document.querySelector('.recent-sub'),
+    progressFill:   document.getElementById('progressFill'),
+    timeline:       document.getElementById('timeline'),
+    placeholder:    document.getElementById('placeholder'),
+    resultsList:    document.getElementById('resultsList'),
+    failedCard:     document.getElementById('failedCard'),
+    retryBtn:       document.getElementById('retryBtn'),
+    recentList:     document.getElementById('recentList'),
+    recentTitle:    document.querySelector('.recent-title'),
+    recentSub:      document.querySelector('.recent-sub'),
   };
 
   let currentParams = null;
   let lastCompanies = [];
-  let cachedRecentHTML = null;   // preserve recent history so we can restore it
+  let cachedRecentHTML = null;
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -55,30 +53,20 @@
   };
 
   /* ---------- headings ---------- */
-  // When showing companies in the #recentList area, repurpose the heading.
-  // When showing recent history, restore original heading.
-  const HEADING_ORIGINAL = {
-    title: 'Recent result sets',
-    sub:   'Previous research',
-  };
+  const HEADING_ORIGINAL = { title: 'Recent result sets', sub: 'Previous research' };
   function setHeading(mode) {
     if (!el.recentTitle) return;
     if (mode === 'results') {
-      if (el.recentTitle) el.recentTitle.textContent = 'Company results';
-      if (el.recentSub)   el.recentSub.textContent   = 'Companies that match your search';
+      el.recentTitle.textContent = 'Company results';
+      if (el.recentSub) el.recentSub.textContent = 'Companies that match your search';
     } else {
-      if (el.recentTitle) el.recentTitle.textContent = HEADING_ORIGINAL.title;
-      if (el.recentSub)   el.recentSub.textContent   = HEADING_ORIGINAL.sub;
+      el.recentTitle.textContent = HEADING_ORIGINAL.title;
+      if (el.recentSub) el.recentSub.textContent = HEADING_ORIGINAL.sub;
     }
   }
 
-  /* ---------- state transitions ----------
-   * Exactly one visual mode is active at a time.
-   * Only RESEARCHING shows the research card (5 stages).
-   * COMPLETE renders companies INTO #recentList.
-   */
+  /* ---------- state transitions ---------- */
   function applyState(mode, companies = []) {
-    // hide top-area elements first
     el.researchCard.hidden = true;
     el.placeholder.hidden   = true;
     el.resultsList.hidden   = true;
@@ -87,16 +75,13 @@
     if (mode === 'RESEARCHING') {
       el.researchCard.hidden = false;
       el.placeholder.hidden  = false;
-      // show recent history in the bottom area during research
       restoreRecentArea();
       setHeading('recent');
     } else if (mode === 'COMPLETE') {
       setHeading('results');
       if (companies.length > 0) {
-        // render company cards INTO the recentList area
         el.recentList.innerHTML = companies.map(companyCard).join('');
       } else {
-        // completed with no matches → keep the top placeholder + empty message below
         el.placeholder.hidden = false;
         el.recentList.innerHTML = `
           <div class="recent-empty">
@@ -114,21 +99,16 @@
       restoreRecentArea();
       setHeading('recent');
     } else {
-      // IDLE — no query. Show placeholder + recent history below.
       el.placeholder.hidden = false;
       restoreRecentArea();
       setHeading('recent');
     }
   }
 
-  // Restore whatever was in #recentList before we replaced it with results
   function restoreRecentArea() {
-    if (cachedRecentHTML !== null) {
-      el.recentList.innerHTML = cachedRecentHTML;
-    }
+    if (cachedRecentHTML !== null) el.recentList.innerHTML = cachedRecentHTML;
   }
 
-  /* ---------- query line ---------- */
   function renderQueryLine(params) {
     el.queryLine.textContent = params ? params.q : 'No search yet';
   }
@@ -155,10 +135,10 @@
 
   /* ---------- company card ---------- */
   function companyCard(c) {
-    const name = c.companyName || 'Unknown company';
+    const name = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || c.sector || '';
     const location = c.location || c.city || '';
-    const desc = c.companyInformation || 'No description available.';
+    const desc = c.companyInformation || c.description || 'No description available.';
     const size = c.size || c.employeeCount || '';
     const domain = c.domain || '';
     const email = c.email || '';
@@ -184,15 +164,15 @@
     `;
   }
 
-  /* ---------- recent result sets ---------- */
-  async function loadRecent() {
+  /* ---------- recent history (for #recentList when NOT showing results) ---------- */
+  async function loadRecentHistory() {
     if (!BACKEND_ENABLED) { renderRecentEmpty(); return; }
     try {
-      const res = await fetch(`${API_BASE}/api/history/recent`, { credentials: 'include' });
-      if (!res.ok) throw new Error('recent fetch failed');
+      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
+      if (!res.ok) throw new Error('leads fetch failed');
       const data = await res.json();
-      const items = Array.isArray(data) ? data : (data.items || data.history || data.searches || []);
-      renderRecent(items);
+      const leads = Array.isArray(data?.leads) ? data.leads : [];
+      renderRecent(leads);
     } catch {
       renderRecentEmpty();
     }
@@ -212,13 +192,13 @@
     cachedRecentHTML = el.recentList.innerHTML;
   }
 
-  function renderRecent(items) {
-    if (!items || !items.length) { renderRecentEmpty(); return; }
-    el.recentList.innerHTML = items.slice(0, 20).map(r => {
-      const q = r.q || r.query || 'Untitled search';
-      const count = r.count ?? r.companies ?? (Array.isArray(r.companies) ? r.companies.length : null);
-      const date = r.createdAt || r.date || r.ts;
-      const id = r._id || r.id || r.searchId || '';
+  function renderRecent(leads) {
+    if (!leads || !leads.length) { renderRecentEmpty(); return; }
+    el.recentList.innerHTML = leads.slice(0, 20).map(r => {
+      const q = r.query || 'Untitled search';
+      const count = Array.isArray(r.companies) ? r.companies.length : null;
+      const date = r.createdAt;
+      const id = r.id || '';
       const dateStr = date ? new Date(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
       const target = `Results.html?${new URLSearchParams({ q, id })}`;
       return `
@@ -247,6 +227,24 @@
       `;
     }).join('');
     cachedRecentHTML = el.recentList.innerHTML;
+  }
+
+  /* ---------- fetch a saved lead for the current query ---------- */
+  // Returns array of companies if a saved lead exists for this query, else null.
+  async function findSavedLead(query) {
+    if (!BACKEND_ENABLED) return null;
+    try {
+      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const leads = Array.isArray(data?.leads) ? data.leads : [];
+      const match = leads.find(l =>
+        String(l.query || '').trim().toLowerCase() === query.trim().toLowerCase()
+      );
+      return match && Array.isArray(match.companies) ? match.companies : null;
+    } catch {
+      return null;
+    }
   }
 
   /* ---------- SSE ---------- */
@@ -366,8 +364,9 @@
   });
 
   /* ---------- boot ---------- */
-  function boot() {
-    loadRecent();
+  async function boot() {
+    // Load recent history first so it's visible during research state
+    await loadRecentHistory();
 
     const params = readParamsFromURL();
     if (!params) {
@@ -378,6 +377,17 @@
     currentParams = params;
     renderQueryLine(params);
 
+    // ✅ NEW: check DB for a saved lead matching this query before starting research
+    const savedCompanies = await findSavedLead(params.q);
+    if (savedCompanies && savedCompanies.length > 0) {
+      // Already saved and non-expired → show instantly, no pipeline rerun
+      markAllComplete();
+      applyState('COMPLETE', savedCompanies);
+      saveState('COMPLETE', { companies: savedCompanies });
+      return;
+    }
+
+    // Fall back to sessionStorage (mid-flight or same-session cached)
     const saved = loadState();
     const matches = saved && JSON.stringify(saved.params) === JSON.stringify(params);
 
