@@ -1,13 +1,14 @@
 /* Results.js — Skyline AI Results page
  * BACKEND_ENABLED = true → SSE from /api/search/stream drives the timeline.
+ * Only RESEARCHING state shows the 5-stage research card.
  */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const STATE_KEY = 'skyline_results_state_v3';
-  const BACKEND_ENABLED = true;   // ← SSE enabled
+  const STATE_KEY = 'skyline_results_state_v4';
+  const BACKEND_ENABLED = true;
 
   const el = {
     queryLine:    document.getElementById('queryLine'),
@@ -23,7 +24,6 @@
   };
 
   let currentParams = null;
-  // ✅ stash companies from s5 so research_completed can use them
   let lastCompanies = [];
 
   /* ---------- helpers ---------- */
@@ -48,31 +48,34 @@
     try { const r = sessionStorage.getItem(STATE_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
   };
 
-  /* ---------- view transitions ---------- */
-  function showResearching() {
-    el.researchCard.hidden = false;
-    el.placeholder.hidden = false;
-    el.resultsList.hidden = true;
-    el.failedCard.hidden = true;
-  }
-  function showComplete(companies) {
+  /* ---------- state transitions ----------
+   * Exactly one visual mode is active at a time.
+   * Only RESEARCHING shows the research card (5 stages).
+   */
+  function applyState(mode, companies = []) {
+    // hide everything first
     el.researchCard.hidden = true;
-    el.placeholder.hidden = true;
-    el.failedCard.hidden = true;
-    el.resultsList.hidden = false;
-    el.resultsList.innerHTML = companies.map(companyCard).join('');
-  }
-  function showFailed() {
-    el.researchCard.hidden = true;
-    el.placeholder.hidden = true;
-    el.resultsList.hidden = true;
-    el.failedCard.hidden = false;
-  }
-  function showIdle() {
-    el.researchCard.hidden = true;
-    el.placeholder.hidden = true;
-    el.resultsList.hidden = true;
-    el.failedCard.hidden = true;
+    el.placeholder.hidden   = true;
+    el.resultsList.hidden   = true;
+    el.failedCard.hidden    = true;
+
+    if (mode === 'RESEARCHING') {
+      el.researchCard.hidden = false;
+      el.placeholder.hidden  = false;
+    } else if (mode === 'COMPLETE') {
+      if (companies.length > 0) {
+        el.resultsList.hidden = false;
+        el.resultsList.innerHTML = companies.map(companyCard).join('');
+      } else {
+        // completed but no matches → show placeholder only, no stages
+        el.placeholder.hidden = false;
+      }
+    } else if (mode === 'FAILED') {
+      el.failedCard.hidden = false;
+    } else {
+      // IDLE — no query, no result. Show placeholder as a calm empty state.
+      el.placeholder.hidden = false;
+    }
   }
 
   /* ---------- query line ---------- */
@@ -190,7 +193,7 @@
   function startResearch(params) {
     currentParams = params;
     lastCompanies = [];
-    showResearching();
+    applyState('RESEARCHING');
     setStatusText('Research in progress');
     setStage(1, 'complete');
     setStage(2, 'complete');
@@ -203,7 +206,7 @@
 
     streamSearch(params).catch(err => {
       console.error('stream error:', err);
-      showFailed();
+      applyState('FAILED');
       saveState('FAILED');
     });
   }
@@ -258,14 +261,12 @@
       case 's3': setStage(3, 'complete'); setStage(4, 'active'); break;
       case 's4': setStage(4, 'complete'); setStage(5, 'active'); break;
       case 's5': {
-        // ✅ stash the companies from s5 before research_completed
         lastCompanies = Array.isArray(payload?.companies) ? payload.companies : [];
         setStage(5, 'complete');
         break;
       }
       case 'research_completed':
       case 'done': {
-        // ✅ prefer whatever arrived on this frame, fall back to s5 stash
         const companies = Array.isArray(payload?.companies) && payload.companies.length
           ? payload.companies
           : lastCompanies;
@@ -273,7 +274,7 @@
         break;
       }
       case 'error':
-        showFailed();
+        applyState('FAILED');
         saveState('FAILED');
         break;
       default:
@@ -288,14 +289,12 @@
     markAllComplete();
     setTimeout(() => {
       if (!companies || companies.length === 0) {
-        el.researchCard.hidden = false;
         setStatusText('Research completed · no matching companies');
-        showResearching();
-        el.placeholder.hidden = false;
+        applyState('COMPLETE', []);
         saveState('COMPLETE', { companies: [] });
         return;
       }
-      showComplete(companies);
+      applyState('COMPLETE', companies);
       saveState('COMPLETE', { companies });
     }, 500);
   }
@@ -313,7 +312,7 @@
     const params = readParamsFromURL();
     if (!params) {
       renderQueryLine(null);
-      showIdle();
+      applyState('IDLE');
       return;
     }
     currentParams = params;
@@ -322,13 +321,18 @@
     const saved = loadState();
     const matches = saved && JSON.stringify(saved.params) === JSON.stringify(params);
 
-    if (matches && saved.state === 'COMPLETE' && Array.isArray(saved.companies) && saved.companies.length) {
-      markAllComplete();
-      showComplete(saved.companies);
+    if (matches && saved.state === 'COMPLETE') {
+      const companies = Array.isArray(saved.companies) ? saved.companies : [];
+      if (companies.length > 0) {
+        markAllComplete();
+        applyState('COMPLETE', companies);
+      } else {
+        applyState('COMPLETE', []);
+      }
       return;
     }
     if (matches && saved.state === 'FAILED') {
-      showFailed();
+      applyState('FAILED');
       return;
     }
     startResearch(params);
