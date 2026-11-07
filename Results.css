@@ -398,8 +398,19 @@ body {
   font-size: clamp(22px, 3.8vw, 28px);
   font-weight: 800;
   color: var(--white);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 .recent-sub { margin: 0; color: var(--lavender); font-size: 15px; }
+
+/* ✅ Flash Blue Animation for Recent Heading */
+@keyframes flashBlue {
+  0%   { color: var(--white); text-shadow: none; }
+  30%  { color: #08CFFF; text-shadow: 0 0 12px rgba(8, 207, 255, 0.8); }
+  100% { color: var(--white); text-shadow: none; }
+}
+.flash-blue {
+  animation: flashBlue 1s ease-out;
+}
 
 .recent-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; }
 
@@ -536,50 +547,55 @@ body {
 }
 
 /* ============================================================
- * SAVED COMPANY ROWS (Area B — flat list)
+ * SAVED COMPANY ROWS (Area B — flat list with action bar)
  * ============================================================ */
 .saved-company-row {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 14px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border-blue);
   border-radius: 13px;
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
-  margin-bottom: 10px;
+  padding: 0;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .saved-company-row:hover {
   border-color: var(--cyan);
   background: #04223B;
-  transform: translateY(-1px);
 }
-.saved-company-row:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+
+.saved-company-top {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
 }
+
+/* ✅ Rectangle Avatar (48px wide, 36px tall) */
 .saved-company-avatar {
-  width: 48px; height: 48px;
-  border-radius: 12px;
+  width: 48px; 
+  height: 36px;
+  border-radius: 8px;
   background: rgba(8, 200, 245, 0.10);
   border: 1px solid var(--border-blue);
   color: var(--cyan);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   letter-spacing: 0.5px;
 }
+
 .saved-company-body { min-width: 0; }
 .saved-company-name {
   font-weight: 700;
   font-size: 15.5px;
   color: var(--white);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -592,7 +608,7 @@ body {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .saved-company-query {
   font-size: 11.5px;
@@ -603,16 +619,47 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.saved-company-open {
-  font-size: 22px;
-  color: var(--cyan);
-  opacity: 0.7;
-  flex-shrink: 0;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+
+/* ✅ New Action Bar */
+.company-action-bar {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid rgba(8, 200, 245, 0.2);
+  border-bottom: 2px solid #087DBD; /* Bottom cyan border */
+  background: #02101F; /* Slightly darker background */
 }
-.saved-company-row:hover .saved-company-open {
-  opacity: 1;
-  transform: translateX(2px);
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 14px 10px;
+  color: #08BFEA;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  font-family: inherit;
+}
+.action-btn:hover {
+  background: rgba(8, 200, 245, 0.08);
+  color: #FFFFFF;
+}
+.action-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.action-divider {
+  width: 2px;
+  height: 20px;
+  background: #164B65;
+  flex-shrink: 0;
 }
 
 /* ============================================================
@@ -766,7 +813,7 @@ body {
 }
 
 /* ============================================================
- * AVATAR GRADIENT PALETTE — 41 gradients (hash of company name)
+ * AVATAR GRADIENT PALETTE — 41 gradients
  * ============================================================ */
 .saved-company-avatar[class*="avatar-g"],
 .company-modal-avatar[class*="avatar-g"],
@@ -823,14 +870,12 @@ body {
 /* ============================================================
  * EMPTY STATE (No active search)
  * ============================================================ */
-
-/* Override the default placeholder style for this specific state */
 .placeholder:has(.empty-state-card) {
   display: block;
   padding: 0;
   border: none;
   background: transparent;
-  margin-bottom: 40px; /* Space before divider */
+  margin-bottom: 40px;
 }
 
 .empty-state-card {
@@ -862,7 +907,7 @@ body {
 .empty-state-icon svg {
   width: 50%;
   height: 50%;
-  stroke: #08CFFF; /* Electric cyan */
+  stroke: #08CFFF;
   stroke-width: 2.5;
   filter: drop-shadow(0 0 8px rgba(8, 207, 255, 0.4));
 }
@@ -876,7 +921,7 @@ body {
 }
 
 .empty-state-desc {
-  color: #929FC8; /* Muted blue-gray */
+  color: #929FC8;
   font-size: clamp(16px, 2.5vw, 24px);
   font-weight: 400;
   margin: 0 0 40px;
@@ -923,13 +968,12 @@ body {
   }
 }
 
-/* Scale up heading when empty state is visible */
 body:has(.empty-state-card) .page-title {
   font-size: clamp(40px, 6vw, 72px);
   margin-bottom: 24px;
 }
 body:has(.empty-state-card) .query-line {
-  display: none; /* Hide "No search yet" text */
+  display: none;
 }
 
 /* ============ RESPONSIVE ============ */
@@ -967,10 +1011,27 @@ body:has(.empty-state-card) .query-line {
   .company-modal-headtext h2 { font-size: 18px; }
 }
 
+@media (max-width: 480px) {
+  .saved-company-top {
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+  .action-btn {
+    font-size: 12px;
+    gap: 6px;
+    padding: 12px 6px;
+  }
+  .action-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
 @media (max-width: 400px) {
   .page-title { font-size: 26px; }
   .query-line { font-size: 15px; }
   .brand-sub { letter-spacing: 3px; }
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
-                 }
+  }
