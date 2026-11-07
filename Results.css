@@ -813,3 +813,102 @@ body {
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
   }
+/* ============================================================
+ * AVATAR GRADIENT PALETTE — 41 curated gradients
+ * Applied via .avatar-g1 .. .avatar-g41 (hash of company name)
+ * Overrides cyan defaults on .saved-company-avatar / .company-modal-avatar / .company-logo
+ * ============================================================ */
+
+/* Common base — white initials, soft shadow, subtle border */
+.saved-company-avatar[class*="avatar-g"],
+.company-modal-avatar[class*="avatar-g"],
+.company-logo[class*="avatar-g"] {
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  font-weight: 800;
+}
+
+/* 1 — Purple → Blue */
+.avatar-g1  { background: linear-gradient(135deg, #7C5CFF 0%, #4EA8FF 100%); }
+/* 2 — Pink → Red */
+.avatar-g2  { background: linear-gradient(135deg, #FF7AD9 0%, #FF5C5C 100%); }
+/* 3 — Teal → Green */
+.avatar-g3  { background: linear-gradient(135deg, #2AD4B0 0%, #7BE495 100%); }
+/* 4 — Amber → Orange */
+.avatar-g4  { background: linear-gradient(135deg, #FFC15E 0%, #FF8A3D 100%); }
+/* 5 — Indigo → Cyan */
+.avatar-g5  { background: linear-gradient(135deg, #5B6BFF 0%, #3DE0F0 100%); }
+/* 6 — Rose → Coral */
+.avatar-g6  { background: linear-gradient(135deg, #FF6B9E 0%, #FF9472 100%); }
+/* 7 — Emerald → Lime */
+.avatar-g7  { background: linear-gradient(135deg, #1FB88D 0%, #A0E44A 100%); }
+/* 8 — Violet → Magenta */
+.avatar-g8  { background: linear-gradient(135deg, #9A5CFF 0%, #FF5CD0 100%); }
+/* 9 — Azure → Sky */
+.avatar-g9  { background: linear-gradient(135deg, #3B82F6 0%, #7DD3FC 100%); }
+/* 10 — Peach → Rose */
+.avatar-g10 { background: linear-gradient(135deg, #FFB37A 0%, #FF6F91 100%); }
+/* 11 — Mint → Aqua */
+.avatar-g11 { background: linear-gradient(135deg, #5EEAD4 0%, #3BC9F0 100%); }
+/* 12 — Crimson → Pink */
+.avatar-g12 { background: linear-gradient(135deg, #EF4444 0%, #F472B6 100%); }
+/* 13 — Olive → Emerald */
+.avatar-g13 { background: linear-gradient(135deg, #A3B54E 0%, #34D399 100%); }
+/* 14 — Royal → Indigo */
+.avatar-g14 { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); }
+/* 15 — Gold → Amber */
+.avatar-g15 { background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%); }
+/* 16 — Fuchsia → Purple */
+.avatar-g16 { background: linear-gradient(135deg, #E879F9 0%, #A855F7 100%); }
+/* 17 — Steel → Slate */
+.avatar-g17 { background: linear-gradient(135deg, #64748B 0%, #94A3B8 100%); }
+/* 18 — Turquoise → Emerald */
+.avatar-g18 { background: linear-gradient(135deg, #06D6A0 0%, #118AB2 100%); }
+/* 19 — Orange → Red */
+.avatar-g19 { background: linear-gradient(135deg, #FB923C 0%, #EF4444 100%); }
+/* 20 — Sky → Violet */
+.avatar-g20 { background: linear-gradient(135deg, #38BDF8 0%, #A78BFA 100%); }
+/* 21 — Lime → Teal */
+.avatar-g21 { background: linear-gradient(135deg, #BEF264 0%, #22D3EE 100%); }
+/* 22 — Rose → Amber */
+.avatar-g22 { background: linear-gradient(135deg, #FB7185 0%, #FBBF24 100%); }
+/* 23 — Navy → Blue */
+.avatar-g23 { background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); }
+/* 24 — Coral → Fuchsia */
+.avatar-g24 { background: linear-gradient(135deg, #FF7E5F 0%, #FEB47B 100%); }
+/* 25 — Violet → Sky */
+.avatar-g25 { background: linear-gradient(135deg, #8B5CF6 0%, #38BDF8 100%); }
+/* 26 — Teal → Lime */
+.avatar-g26 { background: linear-gradient(135deg, #14B8A6 0%, #84CC16 100%); }
+/* 27 — Pink → Peach */
+.avatar-g27 { background: linear-gradient(135deg, #FF6FB5 0%, #FFB199 100%); }
+/* 28 — Cyan → Blue */
+.avatar-g28 { background: linear-gradient(135deg, #22D3EE 0%, #2563EB 100%); }
+/* 29 — Emerald → Gold */
+.avatar-g29 { background: linear-gradient(135deg, #10B981 0%, #FCD34D 100%); }
+/* 30 — Magenta → Violet */
+.avatar-g30 { background: linear-gradient(135deg, #D946EF 0%, #6366F1 100%); }
+/* 31 — Aqua → Emerald */
+.avatar-g31 { background: linear-gradient(135deg, #2DD4BF 0%, #059669 100%); }
+/* 32 — Sunset → Rose */
+.avatar-g32 { background: linear-gradient(135deg, #F97316 0%, #EC4899 100%); }
+/* 33 — Indigo → Teal */
+.avatar-g33 { background: linear-gradient(135deg, #6366F1 0%, #14B8A6 100%); }
+/* 34 — Amber → Lime */
+.avatar-g34 { background: linear-gradient(135deg, #FBBF24 0%, #84CC16 100%); }
+/* 35 — Blue → Purple */
+.avatar-g35 { background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%); }
+/* 36 — Red → Purple */
+.avatar-g36 { background: linear-gradient(135deg, #EF4444 0%, #A855F7 100%); }
+/* 37 — Emerald → Cyan */
+.avatar-g37 { background: linear-gradient(135deg, #34D399 0%, #22D3EE 100%); }
+/* 38 — Rose → Indigo */
+.avatar-g38 { background: linear-gradient(135deg, #F472B6 0%, #6366F1 100%); }
+/* 39 — Amber → Coral */
+.avatar-g39 { background: linear-gradient(135deg, #F59E0B 0%, #FF6F61 100%); }
+/* 40 — Sky → Mint */
+.avatar-g40 { background: linear-gradient(135deg, #7DD3FC 0%, #6EE7B7 100%); }
+/* 41 — Plum → Magenta */
+.avatar-g41 { background: linear-gradient(135deg, #A21CAF 0%, #EC4899 100%); }
