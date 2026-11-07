@@ -1115,3 +1115,22 @@ body:has(.empty-state-card) .query-line {
   color: var(--lavender);
   white-space: nowrap;
 }
+
+/* ============================================================
+ * SAVED COMPANY TAGS (Industry, Location, Size, Website)
+ * ============================================================ */
+.saved-company-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.saved-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-muted);
+  color: var(--lavender);
+  white-space: nowrap;
+}
