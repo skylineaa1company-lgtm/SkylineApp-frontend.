@@ -6,7 +6,7 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const BACKEND_ENABLED = true;
   const AVATAR_PALETTE_SIZE = 41;
-  const PAGE_SIZE = 10; // ✅ Batch size
+  const PAGE_SIZE = 10;
 
   const el = {
     queryLine:      document.getElementById('queryLine'),
@@ -27,7 +27,6 @@
   let lastCompanies = [];
   let currentLeads = [];
 
-  // ✅ Pagination State
   let allCompanies = [];
   let visibleCount = 0;
 
@@ -37,7 +36,6 @@
   }[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
-  /* ---------- avatar gradient hash ---------- */
   function avatarGradientClass(name) {
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -192,7 +190,7 @@
     const location = c.location || c.city || '';
     const desc     = c.companyInformation || c.description || 'No description available.';
     const size     = c.size || c.employeeCount || '';
-    const domain   = c.domain || '';
+    const domain   = c.officialWebsite || c.domain || ''; // ✅ Use officialWebsite
     const email    = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const gradCls  = avatarGradientClass(name);
@@ -254,7 +252,6 @@
       return;
     }
 
-    // Flatten leads into a single array of companies
     allCompanies = [];
     leads.forEach(lead => {
       const companies = Array.isArray(lead.companies) ? lead.companies : [];
@@ -281,7 +278,6 @@
       return;
     }
 
-    // ✅ Initialize pagination
     visibleCount = 0;
     el.recentList.innerHTML = `
       <div id="paginated-companies"></div>
@@ -298,10 +294,7 @@
       </div>
     `;
 
-    // Attach listener to Load More button
     document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
-
-    // Load first batch
     loadNextBatch();
   }
 
@@ -311,23 +304,19 @@
     const counter = document.getElementById('pagination-counter');
     if (!container || !btn || !counter) return;
 
-    // Update button state
     if (btn.disabled) return;
     btn.disabled = true;
     btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
 
-    // Simulate network delay for smooth UX
     setTimeout(() => {
       const nextBatch = allCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
 
-      // Append new companies
       const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
       container.insertAdjacentHTML('beforeend', html);
 
-      // Attach listeners for the newly added cards
       container.querySelectorAll('.company-action-bar').forEach(bar => {
-        if (bar.dataset.listenerAttached) return; // Skip if already attached
+        if (bar.dataset.listenerAttached) return;
         const idx = parseInt(bar.dataset.idx, 10);
         if (isNaN(idx) || !allCompanies[idx]) return;
 
@@ -349,11 +338,10 @@
         bar.dataset.listenerAttached = 'true';
       });
 
-      // Update counter text
       const total = allCompanies.length;
       if (visibleCount >= total) {
         counter.textContent = `Showing all ${total} companies`;
-        btn.style.display = 'none'; // Hide button when done
+        btn.style.display = 'none';
       } else {
         counter.textContent = `Showing ${visibleCount} of ${total} companies`;
         btn.disabled = false;
@@ -366,7 +354,7 @@
           Load more companies
         `;
       }
-    }, 400); // 400ms artificial delay to show the loading state
+    }, 400);
   }
 
   function handleLoadMore() {
@@ -377,6 +365,8 @@
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
     const shortDesc = previewText(c.companyInformation || c.description || '', 110);
+    const industry = c.industry || '';
+    const website = c.officialWebsite || c.domain || '';
     const gradCls = avatarGradientClass(name);
 
     return `
@@ -385,6 +375,10 @@
           <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
           <div class="saved-company-body">
             <div class="saved-company-name">${esc(name)}</div>
+            <div class="saved-company-tags">
+              ${industry ? `<span class="saved-tag">${esc(industry)}</span>` : ''}
+              ${website ? `<span class="saved-tag">${esc(website)}</span>` : ''}
+            </div>
             ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
             ${r.query ? `<div class="saved-company-query">${esc(r.query)}</div>` : ''}
           </div>
@@ -423,7 +417,8 @@
     const email = c.email || '';
     const emailStatus = c.emailStatus || '';
     const phone = c.phoneNumber || '';
-    const domain = c.domain || '';
+    const domain = c.officialWebsite || c.domain || ''; // ✅ Use officialWebsite
+    const industry = c.industry || '';
     const query = r.query || '';
     const gradCls = avatarGradientClass(name);
 
@@ -453,6 +448,13 @@
             <div class="company-modal-label">Description</div>
             <p class="company-modal-desc">${esc(desc)}</p>
           </div>
+
+          ${industry ? `
+          <div class="company-modal-section">
+            <div class="company-modal-label">Industry</div>
+            <div class="company-modal-value">${esc(industry)}</div>
+          </div>
+          ` : ''}
 
           <div class="company-modal-section">
             <div class="company-modal-label">Email</div>
@@ -603,7 +605,6 @@
     renderQueryLine(q ? { q } : null);
 
     if (!q) {
-      // ✅ EMPTY STATE
       el.researchCard.hidden = true;
       el.failedCard.hidden = true;
       el.resultsList.hidden = true;
