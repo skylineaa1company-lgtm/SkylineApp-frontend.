@@ -2,7 +2,7 @@
  *
  * Area A (#placeholder): fresh pipeline results, only when ?new=1 was present.
  * Area B (#recentList): flat list of ALL saved companies across all leads.
- *   - Each row shows square avatar + name + short description.
+ *   - Each row shows square avatar (gradient by company name hash) + name + preview.
  *   - Click row → full-screen modal with all 5 fields.
  *   - Skeleton shown while /api/leads is fetching.
  *
@@ -15,6 +15,7 @@
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const BACKEND_ENABLED = true;
+  const AVATAR_PALETTE_SIZE = 41;
 
   const el = {
     queryLine:      document.getElementById('queryLine'),
@@ -33,13 +34,28 @@
 
   let currentParams = null;
   let lastCompanies = [];
-  let currentLeads = [];   // last fetched /api/leads result
+  let currentLeads = [];
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
+
+  /* ---------- avatar gradient hash ----------
+   * Deterministic: same company name → same gradient, forever.
+   * FNV-1a 32-bit hash → 1..41
+   */
+  function avatarGradientClass(name) {
+    const s = String(name || '').trim() || '?';
+    let h = 2166136261 >>> 0;       // FNV offset basis
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;   // FNV prime
+    }
+    const idx = (h % AVATAR_PALETTE_SIZE) + 1;   // 1..41
+    return `avatar-g${idx}`;
+  }
 
   function readParamsFromURL() {
     const p = new URLSearchParams(location.search);
@@ -187,10 +203,11 @@
     const domain   = c.domain || '';
     const email    = c.email || '';
     const predicted = c.emailStatus === 'predicted';
+    const gradCls  = avatarGradientClass(name);
 
     return `
       <article class="company">
-        <div class="company-logo">${esc(initials(name))}</div>
+        <div class="company-logo ${gradCls}">${esc(initials(name))}</div>
         <div class="company-body">
           <h3 class="company-name">${esc(name)}</h3>
           <div class="company-meta">
@@ -245,7 +262,7 @@
       return;
     }
 
-    // ✅ FLATTEN: one row per company, across all leads
+    // Flatten: one row per company, across all leads
     const rows = [];
     leads.forEach(lead => {
       const companies = Array.isArray(lead.companies) ? lead.companies : [];
@@ -274,7 +291,6 @@
 
     el.recentList.innerHTML = rows.map((r, i) => savedCompanyRow(r, i)).join('');
 
-    // ✅ wire click handlers → open modal
     el.recentList.querySelectorAll('.saved-company-row').forEach(node => {
       node.addEventListener('click', () => {
         const idx = parseInt(node.dataset.idx, 10);
@@ -287,10 +303,11 @@
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
     const shortDesc = previewText(c.companyInformation || c.description || '', 110);
+    const gradCls = avatarGradientClass(name);
 
     return `
       <article class="saved-company-row" data-idx="${idx}" role="button" tabindex="0">
-        <div class="saved-company-avatar">${esc(initials(name))}</div>
+        <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
         <div class="saved-company-body">
           <div class="saved-company-name">${esc(name)}</div>
           ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
@@ -311,6 +328,7 @@
     const phone = c.phoneNumber || '';
     const domain = c.domain || '';
     const query = r.query || '';
+    const gradCls = avatarGradientClass(name);
 
     const emailBadge = !email ? 'Not found'
       : emailStatus === 'predicted' ? 'Predicted'
@@ -327,7 +345,7 @@
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
 
           <div class="company-modal-head">
-            <div class="company-modal-avatar">${esc(initials(name))}</div>
+            <div class="company-modal-avatar ${gradCls}">${esc(initials(name))}</div>
             <div class="company-modal-headtext">
               <h2>${esc(name)}</h2>
               ${query ? `<div class="company-modal-query">${esc(query)}</div>` : ''}
@@ -359,7 +377,6 @@
       </div>
     `;
 
-    // Append to body so it's above everything
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const close = () => overlay.remove();
@@ -467,7 +484,6 @@
     markAllComplete();
     saveState('COMPLETE');
     setTimeout(() => showAreaAComplete(companies), 500);
-    // Re-fetch leads so the just-finished run also lands in Area B
     const leads = await fetchLeads();
     currentLeads = leads || [];
     renderLeadsIntoAreaB(leads);
