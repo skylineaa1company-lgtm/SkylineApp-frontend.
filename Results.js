@@ -186,11 +186,11 @@
   /* ---------- company card (Area A — fresh results) ---------- */
   function companyCard(c) {
     const name     = c.companyName || c.name || 'Unknown company';
-    const industry = c.industry || c.sector || '';
-    const location = c.location || c.city || '';
+    const industry = c.industry || '';
+    const location = c.location || '';
     const desc     = c.companyInformation || c.description || 'No description available.';
-    const size     = c.size || c.employeeCount || '';
-    const domain   = c.officialWebsite || c.domain || ''; // ✅ Use officialWebsite
+    const size     = c.companySize || c.size || '';
+    const domain   = c.officialWebsite || c.domain || '';
     const email    = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const gradCls  = avatarGradientClass(name);
@@ -203,11 +203,11 @@
           <div class="company-meta">
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
+            ${size ? `<span class="meta">${esc(size)}</span>` : ''}
             ${domain ? `<span class="meta">${esc(domain)}</span>` : ''}
           </div>
           <p class="company-desc">${esc(desc)}</p>
           <div class="company-foot">
-            ${size ? `<span class="company-size">${esc(String(size))}</span>` : ''}
             ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
           </div>
         </div>
@@ -365,8 +365,13 @@
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
     const shortDesc = previewText(c.companyInformation || c.description || '', 110);
+    
+    // ✅ New fields
     const industry = c.industry || '';
+    const location = c.location || '';
+    const companySize = c.companySize || c.size || '';
     const website = c.officialWebsite || c.domain || '';
+    
     const gradCls = avatarGradientClass(name);
 
     return `
@@ -375,10 +380,14 @@
           <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
           <div class="saved-company-body">
             <div class="saved-company-name">${esc(name)}</div>
+            
             <div class="saved-company-tags">
               ${industry ? `<span class="saved-tag">${esc(industry)}</span>` : ''}
+              ${location ? `<span class="saved-tag">${esc(location)}</span>` : ''}
+              ${companySize ? `<span class="saved-tag">${esc(companySize)}</span>` : ''}
               ${website ? `<span class="saved-tag">${esc(website)}</span>` : ''}
             </div>
+
             ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
             ${r.query ? `<div class="saved-company-query">${esc(r.query)}</div>` : ''}
           </div>
@@ -417,10 +426,14 @@
     const email = c.email || '';
     const emailStatus = c.emailStatus || '';
     const phone = c.phoneNumber || '';
-    const domain = c.officialWebsite || c.domain || ''; // ✅ Use officialWebsite
-    const industry = c.industry || '';
     const query = r.query || '';
     const gradCls = avatarGradientClass(name);
+
+    // ✅ New fields
+    const industry = c.industry || '';
+    const location = c.location || '';
+    const companySize = c.companySize || c.size || '';
+    const domain = c.officialWebsite || c.domain || '';
 
     const emailBadge = !email ? 'Not found'
       : emailStatus === 'predicted' ? 'Predicted'
@@ -453,6 +466,20 @@
           <div class="company-modal-section">
             <div class="company-modal-label">Industry</div>
             <div class="company-modal-value">${esc(industry)}</div>
+          </div>
+          ` : ''}
+
+          ${location ? `
+          <div class="company-modal-section">
+            <div class="company-modal-label">Location</div>
+            <div class="company-modal-value">${esc(location)}</div>
+          </div>
+          ` : ''}
+
+          ${companySize ? `
+          <div class="company-modal-section">
+            <div class="company-modal-label">Company Size</div>
+            <div class="company-modal-value">${esc(companySize)}</div>
           </div>
           ` : ''}
 
