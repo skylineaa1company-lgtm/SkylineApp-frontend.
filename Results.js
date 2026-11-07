@@ -6,6 +6,7 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const BACKEND_ENABLED = true;
   const AVATAR_PALETTE_SIZE = 41;
+  const PAGE_SIZE = 10; // ✅ Batch size
 
   const el = {
     queryLine:      document.getElementById('queryLine'),
@@ -25,6 +26,10 @@
   let currentParams = null;
   let lastCompanies = [];
   let currentLeads = [];
+
+  // ✅ Pagination State
+  let allCompanies = [];
+  let visibleCount = 0;
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -226,7 +231,7 @@
     }
   }
 
-  /* ---------- Area B: flat company list (one row per company) ---------- */
+  /* ---------- Area B: Paginated list ---------- */
   function previewText(text, max = 110) {
     const s = String(text || '').trim();
     if (!s) return '';
@@ -249,11 +254,12 @@
       return;
     }
 
-    const rows = [];
+    // Flatten leads into a single array of companies
+    allCompanies = [];
     leads.forEach(lead => {
       const companies = Array.isArray(lead.companies) ? lead.companies : [];
       companies.forEach(company => {
-        rows.push({
+        allCompanies.push({
           company,
           query: lead.query || '',
           leadId: lead.id || '',
@@ -261,7 +267,7 @@
       });
     });
 
-    if (rows.length === 0) {
+    if (allCompanies.length === 0) {
       el.recentList.innerHTML = `
         <div class="recent-empty">
           <span class="re-empty-icon" aria-hidden="true">
@@ -275,31 +281,96 @@
       return;
     }
 
-    el.recentList.innerHTML = rows.map((r, i) => savedCompanyRow(r, i)).join('');
+    // ✅ Initialize pagination
+    visibleCount = 0;
+    el.recentList.innerHTML = `
+      <div id="paginated-companies"></div>
+      <div class="pagination-footer">
+        <div id="pagination-counter" class="pagination-counter"></div>
+        <button id="load-more-btn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Load more companies
+        </button>
+      </div>
+    `;
 
-    // Attach event listeners for the new action bar buttons
-    el.recentList.querySelectorAll('.company-action-bar').forEach(bar => {
-      const idx = parseInt(bar.dataset.idx, 10);
-      if (isNaN(idx) || !rows[idx]) return;
+    // Attach listener to Load More button
+    document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
 
-      // View Details Button
-      const viewBtn = bar.querySelector('.action-view');
-      if (viewBtn) {
-        viewBtn.addEventListener('click', (e) => {
-          e.stopPropagation(); // Prevent row click
-          openCompanyModal(rows[idx]);
-        });
+    // Load first batch
+    loadNextBatch();
+  }
+
+  function loadNextBatch() {
+    const container = document.getElementById('paginated-companies');
+    const btn = document.getElementById('load-more-btn');
+    const counter = document.getElementById('pagination-counter');
+    if (!container || !btn || !counter) return;
+
+    // Update button state
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
+
+    // Simulate network delay for smooth UX
+    setTimeout(() => {
+      const nextBatch = allCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
+      visibleCount += nextBatch.length;
+
+      // Append new companies
+      const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
+      container.insertAdjacentHTML('beforeend', html);
+
+      // Attach listeners for the newly added cards
+      container.querySelectorAll('.company-action-bar').forEach(bar => {
+        if (bar.dataset.listenerAttached) return; // Skip if already attached
+        const idx = parseInt(bar.dataset.idx, 10);
+        if (isNaN(idx) || !allCompanies[idx]) return;
+
+        const viewBtn = bar.querySelector('.action-view');
+        if (viewBtn) {
+          viewBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCompanyModal(allCompanies[idx]);
+          });
+        }
+
+        const openBtn = bar.querySelector('.action-open');
+        if (openBtn) {
+          openBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.location.href = 'Home.html';
+          });
+        }
+        bar.dataset.listenerAttached = 'true';
+      });
+
+      // Update counter text
+      const total = allCompanies.length;
+      if (visibleCount >= total) {
+        counter.textContent = `Showing all ${total} companies`;
+        btn.style.display = 'none'; // Hide button when done
+      } else {
+        counter.textContent = `Showing ${visibleCount} of ${total} companies`;
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Load more companies
+        `;
       }
+    }, 400); // 400ms artificial delay to show the loading state
+  }
 
-      // Open Results Button
-      const openBtn = bar.querySelector('.action-open');
-      if (openBtn) {
-        openBtn.addEventListener('click', (e) => {
-          e.stopPropagation(); // Prevent row click
-          window.location.href = 'Home.html'; // Redirects to Home as requested
-        });
-      }
-    });
+  function handleLoadMore() {
+    loadNextBatch();
   }
 
   function savedCompanyRow(r, idx) {
@@ -319,7 +390,6 @@
           </div>
         </div>
         
-        <!-- New Action Bar -->
         <div class="company-action-bar" data-idx="${idx}">
           <button class="action-btn action-view" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -562,7 +632,6 @@
       currentLeads = leads || [];
       renderLeadsIntoAreaB(leads);
       
-      // ✅ Flash Recent Searches heading blue
       flashRecentHeading();
       return;
     }
@@ -589,7 +658,7 @@
     el.recentTitle.classList.add('flash-blue');
     setTimeout(() => {
       el.recentTitle.classList.remove('flash-blue');
-    }, 1000); // 1 second flash
+    }, 1000);
   }
 
   document.addEventListener('DOMContentLoaded', boot);
