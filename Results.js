@@ -47,6 +47,32 @@
     return `avatar-g${idx}`;
   }
 
+  // ✅ NEW: Convert companySize to category
+  function getCompanySizeLabel(sizeStr) {
+    if (!sizeStr) return 'Startup';
+    const str = String(sizeStr).toLowerCase();
+    
+    // If it's already a category word, return it capitalized
+    if (str.includes('micro')) return 'Micro';
+    if (str.includes('small')) return 'Small';
+    if (str.includes('medium')) return 'Medium';
+    if (str.includes('large')) return 'Large';
+    if (str.includes('enterprise')) return 'Enterprise';
+    if (str.includes('startup')) return 'Startup';
+
+    // Otherwise, try to parse the number (e.g. "1,400 employees" → 1400)
+    const numMatch = str.match(/\d+/);
+    if (numMatch) {
+      const num = parseInt(numMatch[0], 10);
+      if (num >= 1 && num <= 10) return 'Micro';
+      if (num >= 11 && num <= 50) return 'Small';
+      if (num >= 51 && num <= 250) return 'Medium';
+      if (num >= 251 && num <= 1000) return 'Large';
+      if (num > 1000) return 'Enterprise';
+    }
+    return 'Startup';
+  }
+
   function readParamsFromURL() {
     const p = new URLSearchParams(location.search);
     const q = (p.get('q') || '').trim();
@@ -361,17 +387,12 @@
     loadNextBatch();
   }
 
+  // ✅ UPDATED: Minimal card (Name, Query, Size Badge)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
-    const shortDesc = previewText(c.companyInformation || c.description || '', 110);
-    
-    // ✅ New fields
-    const industry = c.industry || '';
-    const location = c.location || '';
-    const companySize = c.companySize || c.size || '';
-    const website = c.officialWebsite || c.domain || '';
-    
+    const query = r.query || '';
+    const sizeLabel = getCompanySizeLabel(c.companySize || c.size || '');
     const gradCls = avatarGradientClass(name);
 
     return `
@@ -380,17 +401,9 @@
           <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
           <div class="saved-company-body">
             <div class="saved-company-name">${esc(name)}</div>
-            
-            <div class="saved-company-tags">
-              ${industry ? `<span class="saved-tag">${esc(industry)}</span>` : ''}
-              ${location ? `<span class="saved-tag">${esc(location)}</span>` : ''}
-              ${companySize ? `<span class="saved-tag">${esc(companySize)}</span>` : ''}
-              ${website ? `<span class="saved-tag">${esc(website)}</span>` : ''}
-            </div>
-
-            ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
-            ${r.query ? `<div class="saved-company-query">${esc(r.query)}</div>` : ''}
+            ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
           </div>
+          <span class="saved-size-badge">${esc(sizeLabel)}</span>
         </div>
         
         <div class="company-action-bar" data-idx="${idx}">
@@ -429,11 +442,11 @@
     const query = r.query || '';
     const gradCls = avatarGradientClass(name);
 
-    // ✅ New fields
     const industry = c.industry || '';
     const location = c.location || '';
     const companySize = c.companySize || c.size || '';
     const domain = c.officialWebsite || c.domain || '';
+    const sizeLabel = getCompanySizeLabel(companySize);
 
     const emailBadge = !email ? 'Not found'
       : emailStatus === 'predicted' ? 'Predicted'
@@ -476,12 +489,10 @@
           </div>
           ` : ''}
 
-          ${companySize ? `
           <div class="company-modal-section">
             <div class="company-modal-label">Company Size</div>
-            <div class="company-modal-value">${esc(companySize)}</div>
+            <div class="company-modal-value">${esc(sizeLabel)} ${companySize && companySize !== sizeLabel ? `(${esc(companySize)})` : ''}</div>
           </div>
-          ` : ''}
 
           <div class="company-modal-section">
             <div class="company-modal-label">Email</div>
