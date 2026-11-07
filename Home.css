@@ -63,14 +63,15 @@ body {
     left: 0;
     width: 100%;
     height: 50vh;
-    background-image: 
+    background-image:
         linear-gradient(rgba(108, 166, 255, 0.05) 1px, transparent 1px),
         linear-gradient(90deg, rgba(108, 166, 255, 0.05) 1px, transparent 1px);
     background-size: 40px 40px;
     transform: perspective(500px) rotateX(60deg) translateY(100px) scale(2);
     pointer-events: none;
     z-index: -1;
-    mask-image: linear-gradient(to top, black 0%, transparent 80%);
+    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
+            mask-image: linear-gradient(to top, black 0%, transparent 80%);
 }
 
 /* ── CONTAINER ─ */
@@ -92,41 +93,43 @@ body {
     gap: 16px;
 }
 
-.logo-mark {
+/* ✅ Canvas logo — matches Login / Results sizing */
+.skyline-s-logo {
     width: clamp(50px, 8vw, 72px);
     height: clamp(50px, 8vw, 72px);
     flex-shrink: 0;
+    display: block;
 }
 
 .brand-text { display: flex; flex-direction: column; }
-.brand-name { 
-    font-size: clamp(24px, 4vw, 32px); 
-    font-weight: 700; 
-    color: var(--text-primary); 
-    line-height: 1.1; 
+.brand-name {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
 }
-.brand-subtitle { 
-    font-size: clamp(11px, 1.5vw, 14px); 
-    font-weight: 600; 
-    color: var(--accent-blue); 
-    text-transform: uppercase; 
-    letter-spacing: clamp(2px, 0.5vw, 3px); 
-    margin-top: 4px; 
+.brand-subtitle {
+    font-size: clamp(11px, 1.5vw, 14px);
+    font-weight: 600;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    letter-spacing: clamp(2px, 0.5vw, 3px);
+    margin-top: 4px;
 }
 
 /* ── HERO SECTION ─ */
 .hero-section { text-align: center; margin-top: 16px; }
-.main-heading { 
-    font-size: clamp(28px, 5vw, 56px); 
-    font-weight: 800; 
-    color: var(--text-primary); 
-    line-height: 1.1; 
-    margin-bottom: 12px; 
+.main-heading {
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 12px;
 }
-.supporting-desc { 
-    font-size: clamp(14px, 2vw, 20px); 
-    color: var(--text-secondary); 
-    font-weight: 400; 
+.supporting-desc {
+    font-size: clamp(14px, 2vw, 20px);
+    color: var(--text-secondary);
+    font-weight: 400;
 }
 
 /* ── SEARCH CARD ─ */
@@ -246,10 +249,10 @@ body {
 .view-saved-btn:hover { background: rgba(108, 166, 255, 0.1); }
 
 /* Skeleton Loading */
-.skeleton-item { 
-    display: flex; 
-    gap: 16px; 
-    padding: 12px 0; 
+.skeleton-item {
+    display: flex;
+    gap: 16px;
+    padding: 12px 0;
     animation: pulse 1.5s infinite ease-in-out;
 }
 .skeleton-icon { width: 36px; height: 36px; background: rgba(108, 166, 255, 0.1); border-radius: 8px; }
