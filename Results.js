@@ -1,14 +1,4 @@
-/* Results.js — Skyline AI Results page
- *
- * Area A (#placeholder): fresh pipeline results, only when ?new=1 was present.
- * Area B (#recentList): flat list of ALL saved companies across all leads.
- *   - Each row shows square avatar (gradient by company name hash) + name + preview.
- *   - Click row → full-screen modal with all 5 fields.
- *   - Skeleton shown while /api/leads is fetching.
- *
- * Pipeline runs ONLY on ?new=1. Refresh / direct load / recent-card click
- * never re-runs the pipeline.
- */
+/* Results.js — Skyline AI Results page */
 
 (() => {
   'use strict';
@@ -287,11 +277,28 @@
 
     el.recentList.innerHTML = rows.map((r, i) => savedCompanyRow(r, i)).join('');
 
-    el.recentList.querySelectorAll('.saved-company-row').forEach(node => {
-      node.addEventListener('click', () => {
-        const idx = parseInt(node.dataset.idx, 10);
-        if (!isNaN(idx) && rows[idx]) openCompanyModal(rows[idx]);
-      });
+    // Attach event listeners for the new action bar buttons
+    el.recentList.querySelectorAll('.company-action-bar').forEach(bar => {
+      const idx = parseInt(bar.dataset.idx, 10);
+      if (isNaN(idx) || !rows[idx]) return;
+
+      // View Details Button
+      const viewBtn = bar.querySelector('.action-view');
+      if (viewBtn) {
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation(); // Prevent row click
+          openCompanyModal(rows[idx]);
+        });
+      }
+
+      // Open Results Button
+      const openBtn = bar.querySelector('.action-open');
+      if (openBtn) {
+        openBtn.addEventListener('click', (e) => {
+          e.stopPropagation(); // Prevent row click
+          window.location.href = 'Home.html'; // Redirects to Home as requested
+        });
+      }
     });
   }
 
@@ -302,14 +309,38 @@
     const gradCls = avatarGradientClass(name);
 
     return `
-      <article class="saved-company-row" data-idx="${idx}" role="button" tabindex="0">
-        <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
-        <div class="saved-company-body">
-          <div class="saved-company-name">${esc(name)}</div>
-          ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
-          ${r.query ? `<div class="saved-company-query">${esc(r.query)}</div>` : ''}
+      <article class="saved-company-row" data-idx="${idx}">
+        <div class="saved-company-top">
+          <div class="saved-company-avatar ${gradCls}">${esc(initials(name))}</div>
+          <div class="saved-company-body">
+            <div class="saved-company-name">${esc(name)}</div>
+            ${shortDesc ? `<div class="saved-company-preview">${esc(shortDesc)}</div>` : ''}
+            ${r.query ? `<div class="saved-company-query">${esc(r.query)}</div>` : ''}
+          </div>
         </div>
-        <span class="saved-company-open" aria-hidden="true">›</span>
+        
+        <!-- New Action Bar -->
+        <div class="company-action-bar" data-idx="${idx}">
+          <button class="action-btn action-view" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            View details
+          </button>
+          <div class="action-divider"></div>
+          <button class="action-btn action-open" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            Open results
+          </button>
+        </div>
       </article>
     `;
   }
@@ -502,7 +533,7 @@
     renderQueryLine(q ? { q } : null);
 
     if (!q) {
-      // ✅ NEW EMPTY STATE
+      // ✅ EMPTY STATE
       el.researchCard.hidden = true;
       el.failedCard.hidden = true;
       el.resultsList.hidden = true;
@@ -530,6 +561,9 @@
       const leads = await leadsPromise;
       currentLeads = leads || [];
       renderLeadsIntoAreaB(leads);
+      
+      // ✅ Flash Recent Searches heading blue
+      flashRecentHeading();
       return;
     }
 
@@ -540,6 +574,7 @@
       const leads = await leadsPromise;
       currentLeads = leads || [];
       renderLeadsIntoAreaB(leads);
+      flashRecentHeading();
       return;
     }
 
@@ -547,6 +582,14 @@
     currentLeads = leads || [];
     renderLeadsIntoAreaB(leads);
     startResearch(currentParams);
+  }
+
+  function flashRecentHeading() {
+    if (!el.recentTitle) return;
+    el.recentTitle.classList.add('flash-blue');
+    setTimeout(() => {
+      el.recentTitle.classList.remove('flash-blue');
+    }, 1000); // 1 second flash
   }
 
   document.addEventListener('DOMContentLoaded', boot);
