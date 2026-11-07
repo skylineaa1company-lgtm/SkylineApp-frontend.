@@ -1134,3 +1134,37 @@ body:has(.empty-state-card) .query-line {
   color: var(--lavender);
   white-space: nowrap;
 }
+
+/* ============================================================
+ * SAVED COMPANY SIZE BADGE
+ * ============================================================ */
+
+.saved-company-top {
+  display: grid;
+  grid-template-columns: 56px 1fr auto; /* ✅ Added auto for the badge */
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  width: 100%;
+}
+
+.saved-size-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 200, 245, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(8, 200, 245, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 480px) {
+  .saved-size-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}
