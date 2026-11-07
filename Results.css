@@ -1019,3 +1019,80 @@ body:has(.empty-state-card) .query-line {
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
 }
+
+/* ============================================================
+ * PAGINATION (Load More)
+ * ============================================================ */
+
+.pagination-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.pagination-counter {
+  font-size: 13px;
+  color: var(--lavender);
+  font-weight: 500;
+}
+
+/* The Main Container (Load More Bar) */
+.load-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  height: 54px;
+  background: #000000; /* Deep charcoal / black */
+  border: 1px solid #00DFFF; /* Bright neon blue */
+  border-radius: 8px;
+  color: #1E90FF; /* Distinct bright blue text */
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.load-more-bar:hover:not(:disabled) {
+  background: rgba(0, 223, 255, 0.08);
+  border-color: #00DFFF;
+}
+
+.load-more-bar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Icon styling */
+.load-more-bar svg {
+  flex-shrink: 0;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 223, 255, 0.3);
+  border-top-color: #00DFFF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .load-more-bar {
+    max-width: 100%;
+    font-size: 13px;
+    height: 48px;
+  }
+}
