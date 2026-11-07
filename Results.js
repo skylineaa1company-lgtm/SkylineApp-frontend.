@@ -42,18 +42,15 @@
   }[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
-  /* ---------- avatar gradient hash ----------
-   * Deterministic: same company name → same gradient, forever.
-   * FNV-1a 32-bit hash → 1..41
-   */
+  /* ---------- avatar gradient hash ---------- */
   function avatarGradientClass(name) {
     const s = String(name || '').trim() || '?';
-    let h = 2166136261 >>> 0;       // FNV offset basis
+    let h = 2166136261 >>> 0;
     for (let i = 0; i < s.length; i++) {
       h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;   // FNV prime
+      h = Math.imul(h, 16777619) >>> 0;
     }
-    const idx = (h % AVATAR_PALETTE_SIZE) + 1;   // 1..41
+    const idx = (h % AVATAR_PALETTE_SIZE) + 1;
     return `avatar-g${idx}`;
   }
 
@@ -171,7 +168,7 @@
   }
 
   function renderQueryLine(params) {
-    el.queryLine.textContent = params && params.q ? params.q : 'No search yet';
+    el.queryLine.textContent = params && params.q ? params.q : '';
   }
 
   /* ---------- timeline ---------- */
@@ -262,7 +259,6 @@
       return;
     }
 
-    // Flatten: one row per company, across all leads
     const rows = [];
     leads.forEach(lead => {
       const companies = Array.isArray(lead.companies) ? lead.companies : [];
@@ -506,7 +502,31 @@
     renderQueryLine(q ? { q } : null);
 
     if (!q) {
-      showAreaAIdle();
+      // ✅ NEW EMPTY STATE
+      el.researchCard.hidden = true;
+      el.failedCard.hidden = true;
+      el.resultsList.hidden = true;
+      
+      el.placeholder.hidden = false;
+      el.placeholder.innerHTML = `
+        <div class="empty-state-card">
+          <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <h2 class="empty-state-title">No active search</h2>
+          <p class="empty-state-desc">Start a company search from Home to see your results here.</p>
+          <a href="Home.html" class="empty-state-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+            </svg>
+            Go to Home
+          </a>
+        </div>
+      `;
+
       const leads = await leadsPromise;
       currentLeads = leads || [];
       renderLeadsIntoAreaB(leads);
