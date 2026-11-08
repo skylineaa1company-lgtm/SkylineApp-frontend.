@@ -28,7 +28,7 @@
   let currentLeads = [];
 
   let allCompanies = [];
-  let filteredCompanies = [];   // ✅ used for search filtering
+  let filteredCompanies = [];
   let visibleCount = 0;
   let savedCompanyIds = new Set();
   let currentSearchTerm = '';
@@ -274,26 +274,17 @@
     }
   }
 
-  /* ---------- ✅ NEW: search bar inside .recent-head ---------- */
+  /* ---------- ✅ NEW: compact search bar in .recent-head ---------- */
   function injectSearchBar() {
-    // Avoid double injection
     if (document.getElementById('recentSearchInput')) return;
 
     const head = document.querySelector('.recent-head');
     if (!head) return;
 
-    // Wrap the existing heading + subtitle so we can put search bar beside them
-    const headingWrap = document.createElement('div');
-    headingWrap.className = 'recent-head-left';
-    
-    // Move existing children into the wrapper
-    while (head.firstChild) headingWrap.appendChild(head.firstChild);
-    
-    // Create the search bar
     const searchWrap = document.createElement('div');
     searchWrap.className = 'recent-head-search';
     searchWrap.innerHTML = `
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
       </svg>
       <input
@@ -304,10 +295,8 @@
       />
     `;
 
-    head.appendChild(headingWrap);
     head.appendChild(searchWrap);
 
-    // Wire up the input
     const input = document.getElementById('recentSearchInput');
     input.addEventListener('input', (e) => {
       currentSearchTerm = e.target.value.trim().toLowerCase();
@@ -315,10 +304,9 @@
     });
   }
 
-  /* ---------- ✅ NEW: apply the search filter ---------- */
+  /* ---------- ✅ apply search filter ---------- */
   function applySearchFilter() {
     if (!currentSearchTerm) {
-      // Reset to full list
       filteredCompanies = [...allCompanies];
     } else {
       filteredCompanies = allCompanies.filter(r => {
@@ -327,25 +315,23 @@
       });
     }
 
-    // Reset the paginated view
     visibleCount = 0;
     renderFilteredList();
   }
 
-  /* ---------- ✅ NEW: render filtered results ---------- */
+  /* ---------- ✅ render filtered results ---------- */
   function renderFilteredList() {
     const container = document.getElementById('paginated-companies');
     const paginationFooter = el.recentList.querySelector('.pagination-footer');
     const emptyMsg = el.recentList.querySelector('.recent-search-empty');
 
-    // If no matches → show "not found" message
     if (filteredCompanies.length === 0) {
       if (container) container.innerHTML = '';
       if (paginationFooter) paginationFooter.style.display = 'none';
       if (!emptyMsg) {
         el.recentList.insertAdjacentHTML('beforeend', `
           <div class="recent-search-empty">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
             </svg>
             <span>No companies found matching "${esc(currentSearchTerm)}"</span>
@@ -353,7 +339,7 @@
         `);
       } else {
         emptyMsg.innerHTML = `
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
           </svg>
           <span>No companies found matching "${esc(currentSearchTerm)}"</span>
@@ -362,11 +348,9 @@
       return;
     }
 
-    // Remove "not found" message if it exists
     if (emptyMsg) emptyMsg.remove();
     if (paginationFooter) paginationFooter.style.display = '';
 
-    // Rebuild list
     if (container) {
       container.innerHTML = '';
       loadNextBatch();
@@ -512,7 +496,7 @@
     loadNextBatch();
   }
 
-  /* ---------- ✅ NEW: saved company row with location under query ---------- */
+  /* ---------- saved company row with location under query ---------- */
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -944,7 +928,6 @@
     const { q, isNew } = readParamsFromURL();
     if (isNew) stripNewParam();
 
-    // ✅ Inject search bar before anything else
     injectSearchBar();
 
     showRecentSkeleton();
