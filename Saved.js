@@ -1,18 +1,22 @@
-/* Saved.js — Saved companies page (backend-connected + pagination) */
+/* Saved.js — Saved companies page (backend-connected + pagination + search) */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
+  const AVATAR_PALETTE_SIZE = 41;
 
   const el = {
     savedList:  document.getElementById('savedList'),
     savedCount: document.getElementById('savedCount'),
+    searchInput: document.getElementById('searchInput'),
   };
 
   let allSavedCompanies = [];
+  let filteredCompanies = [];
   let visibleCount = 0;
+  let currentSearch = '';
 
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -21,7 +25,7 @@
   /* ---------- helpers ---------- */
   const initials = n => String(n || '?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
-  const AVATAR_PALETTE_SIZE = 41;
+  // ✅ Same hash as Results page — deterministic gradient per company
   function avatarGradientClass(name) {
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -38,11 +42,7 @@
     try {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
-      return d.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch (e) {
       return dateStr;
     }
@@ -132,6 +132,20 @@
     el.savedCount.textContent = '0';
   }
 
+  /* ---------- no results (search produced 0) ---------- */
+  function renderNoSearchResults() {
+    el.savedList.innerHTML = `
+      <div class="saved-empty">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+        </svg>
+        <h3>No matches found</h3>
+        <p>No saved company matches "${esc(currentSearch)}". Try a different search.</p>
+      </div>
+    `;
+    el.savedCount.textContent = '0';
+  }
+
   /* ---------- card ---------- */
   function savedCardHTML(c) {
     const name      = c.companyName || c.name || 'Unknown company';
@@ -180,40 +194,16 @@
     `;
   }
 
-  /* ---------- fetch and render ---------- */
-  async function loadSavedCompanies() {
-    renderSkeleton();
-
-    let data;
-    try {
-      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, {
-        credentials: 'include',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      data = await res.json();
-    } catch (err) {
-      console.warn('[Saved] load error:', err);
-      el.savedList.innerHTML = `
-        <div class="saved-empty">
-          <h3>Could not load saved companies</h3>
-          <p>Please check your connection and try again.</p>
-          <button class="empty-cta" onclick="window.location.reload()">Retry</button>
-        </div>
-      `;
-      el.savedCount.textContent = '0';
-      return;
-    }
-
-    allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
-
-    if (allSavedCompanies.length === 0) {
-      renderEmpty();
+  /* ---------- render list (with pagination) ---------- */
+  function renderList() {
+    if (filteredCompanies.length === 0) {
+      if (currentSearch) renderNoSearchResults();
+      else renderEmpty();
       return;
     }
 
     visibleCount = 0;
 
-    // Build paginated container
     el.savedList.innerHTML = `
       <div id="paginated-saved"></div>
       <div class="pagination-footer">
@@ -244,13 +234,12 @@
     btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
 
     setTimeout(() => {
-      const nextBatch = allSavedCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
+      const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
 
       const html = nextBatch.map(savedCardHTML).join('');
       container.insertAdjacentHTML('beforeend', html);
 
-      // Wire up Remove buttons for the newly-added cards
       container.querySelectorAll('[data-action="remove"]').forEach(b => {
         if (b.dataset.listenerAttached) return;
         b.addEventListener('click', (e) => {
@@ -262,26 +251,28 @@
         b.dataset.listenerAttached = 'true';
       });
 
-      // Wire up View buttons
       container.querySelectorAll('[data-action="view"]').forEach(b => {
         if (b.dataset.listenerAttached) return;
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const card = b.closest('.saved-card');
           const companyId = card?.dataset.companyId;
-          const company = allSavedCompanies.find(c => c.companyId === companyId);
+          const company = filteredCompanies.find(c => c.companyId === companyId);
           if (company) openCompanyModal(company);
         });
         b.dataset.listenerAttached = 'true';
       });
 
-      // ✅ UPDATED: Use innerHTML with <strong> so numbers are cyan
-      const total = allSavedCompanies.length;
+      const total = filteredCompanies.length;
       if (visibleCount >= total) {
-        counter.innerHTML = `Showing all <strong>${total}</strong> saved companies`;
+        counter.textContent = currentSearch
+          ? `Showing all ${total} of ${allSavedCompanies.length} saved companies`
+          : `Showing all ${total} saved companies`;
         btn.style.display = 'none';
       } else {
-        counter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> saved companies`;
+        counter.textContent = currentSearch
+          ? `Showing ${visibleCount} of ${total} matches (${allSavedCompanies.length} total)`
+          : `Showing ${visibleCount} of ${total} saved companies`;
         btn.disabled = false;
         btn.innerHTML = `
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
@@ -292,11 +283,26 @@
           Load more companies
         `;
       }
-    }, 400);
+    }, 300);
   }
 
   function handleLoadMore() {
     loadNextBatch();
+  }
+
+  /* ---------- search ---------- */
+  function applySearch(query) {
+    currentSearch = query.trim().toLowerCase();
+    if (!currentSearch) {
+      filteredCompanies = [...allSavedCompanies];
+    } else {
+      filteredCompanies = allSavedCompanies.filter(c => {
+        const name = (c.companyName || c.name || '').toLowerCase();
+        return name.includes(currentSearch);
+      });
+    }
+    el.savedCount.textContent = currentSearch ? filteredCompanies.length : allSavedCompanies.length;
+    renderList();
   }
 
   /* ---------- remove ---------- */
@@ -477,5 +483,45 @@
   }
 
   /* ---------- boot ---------- */
+  async function loadSavedCompanies() {
+    renderSkeleton();
+
+    let data;
+    try {
+      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+    } catch (err) {
+      console.warn('[Saved] load error:', err);
+      el.savedList.innerHTML = `
+        <div class="saved-empty">
+          <h3>Could not load saved companies</h3>
+          <p>Please check your connection and try again.</p>
+          <button class="empty-cta" onclick="window.location.reload()">Retry</button>
+        </div>
+      `;
+      el.savedCount.textContent = '0';
+      return;
+    }
+
+    allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
+    filteredCompanies = [...allSavedCompanies];
+
+    if (allSavedCompanies.length === 0) {
+      renderEmpty();
+      return;
+    }
+
+    el.savedCount.textContent = allSavedCompanies.length;
+    renderList();
+
+    // ✅ Wire up live search
+    if (el.searchInput) {
+      el.searchInput.addEventListener('input', (e) => {
+        applySearch(e.target.value);
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', loadSavedCompanies);
 })();
