@@ -28,8 +28,10 @@
   let currentLeads = [];
 
   let allCompanies = [];
+  let filteredCompanies = [];   // ✅ used for search filtering
   let visibleCount = 0;
   let savedCompanyIds = new Set();
+  let currentSearchTerm = '';
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -217,7 +219,6 @@
   function setStatusText(text) { el.researchStatus.textContent = text; }
 
   /* ---------- company card (Area A — fresh results) ---------- */
-  // ✅ Location now has an outline pin SVG (rounded joins, soft cyan)
   function companyCard(c) {
     const name     = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || '';
@@ -273,6 +274,105 @@
     }
   }
 
+  /* ---------- ✅ NEW: search bar inside .recent-head ---------- */
+  function injectSearchBar() {
+    // Avoid double injection
+    if (document.getElementById('recentSearchInput')) return;
+
+    const head = document.querySelector('.recent-head');
+    if (!head) return;
+
+    // Wrap the existing heading + subtitle so we can put search bar beside them
+    const headingWrap = document.createElement('div');
+    headingWrap.className = 'recent-head-left';
+    
+    // Move existing children into the wrapper
+    while (head.firstChild) headingWrap.appendChild(head.firstChild);
+    
+    // Create the search bar
+    const searchWrap = document.createElement('div');
+    searchWrap.className = 'recent-head-search';
+    searchWrap.innerHTML = `
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <input
+        id="recentSearchInput"
+        type="text"
+        placeholder="Search companies…"
+        autocomplete="off"
+      />
+    `;
+
+    head.appendChild(headingWrap);
+    head.appendChild(searchWrap);
+
+    // Wire up the input
+    const input = document.getElementById('recentSearchInput');
+    input.addEventListener('input', (e) => {
+      currentSearchTerm = e.target.value.trim().toLowerCase();
+      applySearchFilter();
+    });
+  }
+
+  /* ---------- ✅ NEW: apply the search filter ---------- */
+  function applySearchFilter() {
+    if (!currentSearchTerm) {
+      // Reset to full list
+      filteredCompanies = [...allCompanies];
+    } else {
+      filteredCompanies = allCompanies.filter(r => {
+        const name = (r.company.companyName || r.company.name || '').toLowerCase();
+        return name.includes(currentSearchTerm);
+      });
+    }
+
+    // Reset the paginated view
+    visibleCount = 0;
+    renderFilteredList();
+  }
+
+  /* ---------- ✅ NEW: render filtered results ---------- */
+  function renderFilteredList() {
+    const container = document.getElementById('paginated-companies');
+    const paginationFooter = el.recentList.querySelector('.pagination-footer');
+    const emptyMsg = el.recentList.querySelector('.recent-search-empty');
+
+    // If no matches → show "not found" message
+    if (filteredCompanies.length === 0) {
+      if (container) container.innerHTML = '';
+      if (paginationFooter) paginationFooter.style.display = 'none';
+      if (!emptyMsg) {
+        el.recentList.insertAdjacentHTML('beforeend', `
+          <div class="recent-search-empty">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+            </svg>
+            <span>No companies found matching "${esc(currentSearchTerm)}"</span>
+          </div>
+        `);
+      } else {
+        emptyMsg.innerHTML = `
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+          </svg>
+          <span>No companies found matching "${esc(currentSearchTerm)}"</span>
+        `;
+      }
+      return;
+    }
+
+    // Remove "not found" message if it exists
+    if (emptyMsg) emptyMsg.remove();
+    if (paginationFooter) paginationFooter.style.display = '';
+
+    // Rebuild list
+    if (container) {
+      container.innerHTML = '';
+      loadNextBatch();
+    }
+  }
+
   /* ---------- Area B: Paginated list ---------- */
   function renderLeadsIntoAreaB(leads) {
     if (leads === null) {
@@ -315,7 +415,9 @@
       return;
     }
 
+    filteredCompanies = [...allCompanies];
     visibleCount = 0;
+
     el.recentList.innerHTML = `
       <div id="paginated-companies"></div>
       <div class="pagination-footer">
@@ -346,7 +448,7 @@
     btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
 
     setTimeout(() => {
-      const nextBatch = allCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
+      const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
 
       const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
@@ -355,13 +457,13 @@
       container.querySelectorAll('.company-action-bar').forEach(bar => {
         if (bar.dataset.listenerAttached) return;
         const idx = parseInt(bar.dataset.idx, 10);
-        if (isNaN(idx) || !allCompanies[idx]) return;
+        if (isNaN(idx) || !filteredCompanies[idx]) return;
 
         const viewBtn = bar.querySelector('.action-view');
         if (viewBtn) {
           viewBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openCompanyModal(allCompanies[idx]);
+            openCompanyModal(filteredCompanies[idx]);
           });
         }
 
@@ -378,16 +480,16 @@
       container.querySelectorAll('.save-company-btn').forEach(btn => {
         if (btn.dataset.listenerAttached) return;
         const idx = parseInt(btn.dataset.idx, 10);
-        if (isNaN(idx) || !allCompanies[idx]) return;
+        if (isNaN(idx) || !filteredCompanies[idx]) return;
 
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          toggleSaveCompany(btn, allCompanies[idx].company);
+          toggleSaveCompany(btn, filteredCompanies[idx].company);
         });
         btn.dataset.listenerAttached = 'true';
       });
 
-      const total = allCompanies.length;
+      const total = filteredCompanies.length;
       if (visibleCount >= total) {
         counter.innerHTML = `Showing all <strong>${total}</strong> companies`;
         btn.style.display = 'none';
@@ -410,10 +512,12 @@
     loadNextBatch();
   }
 
+  /* ---------- ✅ NEW: saved company row with location under query ---------- */
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
     const query = r.query || '';
+    const location = c.location || '';
     const sizeLabel = getCompanySizeLabel(c.companySize || c.size || '');
     const gradCls = avatarGradientClass(name);
     const companyId = generateCompanyId(c);
@@ -426,6 +530,14 @@
           <div class="saved-company-body">
             <div class="saved-company-name">${esc(name)}</div>
             ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
+            ${location ? `
+              <div class="saved-company-location">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                ${esc(location)}
+              </div>` : ''}
           </div>
           
           <div class="saved-company-actions">
@@ -831,6 +943,9 @@
   async function boot() {
     const { q, isNew } = readParamsFromURL();
     if (isNew) stripNewParam();
+
+    // ✅ Inject search bar before anything else
+    injectSearchBar();
 
     showRecentSkeleton();
     const resultPromise = fetchLeads();
