@@ -24,7 +24,7 @@
 /* ============ GLOBAL WIDTH STABILIZER ============ */
 *, *::before, *::after { 
   box-sizing: border-box; 
-  max-width: 100%; /* Prevents any element from exceeding screen width */
+  max-width: 100%; 
 }
 
 html, body {
@@ -37,7 +37,7 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100%;
-  overflow-x: hidden; /* Hard-stop horizontal scrolling */
+  overflow-x: hidden;
   width: 100%;
   position: relative;
 }
@@ -643,7 +643,7 @@ body:has(.empty-state-card) .query-line {
 }
 
 /* ============================================================
- * SAVED COMPANY ROWS (Area B — flat list with action bar)
+ * SAVED COMPANY ROWS
  * ============================================================ */
 .saved-company-row {
   display: flex;
@@ -662,16 +662,17 @@ body:has(.empty-state-card) .query-line {
   background: #04223B;
 }
 
+/* Top section: Avatar | Body | Actions (Badge + Save Button) */
 .saved-company-top {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 56px 1fr auto;
   gap: 16px;
-  align-items: center;
+  align-items: start;
   padding: 16px;
   width: 100%;
 }
 
-/* ✅ Rectangle Avatar (48px wide, 36px tall) */
+/* Rectangle Avatar */
 .saved-company-avatar {
   width: 48px; 
   height: 36px;
@@ -686,6 +687,7 @@ body:has(.empty-state-card) .query-line {
   justify-content: center;
   flex-shrink: 0;
   letter-spacing: 0.5px;
+  margin-top: 4px;
 }
 
 .saved-company-body { min-width: 0; }
@@ -698,16 +700,6 @@ body:has(.empty-state-card) .query-line {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.saved-company-preview {
-  font-size: 13px;
-  color: var(--lavender);
-  line-height: 1.4;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  margin-bottom: 4px;
-}
 .saved-company-query {
   font-size: 11.5px;
   color: var(--cyan);
@@ -718,7 +710,81 @@ body:has(.empty-state-card) .query-line {
   white-space: nowrap;
 }
 
-/* ✅ New Action Bar */
+/* ✅ Right column: Badge on top, Save button below */
+.saved-company-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.saved-size-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 200, 245, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(8, 200, 245, 0.3);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ✅ Save Button — sits under the badge */
+.save-company-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid rgba(0, 223, 255, 0.5);
+  border-radius: 999px;
+  color: #A9B9F5;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.save-company-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.save-company-btn:hover {
+  background: rgba(0, 223, 255, 0.06);
+  border-color: #00DFFF;
+  color: #00DFFF;
+}
+
+.save-company-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ✅ Saved state (green) */
+.save-company-btn.is-saved {
+  background: rgba(0, 234, 192, 0.08);
+  border-color: rgba(0, 234, 192, 0.6);
+  color: #00EAC0;
+}
+
+.save-company-btn.is-saved svg {
+  color: #00EAC0;
+}
+
+.save-company-btn.is-saved:hover {
+  background: rgba(0, 234, 192, 0.15);
+  border-color: #00EAC0;
+}
+
+/* ============ ACTION BAR ============ */
 .company-action-bar {
   display: flex;
   align-items: center;
@@ -967,63 +1033,7 @@ body:has(.empty-state-card) .query-line {
 .avatar-g40 { background: linear-gradient(135deg, #7DD3FC 0%, #6EE7B7 100%); }
 .avatar-g41 { background: linear-gradient(135deg, #A21CAF 0%, #EC4899 100%); }
 
-/* ============ RESPONSIVE ============ */
-@media (max-width: 640px) {
-  .shell { padding: 0 16px; }
-  .site-header { padding: 22px 0 6px; }
-  .skyline-s-logo { width: 48px; height: 46px; }
-  .brand-name { font-size: 20px; }
-  .brand-sub { font-size: 10px; letter-spacing: 4px; }
-  .results-head { margin-top: 20px; }
-  .research-card { padding: 18px; }
-  .placeholder { padding: 20px; gap: 14px; }
-  .ph-icon svg { width: 28px; height: 28px; }
-  .ph-text { font-size: 13.5px; }
-  .tstage { grid-template-columns: 40px 1fr; gap: 14px; }
-  .tdot { width: 40px; height: 40px; }
-  .tstage:not(:last-child)::after { left: 19px; top: 48px; }
-  .skeleton-row { grid-template-columns: 48px 1fr; }
-  .sk-icon { width: 48px; height: 48px; border-radius: 12px; }
-  .sk-button { grid-column: 1 / -1; height: 36px; }
-  
-  .empty-state-card { border-radius: 24px; padding: 40px 16px; }
-  .empty-state-btn { width: 90%; }
-  body:has(.empty-state-card) .page-title { font-size: 36px; }
-
-  .company-modal-card { padding: 20px; border-radius: 16px; }
-  .company-modal-avatar { width: 52px; height: 52px; border-radius: 12px; font-size: 17px; }
-  .company-modal-headtext h2 { font-size: 18px; }
-}
-
-@media (max-width: 480px) {
-  .saved-company-top {
-    grid-template-columns: 48px 1fr;
-    gap: 12px;
-    padding: 12px;
-  }
-  .action-btn {
-    font-size: 12px;
-    gap: 6px;
-    padding: 12px 6px;
-  }
-  .action-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-@media (max-width: 400px) {
-  .page-title { font-size: 26px; }
-  .query-line { font-size: 15px; }
-  .brand-sub { letter-spacing: 3px; }
-  .nav-item { font-size: 11px; }
-  .nav-item svg { width: 22px; height: 22px; }
-}
-
-/* ============================================================
- * PAGINATION (Load More)
- * ============================================================ */
-
+/* ============ PAGINATION ============ */
 .pagination-footer {
   display: flex;
   flex-direction: column;
@@ -1039,7 +1049,6 @@ body:has(.empty-state-card) .query-line {
   font-weight: 500;
 }
 
-/* The Main Container (Load More Bar) */
 .load-more-bar {
   display: flex;
   align-items: center;
@@ -1048,10 +1057,10 @@ body:has(.empty-state-card) .query-line {
   width: 100%;
   max-width: 400px;
   height: 54px;
-  background: #000000; /* Deep charcoal / black */
-  border: 1px solid #00DFFF; /* Bright neon blue */
+  background: #000000;
+  border: 1px solid #00DFFF;
   border-radius: 8px;
-  color: #1E90FF; /* Distinct bright blue text */
+  color: #1E90FF;
   font-size: 14px;
   font-weight: 500;
   font-family: inherit;
@@ -1069,12 +1078,10 @@ body:has(.empty-state-card) .query-line {
   cursor: not-allowed;
 }
 
-/* Icon styling */
 .load-more-bar svg {
   flex-shrink: 0;
 }
 
-/* Loading Spinner */
 .loading-spinner {
   width: 16px;
   height: 16px;
@@ -1088,89 +1095,7 @@ body:has(.empty-state-card) .query-line {
   to { transform: rotate(360deg); }
 }
 
-/* Responsive */
-@media (max-width: 480px) {
-  .load-more-bar {
-    max-width: 100%;
-    font-size: 13px;
-    height: 48px;
-  }
-}
-
-/* ============================================================
- * SAVED COMPANY TAGS (Industry & Website)
- * ============================================================ */
-.saved-company-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.saved-tag {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border-muted);
-  color: var(--lavender);
-  white-space: nowrap;
-}
-
-/* ============================================================
- * SAVED COMPANY TAGS (Industry, Location, Size, Website)
- * ============================================================ */
-.saved-company-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.saved-tag {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border-muted);
-  color: var(--lavender);
-  white-space: nowrap;
-}
-
-/* ============================================================
- * SAVED COMPANY SIZE BADGE
- * ============================================================ */
-
-.saved-company-top {
-  display: grid;
-  grid-template-columns: 56px 1fr auto; /* ✅ Added auto for the badge */
-  gap: 16px;
-  align-items: center;
-  padding: 16px;
-  width: 100%;
-}
-
-.saved-size-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(8, 200, 245, 0.1);
-  color: var(--cyan);
-  border: 1px solid rgba(8, 200, 245, 0.3);
-  white-space: nowrap;
-  flex-shrink: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-@media (max-width: 480px) {
-  .saved-size-badge {
-    font-size: 10px;
-    padding: 3px 8px;
-  }
-}
-/* ============================================================
- * SOURCE URLS LIST (Inside the modal)
- * ============================================================ */
+/* ============ SOURCE URLS LIST ============ */
 .modal-source-list {
   list-style: none;
   padding: 0;
@@ -1207,70 +1132,78 @@ body:has(.empty-state-card) .query-line {
   text-decoration: underline;
 }
 
-/* ============================================================
- * SAVE COMPANY BUTTON (below the action bar)
- * ============================================================ */
+/* ============ RESPONSIVE ============ */
+@media (max-width: 640px) {
+  .shell { padding: 0 16px; }
+  .site-header { padding: 22px 0 6px; }
+  .skyline-s-logo { width: 48px; height: 46px; }
+  .brand-name { font-size: 20px; }
+  .brand-sub { font-size: 10px; letter-spacing: 4px; }
+  .results-head { margin-top: 20px; }
+  .research-card { padding: 18px; }
+  .placeholder { padding: 20px; gap: 14px; }
+  .ph-icon svg { width: 28px; height: 28px; }
+  .ph-text { font-size: 13.5px; }
+  .tstage { grid-template-columns: 40px 1fr; gap: 14px; }
+  .tdot { width: 40px; height: 40px; }
+  .tstage:not(:last-child)::after { left: 19px; top: 48px; }
+  .skeleton-row { grid-template-columns: 48px 1fr; }
+  .sk-icon { width: 48px; height: 48px; border-radius: 12px; }
+  .sk-button { grid-column: 1 / -1; height: 36px; }
+  
+  .empty-state-card { border-radius: 24px; padding: 40px 16px; }
+  .empty-state-btn { width: 90%; }
+  body:has(.empty-state-card) .page-title { font-size: 36px; }
 
-.save-company-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 16px;
-  background: transparent;
-  border: 1px solid rgba(0, 223, 255, 0.5);
-  border-radius: 0 0 13px 13px; /* match card bottom */
-  color: #A9B9F5;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border-top: 0;
-}
+  .company-modal-card { padding: 20px; border-radius: 16px; }
+  .company-modal-avatar { width: 52px; height: 52px; border-radius: 12px; font-size: 17px; }
+  .company-modal-headtext h2 { font-size: 18px; }
 
-.save-company-btn svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.save-company-btn:hover {
-  background: rgba(0, 223, 255, 0.06);
-  border-color: #00DFFF;
-  color: #00DFFF;
-}
-
-.save-company-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ✅ Saved state */
-.save-company-btn.is-saved {
-  background: rgba(0, 234, 192, 0.08);
-  border-color: rgba(0, 234, 192, 0.6);
-  color: #00EAC0;
-}
-
-.save-company-btn.is-saved svg {
-  color: #00EAC0;
-}
-
-.save-company-btn.is-saved:hover {
-  background: rgba(0, 234, 192, 0.15);
-  border-color: #00EAC0;
+  .load-more-bar {
+    max-width: 100%;
+    font-size: 13px;
+    height: 48px;
+  }
 }
 
 @media (max-width: 480px) {
-  .save-company-btn {
+  .saved-company-top {
+    grid-template-columns: 48px 1fr auto;
+    gap: 10px;
+    padding: 12px;
+  }
+  .saved-company-avatar {
+    width: 40px;
+    height: 32px;
     font-size: 12px;
-    padding: 10px 14px;
+  }
+  .saved-size-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .save-company-btn {
+    font-size: 10px;
+    padding: 5px 10px;
   }
   .save-company-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
+  }
+  .action-btn {
+    font-size: 12px;
+    gap: 6px;
+    padding: 12px 6px;
+  }
+  .action-btn svg {
+    width: 16px;
+    height: 16px;
   }
 }
+
+@media (max-width: 400px) {
+  .page-title { font-size: 26px; }
+  .query-line { font-size: 15px; }
+  .brand-sub { letter-spacing: 3px; }
+  .nav-item { font-size: 11px; }
+  .nav-item svg { width: 22px; height: 22px; }
+  }
