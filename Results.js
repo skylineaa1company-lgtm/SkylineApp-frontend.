@@ -217,7 +217,7 @@
   function setStatusText(text) { el.researchStatus.textContent = text; }
 
   /* ---------- company card (Area A — fresh results) ---------- */
-  // ✅ Location now has an inline SVG pin icon
+  // ✅ Location now has an outline pin SVG (rounded joins, soft cyan)
   function companyCard(c) {
     const name     = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || '';
@@ -238,7 +238,7 @@
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
             ${location ? `
               <span class="meta meta-with-icon">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                   <circle cx="12" cy="10" r="3"/>
                 </svg>
@@ -628,7 +628,15 @@
           ${location ? `
           <div class="company-modal-section">
             <div class="company-modal-label">Location</div>
-            <div class="company-modal-value">${esc(location)}</div>
+            <div class="company-modal-value">
+              <span class="meta-with-icon" style="font-size: 14px; color: var(--white);">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                ${esc(location)}
+              </span>
+            </div>
           </div>
           ` : ''}
 
