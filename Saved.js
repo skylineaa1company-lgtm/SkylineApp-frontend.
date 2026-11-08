@@ -1,14 +1,18 @@
-/* Saved.js — Saved companies page (backend-connected) */
+/* Saved.js — Saved companies page (backend-connected + pagination) */
 
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
+  const PAGE_SIZE = 10;
 
   const el = {
     savedList:  document.getElementById('savedList'),
     savedCount: document.getElementById('savedCount'),
   };
+
+  let allSavedCompanies = [];
+  let visibleCount = 0;
 
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -200,36 +204,98 @@
       return;
     }
 
-    const companies = Array.isArray(data?.companies) ? data.companies : [];
+    allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
 
-    if (companies.length === 0) {
+    if (allSavedCompanies.length === 0) {
       renderEmpty();
       return;
     }
 
-    el.savedCount.textContent = companies.length;
-    el.savedList.innerHTML = companies.map(savedCardHTML).join('');
+    visibleCount = 0;
 
-    // Wire up Remove buttons
-    el.savedList.querySelectorAll('[data-action="remove"]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const card = btn.closest('.saved-card');
-        const companyId = card?.dataset.companyId;
-        if (companyId) removeCompany(btn, companyId);
-      });
-    });
+    // Build paginated container
+    el.savedList.innerHTML = `
+      <div id="paginated-saved"></div>
+      <div class="pagination-footer">
+        <div id="pagination-counter" class="pagination-counter"></div>
+        <button id="load-more-btn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Load more companies
+        </button>
+      </div>
+    `;
 
-    // Wire up View details buttons
-    el.savedList.querySelectorAll('[data-action="view"]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const card = btn.closest('.saved-card');
-        const companyId = card?.dataset.companyId;
-        const company = companies.find(c => c.companyId === companyId);
-        if (company) openCompanyModal(company);
+    document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
+    loadNextBatch();
+  }
+
+  function loadNextBatch() {
+    const container = document.getElementById('paginated-saved');
+    const btn = document.getElementById('load-more-btn');
+    const counter = document.getElementById('pagination-counter');
+    if (!container || !btn || !counter) return;
+
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
+
+    setTimeout(() => {
+      const nextBatch = allSavedCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
+      visibleCount += nextBatch.length;
+
+      const html = nextBatch.map(savedCardHTML).join('');
+      container.insertAdjacentHTML('beforeend', html);
+
+      // Wire up Remove buttons for the newly-added cards
+      container.querySelectorAll('[data-action="remove"]').forEach(b => {
+        if (b.dataset.listenerAttached) return;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const card = b.closest('.saved-card');
+          const companyId = card?.dataset.companyId;
+          if (companyId) removeCompany(b, companyId);
+        });
+        b.dataset.listenerAttached = 'true';
       });
-    });
+
+      // Wire up View buttons
+      container.querySelectorAll('[data-action="view"]').forEach(b => {
+        if (b.dataset.listenerAttached) return;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const card = b.closest('.saved-card');
+          const companyId = card?.dataset.companyId;
+          const company = allSavedCompanies.find(c => c.companyId === companyId);
+          if (company) openCompanyModal(company);
+        });
+        b.dataset.listenerAttached = 'true';
+      });
+
+      const total = allSavedCompanies.length;
+      if (visibleCount >= total) {
+        counter.textContent = `Showing all ${total} saved companies`;
+        btn.style.display = 'none';
+      } else {
+        counter.textContent = `Showing ${visibleCount} of ${total} saved companies`;
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Load more companies
+        `;
+      }
+    }, 400);
+  }
+
+  function handleLoadMore() {
+    loadNextBatch();
   }
 
   /* ---------- remove ---------- */
@@ -243,7 +309,6 @@
         { method: 'DELETE', credentials: 'include' }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      // ✅ Reload the page so the list is fresh
       window.location.reload();
     } catch (err) {
       console.error('[Saved] remove error:', err);
@@ -253,7 +318,7 @@
     }
   }
 
-  /* ---------- full modal (reuses the same pattern as Results.js) ---------- */
+  /* ---------- full modal ---------- */
   function openCompanyModal(c) {
     const name     = c.companyName || c.name || 'Unknown company';
     const desc     = c.companyInformation || c.description || 'No description available.';
@@ -336,12 +401,7 @@
             <p class="company-modal-desc">${esc(desc)}</p>
           </div>
 
-          ${whyMatched ? `
-          <div class="company-modal-section">
-            <div class="company-modal-label">Why it matched</div>
-            <p class="company-modal-desc">${esc(whyMatched)}</p>
-          </div>` : ''}
-
+          ${whyMatched ? `<div class="company-modal-section"><div class="company-modal-label">Why it matched</div><p class="company-modal-desc">${esc(whyMatched)}</p></div>` : ''}
           ${industry ? `<div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>` : ''}
           ${location ? `<div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>` : ''}
 
