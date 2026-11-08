@@ -1283,3 +1283,110 @@ body:has(.empty-state-card) .query-line {
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
   }
+
+/* ============================================================
+ * SEARCH BAR IN .recent-head
+ * ============================================================ */
+.recent-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.recent-head-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-head-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-blue);
+  border-radius: 10px;
+  padding: 0 14px;
+  height: 40px;
+  min-width: 240px;
+  max-width: 320px;
+  flex: 0 1 320px;
+  transition: border-color 0.18s ease;
+}
+.recent-head-search:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(8, 200, 245, 0.12);
+}
+.recent-head-search svg {
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+.recent-head-search input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.recent-head-search input::placeholder {
+  color: var(--lavender);
+  opacity: 0.65;
+}
+
+/* "Not found" message */
+.recent-search-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border: 1px dashed rgba(145, 174, 245, 0.35);
+  border-radius: 14px;
+  color: var(--lavender);
+  font-size: 14px;
+  background: rgba(3, 25, 44, 0.4);
+}
+.recent-search-empty svg {
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * LOCATION LINE IN SAVED COMPANY CARD
+ * ============================================================ */
+.saved-company-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--lavender);
+  opacity: 0.85;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-company-location svg {
+  color: var(--cyan-soft);
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+
+/* ============================================================
+ * RESPONSIVE — search bar drops below heading on mobile
+ * ============================================================ */
+@media (max-width: 640px) {
+  .recent-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .recent-head-search {
+    width: 100%;
+    max-width: 100%;
+  }
+  }
