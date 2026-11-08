@@ -275,12 +275,13 @@
         b.dataset.listenerAttached = 'true';
       });
 
+      // ✅ UPDATED: Use innerHTML with <strong> so numbers are cyan
       const total = allSavedCompanies.length;
       if (visibleCount >= total) {
-        counter.textContent = `Showing all ${total} saved companies`;
+        counter.innerHTML = `Showing all <strong>${total}</strong> saved companies`;
         btn.style.display = 'none';
       } else {
-        counter.textContent = `Showing ${visibleCount} of ${total} saved companies`;
+        counter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> saved companies`;
         btn.disabled = false;
         btn.innerHTML = `
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
