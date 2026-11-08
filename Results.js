@@ -421,7 +421,7 @@
             ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
           </div>
           
-          <!-- ✅ NEW: Vertical stack for Badge + Save Button -->
+          <!-- ✅ Vertical stack for Badge + Save Button -->
           <div class="saved-company-actions">
             <span class="saved-size-badge">${esc(sizeLabel)}</span>
             <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
@@ -529,6 +529,25 @@
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const lastVerified = c.lastVerified || '';
 
+    // ✅ 1. Clean date formatting
+    let cleanDate = '';
+    if (lastVerified) {
+      try {
+        const d = new Date(lastVerified);
+        if (!isNaN(d.getTime())) {
+          cleanDate = d.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: '2-digit'
+          });
+        } else {
+          cleanDate = lastVerified; // fallback
+        }
+      } catch (e) {
+        cleanDate = lastVerified;
+      }
+    }
+
     const emailBadge = !email ? 'Not found'
       : emailStatus === 'predicted' ? 'Predicted'
       : emailStatus === 'verified' ? 'Verified'
@@ -538,19 +557,37 @@
       ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
       : '<span class="modal-muted">Not found</span>';
 
-    const sourceUrlsHtml = sourceUrls.length > 0
-      ? `<ul class="modal-source-list">
-          ${sourceUrls.map(url => `
-            <li>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-              <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
-            </li>
-          `).join('')}
-        </ul>`
-      : '<span class="modal-muted">No sources available</span>';
+    // ✅ 2. Source URLs — only show 3 initially, with "Show all" toggle
+    let sourceUrlsHtml = '';
+    if (sourceUrls.length > 0) {
+      const initialSources = sourceUrls.slice(0, 3);
+      const remainingCount = sourceUrls.length - 3;
+
+      sourceUrlsHtml = `<ul class="modal-source-list">
+        ${initialSources.map(url => `
+          <li>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
+          </li>
+        `).join('')}
+      </ul>`;
+
+      if (remainingCount > 0) {
+        sourceUrlsHtml += `
+          <div class="source-toggle-wrapper">
+            <button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remainingCount}">
+              + Show ${remainingCount} more source${remainingCount !== 1 ? 's' : ''}
+            </button>
+          </div>
+          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>
+        `;
+      }
+    } else {
+      sourceUrlsHtml = '<span class="modal-muted">No sources available</span>';
+    }
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
@@ -618,10 +655,10 @@
             <div class="company-modal-value">${sourceUrlsHtml}</div>
           </div>
 
-          ${lastVerified ? `
+          ${cleanDate ? `
           <div class="company-modal-section">
             <div class="company-modal-label">Last Verified</div>
-            <div class="company-modal-value">${esc(lastVerified)}</div>
+            <div class="company-modal-value">${esc(cleanDate)}</div>
           </div>
           ` : ''}
         </div>
@@ -633,6 +670,36 @@
     const close = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
+
+    // ✅ Wire up the source URLs toggle
+    const toggleBtn = overlay.querySelector('.source-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const hiddenList = overlay.querySelector('.hidden-sources');
+        const isHidden = hiddenList.style.display === 'none';
+        const urls = JSON.parse(toggleBtn.dataset.urls);
+        const count = toggleBtn.dataset.count;
+
+        if (isHidden) {
+          hiddenList.innerHTML = urls.map(url => `
+            <li>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
+            </li>
+          `).join('');
+          hiddenList.style.display = 'flex';
+          toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
+        } else {
+          hiddenList.style.display = 'none';
+          hiddenList.innerHTML = '';
+          toggleBtn.innerHTML = `+ Show ${count} more source${count !== 1 ? 's' : ''}`;
+        }
+      });
+    }
+
     document.addEventListener('keydown', function esc(e) {
       if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
     }, { once: true });
