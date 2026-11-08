@@ -47,20 +47,11 @@
     return `avatar-g${idx}`;
   }
 
-  // ✅ FIXED: Convert companySize to category
+  // ✅ Bulletproof size label
   function getCompanySizeLabel(sizeStr) {
     if (!sizeStr) return 'Startup';
     const str = String(sizeStr).toLowerCase();
-    
-    if (str.includes('micro')) return 'Micro';
-    if (str.includes('small')) return 'Small';
-    if (str.includes('medium')) return 'Medium';
-    if (str.includes('large')) return 'Large';
-    if (str.includes('enterprise')) return 'Enterprise';
-    if (str.includes('startup')) return 'Startup';
 
-    // Strip commas and spaces before parsing the number
-    // e.g. "1,400 employees" → "1400", "51 - 250 employees" → "51"
     const cleaned = str.replace(/[,\s]/g, '');
     const numMatch = cleaned.match(/\d+/);
     
@@ -72,6 +63,14 @@
       if (num >= 251 && num <= 1000) return 'Large';
       if (num > 1000) return 'Enterprise';
     }
+
+    if (str.includes('micro')) return 'Micro';
+    if (str.includes('small')) return 'Small';
+    if (str.includes('medium')) return 'Medium';
+    if (str.includes('large')) return 'Large';
+    if (str.includes('enterprise')) return 'Enterprise';
+    if (str.includes('startup')) return 'Startup';
+
     return 'Startup';
   }
 
@@ -382,7 +381,7 @@
     loadNextBatch();
   }
 
-  // ✅ Minimal card (Name, Query, Size Badge)
+  // Minimal card (Name, Query, Size Badge)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -443,6 +442,11 @@
     const domain = c.officialWebsite || c.domain || '';
     const sizeLabel = getCompanySizeLabel(companySize);
 
+    // ✅ NEW: Pull the backend fields
+    const whyMatched = c.whyMatched || '';
+    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
+    const lastVerified = c.lastVerified || '';
+
     const emailBadge = !email ? 'Not found'
       : emailStatus === 'predicted' ? 'Predicted'
       : emailStatus === 'verified' ? 'Verified'
@@ -451,6 +455,21 @@
     const domainLink = domain
       ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
       : '<span class="modal-muted">Not found</span>';
+
+    // ✅ NEW: Build source URLs list
+    const sourceUrlsHtml = sourceUrls.length > 0
+      ? `<ul class="modal-source-list">
+          ${sourceUrls.map(url => `
+            <li>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
+            </li>
+          `).join('')}
+        </ul>`
+      : '<span class="modal-muted">No sources available</span>';
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
@@ -469,6 +488,13 @@
             <div class="company-modal-label">Description</div>
             <p class="company-modal-desc">${esc(desc)}</p>
           </div>
+
+          ${whyMatched ? `
+          <div class="company-modal-section">
+            <div class="company-modal-label">Why it matched</div>
+            <p class="company-modal-desc">${esc(whyMatched)}</p>
+          </div>
+          ` : ''}
 
           ${industry ? `
           <div class="company-modal-section">
@@ -505,6 +531,18 @@
             <div class="company-modal-label">Website</div>
             <div class="company-modal-value">${domainLink}</div>
           </div>
+
+          <div class="company-modal-section">
+            <div class="company-modal-label">Source URLs</div>
+            <div class="company-modal-value">${sourceUrlsHtml}</div>
+          </div>
+
+          ${lastVerified ? `
+          <div class="company-modal-section">
+            <div class="company-modal-label">Last Verified</div>
+            <div class="company-modal-value">${esc(lastVerified)}</div>
+          </div>
+          ` : ''}
         </div>
       </div>
     `;
