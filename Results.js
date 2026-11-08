@@ -217,6 +217,7 @@
   function setStatusText(text) { el.researchStatus.textContent = text; }
 
   /* ---------- company card (Area A — fresh results) ---------- */
+  // ✅ UPDATED: Location now has an inline SVG pin icon
   function companyCard(c) {
     const name     = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || '';
@@ -235,7 +236,14 @@
           <h3 class="company-name">${esc(name)}</h3>
           <div class="company-meta">
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
-            ${location ? `<span class="meta">${esc(location)}</span>` : ''}
+            ${location ? `
+              <span class="meta meta-with-icon">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                ${esc(location)}
+              </span>` : ''}
             ${size ? `<span class="meta">${esc(size)}</span>` : ''}
             ${domain ? `<span class="meta">${esc(domain)}</span>` : ''}
           </div>
@@ -402,7 +410,7 @@
     loadNextBatch();
   }
 
-  // ✅ UPDATED: Save button moved under the size badge (inside the top section)
+  // ✅ Save button moved under the size badge (inside the top section)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -421,7 +429,7 @@
             ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
           </div>
           
-          <!-- ✅ Vertical stack for Badge + Save Button -->
+          <!-- Vertical stack for Badge + Save Button -->
           <div class="saved-company-actions">
             <span class="saved-size-badge">${esc(sizeLabel)}</span>
             <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
@@ -529,7 +537,7 @@
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const lastVerified = c.lastVerified || '';
 
-    // ✅ 1. Clean date formatting
+    // Clean date formatting
     let cleanDate = '';
     if (lastVerified) {
       try {
@@ -541,7 +549,7 @@
             day: '2-digit'
           });
         } else {
-          cleanDate = lastVerified; // fallback
+          cleanDate = lastVerified;
         }
       } catch (e) {
         cleanDate = lastVerified;
@@ -557,7 +565,7 @@
       ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
       : '<span class="modal-muted">Not found</span>';
 
-    // ✅ 2. Source URLs — only show 3 initially, with "Show all" toggle
+    // Source URLs — only show 3 initially, with "Show all" toggle
     let sourceUrlsHtml = '';
     if (sourceUrls.length > 0) {
       const initialSources = sourceUrls.slice(0, 3);
@@ -671,7 +679,7 @@
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
 
-    // ✅ Wire up the source URLs toggle
+    // Wire up the source URLs toggle
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
