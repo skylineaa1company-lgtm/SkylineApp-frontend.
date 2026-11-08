@@ -29,7 +29,7 @@
 
   let allCompanies = [];
   let visibleCount = 0;
-  let savedCompanyIds = new Set(); // ✅ NEW: tracks saved company IDs
+  let savedCompanyIds = new Set();
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -48,7 +48,6 @@
     return `avatar-g${idx}`;
   }
 
-  // ✅ Same ID as the backend generates
   function generateCompanyId(company) {
     const name = (company.companyName || company.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const domain = (company.officialWebsite || company.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -345,7 +344,6 @@
       const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
       container.insertAdjacentHTML('beforeend', html);
 
-      // Attach listeners for the View details / Open results buttons
       container.querySelectorAll('.company-action-bar').forEach(bar => {
         if (bar.dataset.listenerAttached) return;
         const idx = parseInt(bar.dataset.idx, 10);
@@ -369,7 +367,6 @@
         bar.dataset.listenerAttached = 'true';
       });
 
-      // ✅ Attach listeners for Save buttons
       container.querySelectorAll('.save-company-btn').forEach(btn => {
         if (btn.dataset.listenerAttached) return;
         const idx = parseInt(btn.dataset.idx, 10);
@@ -405,7 +402,7 @@
     loadNextBatch();
   }
 
-  // ✅ UPDATED: Add Save button below the card
+  // ✅ UPDATED: Save button moved under the size badge (inside the top section)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -423,7 +420,17 @@
             <div class="saved-company-name">${esc(name)}</div>
             ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
           </div>
-          <span class="saved-size-badge">${esc(sizeLabel)}</span>
+          
+          <!-- ✅ NEW: Vertical stack for Badge + Save Button -->
+          <div class="saved-company-actions">
+            <span class="saved-size-badge">${esc(sizeLabel)}</span>
+            <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
+              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>${isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+          </div>
         </div>
         
         <div class="company-action-bar" data-idx="${idx}">
@@ -447,25 +454,15 @@
             Open results
           </button>
         </div>
-
-        <!-- ✅ NEW: Save Company button -->
-        <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
-          <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-          </svg>
-          <span>${isSaved ? 'Saved' : 'Save'}</span>
-        </button>
       </article>
     `;
   }
 
-  // ✅ NEW: Toggle save company
   async function toggleSaveCompany(btn, company) {
     const companyId = generateCompanyId(company);
     const isCurrentlySaved = savedCompanyIds.has(companyId);
     const wasSaved = isCurrentlySaved;
 
-    // Optimistic UI update
     if (isCurrentlySaved) {
       savedCompanyIds.delete(companyId);
       btn.classList.remove('is-saved');
@@ -496,7 +493,6 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
       console.error('Save error:', err);
-      // Revert optimistic UI on failure
       if (wasSaved) {
         savedCompanyIds.add(companyId);
         btn.classList.add('is-saved');
