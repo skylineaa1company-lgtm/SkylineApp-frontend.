@@ -853,3 +853,67 @@ body {
 @keyframes spin {
   to { transform: rotate(360deg); }
   }
+
+/* ============================================================
+ * PAGINATION (override — styled to match Skyline theme)
+ * ============================================================ */
+
+.pagination-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  margin-bottom: 30px;
+  padding: 20px 16px;
+  background: rgba(7, 21, 39, 0.6);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.pagination-counter {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.pagination-counter strong {
+  color: var(--cyan);
+  font-weight: 800;
+  font-size: 14px;
+  margin: 0 2px;
+}
+
+.load-more-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: transparent;
+  border: 1px solid var(--cyan);
+  border-radius: 10px;
+  color: var(--cyan);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+.load-more-bar:hover:not(:disabled) {
+  background: rgba(0, 229, 255, 0.08);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+}
+.load-more-bar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.load-more-bar svg {
+  flex-shrink: 0;
+  }
