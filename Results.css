@@ -1285,43 +1285,39 @@ body:has(.empty-state-card) .query-line {
   }
 
 /* ============================================================
- * SEARCH BAR IN .recent-head
+ * SEARCH BAR IN .recent-head (compact, inline)
  * ============================================================ */
 .recent-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 14px;
-}
-
-.recent-head-left {
-  flex: 1;
-  min-width: 0;
 }
 
 .recent-head-search {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: var(--bg-card);
   border: 1px solid var(--border-blue);
-  border-radius: 10px;
-  padding: 0 14px;
-  height: 40px;
-  min-width: 240px;
-  max-width: 320px;
-  flex: 0 1 320px;
-  transition: border-color 0.18s ease;
+  border-radius: 8px;
+  padding: 0 10px;
+  height: 34px;
+  width: 200px;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .recent-head-search:focus-within {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(8, 200, 245, 0.12);
+  box-shadow: 0 0 0 2px rgba(8, 200, 245, 0.12);
 }
 .recent-head-search svg {
   color: var(--cyan);
   flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 .recent-head-search input {
   flex: 1;
@@ -1330,29 +1326,31 @@ body:has(.empty-state-card) .query-line {
   outline: none;
   color: var(--white);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   min-width: 0;
 }
 .recent-head-search input::placeholder {
   color: var(--lavender);
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
 /* "Not found" message */
 .recent-search-empty {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 24px 20px;
+  gap: 10px;
+  padding: 20px 16px;
   border: 1px dashed rgba(145, 174, 245, 0.35);
-  border-radius: 14px;
+  border-radius: 12px;
   color: var(--lavender);
-  font-size: 14px;
+  font-size: 13.5px;
   background: rgba(3, 25, 44, 0.4);
 }
 .recent-search-empty svg {
   color: var(--cyan);
   flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 
 /* ============================================================
@@ -1378,15 +1376,15 @@ body:has(.empty-state-card) .query-line {
 }
 
 /* ============================================================
- * RESPONSIVE — search bar drops below heading on mobile
+ * MOBILE — search bar goes below heading
  * ============================================================ */
 @media (max-width: 640px) {
   .recent-head {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
   .recent-head-search {
     width: 100%;
-    max-width: 100%;
   }
-  }
+}
