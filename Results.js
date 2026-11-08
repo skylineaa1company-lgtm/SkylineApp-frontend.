@@ -274,7 +274,7 @@
     }
   }
 
-  /* ---------- ✅ NEW: compact search bar in .recent-head ---------- */
+  /* ---------- compact search bar in .recent-head ---------- */
   function injectSearchBar() {
     if (document.getElementById('recentSearchInput')) return;
 
@@ -304,7 +304,7 @@
     });
   }
 
-  /* ---------- ✅ apply search filter ---------- */
+  /* ---------- apply search filter (instant) ---------- */
   function applySearchFilter() {
     if (!currentSearchTerm) {
       filteredCompanies = [...allCompanies];
@@ -319,41 +319,101 @@
     renderFilteredList();
   }
 
-  /* ---------- ✅ render filtered results ---------- */
+  /* ---------- render filtered results (synchronous, no loading) ---------- */
   function renderFilteredList() {
-    const container = document.getElementById('paginated-companies');
-    const paginationFooter = el.recentList.querySelector('.pagination-footer');
-    const emptyMsg = el.recentList.querySelector('.recent-search-empty');
+    // Completely rebuild the recent area every time
+    el.recentList.innerHTML = '';
 
+    // No matches → show empty state
     if (filteredCompanies.length === 0) {
-      if (container) container.innerHTML = '';
-      if (paginationFooter) paginationFooter.style.display = 'none';
-      if (!emptyMsg) {
-        el.recentList.insertAdjacentHTML('beforeend', `
-          <div class="recent-search-empty">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-            </svg>
-            <span>No companies found matching "${esc(currentSearchTerm)}"</span>
-          </div>
-        `);
-      } else {
-        emptyMsg.innerHTML = `
+      el.recentList.innerHTML = `
+        <div class="recent-search-empty">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
           </svg>
           <span>No companies found matching "${esc(currentSearchTerm)}"</span>
-        `;
-      }
+        </div>
+      `;
       return;
     }
 
-    if (emptyMsg) emptyMsg.remove();
-    if (paginationFooter) paginationFooter.style.display = '';
+    // Build fresh container + pagination footer
+    el.recentList.innerHTML = `
+      <div id="paginated-companies"></div>
+      <div class="pagination-footer">
+        <div id="pagination-counter" class="pagination-counter"></div>
+        <button id="load-more-btn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Load more companies
+        </button>
+      </div>
+    `;
 
-    if (container) {
-      container.innerHTML = '';
-      loadNextBatch();
+    document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
+
+    // Render first batch synchronously
+    renderNextBatchSync();
+  }
+
+  /* ---------- synchronous batch render (for search filtering) ---------- */
+  function renderNextBatchSync() {
+    const container = document.getElementById('paginated-companies');
+    const btn = document.getElementById('load-more-btn');
+    const counter = document.getElementById('pagination-counter');
+    if (!container || !btn || !counter) return;
+
+    const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
+    visibleCount += nextBatch.length;
+
+    const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
+    container.insertAdjacentHTML('beforeend', html);
+
+    container.querySelectorAll('.company-action-bar').forEach(bar => {
+      if (bar.dataset.listenerAttached) return;
+      const idx = parseInt(bar.dataset.idx, 10);
+      if (isNaN(idx) || !filteredCompanies[idx]) return;
+
+      const viewBtn = bar.querySelector('.action-view');
+      if (viewBtn) {
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCompanyModal(filteredCompanies[idx]);
+        });
+      }
+
+      const openBtn = bar.querySelector('.action-open');
+      if (openBtn) {
+        openBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.location.href = 'Home.html';
+        });
+      }
+      bar.dataset.listenerAttached = 'true';
+    });
+
+    container.querySelectorAll('.save-company-btn').forEach(b => {
+      if (b.dataset.listenerAttached) return;
+      const idx = parseInt(b.dataset.idx, 10);
+      if (isNaN(idx) || !filteredCompanies[idx]) return;
+
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSaveCompany(b, filteredCompanies[idx].company);
+      });
+      b.dataset.listenerAttached = 'true';
+    });
+
+    const total = filteredCompanies.length;
+    if (visibleCount >= total) {
+      counter.innerHTML = `Showing all <strong>${total}</strong> companies`;
+      btn.style.display = 'none';
+    } else {
+      counter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> companies`;
+      btn.style.display = '';
     }
   }
 
@@ -493,7 +553,11 @@
   }
 
   function handleLoadMore() {
-    loadNextBatch();
+    if (currentSearchTerm) {
+      renderNextBatchSync();
+    } else {
+      loadNextBatch();
+    }
   }
 
   /* ---------- saved company row with location under query ---------- */
