@@ -217,7 +217,7 @@
   function setStatusText(text) { el.researchStatus.textContent = text; }
 
   /* ---------- company card (Area A — fresh results) ---------- */
-  // ✅ UPDATED: Location now has an inline SVG pin icon
+  // ✅ Location now has an inline SVG pin icon
   function companyCard(c) {
     const name     = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || '';
@@ -389,10 +389,10 @@
 
       const total = allCompanies.length;
       if (visibleCount >= total) {
-        counter.textContent = `Showing all ${total} companies`;
+        counter.innerHTML = `Showing all <strong>${total}</strong> companies`;
         btn.style.display = 'none';
       } else {
-        counter.textContent = `Showing ${visibleCount} of ${total} companies`;
+        counter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> companies`;
         btn.disabled = false;
         btn.innerHTML = `
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
@@ -410,7 +410,6 @@
     loadNextBatch();
   }
 
-  // ✅ Save button moved under the size badge (inside the top section)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -429,7 +428,6 @@
             ${query ? `<div class="saved-company-query">${esc(query)}</div>` : ''}
           </div>
           
-          <!-- Vertical stack for Badge + Save Button -->
           <div class="saved-company-actions">
             <span class="saved-size-badge">${esc(sizeLabel)}</span>
             <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
@@ -537,7 +535,6 @@
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const lastVerified = c.lastVerified || '';
 
-    // Clean date formatting
     let cleanDate = '';
     if (lastVerified) {
       try {
@@ -565,7 +562,6 @@
       ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
       : '<span class="modal-muted">Not found</span>';
 
-    // Source URLs — only show 3 initially, with "Show all" toggle
     let sourceUrlsHtml = '';
     if (sourceUrls.length > 0) {
       const initialSources = sourceUrls.slice(0, 3);
@@ -679,7 +675,6 @@
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
 
-    // Wire up the source URLs toggle
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
