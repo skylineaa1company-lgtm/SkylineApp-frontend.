@@ -29,6 +29,7 @@
 
   let allCompanies = [];
   let visibleCount = 0;
+  let savedCompanyIds = new Set(); // ✅ NEW: tracks saved company IDs
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -47,7 +48,13 @@
     return `avatar-g${idx}`;
   }
 
-  // ✅ Bulletproof size label
+  // ✅ Same ID as the backend generates
+  function generateCompanyId(company) {
+    const name = (company.companyName || company.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const domain = (company.officialWebsite || company.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `${name}-${domain}`;
+  }
+
   function getCompanySizeLabel(sizeStr) {
     if (!sizeStr) return 'Startup';
     const str = String(sizeStr).toLowerCase();
@@ -244,12 +251,15 @@
 
   /* ---------- /api/leads ---------- */
   async function fetchLeads() {
-    if (!BACKEND_ENABLED) return [];
+    if (!BACKEND_ENABLED) return { leads: [], savedCompanyIds: [] };
     try {
       const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
       if (!res.ok) throw new Error('leads fetch failed');
       const data = await res.json();
-      return Array.isArray(data?.leads) ? data.leads : [];
+      return {
+        leads: Array.isArray(data?.leads) ? data.leads : [],
+        savedCompanyIds: Array.isArray(data?.savedCompanyIds) ? data.savedCompanyIds : [],
+      };
     } catch (err) {
       console.warn('[Results] /api/leads error:', err);
       return null;
@@ -335,6 +345,7 @@
       const html = nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join('');
       container.insertAdjacentHTML('beforeend', html);
 
+      // Attach listeners for the View details / Open results buttons
       container.querySelectorAll('.company-action-bar').forEach(bar => {
         if (bar.dataset.listenerAttached) return;
         const idx = parseInt(bar.dataset.idx, 10);
@@ -356,6 +367,19 @@
           });
         }
         bar.dataset.listenerAttached = 'true';
+      });
+
+      // ✅ Attach listeners for Save buttons
+      container.querySelectorAll('.save-company-btn').forEach(btn => {
+        if (btn.dataset.listenerAttached) return;
+        const idx = parseInt(btn.dataset.idx, 10);
+        if (isNaN(idx) || !allCompanies[idx]) return;
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSaveCompany(btn, allCompanies[idx].company);
+        });
+        btn.dataset.listenerAttached = 'true';
       });
 
       const total = allCompanies.length;
@@ -381,13 +405,15 @@
     loadNextBatch();
   }
 
-  // Minimal card (Name, Query, Size Badge)
+  // ✅ UPDATED: Add Save button below the card
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
     const query = r.query || '';
     const sizeLabel = getCompanySizeLabel(c.companySize || c.size || '');
     const gradCls = avatarGradientClass(name);
+    const companyId = generateCompanyId(c);
+    const isSaved = savedCompanyIds.has(companyId);
 
     return `
       <article class="saved-company-row" data-idx="${idx}">
@@ -421,8 +447,70 @@
             Open results
           </button>
         </div>
+
+        <!-- ✅ NEW: Save Company button -->
+        <button class="save-company-btn ${isSaved ? 'is-saved' : ''}" data-idx="${idx}" data-company-id="${esc(companyId)}" type="button">
+          <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>${isSaved ? 'Saved' : 'Save'}</span>
+        </button>
       </article>
     `;
+  }
+
+  // ✅ NEW: Toggle save company
+  async function toggleSaveCompany(btn, company) {
+    const companyId = generateCompanyId(company);
+    const isCurrentlySaved = savedCompanyIds.has(companyId);
+    const wasSaved = isCurrentlySaved;
+
+    // Optimistic UI update
+    if (isCurrentlySaved) {
+      savedCompanyIds.delete(companyId);
+      btn.classList.remove('is-saved');
+      btn.querySelector('span').textContent = 'Save';
+      btn.querySelector('svg').setAttribute('fill', 'none');
+    } else {
+      savedCompanyIds.add(companyId);
+      btn.classList.add('is-saved');
+      btn.querySelector('span').textContent = 'Saved';
+      btn.querySelector('svg').setAttribute('fill', 'currentColor');
+    }
+
+    btn.disabled = true;
+
+    try {
+      const method = wasSaved ? 'DELETE' : 'POST';
+      const url = wasSaved
+        ? `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}`
+        : `${API_BASE}/api/leads/save-company`;
+
+      const res = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: wasSaved ? undefined : JSON.stringify({ company }),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.error('Save error:', err);
+      // Revert optimistic UI on failure
+      if (wasSaved) {
+        savedCompanyIds.add(companyId);
+        btn.classList.add('is-saved');
+        btn.querySelector('span').textContent = 'Saved';
+        btn.querySelector('svg').setAttribute('fill', 'currentColor');
+      } else {
+        savedCompanyIds.delete(companyId);
+        btn.classList.remove('is-saved');
+        btn.querySelector('span').textContent = 'Save';
+        btn.querySelector('svg').setAttribute('fill', 'none');
+      }
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   /* ---------- full-screen modal ---------- */
@@ -441,8 +529,6 @@
     const companySize = c.companySize || c.size || '';
     const domain = c.officialWebsite || c.domain || '';
     const sizeLabel = getCompanySizeLabel(companySize);
-
-    // ✅ NEW: Pull the backend fields
     const whyMatched = c.whyMatched || '';
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const lastVerified = c.lastVerified || '';
@@ -456,7 +542,6 @@
       ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
       : '<span class="modal-muted">Not found</span>';
 
-    // ✅ NEW: Build source URLs list
     const sourceUrlsHtml = sourceUrls.length > 0
       ? `<ul class="modal-source-list">
           ${sourceUrls.map(url => `
@@ -654,9 +739,12 @@
     markAllComplete();
     saveState('COMPLETE');
     setTimeout(() => showAreaAComplete(companies), 500);
-    const leads = await fetchLeads();
-    currentLeads = leads || [];
-    renderLeadsIntoAreaB(leads);
+    const result = await fetchLeads();
+    if (result) {
+      currentLeads = result.leads;
+      savedCompanyIds = new Set(result.savedCompanyIds);
+      renderLeadsIntoAreaB(result.leads);
+    }
   }
 
   /* ---------- retry ---------- */
@@ -671,7 +759,7 @@
     if (isNew) stripNewParam();
 
     showRecentSkeleton();
-    const leadsPromise = fetchLeads();
+    const resultPromise = fetchLeads();
 
     renderQueryLine(q ? { q } : null);
 
@@ -700,9 +788,14 @@
         </div>
       `;
 
-      const leads = await leadsPromise;
-      currentLeads = leads || [];
-      renderLeadsIntoAreaB(leads);
+      const result = await resultPromise;
+      if (result) {
+        currentLeads = result.leads;
+        savedCompanyIds = new Set(result.savedCompanyIds);
+        renderLeadsIntoAreaB(result.leads);
+      } else {
+        renderLeadsIntoAreaB(null);
+      }
       
       flashRecentHeading();
       return;
@@ -712,16 +805,26 @@
 
     if (!isNew) {
       showAreaAIdle();
-      const leads = await leadsPromise;
-      currentLeads = leads || [];
-      renderLeadsIntoAreaB(leads);
+      const result = await resultPromise;
+      if (result) {
+        currentLeads = result.leads;
+        savedCompanyIds = new Set(result.savedCompanyIds);
+        renderLeadsIntoAreaB(result.leads);
+      } else {
+        renderLeadsIntoAreaB(null);
+      }
       flashRecentHeading();
       return;
     }
 
-    const leads = await leadsPromise;
-    currentLeads = leads || [];
-    renderLeadsIntoAreaB(leads);
+    const result = await resultPromise;
+    if (result) {
+      currentLeads = result.leads;
+      savedCompanyIds = new Set(result.savedCompanyIds);
+      renderLeadsIntoAreaB(result.leads);
+    } else {
+      renderLeadsIntoAreaB(null);
+    }
     startResearch(currentParams);
   }
 
