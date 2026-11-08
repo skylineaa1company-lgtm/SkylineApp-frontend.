@@ -7,6 +7,7 @@
   --blue-accent:  #078BDF;
   --cyan:         #08C8F5;
   --cyan-bright:  #00DFFF;
+  --cyan-soft:    #4CC9F0;
   --green:        #00EAC0;
   --lavender:     #A9B9F5;
   --white:        #F5F7FF;
@@ -481,17 +482,23 @@ body:has(.empty-state-card) .query-line {
   color: var(--green);
 }
 
-/* ✅ Location pill with pin icon */
+/* ============================================================
+ * LOCATION PIN ICON — soft cyan, matching spec
+ * ============================================================ */
 .meta-with-icon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
+
 .meta-with-icon svg {
-  color: var(--cyan);
+  color: var(--cyan-soft);
   flex-shrink: 0;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
 }
 
 /* ============ DIVIDER ============ */
@@ -675,7 +682,6 @@ body:has(.empty-state-card) .query-line {
   background: #04223B;
 }
 
-/* Top section: Avatar | Body | Actions (Badge + Save Button) */
 .saved-company-top {
   display: grid;
   grid-template-columns: 56px 1fr auto;
@@ -685,7 +691,6 @@ body:has(.empty-state-card) .query-line {
   width: 100%;
 }
 
-/* Rectangle Avatar */
 .saved-company-avatar {
   width: 48px; 
   height: 36px;
@@ -723,7 +728,7 @@ body:has(.empty-state-card) .query-line {
   white-space: nowrap;
 }
 
-/* Right column: Badge on top, Save button below */
+/* Right column: Badge on top, Save button below — WIDER */
 .saved-company-actions {
   display: flex;
   flex-direction: column;
@@ -747,7 +752,7 @@ body:has(.empty-state-card) .query-line {
   align-self: flex-end;
 }
 
-/* Wider Save Button — easier to tap */
+/* Wider Save Button */
 .save-company-btn {
   display: inline-flex;
   align-items: center;
@@ -786,7 +791,6 @@ body:has(.empty-state-card) .query-line {
   cursor: not-allowed;
 }
 
-/* Saved state (green) */
 .save-company-btn.is-saved {
   background: rgba(0, 234, 192, 0.12);
   border-color: rgba(0, 234, 192, 0.7);
@@ -1278,4 +1282,4 @@ body:has(.empty-state-card) .query-line {
   .brand-sub { letter-spacing: 3px; }
   .nav-item { font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
-                            }
+  }
