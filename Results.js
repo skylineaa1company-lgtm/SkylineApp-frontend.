@@ -47,12 +47,11 @@
     return `avatar-g${idx}`;
   }
 
-  // ✅ NEW: Convert companySize to category
+  // ✅ FIXED: Convert companySize to category
   function getCompanySizeLabel(sizeStr) {
     if (!sizeStr) return 'Startup';
     const str = String(sizeStr).toLowerCase();
     
-    // If it's already a category word, return it capitalized
     if (str.includes('micro')) return 'Micro';
     if (str.includes('small')) return 'Small';
     if (str.includes('medium')) return 'Medium';
@@ -60,8 +59,11 @@
     if (str.includes('enterprise')) return 'Enterprise';
     if (str.includes('startup')) return 'Startup';
 
-    // Otherwise, try to parse the number (e.g. "1,400 employees" → 1400)
-    const numMatch = str.match(/\d+/);
+    // Strip commas and spaces before parsing the number
+    // e.g. "1,400 employees" → "1400", "51 - 250 employees" → "51"
+    const cleaned = str.replace(/[,\s]/g, '');
+    const numMatch = cleaned.match(/\d+/);
+    
     if (numMatch) {
       const num = parseInt(numMatch[0], 10);
       if (num >= 1 && num <= 10) return 'Micro';
@@ -256,13 +258,6 @@
   }
 
   /* ---------- Area B: Paginated list ---------- */
-  function previewText(text, max = 110) {
-    const s = String(text || '').trim();
-    if (!s) return '';
-    if (s.length <= max) return s;
-    return s.slice(0, max).trimEnd() + '…';
-  }
-
   function renderLeadsIntoAreaB(leads) {
     if (leads === null) {
       el.recentList.innerHTML = `
@@ -387,7 +382,7 @@
     loadNextBatch();
   }
 
-  // ✅ UPDATED: Minimal card (Name, Query, Size Badge)
+  // ✅ Minimal card (Name, Query, Size Badge)
   function savedCompanyRow(r, idx) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
