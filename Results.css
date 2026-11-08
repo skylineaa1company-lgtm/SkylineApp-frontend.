@@ -1168,3 +1168,41 @@ body:has(.empty-state-card) .query-line {
     padding: 3px 8px;
   }
 }
+/* ============================================================
+ * SOURCE URLS LIST (Inside the modal)
+ * ============================================================ */
+.modal-source-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.modal-source-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.modal-source-list li svg {
+  color: var(--cyan);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.modal-source-list li a {
+  color: var(--cyan);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.modal-source-list li a:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
