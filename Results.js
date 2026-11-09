@@ -56,8 +56,9 @@
     return `${name}-${domain}`;
   }
 
+  // ✅ Honest default: "Startup (not confirmed)" when size is unknown
   function getCompanySizeLabel(sizeStr) {
-    if (!sizeStr) return 'Startup';
+    if (!sizeStr) return 'Startup (not confirmed)';
     const str = String(sizeStr).toLowerCase();
 
     const cleaned = str.replace(/[,\s]/g, '');
@@ -79,7 +80,7 @@
     if (str.includes('enterprise')) return 'Enterprise';
     if (str.includes('startup')) return 'Startup';
 
-    return 'Startup';
+    return 'Startup (not confirmed)';
   }
 
   function readParamsFromURL() {
@@ -321,10 +322,8 @@
 
   /* ---------- render filtered results (synchronous, no loading) ---------- */
   function renderFilteredList() {
-    // Completely rebuild the recent area every time
     el.recentList.innerHTML = '';
 
-    // No matches → show empty state
     if (filteredCompanies.length === 0) {
       el.recentList.innerHTML = `
         <div class="recent-search-empty">
@@ -337,7 +336,6 @@
       return;
     }
 
-    // Build fresh container + pagination footer
     el.recentList.innerHTML = `
       <div id="paginated-companies"></div>
       <div class="pagination-footer">
@@ -354,8 +352,6 @@
     `;
 
     document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
-
-    // Render first batch synchronously
     renderNextBatchSync();
   }
 
