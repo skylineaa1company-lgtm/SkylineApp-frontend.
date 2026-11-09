@@ -49,25 +49,31 @@
     }
   }
 
+  // ✅ FIXED: Same logic as Results.js — returns Micro / Small / Medium / Large / Enterprise / Startup
   function getCompanySizeLabel(sizeStr) {
-    if (!sizeStr) return 'Not confirmed';
+    if (!sizeStr) return 'Startup';
     const str = String(sizeStr).toLowerCase();
+
     const cleaned = str.replace(/[,\s]/g, '');
     const numMatch = cleaned.match(/\d+/);
+
     if (numMatch) {
       const num = parseInt(numMatch[0], 10);
-      if (num >= 1 && num <= 10) return 'Micro team';
-      if (num >= 11 && num <= 50) return 'Small team';
-      if (num >= 51 && num <= 250) return 'Medium team';
-      if (num >= 251 && num <= 1000) return 'Large team';
+      if (num >= 1 && num <= 10) return 'Micro';
+      if (num >= 11 && num <= 50) return 'Small';
+      if (num >= 51 && num <= 250) return 'Medium';
+      if (num >= 251 && num <= 1000) return 'Large';
       if (num > 1000) return 'Enterprise';
     }
-    if (str.includes('micro')) return 'Micro team';
-    if (str.includes('small')) return 'Small team';
-    if (str.includes('medium')) return 'Medium team';
-    if (str.includes('large')) return 'Large team';
+
+    if (str.includes('micro')) return 'Micro';
+    if (str.includes('small')) return 'Small';
+    if (str.includes('medium')) return 'Medium';
+    if (str.includes('large')) return 'Large';
     if (str.includes('enterprise')) return 'Enterprise';
-    return 'Not confirmed';
+    if (str.includes('startup')) return 'Startup';
+
+    return 'Startup';
   }
 
   /* ---------- SVG icons ---------- */
@@ -236,7 +242,7 @@
     if (btn.disabled) return;
     btn.disabled = true;
 
-    // ✅ If this is the first batch, render INSTANTLY (no delay, no loading UI)
+    // If this is the first batch, render INSTANTLY (no delay, no loading UI)
     const isFirstBatch = visibleCount === 0;
 
     if (!isFirstBatch) {
@@ -296,10 +302,8 @@
     };
 
     if (isFirstBatch) {
-      // ✅ Render instantly for first batch
       renderBatch();
     } else {
-      // Brief loading state only for subsequent "Load more" clicks
       setTimeout(renderBatch, 300);
     }
   }
@@ -537,7 +541,7 @@
     if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
     renderList();
 
-    // ✅ Wire up live search
+    // Wire up live search
     if (el.searchInput) {
       el.searchInput.addEventListener('input', (e) => {
         applySearch(e.target.value);
