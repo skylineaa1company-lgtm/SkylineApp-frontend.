@@ -20,12 +20,12 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!query) { searchInput?.focus(); return; }
             const params = new URLSearchParams();
             params.append('q', query);
-            params.append('new', '1');   // ✅ signals "fresh Find click"
+            params.append('new', '1');
             window.location.href = `Results.html?${params.toString()}`;
         });
     }
 
-    // ── RECENT SEARCHES (loaded from /api/leads now, not /api/history/recent) ──
+    // ── RECENT SEARCHES (non-clickable rows) ──
     async function loadRecentSearches() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/leads`, { credentials: 'include' });
@@ -41,15 +41,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
             leads.slice(0, 3).forEach(item => {
                 const q = item.query || 'Untitled search';
-                const row = document.createElement('a');
+                // ✅ Non-clickable <div> instead of <a>
+                const row = document.createElement('div');
                 row.className = 'recent-item';
-                row.href = `Results.html?q=${encodeURIComponent(q)}`;
                 row.innerHTML = `
                     <div class="item-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </div>
                     <span class="item-query">${escapeHTML(q)}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 `;
                 recentList.appendChild(row);
             });
@@ -58,10 +57,12 @@ document.addEventListener('DOMContentLoaded', function() {
             recentList.innerHTML = '<p style="color:#FF5555; text-align:center; padding:10px;">Could not load history.</p>';
         }
     }
+
     function escapeHTML(s) {
         return String(s).replace(/[&<>"']/g, ch => ({
             '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
         }[ch]));
     }
+
     loadRecentSearches();
 });
