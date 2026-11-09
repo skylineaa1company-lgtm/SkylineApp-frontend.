@@ -49,9 +49,9 @@
     }
   }
 
-  // ✅ FIXED: Same logic as Results.js — returns Micro / Small / Medium / Large / Enterprise / Startup
+  // ✅ Honest default: "Startup (not confirmed)" when we don't know
   function getCompanySizeLabel(sizeStr) {
-    if (!sizeStr) return 'Startup';
+    if (!sizeStr) return 'Startup (not confirmed)';
     const str = String(sizeStr).toLowerCase();
 
     const cleaned = str.replace(/[,\s]/g, '');
@@ -73,7 +73,7 @@
     if (str.includes('enterprise')) return 'Enterprise';
     if (str.includes('startup')) return 'Startup';
 
-    return 'Startup';
+    return 'Startup (not confirmed)';
   }
 
   /* ---------- SVG icons ---------- */
