@@ -93,7 +93,7 @@ body {
     gap: 16px;
 }
 
-/* ✅ Canvas logo — matches Login / Results sizing */
+/* Canvas logo — matches Login / Results sizing */
 .skyline-s-logo {
     width: clamp(50px, 8vw, 72px);
     height: clamp(50px, 8vw, 72px);
@@ -214,7 +214,7 @@ body {
 .section-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
 .view-all-link { color: var(--accent-cyan); text-decoration: none; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 
-/* Recent List Items */
+/* Recent List Items — ✅ non-clickable */
 .recent-item {
     display: flex;
     align-items: center;
@@ -222,6 +222,9 @@ body {
     padding: 12px 0;
     text-decoration: none;
     border-bottom: 1px solid rgba(108, 166, 255, 0.1);
+    cursor: default;
+    pointer-events: none;
+    user-select: none;
 }
 .recent-item:last-child { border-bottom: none; }
 .item-icon { width: 36px; height: 36px; background: rgba(108, 166, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent-blue); flex-shrink: 0; }
@@ -325,7 +328,7 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════
-   ✅ UNIVERSAL RESPONSIVENESS BREAKPOINTS
+   UNIVERSAL RESPONSIVENESS BREAKPOINTS
    ════════════════════════════════════════════════════ */
 
 @media (max-width: 479px) {
@@ -349,4 +352,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-    }
+                          }
