@@ -8,9 +8,10 @@
   const AVATAR_PALETTE_SIZE = 41;
 
   const el = {
-    savedList:  document.getElementById('savedList'),
-    savedCount: document.getElementById('savedCount'),
-    searchInput: document.getElementById('searchInput'),
+    savedList:       document.getElementById('savedList'),
+    savedCount:      document.getElementById('savedCount'),
+    savedCountLabel: document.getElementById('savedCountLabel'),
+    searchInput:     document.getElementById('searchInput'),
   };
 
   let allSavedCompanies = [];
@@ -25,7 +26,7 @@
   /* ---------- helpers ---------- */
   const initials = n => String(n || '?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
-  // ✅ Same hash as Results page — deterministic gradient per company
+  // Same hash as Results page — deterministic gradient per company
   function avatarGradientClass(name) {
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -115,6 +116,7 @@
       </div>
     `.repeat(3);
     el.savedCount.textContent = '…';
+    if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
   }
 
   /* ---------- empty state ---------- */
@@ -130,6 +132,7 @@
       </div>
     `;
     el.savedCount.textContent = '0';
+    if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
   }
 
   /* ---------- no results (search produced 0) ---------- */
@@ -144,6 +147,7 @@
       </div>
     `;
     el.savedCount.textContent = '0';
+    if (el.savedCountLabel) el.savedCountLabel.textContent = 'matches';
   }
 
   /* ---------- card ---------- */
@@ -231,9 +235,15 @@
 
     if (btn.disabled) return;
     btn.disabled = true;
-    btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
 
-    setTimeout(() => {
+    // ✅ If this is the first batch, render INSTANTLY (no delay, no loading UI)
+    const isFirstBatch = visibleCount === 0;
+
+    if (!isFirstBatch) {
+      btn.innerHTML = `<span class="loading-spinner"></span> Loading more companies…`;
+    }
+
+    const renderBatch = () => {
       const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
 
@@ -283,7 +293,15 @@
           Load more companies
         `;
       }
-    }, 300);
+    };
+
+    if (isFirstBatch) {
+      // ✅ Render instantly for first batch
+      renderBatch();
+    } else {
+      // Brief loading state only for subsequent "Load more" clicks
+      setTimeout(renderBatch, 300);
+    }
   }
 
   function handleLoadMore() {
@@ -295,11 +313,13 @@
     currentSearch = query.trim().toLowerCase();
     if (!currentSearch) {
       filteredCompanies = [...allSavedCompanies];
+      if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
     } else {
       filteredCompanies = allSavedCompanies.filter(c => {
         const name = (c.companyName || c.name || '').toLowerCase();
         return name.includes(currentSearch);
       });
+      if (el.savedCountLabel) el.savedCountLabel.textContent = 'matches';
     }
     el.savedCount.textContent = currentSearch ? filteredCompanies.length : allSavedCompanies.length;
     renderList();
@@ -501,6 +521,7 @@
         </div>
       `;
       el.savedCount.textContent = '0';
+      if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
       return;
     }
 
@@ -513,6 +534,7 @@
     }
 
     el.savedCount.textContent = allSavedCompanies.length;
+    if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
     renderList();
 
     // ✅ Wire up live search
