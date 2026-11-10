@@ -1,4 +1,4 @@
-/* Saved.js — Saved companies page (backend-connected + pagination + search) */
+/* Saved.js — Saved companies page (backend-connected + pagination + search + filter modal) */
 
 (() => {
   'use strict';
@@ -506,6 +506,60 @@
     }, { once: true });
   }
 
+  /* ---------- Filter Modal ---------- */
+  function initFilterModal() {
+    const overlay = document.getElementById('filterModal');
+    const openBtn = document.getElementById('filterBtn');
+    const closeBtn = document.getElementById('filterCloseBtn');
+    const clearBtn = document.getElementById('filterClearBtn');
+    const applyBtn = document.getElementById('filterApplyBtn');
+
+    if (!overlay || !openBtn) return;
+
+    function openModal() {
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      overlay.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.hidden) closeModal();
+    });
+
+    // Pill toggle: only one active per group
+    overlay.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const group = pill.dataset.filter;
+        overlay.querySelectorAll(`.filter-pill[data-filter="${group}"]`).forEach(p => {
+          p.classList.remove('active');
+        });
+        pill.classList.add('active');
+      });
+    });
+
+    // Clear all → reset to defaults
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        overlay.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        overlay.querySelectorAll('.filter-pill[data-value=""]').forEach(p => p.classList.add('active'));
+      });
+    }
+
+    // Apply → close modal (no filtering wired up yet)
+    if (applyBtn) {
+      applyBtn.addEventListener('click', closeModal);
+    }
+  }
+
   /* ---------- boot ---------- */
   async function loadSavedCompanies() {
     renderSkeleton();
@@ -534,6 +588,7 @@
 
     if (allSavedCompanies.length === 0) {
       renderEmpty();
+      initFilterModal();
       return;
     }
 
@@ -547,6 +602,9 @@
         applySearch(e.target.value);
       });
     }
+
+    // ✅ Wire up filter modal (open/close/pill toggle)
+    initFilterModal();
   }
 
   document.addEventListener('DOMContentLoaded', loadSavedCompanies);
