@@ -48,7 +48,7 @@
           </svg>
           <input type="text" id="searchInput" placeholder="Search saved companies" aria-label="Search saved companies" autocomplete="off" />
         </div>
-        <button class="filter-btn" type="button">
+        <button class="filter-btn" type="button" id="filterBtn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 4h18l-7 9v6l-4 2v-8z"/>
           </svg>
@@ -122,6 +122,102 @@
     </a>
   </nav>
 
+  <!-- ===== FILTER MODAL (Bottom Sheet) ===== -->
+  <div class="filter-modal-overlay" id="filterModal" hidden>
+    <div class="filter-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
+
+      <!-- Drag handle -->
+      <div class="filter-drag-handle" aria-hidden="true"></div>
+
+      <!-- Header -->
+      <div class="filter-modal-head">
+        <h2 id="filterModalTitle">Filter saved companies</h2>
+        <button class="filter-close-btn" type="button" aria-label="Close filters" id="filterCloseBtn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="filter-modal-body">
+
+        <!-- Section 1: Industry -->
+        <section class="filter-section">
+          <div class="filter-label">Industry</div>
+          <div class="filter-pills">
+            <button class="filter-pill active" type="button" data-filter="industry" data-value="">All industries</button>
+            <button class="filter-pill" type="button" data-filter="industry" data-value="Marketing">Marketing</button>
+            <button class="filter-pill" type="button" data-filter="industry" data-value="Software">Software</button>
+            <button class="filter-pill" type="button" data-filter="industry" data-value="E-commerce">E-commerce</button>
+            <button class="filter-pill" type="button" data-filter="industry" data-value="Healthcare">Healthcare</button>
+          </div>
+        </section>
+
+        <!-- Section 2: Location -->
+        <section class="filter-section">
+          <div class="filter-label">Location</div>
+          <button class="filter-dropdown" type="button" id="locationDropdown">
+            <span class="filter-dropdown-left">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#00B4D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span class="filter-dropdown-text">All locations</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </section>
+
+        <!-- Section 3: Company size -->
+        <section class="filter-section">
+          <div class="filter-label">Company size</div>
+          <div class="filter-pills filter-pills-grid">
+            <button class="filter-pill active" type="button" data-filter="size" data-value="">All sizes</button>
+            <button class="filter-pill" type="button" data-filter="size" data-value="Micro">Micro</button>
+            <button class="filter-pill" type="button" data-filter="size" data-value="Small">Small</button>
+            <button class="filter-pill" type="button" data-filter="size" data-value="Medium">Medium</button>
+            <button class="filter-pill" type="button" data-filter="size" data-value="Large">Large</button>
+            <button class="filter-pill" type="button" data-filter="size" data-value="Startup (not confirmed)">Not confirmed</button>
+          </div>
+        </section>
+
+        <!-- Section 4: Saved date -->
+        <section class="filter-section">
+          <div class="filter-label">Saved date</div>
+          <button class="filter-dropdown" type="button" id="dateDropdown">
+            <span class="filter-dropdown-left">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M3 9h18M8 3v4M16 3v4"/>
+                <polyline points="9 16 11 18 15 14"/>
+              </svg>
+              <span class="filter-dropdown-text">Any date</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </section>
+
+      </div>
+
+      <!-- Footer actions -->
+      <div class="filter-modal-footer">
+        <button class="filter-clear-btn" type="button" id="filterClearBtn">Clear all</button>
+        <button class="filter-apply-btn" type="button" id="filterApplyBtn">Apply filters</button>
+      </div>
+
+      <!-- Match counter -->
+      <div class="filter-match-counter" id="filterMatchCounter">
+        <strong>12</strong> saved companies match your filters
+      </div>
+
+    </div>
+  </div>
+
   <script src="Saved.js" defer></script>
 
   <!-- Skyline S Logo Renderer (same as other pages) -->
@@ -188,4 +284,4 @@
   });
   </script>
 </body>
-</html>
+        </html>
