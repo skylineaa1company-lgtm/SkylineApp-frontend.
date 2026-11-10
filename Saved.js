@@ -80,6 +80,12 @@
     return 'Startup (not confirmed)';
   }
 
+  /* ✅ NEW: toggle the 3-dot loading indicator */
+  function showLoadingDots(show) {
+    const dots = document.getElementById('pageLoadingDots');
+    if (dots) dots.hidden = !show;
+  }
+
   /* ---------- SVG icons ---------- */
   function barChartIcon() {
     return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>`;
@@ -900,6 +906,7 @@
   /* ---------- boot ---------- */
   async function loadSavedCompanies() {
     renderSkeleton();
+    showLoadingDots(true);   // ✅ show the 3 dots
 
     let data;
     try {
@@ -908,6 +915,7 @@
       data = await res.json();
     } catch (err) {
       console.warn('[Saved] load error:', err);
+      showLoadingDots(false);   // ✅ hide on error
       el.savedList.innerHTML = `
         <div class="saved-empty">
           <h3>Could not load saved companies</h3>
@@ -919,6 +927,8 @@
       if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
       return;
     }
+
+    showLoadingDots(false);   // ✅ hide on success
 
     allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
     filteredCompanies = [...allSavedCompanies];
