@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (!res.ok) {
-        // 401 = not logged in
         if (nameEl) nameEl.textContent = 'Sign in to view your profile';
         if (emailEl) emailEl.textContent = 'No email linked';
         return;
@@ -25,7 +24,6 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await res.json();
       const user = data?.user || {};
 
-      // Name: prefer fullName, then username, then fallback
       if (user.fullName) {
         nameEl.textContent = user.fullName;
       } else if (user.username) {
@@ -34,7 +32,6 @@ document.addEventListener('DOMContentLoaded', function () {
         nameEl.textContent = 'Name not set yet';
       }
 
-      // Email + optional @username on the same line
       if (user.email) {
         if (user.username) {
           emailEl.textContent = `${user.email} · @${user.username}`;
@@ -61,14 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ---------- Placeholder handlers ---------- */
-  const editProfileBtn = document.querySelector('.profile-edit');
-  if (editProfileBtn) {
-    editProfileBtn.addEventListener('click', () => {
-      console.log('[Settings] Edit profile clicked (placeholder)');
-    });
-  }
-
+  /* ---------- Logout placeholder ---------- */
   const logoutBtn = document.querySelector('.logout-btn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
