@@ -24,16 +24,16 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await res.json();
       const user = data?.user || {};
 
-      // Name: prefer fullName, then username, then fallback
-      if (user.fullName) {
-        nameEl.textContent = user.fullName;
-      } else if (user.username) {
+      // Username first — fallback to fullName if no username
+      if (user.username) {
         nameEl.textContent = user.username;
+      } else if (user.fullName) {
+        nameEl.textContent = user.fullName;
       } else {
-        nameEl.textContent = 'Name not set yet';
+        nameEl.textContent = 'Username not set yet';
       }
 
-      // Email only — no username suffix
+      // Email only
       if (user.email) {
         emailEl.textContent = user.email;
       } else {
