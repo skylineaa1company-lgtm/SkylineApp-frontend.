@@ -508,7 +508,7 @@
     }, { once: true });
   }
 
-  /* ---------- Filter Modal (Industry + Location) ---------- */
+  /* ---------- Filter Modal (Industry + Location + Date, all with search) ---------- */
   function initFilterModal() {
     const overlay = document.getElementById('filterModal');
     const openBtn = document.getElementById('filterBtn');
@@ -520,11 +520,19 @@
     const industryModal = document.getElementById('industryModal');
     const industryCloseBtn = document.getElementById('industryCloseBtn');
     const industryListEl = document.getElementById('industryModalList');
+    const industrySearchInput = document.getElementById('industrySearchInput');
 
     // Location mini-modal
     const locationModal = document.getElementById('locationModal');
     const locationCloseBtn = document.getElementById('locationCloseBtn');
     const locationListEl = document.getElementById('locationModalList');
+    const locationSearchInput = document.getElementById('locationSearchInput');
+
+    // Date mini-modal
+    const dateModal = document.getElementById('dateModal');
+    const dateCloseBtn = document.getElementById('dateCloseBtn');
+    const dateListEl = document.getElementById('dateModalList');
+    const dateSearchInput = document.getElementById('dateSearchInput');
 
     if (!overlay || !openBtn) return;
 
@@ -547,7 +555,18 @@
       return Array.from(set).sort();
     }
 
-    /* ---- Render industry pills ---- */
+    function getUniqueDates() {
+      const set = new Set();
+      allSavedCompanies.forEach(c => {
+        if (c.savedAt) {
+          const d = formatDate(c.savedAt);
+          if (d) set.add(d);
+        }
+      });
+      return Array.from(set).sort((a, b) => new Date(b) - new Date(a));
+    }
+
+    /* ---- Render industry pills in filter modal ---- */
     function renderIndustryPills() {
       const industries = getUniqueIndustries();
       const container = overlay.querySelector('.filter-section:first-child .filter-pills');
@@ -592,82 +611,168 @@
       });
     }
 
-    /* ---- Render location dropdown label ---- */
+    /* ---- Update dropdown labels ---- */
     function updateLocationDropdownLabel() {
-      const locationBtn = document.getElementById('locationDropdown');
-      if (!locationBtn) return;
-      const textEl = locationBtn.querySelector('.filter-dropdown-text');
+      const btn = document.getElementById('locationDropdown');
+      if (!btn) return;
+      const textEl = btn.querySelector('.filter-dropdown-text');
       if (textEl) textEl.textContent = selectedLocation || 'All locations';
     }
 
-    /* ---- Open industry mini-modal ---- */
-    function openIndustryModal() {
-      const industries = getUniqueIndustries();
-      industryListEl.innerHTML = '';
-
-      const allRow = document.createElement('button');
-      allRow.type = 'button';
-      allRow.className = 'industry-row' + (selectedIndustry === '' ? ' active' : '');
-      allRow.innerHTML = `<span>All industries</span>${selectedIndustry === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-      allRow.addEventListener('click', () => {
-        selectedIndustry = '';
-        renderIndustryPills();
-        industryModal.hidden = true;
-      });
-      industryListEl.appendChild(allRow);
-
-      industries.forEach(ind => {
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'industry-row' + (selectedIndustry === ind ? ' active' : '');
-        row.innerHTML = `<span>${esc(ind)}</span>${selectedIndustry === ind ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-        row.addEventListener('click', () => {
-          selectedIndustry = ind;
-          renderIndustryPills();
-          industryModal.hidden = true;
-        });
-        industryListEl.appendChild(row);
-      });
-
-      industryModal.hidden = false;
+    function updateDateDropdownLabel() {
+      const btn = document.getElementById('dateDropdown');
+      if (!btn) return;
+      const textEl = btn.querySelector('.filter-dropdown-text');
+      if (textEl) textEl.textContent = selectedDate || 'Any date';
     }
 
-    /* ---- Open location mini-modal ---- */
-    function openLocationModal() {
-      const locations = getUniqueLocations();
-      locationListEl.innerHTML = '';
+    /* ---- Generic list renderer with search filter ---- */
+    function renderList(listEl, items, selectedValue, onSelect, emptyText) {
+      listEl.innerHTML = '';
 
       const allRow = document.createElement('button');
       allRow.type = 'button';
-      allRow.className = 'industry-row' + (selectedLocation === '' ? ' active' : '');
-      allRow.innerHTML = `<span>All locations</span>${selectedLocation === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+      allRow.className = 'industry-row' + (selectedValue === '' ? ' active' : '');
+      allRow.innerHTML = `<span>${emptyText}</span>${selectedValue === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
       allRow.addEventListener('click', () => {
-        selectedLocation = '';
-        updateLocationDropdownLabel();
-        locationModal.hidden = true;
+        onSelect('');
       });
-      locationListEl.appendChild(allRow);
+      listEl.appendChild(allRow);
 
-      locations.forEach(loc => {
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'industry-empty';
+        empty.textContent = 'No results';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
         const row = document.createElement('button');
         row.type = 'button';
-        row.className = 'industry-row' + (selectedLocation === loc ? ' active' : '');
-        row.innerHTML = `<span>${esc(loc)}</span>${selectedLocation === loc ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+        row.className = 'industry-row' + (selectedValue === item ? ' active' : '');
+        row.innerHTML = `<span>${esc(item)}</span>${selectedValue === item ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
         row.addEventListener('click', () => {
-          selectedLocation = loc;
+          onSelect(item);
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    /* ---- Open industry modal ---- */
+    function openIndustryModal() {
+      if (industrySearchInput) industrySearchInput.value = '';
+      renderList(
+        industryListEl,
+        getUniqueIndustries(),
+        selectedIndustry,
+        (val) => {
+          selectedIndustry = val;
+          renderIndustryPills();
+          industryModal.hidden = true;
+        },
+        'All industries'
+      );
+      industryModal.hidden = false;
+      setTimeout(() => industrySearchInput?.focus(), 50);
+    }
+
+    /* ---- Open location modal ---- */
+    function openLocationModal() {
+      if (locationSearchInput) locationSearchInput.value = '';
+      renderList(
+        locationListEl,
+        getUniqueLocations(),
+        selectedLocation,
+        (val) => {
+          selectedLocation = val;
           updateLocationDropdownLabel();
           locationModal.hidden = true;
-        });
-        locationListEl.appendChild(row);
-      });
-
+        },
+        'All locations'
+      );
       locationModal.hidden = false;
+      setTimeout(() => locationSearchInput?.focus(), 50);
+    }
+
+    /* ---- Open date modal ---- */
+    function openDateModal() {
+      if (dateSearchInput) dateSearchInput.value = '';
+      renderList(
+        dateListEl,
+        getUniqueDates(),
+        selectedDate,
+        (val) => {
+          selectedDate = val;
+          updateDateDropdownLabel();
+          dateModal.hidden = true;
+        },
+        'Any date'
+      );
+      dateModal.hidden = false;
+      setTimeout(() => dateSearchInput?.focus(), 50);
+    }
+
+    /* ---- Live search inside mini-modals ---- */
+    if (industrySearchInput) {
+      industrySearchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = getUniqueIndustries().filter(i => i.toLowerCase().includes(q));
+        renderList(
+          industryListEl,
+          filtered,
+          selectedIndustry,
+          (val) => {
+            selectedIndustry = val;
+            renderIndustryPills();
+            industryModal.hidden = true;
+          },
+          'All industries'
+        );
+      });
+    }
+
+    if (locationSearchInput) {
+      locationSearchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = getUniqueLocations().filter(l => l.toLowerCase().includes(q));
+        renderList(
+          locationListEl,
+          filtered,
+          selectedLocation,
+          (val) => {
+            selectedLocation = val;
+            updateLocationDropdownLabel();
+            locationModal.hidden = true;
+          },
+          'All locations'
+        );
+      });
+    }
+
+    if (dateSearchInput) {
+      dateSearchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = getUniqueDates().filter(d => d.toLowerCase().includes(q));
+        renderList(
+          dateListEl,
+          filtered,
+          selectedDate,
+          (val) => {
+            selectedDate = val;
+            updateDateDropdownLabel();
+            dateModal.hidden = true;
+          },
+          'Any date'
+        );
+      });
     }
 
     /* ---- Open/close main filter modal ---- */
     function openModal() {
       renderIndustryPills();
       updateLocationDropdownLabel();
+      updateDateDropdownLabel();
       overlay.hidden = false;
       document.body.style.overflow = 'hidden';
     }
@@ -685,6 +790,7 @@
       if (e.key === 'Escape') {
         if (!industryModal.hidden) industryModal.hidden = true;
         else if (!locationModal.hidden) locationModal.hidden = true;
+        else if (!dateModal.hidden) dateModal.hidden = true;
         else if (!overlay.hidden) closeModal();
       }
     });
@@ -701,11 +807,18 @@
       if (e.target === locationModal) locationModal.hidden = true;
     });
 
-    // Location dropdown click → open mini-modal
+    // Date close
+    if (dateCloseBtn) dateCloseBtn.addEventListener('click', () => { dateModal.hidden = true; });
+    dateModal.addEventListener('click', (e) => {
+      if (e.target === dateModal) dateModal.hidden = true;
+    });
+
+    /* ---- Dropdown triggers ---- */
     const locationBtn = document.getElementById('locationDropdown');
-    if (locationBtn) {
-      locationBtn.addEventListener('click', openLocationModal);
-    }
+    if (locationBtn) locationBtn.addEventListener('click', openLocationModal);
+
+    const dateBtn = document.getElementById('dateDropdown');
+    if (dateBtn) dateBtn.addEventListener('click', openDateModal);
 
     /* ---- Size pills ---- */
     overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(pill => {
@@ -725,6 +838,7 @@
         selectedDate = '';
         renderIndustryPills();
         updateLocationDropdownLabel();
+        updateDateDropdownLabel();
         overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => {
           p.classList.toggle('active', p.dataset.value === '');
         });
@@ -761,6 +875,10 @@
         const sz = getCompanySizeLabel(c.companySize || c.size || '');
         return sz.toLowerCase() === selectedSize.toLowerCase();
       });
+    }
+
+    if (selectedDate) {
+      result = result.filter(c => formatDate(c.savedAt) === selectedDate);
     }
 
     filteredCompanies = result;
