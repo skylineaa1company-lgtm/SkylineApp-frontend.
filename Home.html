@@ -18,7 +18,6 @@
     <main class="home-container">
         <!-- Top Branding -->
         <header class="brand-header">
-            <!-- ✅ Canvas logo — matches Login.html / Results.html -->
             <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
             <div class="brand-text">
                 <h1 class="brand-name">Skyline AI</h1>
@@ -51,7 +50,6 @@
         <div class="info-card">
             <div class="card-header-row">
                 <h3 class="section-title">Recent searches</h3>
-                <!-- ✅ Fixed: points to Results.html -->
                 <a href="Results.html" class="view-all-link">View all <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
             </div>
             <div class="recent-list" id="recentList">
@@ -76,7 +74,6 @@
                     <h3 class="section-title">Saved companies</h3>
                     <p class="saved-desc">Review the companies you saved</p>
                 </div>
-                <!-- ✅ Fixed: points to Saved.html -->
                 <a href="Saved.html" class="view-saved-btn">View saved <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6CA6FF" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
             </div>
         </div>
@@ -102,12 +99,12 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>Results</span>
         </a>
-        <!-- ✅ Fixed: points to Saved.html -->
         <a href="Saved.html" class="nav-item">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             <span>Saved</span>
         </a>
-        <a href="/settings" class="nav-item">
+        <!-- ✅ FIXED: Points to Settings.html instead of /settings -->
+        <a href="Settings.html" class="nav-item">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>Settings</span>
         </a>
@@ -115,7 +112,7 @@
 
     <script src="Home.js"></script>
 
-    <!-- ✅ Skyline S Logo Renderer (identical to Login.html / Results.html) -->
+    <!-- Skyline S Logo Renderer (identical to Login.html / Results.html) -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const canvas = document.getElementById('skylineLogo');
@@ -182,4 +179,4 @@
     });
     </script>
 </body>
-                </html>
+    </html>
