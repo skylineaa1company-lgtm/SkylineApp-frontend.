@@ -122,12 +122,9 @@
     </a>
   </nav>
 
-  <!-- ===== FILTER MODAL (Bottom Sheet) ===== -->
+  <!-- ===== FILTER MODAL (Centered) ===== -->
   <div class="filter-modal-overlay" id="filterModal" hidden>
     <div class="filter-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
-
-      <!-- Drag handle -->
-      <div class="filter-drag-handle" aria-hidden="true"></div>
 
       <!-- Header -->
       <div class="filter-modal-head">
@@ -218,6 +215,24 @@
     </div>
   </div>
 
+  <!-- ===== SEE ALL INDUSTRIES MINI-MODAL ===== -->
+  <div class="industry-modal-overlay" id="industryModal" hidden>
+    <div class="industry-modal-card" role="dialog" aria-modal="true" aria-labelledby="industryModalTitle">
+      <div class="industry-modal-head">
+        <h2 id="industryModalTitle">All industries</h2>
+        <button class="filter-close-btn" type="button" aria-label="Close" id="industryCloseBtn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="industry-modal-body" id="industryModalList">
+        <!-- Populated by Saved.js -->
+      </div>
+    </div>
+  </div>
+
   <script src="Saved.js" defer></script>
 
   <!-- Skyline S Logo Renderer (same as other pages) -->
@@ -284,4 +299,4 @@
   });
   </script>
 </body>
-        </html>
+          </html>
