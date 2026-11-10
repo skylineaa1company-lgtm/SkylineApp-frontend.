@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await res.json();
       const user = data?.user || {};
 
+      // Name: prefer fullName, then username, then fallback
       if (user.fullName) {
         nameEl.textContent = user.fullName;
       } else if (user.username) {
@@ -32,12 +33,9 @@ document.addEventListener('DOMContentLoaded', function () {
         nameEl.textContent = 'Name not set yet';
       }
 
+      // Email only — no username suffix
       if (user.email) {
-        if (user.username) {
-          emailEl.textContent = `${user.email} · @${user.username}`;
-        } else {
-          emailEl.textContent = user.email;
-        }
+        emailEl.textContent = user.email;
       } else {
         emailEl.textContent = 'No email linked';
       }
