@@ -635,7 +635,7 @@
 
       try {
         const res = await fetch(`${API_BASE}/api/auth/username`, {
-          method: 'PATCH',
+          method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: newUsername }),
