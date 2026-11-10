@@ -19,7 +19,7 @@
   let visibleCount = 0;
   let currentSearch = '';
 
-  // ✅ Filter state
+  // Filter state
   let selectedIndustry = '';
   let selectedSize = '';
   let selectedLocation = '';
@@ -145,7 +145,6 @@
     if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
   }
 
-  /* ---------- no results (search produced 0) ---------- */
   function renderNoSearchResults() {
     el.savedList.innerHTML = `
       <div class="saved-empty">
@@ -509,7 +508,7 @@
     }, { once: true });
   }
 
-  /* ---------- Filter Modal (with dynamic industries) ---------- */
+  /* ---------- Filter Modal (Industry + Location) ---------- */
   function initFilterModal() {
     const overlay = document.getElementById('filterModal');
     const openBtn = document.getElementById('filterBtn');
@@ -517,45 +516,60 @@
     const clearBtn = document.getElementById('filterClearBtn');
     const applyBtn = document.getElementById('filterApplyBtn');
 
+    // Industry mini-modal
     const industryModal = document.getElementById('industryModal');
     const industryCloseBtn = document.getElementById('industryCloseBtn');
     const industryListEl = document.getElementById('industryModalList');
 
+    // Location mini-modal
+    const locationModal = document.getElementById('locationModal');
+    const locationCloseBtn = document.getElementById('locationCloseBtn');
+    const locationListEl = document.getElementById('locationModalList');
+
     if (!overlay || !openBtn) return;
 
-    /* ---- Unique industries from saved companies ---- */
+    /* ---- Unique values from saved companies ---- */
     function getUniqueIndustries() {
       const set = new Set();
       allSavedCompanies.forEach(c => {
-        const ind = (c.industry || '').trim();
-        if (ind) set.add(ind);
+        const v = (c.industry || '').trim();
+        if (v) set.add(v);
       });
       return Array.from(set).sort();
     }
 
-    /* ---- Render industry pills in filter modal ---- */
+    function getUniqueLocations() {
+      const set = new Set();
+      allSavedCompanies.forEach(c => {
+        const v = (c.location || '').trim();
+        if (v) set.add(v);
+      });
+      return Array.from(set).sort();
+    }
+
+    /* ---- Render industry pills ---- */
     function renderIndustryPills() {
       const industries = getUniqueIndustries();
       const container = overlay.querySelector('.filter-section:first-child .filter-pills');
       if (!container) return;
 
       const MAX_VISIBLE = 8;
-      const visibleIndustries = industries.slice(0, MAX_VISIBLE);
+      const visible = industries.slice(0, MAX_VISIBLE);
       const hasMore = industries.length > MAX_VISIBLE;
 
       let html = `<button class="filter-pill ${selectedIndustry === '' ? 'active' : ''}" type="button" data-filter="industry" data-value="">All industries</button>`;
-      visibleIndustries.forEach(ind => {
+      visible.forEach(ind => {
         html += `<button class="filter-pill ${selectedIndustry === ind ? 'active' : ''}" type="button" data-filter="industry" data-value="${esc(ind)}">${esc(ind)}</button>`;
       });
       container.innerHTML = html;
 
-      // See all button
-      let seeAllBtn = overlay.querySelector('.filter-see-all-btn');
+      let seeAllBtn = overlay.querySelector('.filter-see-all-btn[data-for="industry"]');
       if (hasMore) {
         if (!seeAllBtn) {
           seeAllBtn = document.createElement('button');
           seeAllBtn.type = 'button';
           seeAllBtn.className = 'filter-see-all-btn';
+          seeAllBtn.dataset.for = 'industry';
           seeAllBtn.addEventListener('click', openIndustryModal);
           container.parentElement.appendChild(seeAllBtn);
         }
@@ -569,7 +583,6 @@
         seeAllBtn.remove();
       }
 
-      // Wire up pill clicks
       container.querySelectorAll('.filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           container.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
@@ -579,7 +592,15 @@
       });
     }
 
-    /* ---- Open "See all industries" mini-modal ---- */
+    /* ---- Render location dropdown label ---- */
+    function updateLocationDropdownLabel() {
+      const locationBtn = document.getElementById('locationDropdown');
+      if (!locationBtn) return;
+      const textEl = locationBtn.querySelector('.filter-dropdown-text');
+      if (textEl) textEl.textContent = selectedLocation || 'All locations';
+    }
+
+    /* ---- Open industry mini-modal ---- */
     function openIndustryModal() {
       const industries = getUniqueIndustries();
       industryListEl.innerHTML = '';
@@ -611,9 +632,42 @@
       industryModal.hidden = false;
     }
 
+    /* ---- Open location mini-modal ---- */
+    function openLocationModal() {
+      const locations = getUniqueLocations();
+      locationListEl.innerHTML = '';
+
+      const allRow = document.createElement('button');
+      allRow.type = 'button';
+      allRow.className = 'industry-row' + (selectedLocation === '' ? ' active' : '');
+      allRow.innerHTML = `<span>All locations</span>${selectedLocation === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+      allRow.addEventListener('click', () => {
+        selectedLocation = '';
+        updateLocationDropdownLabel();
+        locationModal.hidden = true;
+      });
+      locationListEl.appendChild(allRow);
+
+      locations.forEach(loc => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'industry-row' + (selectedLocation === loc ? ' active' : '');
+        row.innerHTML = `<span>${esc(loc)}</span>${selectedLocation === loc ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+        row.addEventListener('click', () => {
+          selectedLocation = loc;
+          updateLocationDropdownLabel();
+          locationModal.hidden = true;
+        });
+        locationListEl.appendChild(row);
+      });
+
+      locationModal.hidden = false;
+    }
+
     /* ---- Open/close main filter modal ---- */
     function openModal() {
       renderIndustryPills();
+      updateLocationDropdownLabel();
       overlay.hidden = false;
       document.body.style.overflow = 'hidden';
     }
@@ -630,16 +684,28 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!industryModal.hidden) industryModal.hidden = true;
+        else if (!locationModal.hidden) locationModal.hidden = true;
         else if (!overlay.hidden) closeModal();
       }
     });
 
-    if (industryCloseBtn) {
-      industryCloseBtn.addEventListener('click', () => { industryModal.hidden = true; });
-    }
+    // Industry close
+    if (industryCloseBtn) industryCloseBtn.addEventListener('click', () => { industryModal.hidden = true; });
     industryModal.addEventListener('click', (e) => {
       if (e.target === industryModal) industryModal.hidden = true;
     });
+
+    // Location close
+    if (locationCloseBtn) locationCloseBtn.addEventListener('click', () => { locationModal.hidden = true; });
+    locationModal.addEventListener('click', (e) => {
+      if (e.target === locationModal) locationModal.hidden = true;
+    });
+
+    // Location dropdown click → open mini-modal
+    const locationBtn = document.getElementById('locationDropdown');
+    if (locationBtn) {
+      locationBtn.addEventListener('click', openLocationModal);
+    }
 
     /* ---- Size pills ---- */
     overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(pill => {
@@ -658,6 +724,7 @@
         selectedLocation = '';
         selectedDate = '';
         renderIndustryPills();
+        updateLocationDropdownLabel();
         overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => {
           p.classList.toggle('active', p.dataset.value === '');
         });
@@ -680,6 +747,12 @@
     if (selectedIndustry) {
       result = result.filter(c =>
         (c.industry || '').toLowerCase() === selectedIndustry.toLowerCase()
+      );
+    }
+
+    if (selectedLocation) {
+      result = result.filter(c =>
+        (c.location || '').toLowerCase() === selectedLocation.toLowerCase()
       );
     }
 
@@ -742,14 +815,12 @@
     if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
     renderList();
 
-    // Wire up live search
     if (el.searchInput) {
       el.searchInput.addEventListener('input', (e) => {
         applySearch(e.target.value);
       });
     }
 
-    // Wire up filter modal
     initFilterModal();
   }
 
