@@ -164,7 +164,7 @@
               </svg>
             </span>
             <span class="row-label">Business location</span>
-            <span class="row-value">United States</span>
+            <span class="row-value" id="businessLocationValue">Loading…</span>
             <svg class="row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 18 15 12 9 6"/>
             </svg>
@@ -459,12 +459,14 @@
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(renderLogo, 50);
     });
-    const observer = new ResizeObserver(() => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(renderLogo, 50);
-    });
-    observer.observe(canvas);
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(renderLogo, 50);
+      });
+      observer.observe(canvas);
+    }
   });
   </script>
 </body>
-            </html>
+  </html>
