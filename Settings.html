@@ -48,31 +48,14 @@
           </span>
           <div class="section-header-text">
             <h2 class="section-title">Profile</h2>
-            <p class="section-desc">Manage your personal information and photo.</p>
+            <p class="section-desc">Manage your personal information.</p>
           </div>
         </div>
 
         <div class="card">
           <div class="avatar-block">
             <div class="avatar-wrap">
-              <div class="avatar-circle" id="avatarInitials">HB</div>
-              <div class="avatar-camera">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/>
-                </svg>
-              </div>
-            </div>
-            <div class="avatar-info">
-              <button class="btn-outline avatar-upload" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/>
-                </svg>
-                Upload photo
-              </button>
-              <p class="avatar-hint">JPG, PNG or WebP · Max 5 MB</p>
-              <p class="avatar-hint">You can upload, replace or remove your profile photo at any time.</p>
+              <div class="avatar-circle skeleton" id="avatarInitials" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -86,7 +69,7 @@
               </svg>
             </span>
             <span class="info-label">Name</span>
-            <span class="info-value" id="profileName">Loading...</span>
+            <span class="info-value skeleton skeleton-text" id="profileName" aria-hidden="true"></span>
           </div>
 
           <div class="divider"></div>
@@ -99,7 +82,7 @@
               </svg>
             </span>
             <span class="info-label">Email address</span>
-            <span class="info-value" id="profileEmail">Loading...</span>
+            <span class="info-value skeleton skeleton-text" id="profileEmail" aria-hidden="true"></span>
           </div>
 
           <div class="divider"></div>
@@ -484,4 +467,4 @@
   });
   </script>
 </body>
-          </html>
+  </html>
