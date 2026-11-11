@@ -362,7 +362,7 @@
               </svg>
               City<span class="field-required">*</span>
             </label>
-            <input type="text" id="cityInput" class="field-input" placeholder="e.g. Lagos" maxlength="100" autocomplete="address-level2" required />
+            <input type="text" id="cityInput" class="field-input" placeholder="e.g. Chicago" maxlength="100" autocomplete="address-level2" required />
             <div class="field-error" id="cityError">City is required</div>
           </div>
 
@@ -376,7 +376,7 @@
               </svg>
               State
             </label>
-            <input type="text" id="stateInput" class="field-input" placeholder="e.g. Lagos State" maxlength="100" autocomplete="address-level1" />
+            <input type="text" id="stateInput" class="field-input" placeholder="e.g. Illinois" maxlength="100" autocomplete="address-level1" />
           </div>
 
           <!-- Country -->
@@ -389,7 +389,7 @@
               </svg>
               Country
             </label>
-            <input type="text" id="countryInput" class="field-input" placeholder="e.g. Nigeria" maxlength="100" autocomplete="country-name" />
+            <input type="text" id="countryInput" class="field-input" placeholder="e.g. United States" maxlength="100" autocomplete="country-name" />
           </div>
 
         </div>
@@ -480,9 +480,8 @@
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(renderLogo, 50);
     });
-    const ResizeObserverCtor = window.ResizeObserver;
-    if (ResizeObserverCtor) {
-      const observer = new ResizeObserverCtor(() => {
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(renderLogo, 50);
       });
