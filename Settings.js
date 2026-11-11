@@ -64,8 +64,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ---------- Row click placeholders ---------- */
-  document.querySelectorAll('.row:not(.row-static)').forEach(row => {
+  /* ---------- Row click placeholders (buttons only, not links) ---------- */
+  document.querySelectorAll('button.row:not(.row-static)').forEach(row => {
     row.addEventListener('click', () => {
       const label = row.querySelector('.row-label')?.textContent || 'unknown';
       console.log(`[Settings] Row clicked: ${label} (placeholder)`);
