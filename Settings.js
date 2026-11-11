@@ -58,13 +58,6 @@ document.addEventListener('DOMContentLoaded', function () {
     return parts.length > 0 ? parts.join(', ') : 'Not set';
   }
 
-  /* ---------- 3-dot loading indicator ---------- */
-  const dotsLoadingHtml = `
-    <span class="dots-loading" aria-label="Loading">
-      <span></span><span></span><span></span>
-    </span>
-  `;
-
   /* ---------- Load real user profile ---------- */
   async function loadUserProfile() {
     try {
@@ -197,67 +190,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ---------- Log out of all devices ---------- */
-  const logoutAllBtn = document.getElementById('logoutAllBtn');
-  const logoutAllLabel = document.getElementById('logoutAllLabel');
-  const logoutAllAction = document.getElementById('logoutAllAction');
-
-  if (logoutAllBtn) {
-    let isLoggingOut = false;
-
-    logoutAllBtn.addEventListener('click', async () => {
-      if (isLoggingOut) return;
-
-      const confirmed = window.confirm(
-        'Log out of all devices?\n\nYou will be signed out everywhere, including this device.'
-      );
-      if (!confirmed) return;
-
-      isLoggingOut = true;
-      logoutAllBtn.disabled = true;
-      logoutAllBtn.classList.add('is-loading');
-
-      // Save the original chevron so we can restore it if the request fails
-      const originalChevron = logoutAllAction.innerHTML;
-      const originalLabel = logoutAllLabel.textContent;
-
-      // Swap chevron → 3-dot loader
-      logoutAllLabel.textContent = 'Logging out…';
-      logoutAllAction.innerHTML = dotsLoadingHtml;
-
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/logout-all`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to log out of all devices');
-        }
-
-        // Success → brief pause so the loader is visible → redirect
-        setTimeout(() => {
-          window.location.href = 'Login.html';
-        }, 400);
-
-      } catch (err) {
-        console.warn('[Settings] logout-all error:', err);
-        isLoggingOut = false;
-        logoutAllBtn.disabled = false;
-        logoutAllBtn.classList.remove('is-loading');
-        logoutAllLabel.textContent = originalLabel;
-        logoutAllAction.innerHTML = originalChevron;
-        alert(err.message || 'Could not log out. Please try again.');
-      }
-    });
-  }
-
   /* ---------- Row click placeholders (buttons only) ---------- */
   document.querySelectorAll('button.row:not(.row-static)').forEach(row => {
-    if (row.id === 'logoutAllBtn') return;   // handled above
     row.addEventListener('click', () => {
       const label = row.querySelector('.row-label')?.textContent || 'unknown';
       console.log(`[Settings] Row clicked: ${label} (placeholder)`);
