@@ -151,7 +151,7 @@
           </span>
           <div class="section-header-text">
             <h2 class="section-title">Preferences</h2>
-            <p class="section-desc">Set your default options and notification preferences.</p>
+            <p class="section-desc">Set your default options.</p>
           </div>
         </div>
 
@@ -184,25 +184,6 @@
               <polyline points="9 18 15 12 9 6"/>
             </svg>
           </button>
-          <div class="divider"></div>
-          <div class="row row-static row-with-subtitle">
-            <span class="row-icon">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="4" width="20" height="16" rx="2"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-            </span>
-            <div class="row-body">
-              <span class="row-label">Email notifications</span>
-              <span class="row-sublabel">Receive product updates and important announcements.</span>
-            </div>
-            <label class="toggle" aria-label="Toggle email notifications">
-              <input type="checkbox" checked>
-              <span class="toggle-track">
-                <span class="toggle-knob"></span>
-              </span>
-            </label>
-          </div>
         </div>
       </div>
 
@@ -234,7 +215,7 @@
             </svg>
           </a>
           <div class="divider"></div>
-          <button class="row" type="button">
+          <button class="row" type="button" id="logoutAllBtn">
             <span class="row-icon">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="3" width="20" height="14" rx="2"/>
@@ -242,10 +223,12 @@
                 <line x1="12" y1="17" x2="12" y2="21"/>
               </svg>
             </span>
-            <span class="row-label">Log out of all devices</span>
-            <svg class="row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
+            <span class="row-label" id="logoutAllLabel">Log out of all devices</span>
+            <span class="row-action" id="logoutAllAction">
+              <svg class="row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </span>
           </button>
         </div>
       </div>
@@ -469,4 +452,4 @@
   });
   </script>
 </body>
-                </html>
+  </html>
