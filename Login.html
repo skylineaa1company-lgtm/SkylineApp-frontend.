@@ -17,7 +17,7 @@
     <main class="login-wrapper">
         <!-- Brand Section -->
         <header class="brand-section">
-            <!-- ✅ Traced S Logo Canvas -->
+            <!-- Traced S Logo Canvas -->
             <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
             <h1 class="company-name">Skyline AI</h1>
             <span class="subtitle">COMPANY RESEARCH</span>
@@ -48,7 +48,6 @@
 
             <!-- Form -->
             <form id="loginForm" novalidate>
-                <!-- ✅ UPDATED: Label and Input for Username OR Email -->
                 <div class="form-group">
                     <label for="loginIdentifier" class="field-label">Username or Email</label>
                     <div class="input-wrapper">
@@ -80,7 +79,7 @@
                         </span>
                         <span class="remember-label">Remember me</span>
                     </label>
-                    <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+                    <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="primary-btn" id="loginBtn">Log in</button>
@@ -101,7 +100,7 @@
 
     <script src="Login.js"></script>
     
-    <!-- ✅ Traced S Logo Renderer -->
+    <!-- Traced S Logo Renderer -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const canvas = document.getElementById('skylineLogo');
@@ -178,4 +177,4 @@
     });
     </script>
 </body>
-</html>
+    </html>
