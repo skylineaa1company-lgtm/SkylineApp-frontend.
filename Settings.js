@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const nameEl = document.getElementById('profileName');
   const emailEl = document.getElementById('profileEmail');
+  const avatarEl = document.getElementById('avatarInitials');
 
   /* ---------- Load real user profile from /api/auth/me ---------- */
   async function loadUserProfile() {
@@ -18,27 +19,33 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!res.ok) {
         if (nameEl) nameEl.textContent = 'Sign in to view your profile';
         if (emailEl) emailEl.textContent = 'No email linked';
+        if (avatarEl) avatarEl.textContent = '??';
         return;
       }
 
       const data = await res.json();
       const user = data?.user || {};
 
-      // Username first — fallback to fullName if no username
-      if (user.username) {
-        nameEl.textContent = user.username;
-      } else if (user.fullName) {
-        nameEl.textContent = user.fullName;
+      // Name: username first, fallback to fullName
+      const displayName = user.username || user.fullName || null;
+      if (displayName) {
+        nameEl.textContent = displayName;
       } else {
         nameEl.textContent = 'Username not set yet';
       }
 
-      // Email only
+      // Email
       if (user.email) {
         emailEl.textContent = user.email;
       } else {
         emailEl.textContent = 'No email linked';
       }
+
+      // Avatar initials
+      const source = user.username || user.fullName || '?';
+      const parts = source.trim().split(/\s+/).slice(0, 2);
+      const initials = parts.map(p => p[0] || '').join('').toUpperCase() || '??';
+      if (avatarEl) avatarEl.textContent = initials;
 
     } catch (err) {
       console.warn('[Settings] Could not load user profile:', err);
@@ -56,15 +63,29 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ---------- Logout placeholder ---------- */
-  const logoutBtn = document.querySelector('.logout-btn');
+  /* ---------- Placeholder handlers ---------- */
+  const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
       console.log('[Settings] Log out clicked (placeholder)');
     });
   }
 
-  /* ---------- Row click placeholders (buttons only, not links) ---------- */
+  const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+  if (deleteAccountBtn) {
+    deleteAccountBtn.addEventListener('click', () => {
+      console.log('[Settings] Delete account clicked (placeholder)');
+    });
+  }
+
+  const viewUsageBtn = document.getElementById('viewUsageBtn');
+  if (viewUsageBtn) {
+    viewUsageBtn.addEventListener('click', () => {
+      console.log('[Settings] View usage clicked (placeholder)');
+    });
+  }
+
+  /* ---------- Row click placeholders (buttons only) ---------- */
   document.querySelectorAll('button.row:not(.row-static)').forEach(row => {
     row.addEventListener('click', () => {
       const label = row.querySelector('.row-label')?.textContent || 'unknown';
