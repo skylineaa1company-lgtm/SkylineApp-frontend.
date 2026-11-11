@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const emailEl = document.getElementById('profileEmail');
   const avatarEl = document.getElementById('avatarInitials');
   const locationValueEl = document.getElementById('businessLocationValue');
+  const searchesCountEl = document.getElementById('searchesCount');
+  const savedCountEl = document.getElementById('savedCount');
 
   /* ---------- 26-color map (A–Z) ---------- */
   const AVATAR_COLORS = {
@@ -77,6 +79,14 @@ document.addEventListener('DOMContentLoaded', function () {
           emailEl.textContent = 'No email linked';
         }
         if (locationValueEl) locationValueEl.textContent = 'Not set';
+        if (searchesCountEl) {
+          searchesCountEl.classList.remove('skeleton', 'skeleton-text');
+          searchesCountEl.textContent = '0';
+        }
+        if (savedCountEl) {
+          savedCountEl.classList.remove('skeleton', 'skeleton-text');
+          savedCountEl.textContent = '0';
+        }
         return;
       }
 
@@ -112,6 +122,20 @@ document.addEventListener('DOMContentLoaded', function () {
         locationValueEl.textContent = formatLocation(user.location);
       }
 
+      // ✅ Plan & usage counts
+      const stats = user.stats || {};
+      const totalSearches = Number.isFinite(stats.totalSearches) ? stats.totalSearches : 0;
+      const totalSavedCompanies = Number.isFinite(stats.totalSavedCompanies) ? stats.totalSavedCompanies : 0;
+
+      if (searchesCountEl) {
+        searchesCountEl.classList.remove('skeleton', 'skeleton-text');
+        searchesCountEl.textContent = String(totalSearches);
+      }
+      if (savedCountEl) {
+        savedCountEl.classList.remove('skeleton', 'skeleton-text');
+        savedCountEl.textContent = String(totalSavedCompanies);
+      }
+
     } catch (err) {
       console.warn('[Settings] Could not load user profile:', err);
       if (avatarEl) {
@@ -127,6 +151,14 @@ document.addEventListener('DOMContentLoaded', function () {
         emailEl.textContent = 'Check your connection';
       }
       if (locationValueEl) locationValueEl.textContent = 'Not set';
+      if (searchesCountEl) {
+        searchesCountEl.classList.remove('skeleton', 'skeleton-text');
+        searchesCountEl.textContent = '—';
+      }
+      if (savedCountEl) {
+        savedCountEl.classList.remove('skeleton', 'skeleton-text');
+        savedCountEl.textContent = '—';
+      }
     }
   }
 
