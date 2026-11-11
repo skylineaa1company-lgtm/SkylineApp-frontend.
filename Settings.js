@@ -8,9 +8,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const nameEl = document.getElementById('profileName');
   const emailEl = document.getElementById('profileEmail');
   const avatarEl = document.getElementById('avatarInitials');
+  const locationValueEl = document.getElementById('businessLocationValue');
 
   /* ---------- 26-color map (A–Z) ---------- */
-  // Each letter maps to a distinct gradient pair that fits the Skyline palette.
   const AVATAR_COLORS = {
     A: 'linear-gradient(135deg, #7C5CFF 0%, #4EA8FF 100%)',
     B: 'linear-gradient(135deg, #FF7AD9 0%, #FF5C5C 100%)',
@@ -48,6 +48,14 @@ document.addEventListener('DOMContentLoaded', function () {
     return AVATAR_COLORS[upper] || FALLBACK_COLOR;
   }
 
+  function formatLocation(location) {
+    if (!location) return 'Not set';
+    const parts = [location.city, location.state, location.country]
+      .map(p => (typeof p === 'string' ? p.trim() : ''))
+      .filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : 'Not set';
+  }
+
   /* ---------- Load real user profile from /api/auth/me ---------- */
   async function loadUserProfile() {
     try {
@@ -56,7 +64,6 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (!res.ok) {
-        // Not signed in — remove skeletons, show fallback text
         if (avatarEl) {
           avatarEl.classList.remove('skeleton');
           avatarEl.textContent = '??';
@@ -69,29 +76,26 @@ document.addEventListener('DOMContentLoaded', function () {
           emailEl.classList.remove('skeleton', 'skeleton-text');
           emailEl.textContent = 'No email linked';
         }
+        if (locationValueEl) locationValueEl.textContent = 'Not set';
         return;
       }
 
       const data = await res.json();
       const user = data?.user || {};
 
-      // Determine source for initials + color
       const displaySource = user.username || user.fullName || '';
       const displayName = displaySource || null;
 
-      // Name
       if (nameEl) {
         nameEl.classList.remove('skeleton', 'skeleton-text');
         nameEl.textContent = displayName || 'Username not set yet';
       }
 
-      // Email
       if (emailEl) {
         emailEl.classList.remove('skeleton', 'skeleton-text');
         emailEl.textContent = user.email || 'No email linked';
       }
 
-      // Avatar
       if (avatarEl) {
         avatarEl.classList.remove('skeleton');
         const source = displaySource || '?';
@@ -102,6 +106,10 @@ document.addEventListener('DOMContentLoaded', function () {
         avatarEl.style.color = '#FFFFFF';
         avatarEl.style.border = '2px solid rgba(255,255,255,0.18)';
         avatarEl.style.textShadow = '0 1px 2px rgba(0,0,0,0.35)';
+      }
+
+      if (locationValueEl) {
+        locationValueEl.textContent = formatLocation(user.location);
       }
 
     } catch (err) {
@@ -118,6 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
         emailEl.classList.remove('skeleton', 'skeleton-text');
         emailEl.textContent = 'Check your connection';
       }
+      if (locationValueEl) locationValueEl.textContent = 'Not set';
     }
   }
 
