@@ -1,167 +1,959 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Skyline AI · Privacy Policy</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="Privacy.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Privacy Policy · Skyline AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============ RESET & BASE ============ */
+    :root {
+      --bg-main:      #030914;
+      --bg-card:      #071527;
+      --cyan:         #00E5FF;
+      --cyan-teal:    #00B4D8;
+      --green:        #00EAC0;
+      --white:        #FFFFFF;
+      --muted:        #94A3B8;
+      --muted-dark:   #64748B;
+
+      --border-faint: #0E2A47;
+      --nav-h:        88px;
+      --content-max:  720px;
+      --radius:       12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--white);
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
+    }
+
+    /* ============ BACKGROUND ============ */
+    .bg-sphere-top-right {
+      position: fixed;
+      top: -20%; right: -15%;
+      width: 60vw; height: 60vw;
+      max-width: 800px; max-height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0, 110, 255, 0.15) 0%, transparent 60%);
+      box-shadow: inset -20px -20px 100px rgba(0, 229, 255, 0.10);
+      pointer-events: none; z-index: -1;
+    }
+    .bg-sphere-bottom-left {
+      position: fixed;
+      bottom: -20%; left: -15%;
+      width: 50vw; height: 50vw;
+      max-width: 700px; max-height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0, 57, 199, 0.12) 0%, transparent 60%);
+      box-shadow: inset 20px 20px 80px rgba(0, 229, 255, 0.08);
+      pointer-events: none; z-index: -1;
+    }
+    .bg-grid {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 50vh;
+      background-image:
+        linear-gradient(rgba(108, 166, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108, 166, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      transform: perspective(500px) rotateX(60deg) translateY(100px) scale(2);
+      pointer-events: none; z-index: -1;
+      -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
+              mask-image: linear-gradient(to top, black 0%, transparent 80%);
+    }
+
+    /* ============ SHELL ============ */
+    .shell {
+      width: 100%;
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 24px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ HEADER ============ */
+    .site-header { padding: 30px 0 8px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo { display: inline-flex; }
+    .skyline-s-logo { width: 66px; height: 62px; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-name {
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--white);
+    }
+    .brand-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ============ PAGE HEADING ============ */
+    .page-head {
+      margin-top: 30px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .page-title {
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--white);
+    }
+    .last-updated {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* ============ BETA NOTICE ============ */
+    .beta-notice {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .beta-notice svg {
+      color: var(--cyan);
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+    }
+    .beta-notice p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .beta-notice strong {
+      color: var(--white);
+    }
+
+    /* ============ TABLE OF CONTENTS ============ */
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-faint);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 26px;
+    }
+    .toc-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toc-list li a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      transition: color 0.15s ease;
+    }
+    .toc-list li a:hover {
+      color: var(--cyan);
+    }
+    .toc-list li a::before {
+      content: '→';
+      color: var(--cyan);
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    /* ============ SECTION ============ */
+    .policy-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-faint);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      scroll-margin-top: 20px;
+    }
+    .policy-section h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 0 0 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-faint);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.10);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .policy-section h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin: 16px 0 8px;
+    }
+    .policy-section h3:first-of-type {
+      margin-top: 0;
+    }
+    .policy-section p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0 0 12px;
+    }
+    .policy-section p:last-child { margin-bottom: 0; }
+    .policy-section ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .policy-section li {
+      margin-bottom: 5px;
+    }
+    .policy-section strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+    .policy-section a {
+      color: var(--cyan);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .policy-section a:hover {
+      text-decoration: underline;
+    }
+    .policy-section em {
+      color: var(--white);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    /* ============ BACK TO TOP ============ */
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--cyan);
+      text-decoration: none;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    .back-to-top:hover {
+      background: rgba(0, 229, 255, 0.08);
+    }
+    .back-to-top svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ============ CONTACT CARD ============ */
+    .contact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-faint);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .contact-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 0 0 12px;
+    }
+    .contact-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      line-height: 1.6;
+    }
+    .contact-card p:last-child { margin-bottom: 0; }
+    .contact-card a {
+      color: var(--cyan);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .contact-card a:hover {
+      text-decoration: underline;
+    }
+
+    /* ============ FOOTER ============ */
+    .site-footer {
+      padding: 20px 0 32px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border-faint);
+    }
+    .site-footer .footer-line {
+      display: block;
+      margin-bottom: 8px;
+    }
+    .site-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .site-footer a:hover { color: var(--cyan); }
+    .site-footer .sep {
+      color: var(--muted-dark);
+      margin: 0 6px;
+    }
+
+    /* ============ BOTTOM NAV ============ */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(2, 17, 36, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(8, 200, 245, 0.45);
+      box-shadow: 0 -10px 40px rgba(8, 200, 245, 0.10);
+      z-index: 100;
+      border-radius: 20px 20px 0 0;
+    }
+    @media (min-width: 900px) {
+      .bottom-nav {
+        left: 50%; right: auto;
+        transform: translateX(-50%);
+        width: min(620px, 88%);
+        border: 1px solid rgba(8, 200, 245, 0.45);
+        border-bottom: 0;
+      }
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 0 12px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      position: relative;
+    }
+    .nav-item svg {
+      width: 24px; height: 24px;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+    .nav-item:hover svg,
+    .nav-item:hover { color: var(--cyan); }
+    .nav-item.active { color: var(--cyan); }
+    .nav-item.active svg {
+      color: var(--cyan);
+      filter: drop-shadow(0 0 8px rgba(8, 200, 245, 0.55));
+    }
+    .nav-item .active-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(8, 200, 245, 0.7);
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 640px) {
+      .site-header { padding: 22px 0 6px; }
+      .skyline-s-logo { width: 48px; height: 46px; }
+      .brand-name { font-size: 20px; }
+      .brand-sub { font-size: 10px; letter-spacing: 4px; }
+      .page-head { margin-top: 20px; }
+      .policy-section { padding: 18px 16px; }
+      .policy-section h2 { font-size: 16px; }
+      .toc { padding: 16px; }
+      .beta-notice { padding: 12px 14px; }
+      .beta-notice p { font-size: 12.5px; }
+    }
+
+    @media (max-width: 400px) {
+      .nav-item { font-size: 11px; }
+      .nav-item svg { width: 22px; height: 22px; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Decorative Background Curves -->
-    <div class="bg-curve-top-left"></div>
-    <div class="bg-curve-bottom-right"></div>
 
-    <main class="privacy-wrapper">
-        <!-- Brand Header -->
-        <header class="privacy-header">
-            <a href="index.html" class="back-link">← Back to Skyline</a>
-            <div class="brand-section">
-                <h1 class="company-name">Skyline AI</h1>
-                <span class="subtitle">PRIVACY POLICY</span>
-            </div>
-        </header>
+  <div class="bg-sphere-top-right" aria-hidden="true"></div>
+  <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-        <!-- Policy Content Card -->
-        <div class="policy-card">
-            <p class="last-updated">Last Updated: October 30, 2026</p>
+  <div class="shell" id="top">
 
-            <div class="policy-content">
-                <h2>1. Introduction</h2>
-                <p>Welcome to Skyline ("Skyline", "we", "our", or "us").</p>
-                <p>Skyline is a company-discovery and business research platform designed to help marketing agencies and other business users discover relevant companies, access publicly available business contact information, and conduct business research.</p>
-                <p>We respect your privacy and are committed to handling personal information responsibly. This Privacy Policy explains what information we may collect, how we use it, how it may be shared, and the choices available to you when using Skyline.</p>
-                <p>By using Skyline, you acknowledge this Privacy Policy.</p>
+    <header class="site-header">
+      <a class="brand" href="Home.html" aria-label="Skyline AI home">
+        <span class="brand-logo" aria-hidden="true">
+          <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Skyline AI</span>
+          <span class="brand-sub">COMPANY RESEARCH</span>
+        </span>
+      </a>
+    </header>
 
-                <h2>2. Information We Collect</h2>
-                <p>Depending on how you use Skyline, we may collect the following categories of information:</p>
-                
-                <h3>A. Account Information</h3>
-                <ul>
-                    <li>Name, if provided.</li>
-                    <li>Email address.</li>
-                    <li>Account authentication information.</li>
-                    <li>Account preferences and settings.</li>
-                </ul>
+    <main class="content">
 
-                <h3>B. Google Sign-In Information</h3>
-                <p>If you register or sign in using Google, we receive the information permitted by your Google authentication settings, such as your name, email address, and profile information where authorized.</p>
-                <p>We use this information to authenticate your account and provide access to Skyline. We do not ask for your Google password.</p>
+      <section class="page-head">
+        <span class="eyebrow">Legal</span>
+        <h1 class="page-title">Privacy Policy</h1>
+        <p class="last-updated">Last updated: <strong>November 2026</strong></p>
+      </section>
 
-                <h3>C. Search and Usage Information</h3>
-                <p>When you use Skyline, we may process:</p>
-                <ul>
-                    <li>Company search requirements.</li>
-                    <li>Industries, locations, and business criteria entered.</li>
-                    <li>Search history and saved results, where available.</li>
-                    <li>Features and pages you use.</li>
-                    <li>Technical information relating to your use of the platform.</li>
-                </ul>
+      <!-- ============ BETA NOTICE ============ -->
+      <div class="beta-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <p>
+          <strong>Beta policy.</strong> This Privacy Policy is an informational beta document. It should receive professional legal review before Skyline AI enters public commercial launch.
+        </p>
+      </div>
 
-                <h3>D. Technical Information</h3>
-                <p>We may collect technical information such as:</p>
-                <ul>
-                    <li>IP address.</li>
-                    <li>Browser and device information.</li>
-                    <li>Operating system.</li>
-                    <li>Connection and error logs.</li>
-                    <li>Security and diagnostic information.</li>
-                </ul>
+      <!-- ============ TOC ============ -->
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list">
+          <li><a href="#s-intro">Introduction</a></li>
+          <li><a href="#s-1">1. Information we collect</a></li>
+          <li><a href="#s-2">2. Information we do not collect</a></li>
+          <li><a href="#s-3">3. How we use information</a></li>
+          <li><a href="#s-4">4. AI and research processing</a></li>
+          <li><a href="#s-5">5. Third-party providers</a></li>
+          <li><a href="#s-6">6. Cookies and local storage</a></li>
+          <li><a href="#s-7">7. How we share information</a></li>
+          <li><a href="#s-8">8. International transfers</a></li>
+          <li><a href="#s-9">9. Data retention</a></li>
+          <li><a href="#s-10">10. Data security</a></li>
+          <li><a href="#s-11">11. Your privacy rights</a></li>
+          <li><a href="#s-12">12. Account deletion</a></li>
+          <li><a href="#s-13">13. Children and age requirement</a></li>
+          <li><a href="#s-14">14. Public company information</a></li>
+          <li><a href="#s-15">15. Data accuracy</a></li>
+          <li><a href="#s-16">16. Changes to this policy</a></li>
+          <li><a href="#s-17">17. Contact</a></li>
+        </ul>
+      </nav>
 
-                <h2>3. How We Use Your Information</h2>
-                <p>We may use collected information to:</p>
-                <ul>
-                    <li>Create and manage user accounts.</li>
-                    <li>Authenticate users and maintain secure sessions.</li>
-                    <li>Process company searches and research requests.</li>
-                    <li>Display relevant company information and publicly available business contacts.</li>
-                    <li>Save and display search history and results where supported.</li>
-                    <li>Maintain, improve, and troubleshoot Skyline.</li>
-                    <li>Detect suspicious activity and protect platform security.</li>
-                    <li>Respond to support requests.</li>
-                    <li>Communicate important service and security updates.</li>
-                </ul>
-                <p>We do not use account information for purposes unrelated to operating, maintaining, or improving Skyline without an appropriate legal basis.</p>
+      <!-- ============ INTRO ============ -->
+      <section class="policy-section" id="s-intro">
+        <h2>Introduction</h2>
+        <p>This Privacy Policy explains how Skyline AI collects, uses, stores, protects, and deletes information when you use the Skyline AI website and Company Research services.</p>
+        <p>Skyline AI is operated by Habeebullah, trading as Skyline AI, from Nigeria. Skyline AI is currently operated as an online business and is not yet a separately registered company.</p>
+        <p>By using Skyline AI, you acknowledge that you have read and understood this Privacy Policy.</p>
+        <p>If you do not agree with this Privacy Policy, do not use Skyline AI.</p>
+        <p><strong>Important note.</strong> Skyline AI Version 1 is focused on company research. It does not provide personal-contact discovery, automated email sending, inbox management, follow-ups, or outreach automation.</p>
+      </section>
 
-                <h2>4. Company Information and Search Results</h2>
-                <p>Skyline processes business search requests to identify companies matching user-provided criteria.</p>
-                <p>Information about companies may be obtained from publicly accessible sources and third-party research services.</p>
-                <p>We aim to provide relevant information supported by available sources. However, business information can change, and we cannot guarantee that every company detail or contact is complete, current, or accurate.</p>
-                <p>Users should independently verify important business information before relying on it.</p>
+      <!-- ============ 1 ============ -->
+      <section class="policy-section" id="s-1">
+        <h2><span class="section-num">1</span> Information we collect</h2>
 
-                <h2>5. How We Share Information</h2>
-                <p>We do not sell users' personal information.</p>
-                <p>We may share information with service providers when necessary to operate Skyline, including providers responsible for:</p>
-                <ul>
-                    <li>Cloud hosting and infrastructure.</li>
-                    <li>Authentication services.</li>
-                    <li>Database storage.</li>
-                    <li>AI processing.</li>
-                    <li>Business research and data retrieval.</li>
-                    <li>Security, diagnostics, and technical support.</li>
-                </ul>
-                <p>These providers may process information on our behalf according to their applicable terms and privacy practices.</p>
-                <p>We may also disclose information when required by law, to protect users, investigate security incidents, or enforce our legal rights.</p>
+        <h3>1.1 Account information</h3>
+        <ul>
+          <li>Name or username</li>
+          <li>Email address</li>
+          <li>Password, stored in protected hashed form</li>
+          <li>Age confirmation</li>
+          <li>Account creation date</li>
+          <li>Account status</li>
+          <li>Selected plan</li>
+        </ul>
+        <p>We do not intentionally store your password in readable form.</p>
 
-                <h2>6. Data Storage and Security</h2>
-                <p>We use technical and organizational measures intended to protect information against unauthorized access, alteration, disclosure, or destruction.</p>
-                <p>However, no internet-based service can guarantee absolute security.</p>
-                <p>Users are responsible for keeping their account credentials and devices secure and notifying us if they suspect unauthorized account access.</p>
+        <h3>1.2 Business profile information</h3>
+        <ul>
+          <li>Business name</li>
+          <li>Business location</li>
+          <li>Business industry</li>
+          <li>Business website</li>
+          <li>Other information you voluntarily add to your profile</li>
+        </ul>
+        <p>Business location is used as account or business information. It does not automatically restrict or override a specific location written in a search request.</p>
 
-                <h2>7. Data Retention and Deletion</h2>
-                <p>We retain information for as long as reasonably necessary to provide Skyline, maintain accounts, meet legal obligations, resolve disputes, and protect the platform.</p>
-                <p>Where deletion is supported, users may request deletion of their accounts and associated personal information by contacting us.</p>
-                <p>Some information may need to be retained where required by law or for legitimate security and operational purposes.</p>
+        <h3>1.3 Company research information</h3>
+        <ul>
+          <li>Company-search requests</li>
+          <li>Search filters</li>
+          <li>Search dates and times</li>
+          <li>Company results</li>
+          <li>Company descriptions</li>
+          <li>Industry and location information</li>
+          <li>Company-size information</li>
+          <li>Public business details</li>
+          <li>Website URLs</li>
+          <li>Public source URLs</li>
+          <li>Verification status</li>
+          <li>Last-verified dates</li>
+          <li>User feedback about company information</li>
+          <li>Incorrect-information reports</li>
+        </ul>
+        <p>Skyline should not guess information that cannot be reasonably confirmed. Information may be labelled <em>“Not confirmed”</em> or <em>“Unavailable.”</em></p>
 
-                <h2>8. Your Privacy Rights</h2>
-                <p>Depending on your location and applicable law, you may have rights to:</p>
-                <ul>
-                    <li>Request access to personal information we hold about you.</li>
-                    <li>Request correction of inaccurate information.</li>
-                    <li>Request deletion of eligible personal information.</li>
-                    <li>Object to or restrict certain processing.</li>
-                    <li>Withdraw consent where processing relies on consent.</li>
-                    <li>Request information about how your data is used.</li>
-                </ul>
-                <p>To exercise applicable rights, contact us using the details provided below.</p>
+        <h3>1.4 Saved companies and search history</h3>
+        <ul>
+          <li>Companies you save</li>
+          <li>Saved-company dates</li>
+          <li>Search history</li>
+          <li>Previous search requests</li>
+          <li>Result references</li>
+          <li>User-created notes, if this feature is available</li>
+          <li>Search and saved-company preferences</li>
+        </ul>
 
-                <h2>9. Cookies and Similar Technologies</h2>
-                <p>Skyline and its service providers may use cookies or similar technologies where necessary for authentication, session management, security, and platform functionality.</p>
-                <p>You can manage cookies through your browser settings. Disabling certain cookies may affect how parts of Skyline work.</p>
+        <h3>1.5 Support information</h3>
+        <p>If you contact support, we may collect: your name, your email address, the subject of your request, the content of your message, screenshots or attachments you voluntarily send, and technical information related to the problem.</p>
+        <p>Do not send passwords, API keys, authentication tokens, payment-card numbers, or other highly sensitive information in a support request.</p>
 
-                <h2>10. Third-Party Services</h2>
-                <p>Skyline may rely on third-party services, including Google authentication, hosting providers, AI services, and business research providers.</p>
-                <p>These services may have their own privacy policies and data-handling practices.</p>
-                <p>We encourage users to review the privacy policies of relevant third-party providers.</p>
+        <h3>1.6 Usage and technical information</h3>
+        <ul>
+          <li>Search usage</li>
+          <li>Saved-company usage</li>
+          <li>Plan usage</li>
+          <li>Error logs</li>
+          <li>Browser type</li>
+          <li>Device type</li>
+          <li>Operating system</li>
+          <li>IP address</li>
+          <li>Approximate location derived from IP address</li>
+          <li>Dates and times of requests</li>
+          <li>Security and abuse-prevention information</li>
+        </ul>
 
-                <h2>11. International Data Transfers</h2>
-                <p>Some of our service providers may process or store information in countries outside your country of residence.</p>
-                <p>Where applicable, we take steps intended to ensure that international transfers comply with relevant data protection requirements.</p>
+        <h3>1.7 Payment information</h3>
+        <p>If paid plans are introduced, payments may be processed by a third-party payment provider. Skyline AI should not store complete payment-card numbers. Payment providers may collect and process payment information under their own privacy policies and terms.</p>
+      </section>
 
-                <h2>12. Children's Privacy</h2>
-                <p>Skyline is intended for business users and is not designed to knowingly collect personal information from children below the minimum age permitted under applicable law.</p>
-                <p>If we become aware that we have collected such information unlawfully, we will take appropriate steps to address it.</p>
+      <!-- ============ 2 ============ -->
+      <section class="policy-section" id="s-2">
+        <h2><span class="section-num">2</span> Information we do not intentionally collect</h2>
+        <p>Skyline AI Version 1 does not intentionally collect:</p>
+        <ul>
+          <li>Passwords in readable form</li>
+          <li>Payment-card numbers on Skyline servers</li>
+          <li>Personal contact databases</li>
+          <li>Private email inbox content</li>
+          <li>Email passwords</li>
+          <li>Gmail or Microsoft mailbox content</li>
+          <li>Personal contacts for outreach</li>
+          <li>Sensitive personal information unless voluntarily submitted by a user</li>
+          <li>Profile pictures, because profile-picture upload is not included in Version 1</li>
+        </ul>
+        <p>Do not submit confidential or sensitive personal information through company-search requests unless you have a lawful reason and permission to do so.</p>
+      </section>
 
-                <h2>13. Changes to This Privacy Policy</h2>
-                <p>We may update this Privacy Policy as Skyline develops, introduces new features, or changes its data-handling practices.</p>
-                <p>When changes are made, we will update the Last Updated date and provide additional notice where required by applicable law.</p>
-                <p>Users should review this page periodically.</p>
+      <!-- ============ 3 ============ -->
+      <section class="policy-section" id="s-3">
+        <h2><span class="section-num">3</span> How we use information</h2>
+        <p>We may use information to:</p>
+        <ul>
+          <li>Create and manage user accounts</li>
+          <li>Authenticate users</li>
+          <li>Provide company research</li>
+          <li>Process search requests</li>
+          <li>Display company results</li>
+          <li>Display source links</li>
+          <li>Show verification information</li>
+          <li>Save companies</li>
+          <li>Maintain search history</li>
+          <li>Provide customer support</li>
+          <li>Respond to incorrect-information reports</li>
+          <li>Monitor usage limits</li>
+          <li>Operate Free, Go, and Pro plans</li>
+          <li>Prevent abuse, fraud, and unauthorized access</li>
+          <li>Protect the security of Skyline AI</li>
+          <li>Diagnose errors and improve reliability</li>
+          <li>Measure product performance</li>
+          <li>Communicate important account or service information</li>
+          <li>Comply with legal obligations</li>
+          <li>Enforce our Terms of Service and Acceptable Use Policy</li>
+        </ul>
+        <p>We do not sell personal information.</p>
+      </section>
 
-                <h2>14. Contact Us</h2>
-                <p>For questions, concerns, privacy requests, or information about how Skyline handles personal data, contact us:</p>
-                <ul>
-                    <li><strong>Company:</strong> Skyline</li>
-                    <li><strong>Email:</strong> skylineapp4@gmail.com</li>
-                    <li><strong>Website:</strong> <a href="https://skylineapp-frontend.vercel.app" target="_blank">https://skylineapp-frontend.vercel.app</a></li>
-                </ul>
-            </div>
+      <!-- ============ 4 ============ -->
+      <section class="policy-section" id="s-4">
+        <h2><span class="section-num">4</span> Artificial intelligence and research processing</h2>
+        <p>Skyline AI may use artificial-intelligence services to help process company-research requests, organize information, summarize public sources, and prepare results.</p>
+        <p>AI-generated or AI-assisted information may contain errors. Users should review source URLs and verification details before relying on company information.</p>
+        <p>Skyline AI does not promise that every result is complete, current, or error-free. Skyline AI should clearly distinguish information that is:</p>
+        <ul>
+          <li>Verified from a source</li>
+          <li>Reported by a source</li>
+          <li>Not confirmed</li>
+          <li>Unavailable</li>
+        </ul>
+      </section>
 
-            <div class="policy-footer">
-                <p>© 2026 Skyline. All rights reserved.</p>
-            </div>
-        </div>
+      <!-- ============ 5 ============ -->
+      <section class="policy-section" id="s-5">
+        <h2><span class="section-num">5</span> Third-party service providers</h2>
+
+        <h3>5.1 OpenAI</h3>
+        <p>OpenAI may process information required to generate or organize AI-assisted research results. Skyline AI sends only the information necessary for the relevant processing request. OpenAI processes information under its own terms and privacy documentation.</p>
+
+        <h3>5.2 Tavily</h3>
+        <p>Tavily may process search requests and public-web research requests used to find relevant company information and source pages. Tavily processes information under its own terms and privacy documentation.</p>
+
+        <h3>5.3 MongoDB Atlas</h3>
+        <p>MongoDB Atlas may store Skyline account information, company research data, saved companies, search history, usage records, and other application data.</p>
+
+        <h3>5.4 Render</h3>
+        <p>Render may host and process Skyline’s backend services, application requests, logs, and technical information.</p>
+
+        <h3>5.5 Vercel</h3>
+        <p>Vercel may host and deliver Skyline’s frontend website, static files, deployments, and technical request information.</p>
+
+        <h3>5.6 Payment providers</h3>
+        <p>If payments are enabled, a payment provider may process payment information, billing information, payment status, refunds, and transaction records.</p>
+
+        <p>We do not control the privacy practices of third-party providers. Review their privacy policies and terms before using Skyline.</p>
+      </section>
+
+      <!-- ============ 6 ============ -->
+      <section class="policy-section" id="s-6">
+        <h2><span class="section-num">6</span> Cookies and local storage</h2>
+        <p>Skyline AI may use browser storage, including localStorage, to support functions such as:</p>
+        <ul>
+          <li>Authentication state</li>
+          <li>User interface preferences</li>
+          <li>Temporary search state</li>
+          <li>Session-related information</li>
+        </ul>
+        <p>Skyline AI may also use essential cookies or similar technologies if required by the hosting platform, authentication system, security tools, or payment provider.</p>
+        <p>We do not use non-essential advertising cookies unless this Privacy Policy is updated to explain that use.</p>
+        <p>Users can manage browser storage through their browser settings. Removing storage may log you out or affect some Skyline features.</p>
+      </section>
+
+      <!-- ============ 7 ============ -->
+      <section class="policy-section" id="s-7">
+        <h2><span class="section-num">7</span> How we share information</h2>
+        <p>We may share information with:</p>
+        <ul>
+          <li>Service providers that host, secure, store, or operate Skyline</li>
+          <li>AI and research providers required to process a request</li>
+          <li>Payment processors when payments are enabled</li>
+          <li>Professional advisers who are required to protect confidential information</li>
+          <li>Law-enforcement or government authorities when legally required</li>
+          <li>A successor entity if Skyline is involved in a merger, acquisition, sale, or restructuring</li>
+        </ul>
+        <p>We do not sell or rent personal information to data brokers or advertisers.</p>
+      </section>
+
+      <!-- ============ 8 ============ -->
+      <section class="policy-section" id="s-8">
+        <h2><span class="section-num">8</span> International data transfers</h2>
+        <p>Skyline AI is operated from Nigeria. Skyline and its service providers may process or store information in countries outside Nigeria, including the United States or other countries where those providers operate.</p>
+        <p>Those countries may have data-protection rules different from the rules in your country.</p>
+        <p>By using Skyline, you understand that information may be transferred internationally for the purposes described in this Privacy Policy.</p>
+        <p>Where required by applicable law, Skyline will use appropriate safeguards for international data transfers.</p>
+      </section>
+
+      <!-- ============ 9 ============ -->
+      <section class="policy-section" id="s-9">
+        <h2><span class="section-num">9</span> Data retention</h2>
+        <p>We retain information only for as long as reasonably necessary for the purposes described in this Privacy Policy, unless a longer period is required by law. General retention approach:</p>
+        <ul>
+          <li><strong>Account information:</strong> retained while the account is active and for a reasonable period after deletion for security, fraud prevention, legal, or operational reasons</li>
+          <li><strong>Saved companies:</strong> retained until the user removes them or requests account deletion</li>
+          <li><strong>Search history:</strong> retained according to account settings and until deleted by the user or removed during account deletion</li>
+          <li><strong>Company research records:</strong> retained while needed to provide search history, saved-company features, service reliability, and verification history</li>
+          <li><strong>Support messages:</strong> retained as reasonably necessary to resolve the request and maintain support records</li>
+          <li><strong>Security and error logs:</strong> retained for a limited period appropriate for security and troubleshooting</li>
+          <li><strong>Payment and transaction records:</strong> retained for the period required by payment, tax, accounting, or legal obligations</li>
+          <li><strong>Backups:</strong> may continue to contain information for a limited period until overwritten or securely deleted</li>
+        </ul>
+        <p>Retention periods may be updated when Skyline establishes final technical and legal retention schedules.</p>
+      </section>
+
+      <!-- ============ 10 ============ -->
+      <section class="policy-section" id="s-10">
+        <h2><span class="section-num">10</span> Data security</h2>
+        <p>Skyline AI uses reasonable technical and organizational measures to protect information, which may include:</p>
+        <ul>
+          <li>HTTPS encryption in transit</li>
+          <li>Password hashing</li>
+          <li>Authentication controls</li>
+          <li>Server-side API keys</li>
+          <li>Environment-variable secret storage</li>
+          <li>Rate limiting</li>
+          <li>Access controls</li>
+          <li>Error monitoring</li>
+          <li>Protection against unauthorized requests</li>
+          <li>Account-deletion procedures</li>
+        </ul>
+        <p>No online service can guarantee complete security. Users are responsible for keeping their login information private and should notify Skyline if they suspect unauthorized account access.</p>
+      </section>
+
+      <!-- ============ 11 ============ -->
+      <section class="policy-section" id="s-11">
+        <h2><span class="section-num">11</span> Your privacy rights</h2>
+        <p>Depending on your location and applicable law, you may have rights to:</p>
+        <ul>
+          <li>Request access to personal information</li>
+          <li>Request correction of inaccurate information</li>
+          <li>Request deletion of personal information</li>
+          <li>Request restriction of certain processing</li>
+          <li>Object to certain processing</li>
+          <li>Request a copy of information in a portable format</li>
+          <li>Withdraw consent where processing is based on consent</li>
+          <li>Complain to a relevant data-protection authority</li>
+        </ul>
+        <p>To make a privacy request, contact: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+        <p>We may need to verify your identity before completing a request.</p>
+      </section>
+
+      <!-- ============ 12 ============ -->
+      <section class="policy-section" id="s-12">
+        <h2><span class="section-num">12</span> Account deletion</h2>
+        <p>You may request account deletion through the Delete Account feature in Settings, if available, or by contacting: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+        <p>Account deletion may remove:</p>
+        <ul>
+          <li>Account information</li>
+          <li>Saved companies</li>
+          <li>Search history</li>
+          <li>User preferences</li>
+          <li>Support-related account references</li>
+        </ul>
+        <p>Some information may be retained when required for security, fraud prevention, legal compliance, tax, accounting, dispute resolution, or backup purposes.</p>
+      </section>
+
+      <!-- ============ 13 ============ -->
+      <section class="policy-section" id="s-13">
+        <h2><span class="section-num">13</span> Children and age requirement</h2>
+        <p>Skyline AI is intended for adults aged 18 and older. You must not use Skyline if you are under 18.</p>
+        <p>Skyline does not knowingly collect personal information from children under 18. If we learn that an under-18 user has created an account, we may suspend or delete the account.</p>
+        <p>If you believe a person under 18 has provided information to Skyline, contact: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+      </section>
+
+      <!-- ============ 14 ============ -->
+      <section class="policy-section" id="s-14">
+        <h2><span class="section-num">14</span> Public company information and user responsibility</h2>
+        <p>Skyline may process publicly available business information from websites and other public sources.</p>
+        <p>Users must use company information lawfully and responsibly. Users must not use Skyline to harass, deceive, discriminate against, stalk, or unlawfully target individuals or businesses.</p>
+        <p>Skyline is a company-research tool. Users are responsible for independently checking information before making business, legal, financial, employment, or other important decisions.</p>
+      </section>
+
+      <!-- ============ 15 ============ -->
+      <section class="policy-section" id="s-15">
+        <h2><span class="section-num">15</span> Data accuracy</h2>
+        <p>Skyline attempts to organize relevant public information, but public information may be incomplete, outdated, duplicated, or incorrect.</p>
+        <p>If you find inaccurate information, use the “Report incorrect information” option on the Company Details page or contact: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+      </section>
+
+      <!-- ============ 16 ============ -->
+      <section class="policy-section" id="s-16">
+        <h2><span class="section-num">16</span> Changes to this Privacy Policy</h2>
+        <p>We may update this Privacy Policy when Skyline’s features, providers, legal obligations, or data practices change.</p>
+        <p>When we make material changes, we may update the “Last updated” date and provide additional notice where required by law.</p>
+        <p>Your continued use of Skyline after an update means that you acknowledge the updated Privacy Policy, subject to applicable law.</p>
+      </section>
+
+      <!-- ============ 17 ============ -->
+      <section class="policy-section" id="s-17">
+        <h2><span class="section-num">17</span> Contact</h2>
+        <p>For privacy questions, data requests, account deletion, or general concerns, contact:</p>
+        <p>
+          <strong>Skyline AI</strong><br>
+          Operator: Habeebullah, trading as Skyline AI<br>
+          Country: Nigeria<br>
+          Email: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a>
+        </p>
+        <a href="#top" class="back-to-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          Back to top
+        </a>
+      </section>
+
     </main>
+
+    <footer class="site-footer">
+      <span class="footer-line">Skyline AI · Company Research</span>
+      <a href="Terms.html">Terms of Service</a>
+      <span class="sep">·</span>
+      <a href="Acceptable.html">Acceptable Use Policy</a>
+      <span class="sep">·</span>
+      <a href="Refund.html">Refund and Cancellation Policy</a>
+      <span class="sep">·</span>
+      <a href="Help.html">Contact Support</a>
+    </footer>
+
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <a class="nav-item" href="Home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M3 11l9-8 9 8"/>
+        <path d="M5 10v10h14V10"/>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="Results.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <span>Results</span>
+    </a>
+    <a class="nav-item" href="Saved.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M6 3h12v18l-6-4-6 4z"/>
+      </svg>
+      <span>Saved</span>
+    </a>
+    <a class="nav-item" href="Settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <!-- Skyline S Logo Renderer -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('skylineLogo');
+    if (!canvas) return;
+
+    const DATA = {
+      w: 1620, h: 1080,
+      navy: "#00235C", blue: "#006EFE",
+      navyPaths: [
+        [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
+        [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
+        [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
+        [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
+        [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
+        [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
+        [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
+        [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
+        [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
+      ],
+      bluePaths: [
+        [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
+      ]
+    };
+
+    function renderLogo() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
+      const offsetX = (rect.width - DATA.w * scale) / 2;
+      const offsetY = (rect.height - DATA.h * scale) / 2;
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      function buildPath(points) {
+        const p = new Path2D();
+        p.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
+        p.closePath();
+        return p;
+      }
+      ctx.fillStyle = DATA.navy;
+      for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
+      ctx.fillStyle = DATA.blue;
+      for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
+      ctx.restore();
+    }
+
+    renderLogo();
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(renderLogo, 50);
+    });
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(renderLogo, 50);
+      });
+      observer.observe(canvas);
+    }
+  });
+  </script>
+
 </body>
-  </html>
+    </html>
