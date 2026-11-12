@@ -14,6 +14,10 @@
 
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
+    // ⭐ Frontend URL — case-sensitive on Vercel
+    const FRONTEND_URL = 'https://skylineapp-frontend.vercel.app';
+    const PLAN_PAGE = FRONTEND_URL + '/Plan.html';   // ⭐ Capital P
+
     // ─── Price IDs from Paddle ───
     const PRICE_IDS = {
         go:  'pri_01m787rnfdamhadtnbya53ce9k',
@@ -121,7 +125,6 @@
 
         if (!paddleReady) {
             showToast('⏳ Checkout loading… please wait a moment', 'info');
-            // wait a bit and try again
             await new Promise(r => setTimeout(r, 800));
             if (!paddleReady) {
                 showToast('❌ Checkout could not load. Please refresh the page.', 'error');
@@ -136,7 +139,7 @@
         if (!userId) {
             showToast('❌ Please log in again to upgrade.', 'error');
             setTimeout(() => {
-                window.location.href = 'Login.html';
+                window.location.href = FRONTEND_URL + '/Login.html';   // ⭐ Capital L
             }, 2000);
             return;
         }
@@ -160,15 +163,14 @@
                     displayMode: 'overlay',
                     theme: 'dark',
                     locale: 'en',
-                    successUrl: window.location.origin + '/plan.html?payment=success'
+                    successUrl: PLAN_PAGE + '?payment=success'   // ⭐ Uses Plan.html (capital P)
                 },
                 eventCallback: function (data) {
                     console.log('📣 [PADDLE] Event:', data.name, data);
                     if (data.name === 'checkout.completed') {
                         showToast('✅ Payment successful! Updating your plan…', 'success');
-                        // Refresh subscription status after a short delay
                         setTimeout(() => {
-                            window.location.href = 'plan.html?payment=success';
+                            window.location.href = PLAN_PAGE + '?payment=success';   // ⭐ Uses Plan.html (capital P)
                         }, 2000);
                     }
                     if (data.name === 'checkout.error') {
