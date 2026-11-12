@@ -115,9 +115,35 @@
       text-transform: uppercase;
     }
 
+    /* ============ BACK BUTTON ============ */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-faint);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 24px;
+      margin-bottom: 20px;
+    }
+    .back-btn:hover {
+      background: rgba(0, 229, 255, 0.06);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .back-btn svg { width: 14px; height: 14px; }
+
     /* ============ PAGE HEADING ============ */
     .page-head {
-      margin-top: 30px;
+      margin-top: 8px;
       margin-bottom: 24px;
     }
     .eyebrow {
@@ -312,36 +338,6 @@
       height: 12px;
     }
 
-    /* ============ CONTACT CARD ============ */
-    .contact-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-faint);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 24px;
-    }
-    .contact-card h2 {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--white);
-      margin: 0 0 12px;
-    }
-    .contact-card p {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 0 0 10px;
-      line-height: 1.6;
-    }
-    .contact-card p:last-child { margin-bottom: 0; }
-    .contact-card a {
-      color: var(--cyan);
-      text-decoration: none;
-      word-break: break-all;
-    }
-    .contact-card a:hover {
-      text-decoration: underline;
-    }
-
     /* ============ FOOTER ============ */
     .site-footer {
       padding: 20px 0 32px;
@@ -432,7 +428,7 @@
       .skyline-s-logo { width: 48px; height: 46px; }
       .brand-name { font-size: 20px; }
       .brand-sub { font-size: 10px; letter-spacing: 4px; }
-      .page-head { margin-top: 20px; }
+      .page-head { margin-top: 4px; }
       .policy-section { padding: 18px 16px; }
       .policy-section h2 { font-size: 16px; }
       .toc { padding: 16px; }
@@ -467,6 +463,13 @@
     </header>
 
     <main class="content">
+
+      <a href="Settings.html" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Settings
+      </a>
 
       <section class="page-head">
         <span class="eyebrow">Legal</span>
@@ -847,10 +850,6 @@
       <span class="footer-line">Skyline AI · Company Research</span>
       <a href="Terms.html">Terms of Service</a>
       <span class="sep">·</span>
-      <a href="Acceptable.html">Acceptable Use Policy</a>
-      <span class="sep">·</span>
-      <a href="Refund.html">Refund and Cancellation Policy</a>
-      <span class="sep">·</span>
       <a href="Help.html">Contact Support</a>
     </footer>
 
@@ -956,4 +955,4 @@
   </script>
 
 </body>
-    </html>
+          </html>
