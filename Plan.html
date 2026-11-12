@@ -4,301 +4,136 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Plan &amp; Billing · Skyline AI</title>
+
+  <!-- Paddle.js -->
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <!-- Shared Paddle checkout logic -->
+  <script defer src="paddleCheckout.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
-    /* ============ RESET & BASE ============ */
     :root {
-      --bg-main:      #030914;
-      --bg-navy:      #0A192F;
-      --bg-card:      #071527;
-      --bg-nav:       #051120;
-
-      --cyan:         #00E5FF;
-      --cyan-teal:    #00B4D8;
-      --cyan-deep:    #0052FF;
-      --green:        #22C55E;
-
-      --white:        #FFFFFF;
-      --muted:        #94A3B8;
-      --muted-light:  #8892B0;
-      --muted-dark:   #64748B;
-
+      --bg-main: #030914;
+      --bg-navy: #0A192F;
+      --bg-card: #071527;
+      --bg-nav: #051120;
+      --cyan: #00E5FF;
+      --cyan-teal: #00B4D8;
+      --cyan-deep: #0052FF;
+      --green: #22C55E;
+      --white: #FFFFFF;
+      --muted: #94A3B8;
+      --muted-light: #8892B0;
+      --muted-dark: #64748B;
       --border-faint: #0E2A47;
-      --border-cyan:  rgba(0, 229, 255, 0.55);
-
-      --content-max:  720px;
-      --radius:       12px;
+      --border-cyan: rgba(0, 229, 255, 0.55);
+      --content-max: 720px;
+      --radius: 12px;
     }
-
     *, *::before, *::after { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background-color: var(--bg-main);
       color: var(--white);
       font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 15px; line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      min-height: 100%;
-      overflow-x: hidden;
+      min-height: 100%; overflow-x: hidden;
     }
-    body {
-      padding-bottom: 32px;
-    }
+    body { padding-bottom: 32px; }
 
-    /* ============ BACKGROUND ============ */
     .bg-sphere-top-right {
-      position: fixed;
-      top: -20%;
-      right: -15%;
-      width: 60vw;
-      height: 60vw;
-      max-width: 800px;
-      max-height: 800px;
+      position: fixed; top: -20%; right: -15%;
+      width: 60vw; height: 60vw; max-width: 800px; max-height: 800px;
       border-radius: 50%;
       background: radial-gradient(circle at center, rgba(0, 229, 255, 0.18) 0%, rgba(0, 110, 255, 0.08) 40%, transparent 60%);
       box-shadow: inset -20px -20px 100px rgba(0, 229, 255, 0.12);
-      pointer-events: none;
-      z-index: -1;
+      pointer-events: none; z-index: -1;
     }
     .bg-sphere-bottom-left {
-      position: fixed;
-      bottom: -20%;
-      left: -15%;
-      width: 50vw;
-      height: 50vw;
-      max-width: 700px;
-      max-height: 700px;
+      position: fixed; bottom: -20%; left: -15%;
+      width: 50vw; height: 50vw; max-width: 700px; max-height: 700px;
       border-radius: 50%;
       background: radial-gradient(circle at center, rgba(0, 57, 199, 0.10) 0%, transparent 60%);
       box-shadow: inset 20px 20px 80px rgba(0, 229, 255, 0.06);
-      pointer-events: none;
-      z-index: -1;
+      pointer-events: none; z-index: -1;
     }
     .bg-grid {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 50vh;
+      position: fixed; bottom: 0; left: 0; width: 100%; height: 50vh;
       background-image:
         linear-gradient(rgba(108, 166, 255, 0.04) 1px, transparent 1px),
         linear-gradient(90deg, rgba(108, 166, 255, 0.04) 1px, transparent 1px);
       background-size: 40px 40px;
       transform: perspective(500px) rotateX(60deg) translateY(100px) scale(2);
-      pointer-events: none;
-      z-index: -1;
+      pointer-events: none; z-index: -1;
       -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
               mask-image: linear-gradient(to top, black 0%, transparent 80%);
     }
-
-    /* ============ SHELL ============ */
     .shell {
-      width: 100%;
-      max-width: var(--content-max);
-      margin: 0 auto;
-      padding: 0 clamp(16px, 4vw, 24px);
-      position: relative;
-      z-index: 1;
+      width: 100%; max-width: var(--content-max);
+      margin: 0 auto; padding: 0 clamp(16px, 4vw, 24px);
+      position: relative; z-index: 1;
     }
-
-    /* ============ HEADER (logo only) ============ */
-    .site-header {
-      padding: 30px 0 8px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-    }
+    .site-header { padding: 30px 0 8px; }
+    .brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
     .brand-logo { display: inline-flex; }
     .skyline-s-logo { width: 66px; height: 62px; display: block; }
     .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-    .brand-name {
-      font-size: clamp(20px, 4vw, 28px);
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      color: var(--white);
-    }
-    .brand-sub {
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 5px;
-      color: var(--muted-dark);
-      text-transform: uppercase;
-    }
+    .brand-name { font-size: clamp(20px, 4vw, 28px); font-weight: 800; letter-spacing: -0.015em; color: var(--white); }
+    .brand-sub { margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: 5px; color: var(--muted-dark); text-transform: uppercase; }
+    .section-title { font-size: clamp(18px, 3vw, 22px); font-weight: 700; color: var(--white); margin: 28px 0 16px; }
 
-    /* ============ SECTION HEADING ============ */
-    .section-title {
-      font-size: clamp(18px, 3vw, 22px);
-      font-weight: 700;
-      color: var(--white);
-      margin: 28px 0 16px;
-    }
-
-    /* ============ PLAN CARDS ============ */
     .plan-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-faint);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 16px;
-      position: relative;
+      background: var(--bg-card); border: 1px solid var(--border-faint);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 16px; position: relative;
     }
-    .plan-card.featured {
-      border: 2px solid var(--cyan);
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.18);
-    }
-    .plan-card.current {
-      border: 2px solid var(--green);
-      box-shadow: 0 0 24px rgba(34, 197, 94, 0.18);
-    }
-
+    .plan-card.featured { border: 2px solid var(--cyan); box-shadow: 0 0 24px rgba(0, 229, 255, 0.18); }
+    .plan-card.current { border: 2px solid var(--green); box-shadow: 0 0 24px rgba(34, 197, 94, 0.18); }
     .plan-badge {
-      position: absolute;
-      top: -10px;
-      right: 16px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: #051120;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      position: absolute; top: -10px; right: 16px; padding: 4px 12px; border-radius: 999px;
+      background: #051120; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
     }
-    .plan-badge.recommended {
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      color: var(--green);
-    }
-    .plan-badge.current-badge {
-      border: 1px solid var(--green);
-      color: var(--green);
-      background: rgba(34, 197, 94, 0.10);
-    }
-
-    .plan-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--white);
-      margin: 0 0 6px;
-    }
-    .plan-price {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-    .plan-price-amount {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--white);
-      letter-spacing: -0.02em;
-      line-height: 1;
-    }
-    .plan-price-period {
-      font-size: 14px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .plan-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 0 0 16px;
-    }
-    .plan-features {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .plan-features li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14px;
-      color: var(--white);
-      line-height: 1.4;
-    }
+    .plan-badge.recommended { border: 1px solid rgba(34, 197, 94, 0.55); color: var(--green); }
+    .plan-badge.current-badge { border: 1px solid var(--green); color: var(--green); background: rgba(34, 197, 94, 0.10); }
+    .plan-name { font-size: 20px; font-weight: 800; color: var(--white); margin: 0 0 6px; }
+    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+    .plan-price-amount { font-size: 28px; font-weight: 800; color: var(--white); letter-spacing: -0.02em; line-height: 1; }
+    .plan-price-period { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .plan-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+    .plan-features { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+    .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--white); line-height: 1.4; }
     .check-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: rgba(0, 229, 255, 0.15);
-      color: var(--cyan);
-      flex-shrink: 0;
-      margin-top: 1px;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(0, 229, 255, 0.15); color: var(--cyan); flex-shrink: 0; margin-top: 1px;
     }
     .check-icon svg { width: 11px; height: 11px; }
 
     .plan-cta {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 13px 16px;
-      background: var(--cyan);
-      border: 0;
-      border-radius: 8px;
-      color: #030914;
-      font-size: 14.5px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 13px 16px; background: var(--cyan); border: 0;
+      border-radius: 8px; color: #030914; font-size: 14.5px; font-weight: 700;
+      font-family: inherit; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .plan-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.28);
-    }
+    .plan-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0, 229, 255, 0.28); }
     .plan-cta:active { transform: translateY(0); }
+    .plan-cta:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .plan-cta-current {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 13px 16px;
-      background: transparent;
-      border: 1px solid var(--green);
-      border-radius: 8px;
-      color: var(--green);
-      font-size: 14.5px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: default;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 13px 16px; background: transparent; border: 1px solid var(--green);
+      border-radius: 8px; color: var(--green); font-size: 14.5px; font-weight: 700;
+      font-family: inherit; cursor: default;
     }
-
-    /* ============ FOOTER NOTE ============ */
     .plan-note {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--muted-dark);
-      padding: 20px 0 28px;
-      text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 12.5px; color: var(--muted-dark); padding: 20px 0 28px; text-align: center;
     }
-    .plan-note svg {
-      width: 14px;
-      height: 14px;
-      color: var(--muted-dark);
-      flex-shrink: 0;
-    }
+    .plan-note svg { width: 14px; height: 14px; color: var(--muted-dark); flex-shrink: 0; }
 
-    /* ============ RESPONSIVE ============ */
     @media (max-width: 640px) {
       .site-header { padding: 22px 0 6px; }
       .skyline-s-logo { width: 48px; height: 46px; }
@@ -318,7 +153,6 @@
 
   <div class="shell">
 
-    <!-- ============ HEADER (logo only, no menu) ============ -->
     <header class="site-header">
       <a class="brand" href="Home.html" aria-label="Skyline AI home">
         <span class="brand-logo" aria-hidden="true">
@@ -333,8 +167,8 @@
 
     <main class="content">
 
-      <!-- ============ FREE PLAN (CURRENT) ============ -->
-      <div class="plan-card current">
+      <!-- FREE PLAN (CURRENT) -->
+      <div class="plan-card current" id="freePlanCard">
         <span class="plan-badge current-badge">Current</span>
         <h3 class="plan-name">Free</h3>
         <div class="plan-price">
@@ -344,40 +178,18 @@
         <p class="plan-desc">Try Skyline AI with limited daily research</p>
 
         <ul class="plan-features">
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            10 daily searches
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Basic company profiles
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Save up to 20 companies
-          </li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>10 daily searches</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Basic company profiles</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Save up to 20 companies</li>
         </ul>
 
         <div class="plan-cta-current">You're on this plan</div>
       </div>
 
-      <!-- ============ SECTION HEADING ============ -->
       <h2 class="section-title">Choose your plan</h2>
 
-      <!-- ============ GO PLAN ============ -->
-      <div class="plan-card">
+      <!-- GO PLAN -->
+      <div class="plan-card" id="goPlanCard">
         <h3 class="plan-name">Go</h3>
         <div class="plan-price">
           <span class="plan-price-amount">$20</span>
@@ -386,39 +198,18 @@
         <p class="plan-desc">For focused company research</p>
 
         <ul class="plan-features">
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            More daily research
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Structured company profiles
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Source-backed results
-          </li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>More daily research</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Structured company profiles</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Source-backed results</li>
         </ul>
 
-        <button class="plan-cta" type="button" data-plan="Go">
+        <button class="plan-cta" type="button" data-plan="go" data-plan-key="go">
           Upgrade to Go
         </button>
       </div>
 
-      <!-- ============ PRO PLAN (FEATURED) ============ -->
-      <div class="plan-card featured">
+      <!-- PRO PLAN -->
+      <div class="plan-card featured" id="proPlanCard">
         <span class="plan-badge recommended">Recommended</span>
         <h3 class="plan-name">Pro</h3>
         <div class="plan-price">
@@ -428,38 +219,16 @@
         <p class="plan-desc">For serious revenue intelligence</p>
 
         <ul class="plan-features">
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Highest research capacity
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Advanced saved companies
-          </li>
-          <li>
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            Priority research access
-          </li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Highest research capacity</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Advanced saved companies</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Priority research access</li>
         </ul>
 
-        <button class="plan-cta" type="button" data-plan="Pro">
+        <button class="plan-cta" type="button" data-plan="pro" data-plan-key="pro">
           Upgrade to Pro
         </button>
       </div>
 
-      <!-- ============ FOOTER NOTE ============ -->
       <div class="plan-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="11" width="18" height="11" rx="2"/>
@@ -469,18 +238,15 @@
       </div>
 
     </main>
-
   </div>
 
-  <!-- Skyline S Logo Renderer -->
+  <!-- Skyline logo renderer -->
   <script>
   document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('skylineLogo');
     if (!canvas) return;
-
     const DATA = {
-      w: 1620, h: 1080,
-      navy: "#00235C", blue: "#006EFE",
+      w: 1620, h: 1080, navy: "#00235C", blue: "#006EFE",
       navyPaths: [
         [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
         [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
@@ -496,12 +262,10 @@
         [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
       ]
     };
-
     function renderLogo() {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, rect.width, rect.height);
@@ -515,8 +279,7 @@
         const p = new Path2D();
         p.moveTo(points[0][0], points[0][1]);
         for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
-        p.closePath();
-        return p;
+        p.closePath(); return p;
       }
       ctx.fillStyle = DATA.navy;
       for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
@@ -524,7 +287,6 @@
       for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
       ctx.restore();
     }
-
     renderLogo();
     let resizeTimeout;
     window.addEventListener('resize', () => {
@@ -541,19 +303,85 @@
   });
   </script>
 
-  <!-- Plan logic (placeholders) -->
+  <!-- Wire buttons to Paddle checkout -->
   <script>
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
-    document.querySelectorAll('.plan-cta').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const plan = btn.dataset.plan || 'unknown';
-        console.log(`[Plan] Upgrade to ${plan} clicked (placeholder)`);
+    // Show toast on ?payment=success
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      if (window.SkylinePaddle && window.SkylinePaddle.showToast) {
+        window.SkylinePaddle.showToast('✅ Payment successful! Your plan is being updated…', 'success');
+      }
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Attach click handlers to upgrade buttons
+    document.querySelectorAll('.plan-cta[data-plan-key]').forEach(btn => {
+      btn.addEventListener('click', async function () {
+        const tier = this.dataset.planKey;
+        const originalText = this.textContent;
+        this.disabled = true;
+        this.textContent = 'Opening checkout…';
+
+        try {
+          if (window.SkylinePaddle && window.SkylinePaddle.openCheckout) {
+            await window.SkylinePaddle.openCheckout(tier);
+          } else {
+            console.error('SkylinePaddle not loaded');
+            alert('Checkout not ready. Please refresh the page.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Could not open checkout: ' + err.message);
+        } finally {
+          this.disabled = false;
+          this.textContent = originalText;
+        }
       });
     });
+
+    // Fetch current subscription and highlight current plan
+    (async function highlightCurrentPlan() {
+      if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) return;
+      const sub = await window.SkylinePaddle.getSubscription();
+      if (!sub || !sub.ok) return;
+
+      console.log('📦 Current subscription:', sub);
+
+      const tier = (sub.tier || 'free').toLowerCase();
+
+      // Remove current class from all cards
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('current'));
+      document.querySelectorAll('.plan-badge.current-badge').forEach(b => b.remove());
+      document.querySelectorAll('.plan-cta-current').forEach(btn => {
+        btn.outerHTML = `<button class="plan-cta" type="button" data-plan="free" data-plan-key="free" disabled>Downgrade</button>`;
+      });
+
+      // Add current class to matching card
+      let targetCard = null;
+      if (tier === 'go') targetCard = document.getElementById('goPlanCard');
+      else if (tier === 'pro') targetCard = document.getElementById('proPlanCard');
+      else targetCard = document.getElementById('freePlanCard');
+
+      if (targetCard) {
+        targetCard.classList.add('current');
+        const badge = document.createElement('span');
+        badge.className = 'plan-badge current-badge';
+        badge.textContent = 'Current';
+        targetCard.appendChild(badge);
+
+        const cta = targetCard.querySelector('.plan-cta');
+        if (cta) {
+          const div = document.createElement('div');
+          div.className = 'plan-cta-current';
+          div.textContent = "You're on this plan";
+          cta.replaceWith(div);
+        }
+      }
+    })();
   });
   </script>
-
 </body>
-                </html>
+  </html>
