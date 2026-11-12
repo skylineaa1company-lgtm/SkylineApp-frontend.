@@ -168,25 +168,113 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ---------- Placeholder handlers ---------- */
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      console.log('[Settings] Log out clicked (placeholder)');
-    });
-  }
-
-  const deleteAccountBtn = document.getElementById('deleteAccountBtn');
-  if (deleteAccountBtn) {
-    deleteAccountBtn.addEventListener('click', () => {
-      console.log('[Settings] Delete account clicked (placeholder)');
-    });
-  }
-
+  /* ---------- View usage placeholder ---------- */
   const viewUsageBtn = document.getElementById('viewUsageBtn');
   if (viewUsageBtn) {
     viewUsageBtn.addEventListener('click', () => {
       console.log('[Settings] View usage clicked (placeholder)');
+    });
+  }
+
+  /* ---------- LOG OUT ---------- */
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    let isLoggingOut = false;
+
+    logoutBtn.addEventListener('click', async () => {
+      if (isLoggingOut) return;
+
+      const confirmed = window.confirm('Log out of Skyline AI?');
+      if (!confirmed) return;
+
+      isLoggingOut = true;
+      logoutBtn.disabled = true;
+      const original = logoutBtn.innerHTML;
+      logoutBtn.innerHTML = 'Logging out…';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/logout`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to log out');
+        }
+
+        setTimeout(() => {
+          window.location.href = 'Login.html';
+        }, 300);
+      } catch (err) {
+        console.warn('[Settings] logout error:', err);
+        isLoggingOut = false;
+        logoutBtn.disabled = false;
+        logoutBtn.innerHTML = original;
+        alert(err.message || 'Could not log out. Please try again.');
+      }
+    });
+  }
+
+  /* ---------- DELETE ACCOUNT ---------- */
+  const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+  if (deleteAccountBtn) {
+    let isDeleting = false;
+
+    deleteAccountBtn.addEventListener('click', async () => {
+      if (isDeleting) return;
+
+      // Step 1 — strong confirmation
+      const firstConfirm = window.confirm(
+        'Delete your Skyline AI account?\n\n' +
+        'This will permanently delete:\n' +
+        '• Your profile\n' +
+        '• All saved companies\n' +
+        '• Your search history\n' +
+        '• All leads\n\n' +
+        'This action cannot be undone.'
+      );
+      if (!firstConfirm) return;
+
+      // Step 2 — password confirmation
+      const password = window.prompt('Enter your password to confirm account deletion:');
+      if (password === null) return;           // user cancelled
+      if (!password) {
+        alert('Password is required to delete your account.');
+        return;
+      }
+
+      isDeleting = true;
+      deleteAccountBtn.disabled = true;
+      const original = deleteAccountBtn.innerHTML;
+      deleteAccountBtn.innerHTML = 'Deleting account…';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/account`, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to delete account');
+        }
+
+        // Success — brief pause then redirect
+        setTimeout(() => {
+          window.location.href = 'Login.html';
+        }, 400);
+      } catch (err) {
+        console.warn('[Settings] delete-account error:', err);
+        isDeleting = false;
+        deleteAccountBtn.disabled = false;
+        deleteAccountBtn.innerHTML = original;
+        alert(err.message || 'Could not delete account. Please try again.');
+      }
     });
   }
 
