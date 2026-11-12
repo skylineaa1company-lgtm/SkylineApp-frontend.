@@ -1,130 +1,1228 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Skyline AI · Terms of Service</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="Terms.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Terms of Service · Skyline AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============ RESET & BASE ============ */
+    :root {
+      --bg-main:      #030914;
+      --bg-card:      #071527;
+      --cyan:         #00E5FF;
+      --cyan-teal:    #00B4D8;
+      --green:        #00EAC0;
+      --white:        #FFFFFF;
+      --muted:        #94A3B8;
+      --muted-dark:   #64748B;
+      --danger:       #EF4444;
+
+      --border-faint: #0E2A47;
+      --nav-h:        88px;
+      --content-max:  780px;
+      --radius:       12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--white);
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    body {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
+    }
+
+    /* ============ BACKGROUND ============ */
+    .bg-sphere-top-right {
+      position: fixed;
+      top: -20%;
+      right: -15%;
+      width: 60vw;
+      height: 60vw;
+      max-width: 800px;
+      max-height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0, 110, 255, 0.15) 0%, transparent 60%);
+      box-shadow: inset -20px -20px 100px rgba(0, 229, 255, 0.10);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .bg-sphere-bottom-left {
+      position: fixed;
+      bottom: -20%;
+      left: -15%;
+      width: 50vw;
+      height: 50vw;
+      max-width: 700px;
+      max-height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0, 57, 199, 0.12) 0%, transparent 60%);
+      box-shadow: inset 20px 20px 80px rgba(0, 229, 255, 0.08);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .bg-grid {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50vh;
+      background-image:
+        linear-gradient(rgba(108, 166, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108, 166, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      transform: perspective(500px) rotateX(60deg) translateY(100px) scale(2);
+      pointer-events: none;
+      z-index: -1;
+      -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
+              mask-image: linear-gradient(to top, black 0%, transparent 80%);
+    }
+
+    /* ============ SHELL ============ */
+    .shell {
+      width: 100%;
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 24px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ HEADER ============ */
+    .site-header { padding: 30px 0 8px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo { display: inline-flex; }
+    .skyline-s-logo { width: 66px; height: 62px; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-name {
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--white);
+    }
+    .brand-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ============ BACK BUTTON ============ */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-faint);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 20px;
+    }
+    .back-btn:hover {
+      background: rgba(0, 229, 255, 0.06);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .back-btn svg { width: 14px; height: 14px; }
+
+    /* ============ PAGE HEADING ============ */
+    .page-head {
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+    .page-title {
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--white);
+    }
+    .page-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .last-updated {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      color: var(--cyan);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* ============ TABLE OF CONTENTS ============ */
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-faint);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+    .toc-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 12px;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .toc-list a {
+      display: block;
+      padding: 6px 8px;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+    .toc-list a:hover {
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.06);
+    }
+    @media (min-width: 640px) {
+      .toc-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ============ CONTENT CARD ============ */
+    .content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-faint);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* Intro paragraphs directly under the heading (not in a numbered section) */
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .intro p { margin: 0 0 12px; }
+    .intro p:last-child { margin-bottom: 0; }
+    .intro strong { color: var(--white); }
+
+    /* Numbered sections */
+    .terms-section {
+      margin-bottom: 8px;
+    }
+    .terms-section:target {
+      animation: highlight 1.5s ease;
+    }
+    @keyframes highlight {
+      0%   { background: rgba(0, 229, 255, 0.15); }
+      100% { background: transparent; }
+    }
+    .terms-section > h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 0 0 12px;
+      scroll-margin-top: 20px;
+    }
+    .terms-section p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 0 12px;
+    }
+    .terms-section p:last-child { margin-bottom: 0; }
+    .terms-section ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .terms-section ul li { margin-bottom: 6px; }
+    .terms-section strong { color: var(--white); }
+    .terms-section a {
+      color: var(--cyan);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .terms-section a:hover { text-decoration: underline; }
+
+    /* Collapsible wrapper (native <details>) */
+    .terms-section details {
+      border-top: 1px solid var(--border-faint);
+      padding-top: 4px;
+    }
+    .terms-section details > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 12px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      scroll-margin-top: 20px;
+    }
+    .terms-section details > summary::-webkit-details-marker { display: none; }
+    .terms-section details > summary .chev {
+      width: 18px; height: 18px;
+      color: var(--cyan);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .terms-section details[open] > summary .chev {
+      transform: rotate(180deg);
+    }
+    .terms-section details > .body {
+      padding-top: 4px;
+      padding-bottom: 8px;
+    }
+
+    /* Back to top link */
+    .back-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .back-top:hover { text-decoration: underline; }
+    .back-top svg { width: 12px; height: 12px; }
+
+    /* ============ BETA NOTICE ============ */
+    .beta-notice {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 24px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .beta-notice strong {
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ============ FOOTER LINKS ============ */
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 0;
+      border-top: 1px solid var(--border-faint);
+      font-size: 13px;
+    }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+    .footer-links .sep {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--muted-dark);
+    }
+
+    .site-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-dark);
+      padding-bottom: 24px;
+    }
+
+    /* ============ BOTTOM NAV ============ */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(2, 17, 36, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(8, 200, 245, 0.45);
+      box-shadow: 0 -10px 40px rgba(8, 200, 245, 0.10);
+      z-index: 100;
+      border-radius: 20px 20px 0 0;
+    }
+    @media (min-width: 900px) {
+      .bottom-nav {
+        left: 50%; right: auto;
+        transform: translateX(-50%);
+        width: min(620px, 88%);
+        border: 1px solid rgba(8, 200, 245, 0.45);
+        border-bottom: 0;
+      }
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 0 12px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      position: relative;
+    }
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      color: var(--muted);
+      transition: color 0.18s ease;
+    }
+    .nav-item:hover svg,
+    .nav-item:hover { color: var(--cyan); }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 640px) {
+      .site-header { padding: 22px 0 6px; }
+      .skyline-s-logo { width: 48px; height: 46px; }
+      .brand-name { font-size: 20px; }
+      .brand-sub { font-size: 10px; letter-spacing: 4px; }
+      .page-head { margin-top: 20px; }
+      .content-card { padding: 18px; }
+      .terms-section > h2,
+      .terms-section details > summary { font-size: 16px; }
+    }
+
+    @media (max-width: 400px) {
+      .nav-item { font-size: 11px; }
+      .nav-item svg { width: 22px; height: 22px; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Decorative Background Curves -->
-    <div class="bg-curve-top-left"></div>
-    <div class="bg-curve-bottom-right"></div>
 
-    <main class="terms-wrapper">
-        <!-- Brand Header -->
-        <header class="terms-header">
-            <a href="index.html" class="back-link">← Back to Skyline</a>
-            <div class="brand-section">
-                <h1 class="company-name">Skyline AI</h1>
-                <span class="subtitle">TERMS OF SERVICE</span>
-            </div>
-        </header>
+  <div class="bg-sphere-top-right" aria-hidden="true"></div>
+  <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-        <!-- Policy Content Card -->
-        <div class="policy-card">
-            <p class="last-updated">Last Updated: October 30, 2026</p>
+  <div class="shell">
 
-            <div class="policy-content">
-                <h2>1. About Skyline</h2>
-                <p>Skyline is a business intelligence and company-discovery platform designed to help marketing agencies discover businesses that match their search requirements.</p>
-                <p>The platform helps users:</p>
-                <ul>
-                    <li>Discover relevant companies.</li>
-                    <li>Research businesses using publicly available information.</li>
-                    <li>Find publicly available business contact details.</li>
-                    <li>Review company information and supporting sources where available.</li>
-                    <li>Organize and access their search results.</li>
-                </ul>
+    <header class="site-header">
+      <a class="brand" href="Home.html" aria-label="Skyline AI home">
+        <span class="brand-logo" aria-hidden="true">
+          <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Skyline AI</span>
+          <span class="brand-sub">COMPANY RESEARCH</span>
+        </span>
+      </a>
+    </header>
 
-                <h2>2. Account Registration</h2>
-                <ul>
-                    <li>Users must provide accurate registration information.</li>
-                    <li>Users are responsible for protecting their login credentials.</li>
-                    <li>Users must not share accounts in ways that violate their subscription terms.</li>
-                    <li>Users are responsible for activities conducted through their accounts.</li>
-                    <li>Skyline may restrict accounts involved in abuse or fraudulent activity.</li>
-                </ul>
+    <a href="Settings.html" class="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back to Settings
+    </a>
 
-                <h2>3. Acceptable Use</h2>
-                <p>Users must not:</p>
-                <ul>
-                    <li>Use Skyline for illegal activities.</li>
-                    <li>Abuse, overload, or attempt to disrupt the platform.</li>
-                    <li>Attempt unauthorized access to Skyline systems.</li>
-                    <li>Reverse-engineer or exploit the platform.</li>
-                    <li>Use the service to collect or misuse personal information unlawfully.</li>
-                    <li>Misrepresent their identity or business.</li>
-                </ul>
+    <main class="content" id="top">
 
-                <h2>4. Information Accuracy</h2>
-                <p>Skyline gathers and processes information from available sources. Please note that:</p>
-                <ul>
-                    <li>Business information may be incomplete, outdated, inaccurate, or unavailable.</li>
-                    <li>Public contact details are not guaranteed to remain valid.</li>
-                    <li>Skyline does not guarantee that every discovered company will become a customer or generate revenue.</li>
-                    <li>Users should independently verify important information before relying on it.</li>
-                </ul>
-                <p>Skyline must never promise perfect accuracy.</p>
+      <section class="page-head">
+        <h1 class="page-title">Terms of Service</h1>
+        <p class="page-desc">Rules that govern your access to and use of Skyline AI and the Company Research service.</p>
+        <span class="last-updated">Last updated · November 2026</span>
+      </section>
 
-                <h2>5. Subscription and Payments</h2>
-                <p>[Placeholder: Specific subscription plans, pricing, and refund policies will be detailed here once confirmed by Skyline business operations.]</p>
-                <ul>
-                    <li>Available subscription plans and features.</li>
-                    <li>Subscription charges and payment procedures.</li>
-                    <li>Renewals, cancellations, and failed payments.</li>
-                    <li>Refund eligibility and applicable conditions.</li>
-                </ul>
+      <!-- ============ TABLE OF CONTENTS ============ -->
+      <nav class="toc" aria-label="Table of contents">
+        <h2 class="toc-title">On this page</h2>
+        <ul class="toc-list">
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#scope">Version 1 scope</a></li>
+          <li><a href="#s1">1. Eligibility</a></li>
+          <li><a href="#s2">2. Account registration</a></li>
+          <li><a href="#s3">3. Account information</a></li>
+          <li><a href="#s4">4. Company research service</a></li>
+          <li><a href="#s5">5. Public sources and accuracy</a></li>
+          <li><a href="#s6">6. No professional advice</a></li>
+          <li><a href="#s7">7. Search requests and user content</a></li>
+          <li><a href="#s8">8. Saved companies and history</a></li>
+          <li><a href="#s9">9. Reporting incorrect information</a></li>
+          <li><a href="#s10">10. Acceptable use</a></li>
+          <li><a href="#s11">11. Intellectual property</a></li>
+          <li><a href="#s12">12. User feedback</a></li>
+          <li><a href="#s13">13. Third-party services</a></li>
+          <li><a href="#s14">14. Plans</a></li>
+          <li><a href="#s15">15. Payments</a></li>
+          <li><a href="#s16">16. Cancellation and refunds</a></li>
+          <li><a href="#s17">17. Service availability</a></li>
+          <li><a href="#s18">18. Suspension and termination</a></li>
+          <li><a href="#s19">19. Disclaimers</a></li>
+          <li><a href="#s20">20. Limitation of liability</a></li>
+          <li><a href="#s21">21. Indemnity</a></li>
+          <li><a href="#s22">22. Changes to these Terms</a></li>
+          <li><a href="#s23">23. Governing law</a></li>
+          <li><a href="#s24">24. Severability</a></li>
+          <li><a href="#s25">25. No waiver</a></li>
+          <li><a href="#s26">26. Entire agreement</a></li>
+          <li><a href="#s27">27. Contact</a></li>
+        </ul>
+      </nav>
 
-                <h2>6. Intellectual Property</h2>
-                <p>Skyline retains ownership of its name, branding, website design, software, systems, original technology, and documentation. Users do not acquire ownership of Skyline's software by subscribing.</p>
-
-                <h2>7. User Responsibilities</h2>
-                <p>Users must:</p>
-                <ul>
-                    <li>Follow applicable laws.</li>
-                    <li>Respect the rights and privacy of businesses and individuals.</li>
-                    <li>Use discovered business information responsibly.</li>
-                    <li>Follow applicable email marketing, data protection, and anti-spam laws.</li>
-                    <li>Avoid misleading or abusive business practices.</li>
-                </ul>
-
-                <h2>8. Service Availability</h2>
-                <p>Skyline aims to provide a reliable service but may experience maintenance periods, technical failures, third-party service interruptions, temporary downtime, or changes/removal of features. We do not promise uninterrupted availability.</p>
-
-                <h2>9. Account Suspension and Termination</h2>
-                <p>Skyline may restrict or suspend access for violations of these Terms. Accounts may be terminated for serious or repeated violations. Relevant account data may be retained or deleted according to the Privacy Policy and applicable law.</p>
-
-                <h2>10. Limitation of Liability</h2>
-                <p>Skyline's liability is limited to the fullest extent permitted by law. We are not responsible for inaccurate or outdated third-party information, business decisions made using platform results, losses resulting from misuse of the platform, or third-party service interruptions.</p>
-
-                <h2>11. Third-Party Services</h2>
-                <p>Skyline may depend on external providers for hosting, authentication, AI processing, research, and other technical services. Their services may have separate terms and privacy policies.</p>
-
-                <h2>12. Privacy</h2>
-                <p>Users' personal information is handled according to Skyline's <a href="Privacy.html">Privacy Policy</a>.</p>
-
-                <h2>13. Changes to These Terms</h2>
-                <p>Skyline may update these Terms. Users will be notified of significant changes, and updated terms will take effect as specified in the notice.</p>
-
-                <h2>14. Governing Law and Disputes</h2>
-                <p>[Placeholder: Applicable jurisdiction and dispute resolution mechanisms will be inserted here upon legal confirmation.]</p>
-
-                <h2>15. Contact Information</h2>
-                <ul>
-                    <li><strong>Company:</strong> Skyline</li>
-                    <li><strong>Email:</strong> skylineapp4@gmail.com</li>
-                    <li><strong>Website:</strong> <a href="https://skylineapp-frontend.vercel.app" target="_blank">https://skylineapp-frontend.vercel.app</a></li>
-                </ul>
-            </div>
-
-            <div class="policy-footer">
-                <p>© 2026 Skyline. All rights reserved.</p>
-            </div>
+      <!-- ============ INTRO ============ -->
+      <div class="content-card">
+        <div class="intro" id="intro">
+          <p>These Terms of Service govern your access to and use of the Skyline AI website and Company Research services.</p>
+          <p>Skyline AI is operated by <strong>Habeebullah, trading as Skyline AI</strong>, from <strong>Nigeria</strong>. Skyline AI is currently operated as an online business and is not yet a separately registered company.</p>
+          <p>By creating an account or using Skyline AI, you agree to these Terms of Service and the Privacy Policy.</p>
+          <p>If you do not agree to these Terms, do not create an account or use Skyline AI.</p>
+          <p>These Terms apply to the Version 1 company-research service.</p>
         </div>
+
+        <div class="intro" id="scope">
+          <p><strong>Important Version 1 scope.</strong> Skyline AI Version 1 helps users discover, research, review, and organize information about companies.</p>
+          <p>Version 1 does not provide:</p>
+          <ul>
+            <li>Personal-contact discovery</li>
+            <li>Personal-contact databases</li>
+            <li>Automated email sending</li>
+            <li>Inbox management</li>
+            <li>Email auto-replies</li>
+            <li>Automated follow-ups</li>
+            <li>Outreach automation</li>
+            <li>CRM services</li>
+            <li>Scheduling services</li>
+            <li>Lead-generation guarantees</li>
+            <li>Guaranteed customers, sales, or revenue</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ============ SECTIONS ============ -->
+      <div class="content-card">
+
+        <section class="terms-section" id="s1">
+          <details open>
+            <summary>1. Eligibility <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>You must be at least 18 years old to use Skyline AI.</p>
+              <p>By creating an account, you confirm that:</p>
+              <ul>
+                <li>You are at least 18 years old.</li>
+                <li>You have the legal capacity to agree to these Terms.</li>
+                <li>The information you provide is accurate and current.</li>
+                <li>You will use Skyline AI lawfully.</li>
+                <li>You will follow these Terms and the Acceptable Use Policy.</li>
+              </ul>
+              <p>Skyline AI is not intended for users under 18.</p>
+              <p>We may suspend or delete an account if we reasonably believe that the user is under 18 or has provided false account information.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s2">
+          <details>
+            <summary>2. Account registration <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Some Skyline features require an account.</p>
+              <p>You agree to:</p>
+              <ul>
+                <li>Provide accurate registration information.</li>
+                <li>Keep your email address current.</li>
+                <li>Keep your password confidential.</li>
+                <li>Use only your own account.</li>
+                <li>Not share your account with another person.</li>
+                <li>Notify Skyline if you suspect unauthorized access.</li>
+                <li>Not create accounts to bypass usage limits or account restrictions.</li>
+              </ul>
+              <p>You are responsible for activity that occurs through your account unless the activity resulted from Skyline’s failure to apply reasonable security measures after receiving proper notice.</p>
+              <p>Skyline may suspend or restrict an account if it is used for abuse, fraud, security attacks, unlawful activity, or violation of these Terms.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s3">
+          <details>
+            <summary>3. Account information <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Your account may include:</p>
+              <ul>
+                <li>Name or username</li>
+                <li>Email address</li>
+                <li>Business name</li>
+                <li>Business location</li>
+                <li>Business industry</li>
+                <li>Business website</li>
+                <li>Current plan</li>
+                <li>Search usage</li>
+                <li>Saved companies</li>
+                <li>Search history</li>
+                <li>Account preferences</li>
+              </ul>
+              <p>You may update available account information through Settings or by contacting Skyline support.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s4">
+          <details>
+            <summary>4. Company research service <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline processes company-search requests and may return information such as:</p>
+              <ul>
+                <li>Company name</li>
+                <li>Company description</li>
+                <li>Industry</li>
+                <li>Location</li>
+                <li>Company-size information</li>
+                <li>Website</li>
+                <li>Public business information</li>
+                <li>Source URLs</li>
+                <li>Verification status</li>
+                <li>Last-verified date</li>
+                <li>Explanation of why a company matched your request</li>
+              </ul>
+              <p>Skyline may use artificial-intelligence systems, web-search providers, and public sources to organize and present company information.</p>
+              <p>The service may change, improve, pause, or become temporarily unavailable.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s5">
+          <details>
+            <summary>5. Public sources and information accuracy <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may use publicly available information from websites and other sources.</p>
+              <p>Public information may be:</p>
+              <ul>
+                <li>Incomplete</li>
+                <li>Outdated</li>
+                <li>Duplicated</li>
+                <li>Incorrect</li>
+                <li>Removed</li>
+                <li>Misinterpreted</li>
+                <li>Temporarily unavailable</li>
+              </ul>
+              <p>Skyline does not guarantee that company information is complete, current, accurate, or error-free.</p>
+              <p>A result marked “Verified” means that the information was found or supported by a source used by Skyline. It does not mean that Skyline guarantees the information forever or independently guarantees the company.</p>
+              <p>Information marked “Not confirmed” or “Unavailable” should not be treated as verified.</p>
+              <p>You should review source URLs and independently confirm important information before relying on it.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s6">
+          <details>
+            <summary>6. No professional or business advice <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline AI provides company-research information only.</p>
+              <p>Skyline is not:</p>
+              <ul>
+                <li>A lawyer</li>
+                <li>An accountant</li>
+                <li>A financial adviser</li>
+                <li>An employment adviser</li>
+                <li>A credit-rating service</li>
+                <li>A compliance adviser</li>
+                <li>A background-check service</li>
+                <li>A government agency</li>
+                <li>A substitute for independent research</li>
+              </ul>
+              <p>Do not rely on Skyline alone when making legal, financial, employment, investment, credit, compliance, or other high-impact decisions.</p>
+              <p>You are responsible for evaluating information before using it.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s7">
+          <details>
+            <summary>7. Search requests and user content <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>You may submit company-search requests and other information needed to use Skyline.</p>
+              <p>You agree not to submit:</p>
+              <ul>
+                <li>Passwords</li>
+                <li>API keys</li>
+                <li>Authentication tokens</li>
+                <li>Payment-card numbers</li>
+                <li>Private email credentials</li>
+                <li>Confidential business information unless you have permission</li>
+                <li>Sensitive personal information that is not necessary for the search</li>
+              </ul>
+              <p>You are responsible for ensuring that your search requests and submitted content are lawful and do not violate another person’s rights.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s8">
+          <details>
+            <summary>8. Saved companies and search history <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may allow you to save companies and view previous search requests.</p>
+              <p>Saved companies and search history:</p>
+              <ul>
+                <li>Are provided for your convenience.</li>
+                <li>May be changed or removed.</li>
+                <li>May be unavailable during outages.</li>
+                <li>May be deleted when you delete your account.</li>
+                <li>May be retained for a limited period according to the Privacy Policy.</li>
+              </ul>
+              <p>You should not assume that saved records are a permanent archive or a substitute for your own business records.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s9">
+          <details>
+            <summary>9. Reporting incorrect information <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>If you believe a company result is incorrect, outdated, or misleading, you may use the “Report incorrect information” option on the Company Details page or contact Skyline support.</p>
+              <p>A report should include:</p>
+              <ul>
+                <li>Company name</li>
+                <li>Information that appears incorrect</li>
+                <li>Explanation of the problem</li>
+                <li>A reliable source showing corrected information, if available</li>
+              </ul>
+              <p>Submitting a report does not guarantee that Skyline will change or remove information.</p>
+              <p>Skyline may investigate reports and update information when it determines that a correction is appropriate.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s10">
+          <details>
+            <summary>10. Acceptable use <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>You may use Skyline only for lawful and responsible company research.</p>
+              <p>You must not:</p>
+              <ul>
+                <li>Break any applicable law.</li>
+                <li>Violate another person’s rights.</li>
+                <li>Harass, threaten, stalk, or deceive anyone.</li>
+                <li>Use Skyline to discriminate unlawfully.</li>
+                <li>Use Skyline for fraud or impersonation.</li>
+                <li>Submit malware or harmful code.</li>
+                <li>Attempt unauthorized access.</li>
+                <li>Probe, scan, or attack Skyline systems.</li>
+                <li>Circumvent usage limits.</li>
+                <li>Create fake or duplicate accounts to obtain additional usage.</li>
+                <li>Scrape or copy Skyline at an unreasonable scale.</li>
+                <li>Reverse engineer the service.</li>
+                <li>Interfere with the operation of Skyline.</li>
+                <li>Resell or sublicense Skyline without written permission.</li>
+                <li>Use Skyline to build a competing service.</li>
+                <li>Use Skyline for high-risk automated decisions without appropriate human review.</li>
+                <li>Use company information to harass or unlawfully target individuals or businesses.</li>
+                <li>Misrepresent Skyline results as guaranteed facts.</li>
+                <li>Publish false statements about a company based only on unverified Skyline output.</li>
+              </ul>
+              <p>You must also follow the Skyline Acceptable Use Policy.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s11">
+          <details>
+            <summary>11. Intellectual property <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline AI, including its name, logo, design, software, interface, text, graphics, and service features, is owned by or used by Skyline AI and is protected by applicable intellectual-property laws.</p>
+              <p>Subject to these Terms, Skyline grants you a limited, personal, non-exclusive, non-transferable, and revocable right to access and use the service for lawful business or research purposes.</p>
+              <p>You must not:</p>
+              <ul>
+                <li>Copy Skyline’s software or interface.</li>
+                <li>Copy or modify the Skyline logo.</li>
+                <li>Remove copyright or ownership notices.</li>
+                <li>Reproduce the service for resale.</li>
+                <li>Reverse engineer the service.</li>
+                <li>Use Skyline branding to suggest an unauthorized partnership.</li>
+                <li>Use Skyline’s content or design to create a competing product.</li>
+              </ul>
+              <p>You retain rights in information you submit, subject to the permissions necessary for Skyline to operate the service.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s12">
+          <details>
+            <summary>12. User feedback <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>If you send suggestions, feedback, bug reports, or improvement ideas, you grant Skyline permission to use them to improve the service without owing you compensation.</p>
+              <p>Do not submit confidential information as feedback.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s13">
+          <details>
+            <summary>13. Third-party services <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may depend on third-party providers, including:</p>
+              <ul>
+                <li>OpenAI for AI-assisted processing</li>
+                <li>Tavily for web research and source discovery</li>
+                <li>MongoDB Atlas for database hosting</li>
+                <li>Mongoose as a software library used to connect the backend to MongoDB</li>
+                <li>Render for backend hosting</li>
+                <li>Vercel for frontend hosting</li>
+                <li>Payment providers if paid plans are enabled</li>
+              </ul>
+              <p>Third-party services may experience outages, errors, rate limits, policy changes, or availability problems.</p>
+              <p>Skyline does not control third-party services and is not responsible for their separate terms, privacy policies, fees, or actions.</p>
+              <p>Your use of Skyline may also be subject to applicable third-party terms.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s14">
+          <details>
+            <summary>14. Free, Go, and Pro plans <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may offer free or paid plans.</p>
+              <p>Planned plan names may include:</p>
+              <ul>
+                <li>Free</li>
+                <li>Go</li>
+                <li>Pro</li>
+              </ul>
+              <p>Plan features, search limits, saved-company limits, research capacity, and pricing may change.</p>
+              <p>Skyline will display the applicable plan information before a user subscribes or upgrades.</p>
+              <p>Free access may be limited, changed, suspended, or discontinued.</p>
+              <p>Users must not create multiple accounts to bypass free-plan limits.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s15">
+          <details>
+            <summary>15. Payments and subscriptions <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>If paid plans are enabled, payment may be processed by a third-party payment provider.</p>
+              <p>Before payment, Skyline or the payment provider should display:</p>
+              <ul>
+                <li>Price</li>
+                <li>Billing interval</li>
+                <li>Currency</li>
+                <li>Applicable taxes or fees</li>
+                <li>Renewal information</li>
+                <li>Cancellation information</li>
+                <li>Refund terms</li>
+              </ul>
+              <p>You authorize the payment provider to charge the payment method you select for approved purchases or recurring subscriptions.</p>
+              <p>Skyline does not intentionally store complete payment-card numbers.</p>
+              <p>If a payment fails, Skyline may limit or suspend access to paid features until payment is successfully completed.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s16">
+          <details>
+            <summary>16. Cancellation and refunds <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Cancellation and refund rules are described in the Skyline Refund and Cancellation Policy.</p>
+              <p>Unless otherwise stated:</p>
+              <ul>
+                <li>Cancelling a subscription stops future renewals.</li>
+                <li>Cancellation does not necessarily create a refund for the current billing period.</li>
+                <li>Any refund is handled according to the Refund and Cancellation Policy and applicable law.</li>
+                <li>Payment-provider processing fees may affect the amount returned where legally permitted.</li>
+                <li>Access to paid features may continue until the end of the paid period unless stated otherwise.</li>
+              </ul>
+              <p>Do not describe paid-plan or refund terms as final until the payment system and applicable legal requirements have been confirmed.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s17">
+          <details>
+            <summary>17. Service availability <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline aims to provide a reliable service but does not guarantee that it will always be:</p>
+              <ul>
+                <li>Available</li>
+                <li>Uninterrupted</li>
+                <li>Secure</li>
+                <li>Error-free</li>
+                <li>Fast</li>
+                <li>Compatible with every device</li>
+                <li>Free from delays</li>
+                <li>Free from inaccurate results</li>
+              </ul>
+              <p>The service may be temporarily unavailable because of:</p>
+              <ul>
+                <li>Maintenance</li>
+                <li>Updates</li>
+                <li>Security incidents</li>
+                <li>Hosting problems</li>
+                <li>Third-party provider failures</li>
+                <li>Network problems</li>
+                <li>Events outside Skyline’s control</li>
+              </ul>
+              <p>Skyline may change, suspend, or discontinue any feature.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s18">
+          <details>
+            <summary>18. Account suspension and termination <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may suspend, restrict, or terminate an account if:</p>
+              <ul>
+                <li>You violate these Terms.</li>
+                <li>You violate the Acceptable Use Policy.</li>
+                <li>You engage in fraud or abuse.</li>
+                <li>You attempt unauthorized access.</li>
+                <li>You create duplicate accounts to bypass limits.</li>
+                <li>Your use creates security or legal risk.</li>
+                <li>Required by law.</li>
+                <li>The service is discontinued.</li>
+              </ul>
+              <p>You may stop using Skyline at any time.</p>
+              <p>You may request account deletion through Settings, if available, or by contacting <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a>.</p>
+              <p>After termination, your right to use Skyline ends. Some information may remain temporarily in backups, logs, payment records, or records that Skyline must retain for legal, security, fraud-prevention, or dispute-resolution reasons.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s19">
+          <details>
+            <summary>19. Disclaimers <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>To the maximum extent permitted by applicable law, Skyline AI is provided on an “as available” and “as is” basis.</p>
+              <p>Skyline does not guarantee:</p>
+              <ul>
+                <li>That every search will produce results.</li>
+                <li>That results will be complete or accurate.</li>
+                <li>That company information will remain current.</li>
+                <li>That source links will always work.</li>
+                <li>That the service will be uninterrupted.</li>
+                <li>That the service will meet every business need.</li>
+                <li>That using Skyline will produce leads, customers, sales, profit, or revenue.</li>
+                <li>That users will achieve any particular business result.</li>
+                <li>That third-party services will remain available.</li>
+              </ul>
+              <p>You are responsible for reviewing and independently verifying information before using it.</p>
+              <p>Nothing in these Terms removes rights that cannot legally be excluded.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s20">
+          <details>
+            <summary>20. Limitation of liability <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>To the maximum extent permitted by applicable law, Skyline AI and its operator will not be liable for indirect, incidental, special, consequential, exemplary, or punitive losses arising from or related to:</p>
+              <ul>
+                <li>Your use of Skyline.</li>
+                <li>Your inability to use Skyline.</li>
+                <li>Reliance on company information.</li>
+                <li>Incorrect, incomplete, or outdated results.</li>
+                <li>Lost profits or business opportunities.</li>
+                <li>Loss of data.</li>
+                <li>Third-party provider failures.</li>
+                <li>Unauthorized account access caused by your failure to protect credentials.</li>
+                <li>Suspension or termination permitted under these Terms.</li>
+              </ul>
+              <p>Where liability cannot be excluded, Skyline’s total liability will be limited to the greater of:</p>
+              <ul>
+                <li>The amount you paid to Skyline for the service during the three months before the event giving rise to the claim; or</li>
+                <li>The minimum amount permitted by applicable law.</li>
+              </ul>
+              <p>This section applies only to the extent permitted by applicable law.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s21">
+          <details>
+            <summary>21. Indemnity <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>To the extent permitted by applicable law, you agree to defend, indemnify, and hold harmless Skyline AI and its operator from claims, losses, liabilities, damages, costs, and expenses arising from:</p>
+              <ul>
+                <li>Your violation of these Terms.</li>
+                <li>Your unlawful use of Skyline.</li>
+                <li>Your submitted content.</li>
+                <li>Your violation of another person’s rights.</li>
+                <li>Your misuse of company information.</li>
+                <li>Your fraudulent or abusive activity.</li>
+              </ul>
+              <p>This obligation does not apply to losses caused by Skyline’s own proven unlawful conduct or gross negligence where such exclusion is not permitted by law.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s22">
+          <details>
+            <summary>22. Changes to these Terms <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>Skyline may update these Terms when the service, features, providers, pricing, or legal requirements change.</p>
+              <p>When material changes are made, Skyline may update the “Last updated” date and provide additional notice where required.</p>
+              <p>Your continued use of Skyline after updated Terms become effective means that you accept the updated Terms, subject to applicable law.</p>
+              <p>If you do not agree with updated Terms, stop using Skyline and request account deletion if appropriate.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s23">
+          <details>
+            <summary>23. Governing law <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>These Terms are intended to be governed by the laws of the Federal Republic of Nigeria, subject to applicable mandatory consumer-protection and data-protection rights.</p>
+              <p>Any dispute should first be raised with Skyline by contacting <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a>.</p>
+              <p>The parties should attempt to resolve the issue in good faith before taking formal legal action, where permitted by law.</p>
+              <p>A final governing-law and dispute-resolution clause must receive legal review before public commercial launch.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s24">
+          <details>
+            <summary>24. Severability <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>If any provision of these Terms is found to be invalid or unenforceable, the remaining provisions will continue to apply to the extent permitted by law.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s25">
+          <details>
+            <summary>25. No waiver <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>If Skyline does not immediately enforce a provision of these Terms, that does not mean Skyline has waived the right to enforce it later.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s26">
+          <details>
+            <summary>26. Entire agreement <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>These Terms, the Privacy Policy, the Acceptable Use Policy, and any applicable Refund and Cancellation Policy form the agreement between you and Skyline AI regarding use of the Version 1 service.</p>
+              <p>If a written agreement signed by Skyline conflicts with these Terms, the signed agreement controls for that specific subject.</p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+        <section class="terms-section" id="s27">
+          <details>
+            <summary>27. Contact <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="body">
+              <p>For questions about these Terms, contact:</p>
+              <p><strong>Skyline AI</strong><br>
+              Operator: Habeebullah, trading as Skyline AI<br>
+              Country: Nigeria<br>
+              Email: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+              <a class="back-top" href="#top">↑ Back to top</a>
+            </div>
+          </details>
+        </section>
+
+      </div>
+
+      <!-- ============ BETA NOTICE ============ -->
+      <div class="beta-notice">
+        <strong>Informational beta notice</strong>
+        This Terms of Service document is prepared for Skyline AI’s beta website and should receive legal review before public commercial launch. The final version may change after company registration, payment activation, and confirmation of applicable legal requirements. This notice is not a substitute for legal advice.
+      </div>
+
+      <!-- ============ FOOTER LINKS ============ -->
+      <nav class="footer-links" aria-label="Related legal documents">
+        <a href="Privacy.html">Privacy Policy</a>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="Acceptable.html">Acceptable Use Policy</a>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="Refund.html">Refund and Cancellation Policy</a>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="Help.html">Contact Support</a>
+      </nav>
+
+      <footer class="site-footer">
+        Skyline AI · Company Research
+      </footer>
+
     </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <a class="nav-item" href="Home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M3 11l9-8 9 8"/>
+        <path d="M5 10v10h14V10"/>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="Results.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <span>Results</span>
+    </a>
+    <a class="nav-item" href="Saved.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M6 3h12v18l-6-4-6 4z"/>
+      </svg>
+      <span>Saved</span>
+    </a>
+    <a class="nav-item" href="Settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('skylineLogo');
+    if (!canvas) return;
+
+    const DATA = {
+      w: 1620, h: 1080,
+      navy: "#00235C", blue: "#006EFE",
+      navyPaths: [
+        [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
+        [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
+        [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
+        [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
+        [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
+        [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
+        [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
+        [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
+        [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
+      ],
+      bluePaths: [
+        [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
+      ]
+    };
+
+    function renderLogo() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
+      const offsetX = (rect.width - DATA.w * scale) / 2;
+      const offsetY = (rect.height - DATA.h * scale) / 2;
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      function buildPath(points) {
+        const p = new Path2D();
+        p.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
+        p.closePath();
+        return p;
+      }
+      ctx.fillStyle = DATA.navy;
+      for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
+      ctx.fillStyle = DATA.blue;
+      for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
+      ctx.restore();
+    }
+
+    renderLogo();
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(renderLogo, 50);
+    });
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(renderLogo, 50);
+      });
+      observer.observe(canvas);
+    }
+
+    // Back to top smooth anchor handling (native scrolling is enough,
+    // but this keeps URL hash clean so the highlight animation isn't stuck).
+    document.querySelectorAll('a[href="#top"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        history.replaceState(null, '', window.location.pathname);
+      });
+    });
+  });
+  </script>
 </body>
-  </html>
+                </html>
