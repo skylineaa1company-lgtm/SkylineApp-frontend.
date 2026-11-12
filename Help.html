@@ -215,6 +215,10 @@
       border-color: var(--cyan);
       background: rgba(0, 229, 255, 0.04);
     }
+    .category-card.is-active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+    }
     .category-title {
       font-size: 14px;
       font-weight: 700;
@@ -275,13 +279,11 @@
       transform: rotate(180deg);
     }
     .faq-answer {
-      padding: 0 18px 16px;
+      padding: 14px 18px 16px;
       color: var(--muted);
       font-size: 13.5px;
       line-height: 1.6;
       border-top: 1px solid var(--border-faint);
-      padding-top: 14px;
-      margin-top: 0;
     }
     .faq-answer p { margin: 0 0 10px; }
     .faq-answer p:last-child { margin-bottom: 0; }
@@ -291,15 +293,6 @@
     }
     .faq-answer li {
       margin-bottom: 4px;
-    }
-    .faq-answer code,
-    .faq-answer .mono {
-      font-family: 'SF Mono', Menlo, monospace;
-      font-size: 12.5px;
-      background: rgba(0, 229, 255, 0.08);
-      color: var(--cyan);
-      padding: 1px 5px;
-      border-radius: 4px;
     }
     .faq-answer a {
       color: var(--cyan);
@@ -525,34 +518,35 @@
           class="search-input"
           placeholder="Search help articles"
           aria-label="Search help articles"
+          autocomplete="off"
         />
       </div>
 
       <!-- ============ CATEGORIES ============ -->
       <section>
         <h2 class="section-title">Browse by topic</h2>
-        <div class="categories">
-          <div class="category-card" data-query="create account search results getting started">
+        <div class="categories" id="categories">
+          <div class="category-card" data-keywords="getting started account create search results understand">
             <div class="category-title">Getting started</div>
             <div class="category-desc">Learn how to create an account, search for companies, and understand your results.</div>
           </div>
-          <div class="category-card" data-query="company research find verify organize">
+          <div class="category-card" data-keywords="company research find verify organize skyline">
             <div class="category-title">Company research</div>
             <div class="category-desc">Learn how Skyline finds, researches, verifies, and organizes company information.</div>
           </div>
-          <div class="category-card" data-query="saved companies save remove search filter">
+          <div class="category-card" data-keywords="saved companies save remove search filter">
             <div class="category-title">Saved companies</div>
             <div class="category-desc">Learn how to save, remove, search, and filter companies.</div>
           </div>
-          <div class="category-card" data-query="account security profile password deletion">
+          <div class="category-card" data-keywords="account security profile password deletion delete">
             <div class="category-title">Account and security</div>
             <div class="category-desc">Manage your profile, password, account security, and account deletion.</div>
           </div>
-          <div class="category-card" data-query="plans usage limits plan saved searches">
+          <div class="category-card" data-keywords="plans usage limits plan saved searches capacity">
             <div class="category-title">Plans and usage</div>
             <div class="category-desc">Understand search limits, saved-company limits, and available plans.</div>
           </div>
-          <div class="category-card" data-query="sources verification report incorrect source links">
+          <div class="category-card" data-keywords="sources verification report incorrect source links verified">
             <div class="category-title">Sources and verification</div>
             <div class="category-desc">Learn how Skyline uses source links and how to report incorrect information.</div>
           </div>
@@ -941,25 +935,52 @@
     const faqList = document.getElementById('faqList');
     const searchEmpty = document.getElementById('searchEmpty');
     const faqItems = Array.from(faqList.querySelectorAll('.faq-item'));
+    const categoryCards = Array.from(document.querySelectorAll('.category-card'));
 
+    /**
+     * Extract the plain text of an FAQ item (question + answer).
+     */
     function faqText(item) {
       const q = item.querySelector('.faq-q')?.textContent || '';
       const a = item.querySelector('.faq-answer')?.textContent || '';
       return (q + ' ' + a).toLowerCase();
     }
 
+    /**
+     * Split a search query into individual lowercase words.
+     * Filters out very short words (< 2 chars) to avoid noise.
+     */
+    function tokenize(query) {
+      return (query || '')
+        .toLowerCase()
+        .replace(/[^\w\s'-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 2);
+    }
+
+    /**
+     * Apply the current search query to the FAQ list.
+     * - No query → show all FAQs
+     * - Query → match if ANY word is a substring of the item's text
+     */
     function applySearch() {
-      const q = (searchInput.value || '').trim().toLowerCase();
+      const tokens = tokenize(searchInput.value);
       let visible = 0;
 
       faqItems.forEach(item => {
-        const match = !q || faqText(item).includes(q);
+        const text = faqText(item);
+        let match;
+        if (tokens.length === 0) {
+          match = true;
+        } else {
+          match = tokens.some(tok => text.includes(tok));
+        }
         item.style.display = match ? '' : 'none';
         if (match) visible++;
         if (!match) item.open = false;
       });
 
-      if (q && visible === 0) {
+      if (tokens.length > 0 && visible === 0) {
         searchEmpty.hidden = false;
         faqList.style.display = 'none';
       } else {
@@ -968,11 +989,22 @@
       }
     }
 
-    if (searchInput) {
-      searchInput.addEventListener('input', applySearch);
+    /**
+     * Clear the active highlight on all category cards.
+     */
+    function clearCategoryHighlight() {
+      categoryCards.forEach(c => c.classList.remove('is-active'));
     }
 
-    // Accordion: only one open at a time
+    /* ---------- Search input ---------- */
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        clearCategoryHighlight();
+        applySearch();
+      });
+    }
+
+    /* ---------- Accordion: only one open at a time ---------- */
     faqItems.forEach(item => {
       item.addEventListener('toggle', () => {
         if (item.open) {
@@ -983,11 +1015,13 @@
       });
     });
 
-    // Category cards filter the FAQ list by their topic keywords
-    document.querySelectorAll('.category-card').forEach(card => {
+    /* ---------- Category cards ---------- */
+    categoryCards.forEach(card => {
       card.addEventListener('click', () => {
-        const q = card.dataset.query || '';
-        searchInput.value = q;
+        const keywords = (card.dataset.keywords || '').trim();
+        clearCategoryHighlight();
+        card.classList.add('is-active');
+        searchInput.value = keywords;
         applySearch();
         faqList.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -996,4 +1030,4 @@
   </script>
 
 </body>
-              </html>
+  </html>
