@@ -89,6 +89,7 @@
     .plan-card {
       background: var(--bg-card); border: 1px solid var(--border-faint);
       border-radius: var(--radius); padding: 22px; margin-bottom: 16px; position: relative;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
     .plan-card.featured { border: 2px solid var(--cyan); box-shadow: 0 0 24px rgba(0, 229, 255, 0.18); }
     .plan-card.current { border: 2px solid var(--green); box-shadow: 0 0 24px rgba(34, 197, 94, 0.18); }
@@ -167,9 +168,9 @@
 
     <main class="content">
 
-      <!-- FREE PLAN (CURRENT) -->
+      <!-- FREE PLAN -->
       <div class="plan-card current" id="freePlanCard">
-        <span class="plan-badge current-badge">Current</span>
+        <span class="plan-badge current-badge" id="freeBadge">Current</span>
         <h3 class="plan-name">Free</h3>
         <div class="plan-price">
           <span class="plan-price-amount">$0</span>
@@ -183,7 +184,7 @@
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Save up to 20 companies</li>
         </ul>
 
-        <div class="plan-cta-current">You're on this plan</div>
+        <div class="plan-cta-current" id="freeCta">You're on this plan</div>
       </div>
 
       <h2 class="section-title">Choose your plan</h2>
@@ -303,12 +304,12 @@
   });
   </script>
 
-  <!-- Wire buttons to Paddle checkout -->
+  <!-- ⭐ CURRENT PLAN HIGHLIGHTING + BUTTON WIRING -->
   <script>
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
-    // Show toast on ?payment=success
+    // ─── Show toast on ?payment=success ───
     const params = new URLSearchParams(window.location.search);
     if (params.get('payment') === 'success') {
       if (window.SkylinePaddle && window.SkylinePaddle.showToast) {
@@ -317,7 +318,7 @@
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // Attach click handlers to upgrade buttons
+    // ─── Attach click handlers to upgrade buttons ───
     document.querySelectorAll('.plan-cta[data-plan-key]').forEach(btn => {
       btn.addEventListener('click', async function () {
         const tier = this.dataset.planKey;
@@ -342,44 +343,96 @@
       });
     });
 
-    // Fetch current subscription and highlight current plan
+    // ═══════════════════════════════════════════════
+    // ⭐ FETCH CURRENT SUBSCRIPTION AND HIGHLIGHT PLAN
+    // ═══════════════════════════════════════════════
     (async function highlightCurrentPlan() {
-      if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) return;
-      const sub = await window.SkylinePaddle.getSubscription();
-      if (!sub || !sub.ok) return;
+      if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) {
+        console.warn('SkylinePaddle not ready — cannot highlight current plan');
+        return;
+      }
 
+      const sub = await window.SkylinePaddle.getSubscription();
       console.log('📦 Current subscription:', sub);
 
-      const tier = (sub.tier || 'free').toLowerCase();
+      if (!sub || !sub.ok) {
+        console.warn('Could not fetch subscription — showing default Free');
+        return;
+      }
 
-      // Remove current class from all cards
-      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('current'));
+      const tier = (sub.tier || 'free').toLowerCase();
+      console.log(`✨ User is on tier: "${tier}"`);
+
+      // ─── Reset all cards to non-current state ───
+      document.querySelectorAll('.plan-card').forEach(card => {
+        card.classList.remove('current');
+      });
       document.querySelectorAll('.plan-badge.current-badge').forEach(b => b.remove());
       document.querySelectorAll('.plan-cta-current').forEach(btn => {
-        btn.outerHTML = `<button class="plan-cta" type="button" data-plan="free" data-plan-key="free" disabled>Downgrade</button>`;
+        // Replace "You're on this plan" with an upgrade button
+        btn.outerHTML = `<button class="plan-cta" type="button" data-plan="free" data-plan-key="free">Upgrade</button>`;
       });
 
-      // Add current class to matching card
+      // ─── Determine which card is current ───
       let targetCard = null;
-      if (tier === 'go') targetCard = document.getElementById('goPlanCard');
-      else if (tier === 'pro') targetCard = document.getElementById('proPlanCard');
-      else targetCard = document.getElementById('freePlanCard');
+      let upgradeLabel = '';
 
-      if (targetCard) {
-        targetCard.classList.add('current');
-        const badge = document.createElement('span');
-        badge.className = 'plan-badge current-badge';
-        badge.textContent = 'Current';
-        targetCard.appendChild(badge);
-
-        const cta = targetCard.querySelector('.plan-cta');
-        if (cta) {
-          const div = document.createElement('div');
-          div.className = 'plan-cta-current';
-          div.textContent = "You're on this plan";
-          cta.replaceWith(div);
-        }
+      if (tier === 'pro') {
+        targetCard = document.getElementById('proPlanCard');
+        upgradeLabel = "You're on this plan";
+      } else if (tier === 'go') {
+        targetCard = document.getElementById('goPlanCard');
+        upgradeLabel = "You're on this plan";
+      } else {
+        targetCard = document.getElementById('freePlanCard');
+        upgradeLabel = "You're on this plan";
       }
+
+      if (!targetCard) return;
+
+      // ─── Highlight current card ───
+      targetCard.classList.add('current');
+
+      // ─── Add "Current" badge ───
+      const badge = document.createElement('span');
+      badge.className = 'plan-badge current-badge';
+      badge.textContent = 'Current';
+      targetCard.appendChild(badge);
+
+      // ─── Replace the upgrade button with a disabled "current" state ───
+      const cta = targetCard.querySelector('.plan-cta');
+      if (cta) {
+        const div = document.createElement('div');
+        div.className = 'plan-cta-current';
+        div.textContent = upgradeLabel;
+        cta.replaceWith(div);
+      }
+
+      // ─── Re-wire remaining upgrade buttons (they were replaced) ───
+      document.querySelectorAll('.plan-cta[data-plan-key]').forEach(btn => {
+        if (btn.dataset.wired === 'true') return;
+        btn.dataset.wired = 'true';
+        btn.addEventListener('click', async function () {
+          const tierToBuy = this.dataset.planKey;
+          const originalText = this.textContent;
+          this.disabled = true;
+          this.textContent = 'Opening checkout…';
+
+          try {
+            if (window.SkylinePaddle && window.SkylinePaddle.openCheckout) {
+              await window.SkylinePaddle.openCheckout(tierToBuy);
+            } else {
+              alert('Checkout not ready. Please refresh the page.');
+            }
+          } catch (err) {
+            console.error(err);
+            alert('Could not open checkout: ' + err.message);
+          } finally {
+            this.disabled = false;
+            this.textContent = originalText;
+          }
+        });
+      });
     })();
   });
   </script>
