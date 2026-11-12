@@ -28,7 +28,6 @@
       --border-faint: #0E2A47;
       --border-cyan:  rgba(0, 229, 255, 0.55);
 
-      --nav-h:        88px;
       --content-max:  720px;
       --radius:       12px;
     }
@@ -48,7 +47,7 @@
       overflow-x: hidden;
     }
     body {
-      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
+      padding-bottom: 32px;
     }
 
     /* ============ BACKGROUND ============ */
@@ -107,11 +106,8 @@
       z-index: 1;
     }
 
-    /* ============ HEADER ============ */
+    /* ============ HEADER (logo only) ============ */
     .site-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       padding: 30px 0 8px;
     }
     .brand {
@@ -138,142 +134,13 @@
       color: var(--muted-dark);
       text-transform: uppercase;
     }
-    .menu-btn {
-      background: transparent;
-      border: 0;
-      padding: 8px;
-      color: var(--white);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      transition: background 0.15s ease;
-    }
-    .menu-btn:hover { background: rgba(0, 229, 255, 0.08); }
-    .menu-btn svg { width: 24px; height: 24px; }
-
-    /* ============ PAGE HEADING ============ */
-    .page-head {
-      margin-top: 20px;
-      margin-bottom: 24px;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: 0;
-      color: var(--muted-light);
-      font-size: 13px;
-      font-weight: 600;
-      font-family: inherit;
-      text-decoration: none;
-      cursor: pointer;
-      padding: 4px 0;
-      margin-bottom: 8px;
-      transition: color 0.2s ease;
-    }
-    .back-link:hover { color: var(--cyan); }
-    .back-link svg { width: 16px; height: 16px; }
-    .page-title {
-      font-size: clamp(28px, 5vw, 40px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 4px 0 4px;
-      color: var(--white);
-    }
-    .page-subtitle {
-      font-size: 13px;
-      color: var(--muted-light);
-      margin: 0;
-    }
-
-    /* ============ CURRENT PLAN CARD ============ */
-    .current-plan {
-      background: var(--bg-card);
-      border: 1px solid var(--border-faint);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 28px;
-    }
-    .cp-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .cp-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .cp-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--cyan);
-      background: rgba(0, 229, 255, 0.06);
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .cp-usage {
-      font-size: 14px;
-      color: var(--white);
-      font-weight: 500;
-      margin-bottom: 12px;
-    }
-    .cp-progress-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .cp-track {
-      flex: 1;
-      height: 8px;
-      background: rgba(0, 229, 255, 0.10);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .cp-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--cyan), var(--cyan-teal));
-      border-radius: 999px;
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
-      transition: width 0.4s ease;
-    }
-    .cp-percent {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted-light);
-      min-width: 34px;
-      text-align: right;
-    }
-    .cp-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--cyan);
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .cp-link:hover { color: var(--white); }
-    .cp-link svg { width: 14px; height: 14px; }
 
     /* ============ SECTION HEADING ============ */
     .section-title {
       font-size: clamp(18px, 3vw, 22px);
       font-weight: 700;
       color: var(--white);
-      margin: 0 0 16px;
+      margin: 28px 0 16px;
     }
 
     /* ============ PLAN CARDS ============ */
@@ -289,20 +156,33 @@
       border: 2px solid var(--cyan);
       box-shadow: 0 0 24px rgba(0, 229, 255, 0.18);
     }
-    .plan-recommended {
+    .plan-card.current {
+      border: 2px solid var(--green);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.18);
+    }
+
+    .plan-badge {
       position: absolute;
       top: -10px;
       right: 16px;
       padding: 4px 12px;
       border-radius: 999px;
       background: #051120;
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      color: var(--green);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+    .plan-badge.recommended {
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: var(--green);
+    }
+    .plan-badge.current-badge {
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: rgba(34, 197, 94, 0.10);
+    }
+
     .plan-name {
       font-size: 20px;
       font-weight: 800;
@@ -384,6 +264,22 @@
     }
     .plan-cta:active { transform: translateY(0); }
 
+    .plan-cta-current {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 16px;
+      background: transparent;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      color: var(--green);
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: default;
+    }
+
     /* ============ FOOTER NOTE ============ */
     .plan-note {
       display: flex;
@@ -402,83 +298,15 @@
       flex-shrink: 0;
     }
 
-    /* ============ BOTTOM NAV ============ */
-    .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: rgba(5, 17, 32, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-faint);
-      z-index: 100;
-      border-radius: 20px 20px 0 0;
-    }
-    @media (min-width: 900px) {
-      .bottom-nav {
-        left: 50%; right: auto;
-        transform: translateX(-50%);
-        width: min(620px, 88%);
-        border: 1px solid var(--border-faint);
-        border-bottom: 0;
-      }
-    }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 10px 0 12px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 500;
-      position: relative;
-    }
-    .nav-item svg {
-      width: 24px;
-      height: 24px;
-      color: var(--muted);
-      transition: color 0.18s ease;
-    }
-    .nav-item:hover svg,
-    .nav-item:hover { color: var(--cyan); }
-    .nav-item.active { color: var(--cyan); }
-    .nav-item.active svg {
-      color: var(--cyan);
-      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.55));
-    }
-    .nav-item .active-bar {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 44px;
-      height: 3px;
-      border-radius: 999px 999px 0 0;
-      background: var(--cyan);
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
-    }
-
     /* ============ RESPONSIVE ============ */
     @media (max-width: 640px) {
       .site-header { padding: 22px 0 6px; }
       .skyline-s-logo { width: 48px; height: 46px; }
       .brand-name { font-size: 20px; }
       .brand-sub { font-size: 10px; letter-spacing: 4px; }
-      .page-head { margin-top: 12px; }
-      .current-plan { padding: 16px; }
+      .section-title { margin-top: 20px; }
       .plan-card { padding: 18px; }
       .plan-price-amount { font-size: 24px; }
-    }
-
-    @media (max-width: 400px) {
-      .nav-item { font-size: 11px; }
-      .nav-item svg { width: 22px; height: 22px; }
     }
   </style>
 </head>
@@ -490,7 +318,7 @@
 
   <div class="shell">
 
-    <!-- ============ HEADER ============ -->
+    <!-- ============ HEADER (logo only, no menu) ============ -->
     <header class="site-header">
       <a class="brand" href="Home.html" aria-label="Skyline AI home">
         <span class="brand-logo" aria-hidden="true">
@@ -501,53 +329,49 @@
           <span class="brand-sub">COMPANY RESEARCH</span>
         </span>
       </a>
-      <button class="menu-btn" type="button" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <line x1="3" y1="12" x2="21" y2="12"/>
-          <line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-      </button>
     </header>
 
     <main class="content">
 
-      <!-- ============ PAGE HEADING ============ -->
-      <section class="page-head">
-        <a href="Settings.html" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"/>
-            <polyline points="12 19 5 12 12 5"/>
-          </svg>
-          Back
-        </a>
-        <h1 class="page-title">Plan &amp; Billing</h1>
-        <p class="page-subtitle">Settings</p>
-      </section>
-
-      <!-- ============ CURRENT PLAN ============ -->
-      <section class="current-plan">
-        <div class="cp-head">
-          <span class="cp-label">Current plan</span>
-          <span class="cp-badge">Free</span>
+      <!-- ============ FREE PLAN (CURRENT) ============ -->
+      <div class="plan-card current">
+        <span class="plan-badge current-badge">Current</span>
+        <h3 class="plan-name">Free</h3>
+        <div class="plan-price">
+          <span class="plan-price-amount">$0</span>
+          <span class="plan-price-period">/ forever</span>
         </div>
+        <p class="plan-desc">Try Skyline AI with limited daily research</p>
 
-        <div class="cp-usage">8 of 10 daily searches used</div>
+        <ul class="plan-features">
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            10 daily searches
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            Basic company profiles
+          </li>
+          <li>
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            Save up to 20 companies
+          </li>
+        </ul>
 
-        <div class="cp-progress-row">
-          <div class="cp-track">
-            <div class="cp-fill" style="width: 80%;"></div>
-          </div>
-          <span class="cp-percent">80%</span>
-        </div>
-
-        <a href="History.html" class="cp-link">
-          View usage details
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </a>
-      </section>
+        <div class="plan-cta-current">You're on this plan</div>
+      </div>
 
       <!-- ============ SECTION HEADING ============ -->
       <h2 class="section-title">Choose your plan</h2>
@@ -595,7 +419,7 @@
 
       <!-- ============ PRO PLAN (FEATURED) ============ -->
       <div class="plan-card featured">
-        <span class="plan-recommended">Recommended</span>
+        <span class="plan-badge recommended">Recommended</span>
         <h3 class="plan-name">Pro</h3>
         <div class="plan-price">
           <span class="plan-price-amount">$47</span>
@@ -647,37 +471,6 @@
     </main>
 
   </div>
-
-  <!-- ============ BOTTOM NAV ============ -->
-  <nav class="bottom-nav" aria-label="Primary">
-    <a class="nav-item" href="Home.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-        <path d="M3 11l9-8 9 8"/>
-        <path d="M5 10v10h14V10"/>
-      </svg>
-      <span>Home</span>
-    </a>
-    <a class="nav-item" href="Results.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-        <path d="M8 6h10M8 12h10M8 18h10M4 6h.01M4 12h.01M4 18h.01"/>
-      </svg>
-      <span>Results</span>
-    </a>
-    <a class="nav-item" href="Saved.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-        <path d="M6 3h12v18l-6-4-6 4z"/>
-      </svg>
-      <span>Saved</span>
-    </a>
-    <a class="nav-item active" href="Settings.html" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-      <span>Settings</span>
-      <i class="active-bar" aria-hidden="true"></i>
-    </a>
-  </nav>
 
   <!-- Skyline S Logo Renderer -->
   <script>
@@ -759,15 +552,8 @@
         console.log(`[Plan] Upgrade to ${plan} clicked (placeholder)`);
       });
     });
-
-    const menuBtn = document.querySelector('.menu-btn');
-    if (menuBtn) {
-      menuBtn.addEventListener('click', () => {
-        console.log('[Plan] Menu clicked (placeholder)');
-      });
-    }
   });
   </script>
 
 </body>
-  </html>
+                </html>
