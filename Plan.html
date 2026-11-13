@@ -7,7 +7,7 @@
 
   <!-- Paddle.js -->
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-  <!-- Shared Paddle checkout logic -->
+  <!-- Shared Paddle checkout logic (defer so it doesn't block render) -->
   <script defer src="paddleCheckout.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -304,7 +304,7 @@
   });
   </script>
 
-  <!-- ⭐ CURRENT PLAN HIGHLIGHTING + BUTTON WIRING -->
+  <!-- ⭐ CURRENT PLAN HIGHLIGHTING (AUTO, NO REFRESH) + BUTTON WIRING -->
   <script>
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
@@ -318,109 +318,43 @@
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // ─── Attach click handlers to upgrade buttons ───
-    document.querySelectorAll('.plan-cta[data-plan-key]').forEach(btn => {
-      btn.addEventListener('click', async function () {
-        const tier = this.dataset.planKey;
-        const originalText = this.textContent;
-        this.disabled = true;
-        this.textContent = 'Opening checkout…';
-
-        try {
-          if (window.SkylinePaddle && window.SkylinePaddle.openCheckout) {
-            await window.SkylinePaddle.openCheckout(tier);
-          } else {
-            console.error('SkylinePaddle not loaded');
-            alert('Checkout not ready. Please refresh the page.');
-          }
-        } catch (err) {
-          console.error(err);
-          alert('Could not open checkout: ' + err.message);
-        } finally {
-          this.disabled = false;
-          this.textContent = originalText;
-        }
-      });
-    });
-
     // ═══════════════════════════════════════════════
-    // ⭐ FETCH CURRENT SUBSCRIPTION AND HIGHLIGHT PLAN
+    //  ⭐ WAIT FOR SKYLINEPADDLE (retry up to 5s)
+    //  Because paddleCheckout.js loads with "defer",
+    //  it may not be ready at DOMContentLoaded time.
     // ═══════════════════════════════════════════════
-    (async function highlightCurrentPlan() {
-      if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) {
-        console.warn('SkylinePaddle not ready — cannot highlight current plan');
+    function waitForSkylinePaddle(callback, attemptsLeft) {
+      attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 50; // 50 × 100ms = 5s
+      if (window.SkylinePaddle && window.SkylinePaddle.getSubscription) {
+        callback();
         return;
       }
-
-      const sub = await window.SkylinePaddle.getSubscription();
-      console.log('📦 Current subscription:', sub);
-
-      if (!sub || !sub.ok) {
-        console.warn('Could not fetch subscription — showing default Free');
+      if (attemptsLeft <= 0) {
+        console.warn('❌ SkylinePaddle never became ready');
         return;
       }
+      setTimeout(function() {
+        waitForSkylinePaddle(callback, attemptsLeft - 1);
+      }, 100);
+    }
 
-      const tier = (sub.tier || 'free').toLowerCase();
-      console.log(`✨ User is on tier: "${tier}"`);
-
-      // ─── Reset all cards to non-current state ───
-      document.querySelectorAll('.plan-card').forEach(card => {
-        card.classList.remove('current');
-      });
-      document.querySelectorAll('.plan-badge.current-badge').forEach(b => b.remove());
-      document.querySelectorAll('.plan-cta-current').forEach(btn => {
-        // Replace "You're on this plan" with an upgrade button
-        btn.outerHTML = `<button class="plan-cta" type="button" data-plan="free" data-plan-key="free">Upgrade</button>`;
-      });
-
-      // ─── Determine which card is current ───
-      let targetCard = null;
-      let upgradeLabel = '';
-
-      if (tier === 'pro') {
-        targetCard = document.getElementById('proPlanCard');
-        upgradeLabel = "You're on this plan";
-      } else if (tier === 'go') {
-        targetCard = document.getElementById('goPlanCard');
-        upgradeLabel = "You're on this plan";
-      } else {
-        targetCard = document.getElementById('freePlanCard');
-        upgradeLabel = "You're on this plan";
-      }
-
-      if (!targetCard) return;
-
-      // ─── Highlight current card ───
-      targetCard.classList.add('current');
-
-      // ─── Add "Current" badge ───
-      const badge = document.createElement('span');
-      badge.className = 'plan-badge current-badge';
-      badge.textContent = 'Current';
-      targetCard.appendChild(badge);
-
-      // ─── Replace the upgrade button with a disabled "current" state ───
-      const cta = targetCard.querySelector('.plan-cta');
-      if (cta) {
-        const div = document.createElement('div');
-        div.className = 'plan-cta-current';
-        div.textContent = upgradeLabel;
-        cta.replaceWith(div);
-      }
-
-      // ─── Re-wire remaining upgrade buttons (they were replaced) ───
-      document.querySelectorAll('.plan-cta[data-plan-key]').forEach(btn => {
+    // ═══════════════════════════════════════════════
+    //  ATTACH UPGRADE BUTTON HANDLERS
+    // ═══════════════════════════════════════════════
+    function wireUpgradeButtons() {
+      document.querySelectorAll('.plan-cta[data-plan-key]').forEach(function (btn) {
         if (btn.dataset.wired === 'true') return;
         btn.dataset.wired = 'true';
+
         btn.addEventListener('click', async function () {
-          const tierToBuy = this.dataset.planKey;
+          const tier = this.dataset.planKey;
           const originalText = this.textContent;
           this.disabled = true;
           this.textContent = 'Opening checkout…';
 
           try {
             if (window.SkylinePaddle && window.SkylinePaddle.openCheckout) {
-              await window.SkylinePaddle.openCheckout(tierToBuy);
+              await window.SkylinePaddle.openCheckout(tier);
             } else {
               alert('Checkout not ready. Please refresh the page.');
             }
@@ -433,7 +367,74 @@
           }
         });
       });
-    })();
+    }
+
+    // ═══════════════════════════════════════════════
+    //  HIGHLIGHT CURRENT PLAN
+    // ═══════════════════════════════════════════════
+    async function highlightCurrentPlan() {
+      if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) {
+        console.warn('SkylinePaddle still not ready');
+        return;
+      }
+
+      const sub = await window.SkylinePaddle.getSubscription();
+      console.log('📦 Current subscription:', sub);
+
+      if (!sub || !sub.ok) {
+        console.warn('Could not fetch subscription — showing default Free');
+        return;
+      }
+
+      const tier = (sub.tier || 'free').toLowerCase();
+      console.log('✨ User is on tier: "' + tier + '"');
+
+      // Reset all cards
+      document.querySelectorAll('.plan-card').forEach(function(card) {
+        card.classList.remove('current');
+      });
+      document.querySelectorAll('.plan-badge.current-badge').forEach(function(b) {
+        b.remove();
+      });
+      document.querySelectorAll('.plan-cta-current').forEach(function(btn) {
+        btn.outerHTML = '<button class="plan-cta" type="button" data-plan="free" data-plan-key="free">Upgrade</button>';
+      });
+
+      // Determine current card
+      let targetCard = null;
+      if (tier === 'pro')      targetCard = document.getElementById('proPlanCard');
+      else if (tier === 'go')  targetCard = document.getElementById('goPlanCard');
+      else                     targetCard = document.getElementById('freePlanCard');
+
+      if (!targetCard) return;
+
+      // Highlight
+      targetCard.classList.add('current');
+
+      // Add "Current" badge
+      const badge = document.createElement('span');
+      badge.className = 'plan-badge current-badge';
+      badge.textContent = 'Current';
+      targetCard.appendChild(badge);
+
+      // Replace upgrade button with disabled "current" state
+      const cta = targetCard.querySelector('.plan-cta');
+      if (cta) {
+        const div = document.createElement('div');
+        div.className = 'plan-cta-current';
+        div.textContent = "You're on this plan";
+        cta.replaceWith(div);
+      }
+
+      // Re-wire any remaining upgrade buttons (they may have been replaced)
+      wireUpgradeButtons();
+    }
+
+    // ═══════════════════════════════════════════════
+    //  RUN
+    // ═══════════════════════════════════════════════
+    wireUpgradeButtons();                                // initial wiring
+    waitForSkylinePaddle(highlightCurrentPlan);          // wait then auto-update
   });
   </script>
 </body>
