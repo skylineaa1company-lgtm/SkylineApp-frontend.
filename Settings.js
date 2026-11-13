@@ -58,42 +58,101 @@ document.addEventListener('DOMContentLoaded', function () {
     return parts.length > 0 ? parts.join(', ') : 'Not set';
   }
 
+  /* ---------- Helper: show fallback state ---------- */
+  function showFallbackState(reason) {
+    console.warn('[Settings] Falling back:', reason);
+    if (avatarEl) {
+      avatarEl.classList.remove('skeleton');
+      avatarEl.textContent = '??';
+    }
+    if (nameEl) {
+      nameEl.classList.remove('skeleton', 'skeleton-text');
+      nameEl.textContent = 'Sign in to view your profile';
+    }
+    if (emailEl) {
+      emailEl.classList.remove('skeleton', 'skeleton-text');
+      emailEl.textContent = 'No email linked';
+    }
+    if (locationValueEl) locationValueEl.textContent = 'Not set';
+    if (searchesCountEl) {
+      searchesCountEl.classList.remove('skeleton', 'skeleton-text');
+      searchesCountEl.textContent = '0';
+    }
+    if (savedCountEl) {
+      savedCountEl.classList.remove('skeleton', 'skeleton-text');
+      savedCountEl.textContent = '0';
+    }
+  }
+
+  /* ---------- Fetch with timeout + retries ---------- */
+  async function fetchProfileWithRetry(retries, timeoutMs) {
+    retries = typeof retries === 'number' ? retries : 3;
+    timeoutMs = typeof timeoutMs === 'number' ? timeoutMs : 15000;
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      console.log(`[Settings] Fetching profile — attempt ${attempt}/${retries}`);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/me`, {
+          credentials: 'include',
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.status === 401) {
+          // Genuine auth failure — don't retry
+          return { ok: false, authFailed: true, status: 401 };
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        return { ok: true, data };
+
+      } catch (err) {
+        clearTimeout(timeoutId);
+        console.warn(`[Settings] Attempt ${attempt} failed:`, err.message);
+
+        if (attempt === retries) {
+          return { ok: false, error: err.message };
+        }
+
+        // Wait before retry (exponential backoff)
+        await new Promise(r => setTimeout(r, 1000 * attempt));
+      }
+    }
+
+    return { ok: false, error: 'Max retries reached' };
+  }
+
   /* ---------- Load real user profile ---------- */
   async function loadUserProfile() {
     try {
-      const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+      // ⭐ Try with retries — keep skeletons visible while loading
+      const result = await fetchProfileWithRetry(3, 15000);
 
-      if (!res.ok) {
-        if (avatarEl) {
-          avatarEl.classList.remove('skeleton');
-          avatarEl.textContent = '??';
-        }
-        if (nameEl) {
-          nameEl.classList.remove('skeleton', 'skeleton-text');
-          nameEl.textContent = 'Sign in to view your profile';
-        }
-        if (emailEl) {
-          emailEl.classList.remove('skeleton', 'skeleton-text');
-          emailEl.textContent = 'No email linked';
-        }
-        if (locationValueEl) locationValueEl.textContent = 'Not set';
-        if (searchesCountEl) {
-          searchesCountEl.classList.remove('skeleton', 'skeleton-text');
-          searchesCountEl.textContent = '0';
-        }
-        if (savedCountEl) {
-          savedCountEl.classList.remove('skeleton', 'skeleton-text');
-          savedCountEl.textContent = '0';
+      if (!result.ok) {
+        if (result.authFailed) {
+          showFallbackState('Not authenticated (401)');
+        } else {
+          showFallbackState('Fetch failed: ' + (result.error || 'unknown'));
         }
         return;
       }
 
-      const data = await res.json();
+      const data = result.data;
       const user = data?.user || {};
 
       const displaySource = user.username || user.fullName || '';
       const displayName = displaySource || null;
 
+      // ⭐ Success — replace skeletons with real data
       if (nameEl) {
         nameEl.classList.remove('skeleton', 'skeleton-text');
         nameEl.textContent = displayName || 'Username not set yet';
@@ -133,29 +192,11 @@ document.addEventListener('DOMContentLoaded', function () {
         savedCountEl.textContent = String(totalSavedCompanies);
       }
 
+      console.log('[Settings] ✅ Profile loaded:', displayName, user.email);
+
     } catch (err) {
       console.warn('[Settings] Could not load user profile:', err);
-      if (avatarEl) {
-        avatarEl.classList.remove('skeleton');
-        avatarEl.textContent = '??';
-      }
-      if (nameEl) {
-        nameEl.classList.remove('skeleton', 'skeleton-text');
-        nameEl.textContent = 'Could not load profile';
-      }
-      if (emailEl) {
-        emailEl.classList.remove('skeleton', 'skeleton-text');
-        emailEl.textContent = 'Check your connection';
-      }
-      if (locationValueEl) locationValueEl.textContent = 'Not set';
-      if (searchesCountEl) {
-        searchesCountEl.classList.remove('skeleton', 'skeleton-text');
-        searchesCountEl.textContent = '—';
-      }
-      if (savedCountEl) {
-        savedCountEl.classList.remove('skeleton', 'skeleton-text');
-        savedCountEl.textContent = '—';
-      }
+      showFallbackState('Unexpected error: ' + err.message);
     }
   }
 
@@ -225,7 +266,6 @@ document.addEventListener('DOMContentLoaded', function () {
     deleteAccountBtn.addEventListener('click', async () => {
       if (isDeleting) return;
 
-      // Step 1 — strong confirmation
       const firstConfirm = window.confirm(
         'Delete your Skyline AI account?\n\n' +
         'This will permanently delete:\n' +
@@ -237,9 +277,8 @@ document.addEventListener('DOMContentLoaded', function () {
       );
       if (!firstConfirm) return;
 
-      // Step 2 — password confirmation
       const password = window.prompt('Enter your password to confirm account deletion:');
-      if (password === null) return;           // user cancelled
+      if (password === null) return;
       if (!password) {
         alert('Password is required to delete your account.');
         return;
@@ -264,7 +303,6 @@ document.addEventListener('DOMContentLoaded', function () {
           throw new Error(data.error || 'Failed to delete account');
         }
 
-        // Success — brief pause then redirect
         setTimeout(() => {
           window.location.href = 'Login.html';
         }, 400);
@@ -278,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ---------- Row click placeholders (buttons only) ---------- */
+  /* ---------- Row click placeholders ---------- */
   document.querySelectorAll('button.row:not(.row-static)').forEach(row => {
     row.addEventListener('click', () => {
       const label = row.querySelector('.row-label')?.textContent || 'unknown';
