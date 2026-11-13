@@ -10,6 +10,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const forgotLink = document.getElementById('forgotLink');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
+    // ══════════════════════════════════════════════════════════════
+    //  ⭐ AUTO-REDIRECT IF ALREADY LOGGED IN
+    //  If user already has valid session, send them to Home.html
+    //  instead of showing the login form again.
+    // ══════════════════════════════════════════════════════════════
+    (async function checkExistingSession() {
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                credentials: 'include'
+            });
+            if (res.ok) {
+                console.log('[Login] Already logged in — redirecting to Home.html');
+                window.location.href = 'Home.html';
+                return;
+            }
+            console.log('[Login] No active session — showing login form');
+        } catch (err) {
+            console.log('[Login] Session check failed (will show form):', err.message);
+        }
+    })();
+
     // ── PASSWORD VISIBILITY TOGGLE ──
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function () {
@@ -18,15 +39,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const eyeOpen = this.querySelector('.eye-open');
             const eyeClosed = this.querySelector('.eye-closed');
 
+            if (!input) return;
+
             if (input.type === 'password') {
                 input.type = 'text';
-                eyeOpen.style.display = 'none';
-                eyeClosed.style.display = 'block';
+                if (eyeOpen) eyeOpen.style.display = 'none';
+                if (eyeClosed) eyeClosed.style.display = 'block';
                 this.setAttribute('aria-label', 'Hide password');
             } else {
                 input.type = 'password';
-                eyeOpen.style.display = 'block';
-                eyeClosed.style.display = 'none';
+                if (eyeOpen) eyeOpen.style.display = 'block';
+                if (eyeClosed) eyeClosed.style.display = 'none';
                 this.setAttribute('aria-label', 'Show password');
             }
         });
@@ -53,9 +76,13 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             clearErrors();
 
-            const identifier = document.getElementById('loginIdentifier').value.trim();
-            const password = document.getElementById('loginPassword').value;
-            const rememberMe = document.getElementById('rememberMe').checked;
+            const identifierEl = document.getElementById('loginIdentifier');
+            const passwordEl = document.getElementById('loginPassword');
+            const rememberEl = document.getElementById('rememberMe');
+
+            const identifier = identifierEl ? identifierEl.value.trim() : '';
+            const password = passwordEl ? passwordEl.value : '';
+            const rememberMe = rememberEl ? rememberEl.checked : false;
 
             let isValid = true;
 
@@ -73,7 +100,11 @@ document.addEventListener('DOMContentLoaded', function () {
             loginBtn.textContent = 'Logging in...';
 
             try {
-                // ── Step 1: POST to /api/auth/login ──
+                // ══════════════════════════════════════════════════════════
+                //  STEP 1: POST to /api/auth/login
+                // ══════════════════════════════════════════════════════════
+                console.log('[Login] Submitting credentials for:', identifier);
+
                 const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -95,39 +126,61 @@ document.addEventListener('DOMContentLoaded', function () {
                     throw new Error(msg);
                 }
 
-                console.log('[Login] Server says success. Verifying session…');
+                console.log('[Login] Server accepted credentials. Verifying session…');
 
-                // ── Step 2: Verify the cookie is actually set and valid ──
-                // This catches the "login succeeds but cookie never lands" case.
-                const verifyRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
-                    method: 'GET',
-                    credentials: 'include',
-                });
+                // ══════════════════════════════════════════════════════════
+                //  STEP 2: Verify the cookie is actually set
+                //  Retry a few times because cookies may land slightly delayed
+                // ══════════════════════════════════════════════════════════
+                let verifyRes = null;
+                let verifyAttempts = 0;
+                const MAX_VERIFY_ATTEMPTS = 3;
 
-                console.log('[Login] Verification /me status:', verifyRes.status);
+                while (verifyAttempts < MAX_VERIFY_ATTEMPTS) {
+                    verifyAttempts++;
+                    verifyRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                        method: 'GET',
+                        credentials: 'include',
+                    });
 
-                if (!verifyRes.ok) {
-                    // The backend accepted the login but doesn't recognize us on the next request.
-                    // That means the cookie was not set or was rejected by the browser.
+                    console.log(`[Login] Verification /me attempt ${verifyAttempts} → status:`, verifyRes.status);
+
+                    if (verifyRes.ok) break;
+
+                    // Wait 400ms before retry (cookie may not have landed yet)
+                    if (verifyAttempts < MAX_VERIFY_ATTEMPTS) {
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                }
+
+                if (!verifyRes || !verifyRes.ok) {
                     let verifyBody = '';
                     try { verifyBody = await verifyRes.text(); } catch {}
-                    console.warn('[Login] Verification failed. Response:', verifyBody);
+                    console.warn('[Login] Verification failed after retries. Response:', verifyBody);
                     throw new Error(
                         'Login succeeded but session could not be established. ' +
-                        'This usually means your browser is blocking the auth cookie. ' +
-                        'Please check that cookies are enabled for this site, then try again.'
+                        'Your browser may be blocking cookies. ' +
+                        'Please check that cookies are enabled for skyline-backend-8s0b.onrender.com, then try again.'
                     );
                 }
 
                 const meData = await verifyRes.json();
-                console.log('[Login] Verification OK. User:', meData?.user?.username || meData?.user?.email || 'unknown');
+                console.log('[Login] ✅ Session verified. User:', meData?.user?.username || meData?.user?.email || 'unknown');
 
-                // ── Step 3: Redirect ──
+                // ══════════════════════════════════════════════════════════
+                //  STEP 3: Redirect to Home.html
+                // ══════════════════════════════════════════════════════════
+                console.log('[Login] Redirecting to Home.html');
                 window.location.href = 'Home.html';
 
             } catch (err) {
-                console.error('[Login] Error:', err);
-                showError('identifierError', err.message || 'Failed to log in. Please try again.');
+                console.error('[Login] ❌ Error:', err);
+
+                // Show error on the appropriate field
+                const errMsg = err.message || 'Failed to log in. Please try again.';
+                showError('passwordError', errMsg);
+
+                // Reset button
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'Log in';
             }
@@ -137,13 +190,12 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── HELPERS ──
     function showError(elementId, message) {
         const el = document.getElementById(elementId);
-        if (el) {
-            el.textContent = message;
-            el.style.display = 'block';
-            const wrapper = el.previousElementSibling;
-            if (wrapper && wrapper.classList.contains('input-wrapper')) {
-                wrapper.classList.add('has-error');
-            }
+        if (!el) return;
+        el.textContent = message;
+        el.style.display = 'block';
+        const wrapper = el.previousElementSibling;
+        if (wrapper && wrapper.classList.contains('input-wrapper')) {
+            wrapper.classList.add('has-error');
         }
     }
 
