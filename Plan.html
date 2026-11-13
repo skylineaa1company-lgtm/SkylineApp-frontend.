@@ -135,6 +135,87 @@
     }
     .plan-note svg { width: 14px; height: 14px; color: var(--muted-dark); flex-shrink: 0; }
 
+    /* ═══════════════════════════════════════════════
+       ⭐ SKELETON LOADER STYLES
+       ═══════════════════════════════════════════════ */
+    @keyframes skelShimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skel {
+      background: linear-gradient(
+        90deg,
+        rgba(255,255,255,0.03) 0%,
+        rgba(255,255,255,0.10) 50%,
+        rgba(255,255,255,0.03) 100%
+      );
+      background-size: 800px 100%;
+      animation: skelShimmer 1.4s linear infinite;
+      border-radius: 6px;
+      color: transparent !important;
+      user-select: none;
+      pointer-events: none;
+    }
+    .skel-name    { width: 40%; height: 22px; margin-bottom: 12px; }
+    .skel-price   { width: 55%; height: 28px; margin-bottom: 10px; }
+    .skel-desc    { width: 75%; height: 14px; margin-bottom: 20px; }
+    .skel-feature { width: 90%; height: 14px; margin-bottom: 10px; }
+    .skel-feature.short { width: 60%; }
+    .skel-cta     { width: 100%; height: 42px; margin-top: 8px; border-radius: 8px; }
+
+    /* Hide real content while card is in skeleton state */
+    .plan-card.is-skeleton .plan-name,
+    .plan-card.is-skeleton .plan-price,
+    .plan-card.is-skeleton .plan-desc,
+    .plan-card.is-skeleton .plan-features li,
+    .plan-card.is-skeleton .plan-cta,
+    .plan-card.is-skeleton .plan-cta-current,
+    .plan-card.is-skeleton .plan-badge {
+      visibility: hidden;
+    }
+
+    /* Skeleton placeholder overlay */
+    .plan-card.is-skeleton::before {
+      content: '';
+      position: absolute;
+      inset: 22px;
+      pointer-events: none;
+      background-image:
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08),
+        linear-gradient(#ffffff08, #ffffff08);
+      background-repeat: no-repeat;
+      background-position:
+        0 0,          /* name */
+        0 32px,       /* price */
+        0 72px,       /* desc */
+        0 100px,      /* feature 1 */
+        0 124px,      /* feature 2 */
+        0 148px,      /* feature 3 */
+        0 180px;      /* cta */
+      background-size:
+        40% 22px,
+        55% 28px,
+        75% 14px,
+        90% 14px,
+        80% 14px,
+        60% 14px,
+        100% 42px;
+      background-color: transparent;
+      animation: skelShimmerOverlay 1.4s linear infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes skelShimmerOverlay {
+      0%   { filter: brightness(1);   opacity: 0.5; }
+      50%  { filter: brightness(1.6); opacity: 1;   }
+      100% { filter: brightness(1);   opacity: 0.5; }
+    }
+
     @media (max-width: 640px) {
       .site-header { padding: 22px 0 6px; }
       .skyline-s-logo { width: 48px; height: 46px; }
@@ -143,6 +224,25 @@
       .section-title { margin-top: 20px; }
       .plan-card { padding: 18px; }
       .plan-price-amount { font-size: 24px; }
+      .plan-card.is-skeleton::before {
+        inset: 18px;
+        background-position:
+          0 0,
+          0 28px,
+          0 64px,
+          0 90px,
+          0 112px,
+          0 134px,
+          0 160px;
+        background-size:
+          40% 20px,
+          55% 26px,
+          75% 12px,
+          90% 12px,
+          80% 12px,
+          60% 12px,
+          100% 40px;
+      }
     }
   </style>
 </head>
@@ -169,7 +269,7 @@
     <main class="content">
 
       <!-- FREE PLAN -->
-      <div class="plan-card current" id="freePlanCard">
+      <div class="plan-card is-skeleton" id="freePlanCard">
         <span class="plan-badge current-badge" id="freeBadge">Current</span>
         <h3 class="plan-name">Free</h3>
         <div class="plan-price">
@@ -190,7 +290,7 @@
       <h2 class="section-title">Choose your plan</h2>
 
       <!-- GO PLAN -->
-      <div class="plan-card" id="goPlanCard">
+      <div class="plan-card is-skeleton" id="goPlanCard">
         <h3 class="plan-name">Go</h3>
         <div class="plan-price">
           <span class="plan-price-amount">$20</span>
@@ -210,7 +310,7 @@
       </div>
 
       <!-- PRO PLAN -->
-      <div class="plan-card featured" id="proPlanCard">
+      <div class="plan-card featured is-skeleton" id="proPlanCard">
         <span class="plan-badge recommended">Recommended</span>
         <h3 class="plan-name">Pro</h3>
         <div class="plan-price">
@@ -304,7 +404,7 @@
   });
   </script>
 
-  <!-- ⭐ CURRENT PLAN HIGHLIGHTING (AUTO, NO REFRESH) + BUTTON WIRING -->
+  <!-- ⭐ CURRENT PLAN HIGHLIGHTING + SKELETON REMOVAL -->
   <script>
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
@@ -319,18 +419,32 @@
     }
 
     // ═══════════════════════════════════════════════
-    //  ⭐ WAIT FOR SKYLINEPADDLE (retry up to 5s)
-    //  Because paddleCheckout.js loads with "defer",
-    //  it may not be ready at DOMContentLoaded time.
+    //  ⭐ SKELETON HELPERS
+    // ═══════════════════════════════════════════════
+    function showSkeletons() {
+      document.querySelectorAll('.plan-card').forEach(function(card) {
+        card.classList.add('is-skeleton');
+      });
+    }
+
+    function hideSkeletons() {
+      document.querySelectorAll('.plan-card').forEach(function(card) {
+        card.classList.remove('is-skeleton');
+      });
+    }
+
+    // ═══════════════════════════════════════════════
+    //  WAIT FOR SKYLINEPADDLE (retry up to 5s)
     // ═══════════════════════════════════════════════
     function waitForSkylinePaddle(callback, attemptsLeft) {
-      attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 50; // 50 × 100ms = 5s
+      attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 50;
       if (window.SkylinePaddle && window.SkylinePaddle.getSubscription) {
         callback();
         return;
       }
       if (attemptsLeft <= 0) {
         console.warn('❌ SkylinePaddle never became ready');
+        hideSkeletons(); // ⭐ remove skeletons so user sees defaults
         return;
       }
       setTimeout(function() {
@@ -375,6 +489,7 @@
     async function highlightCurrentPlan() {
       if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) {
         console.warn('SkylinePaddle still not ready');
+        hideSkeletons();
         return;
       }
 
@@ -383,6 +498,7 @@
 
       if (!sub || !sub.ok) {
         console.warn('Could not fetch subscription — showing default Free');
+        hideSkeletons(); // ⭐ remove skeletons even on failure
         return;
       }
 
@@ -406,7 +522,10 @@
       else if (tier === 'go')  targetCard = document.getElementById('goPlanCard');
       else                     targetCard = document.getElementById('freePlanCard');
 
-      if (!targetCard) return;
+      if (!targetCard) {
+        hideSkeletons();
+        return;
+      }
 
       // Highlight
       targetCard.classList.add('current');
@@ -426,15 +545,19 @@
         cta.replaceWith(div);
       }
 
-      // Re-wire any remaining upgrade buttons (they may have been replaced)
+      // ⭐ Remove skeletons NOW that data is ready
+      hideSkeletons();
+
+      // Re-wire any remaining upgrade buttons
       wireUpgradeButtons();
     }
 
     // ═══════════════════════════════════════════════
     //  RUN
     // ═══════════════════════════════════════════════
-    wireUpgradeButtons();                                // initial wiring
-    waitForSkylinePaddle(highlightCurrentPlan);          // wait then auto-update
+    showSkeletons();                              // show skeletons immediately
+    wireUpgradeButtons();                         // initial wiring
+    waitForSkylinePaddle(highlightCurrentPlan);   // wait, fetch, update, hide skeletons
   });
   </script>
 </body>
