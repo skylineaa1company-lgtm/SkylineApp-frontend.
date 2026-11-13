@@ -12,8 +12,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ══════════════════════════════════════════════════════════════
     //  ⭐ AUTO-REDIRECT IF ALREADY LOGGED IN
-    //  If user already has valid session, send them to Home.html
-    //  instead of showing the login form again.
     // ══════════════════════════════════════════════════════════════
     (async function checkExistingSession() {
         try {
@@ -100,9 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
             loginBtn.textContent = 'Logging in...';
 
             try {
-                // ══════════════════════════════════════════════════════════
-                //  STEP 1: POST to /api/auth/login
-                // ══════════════════════════════════════════════════════════
                 console.log('[Login] Submitting credentials for:', identifier);
 
                 const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
@@ -122,16 +117,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 if (!res.ok) {
+                    // ⭐ Special handling for Google accounts
+                    if (data.errorCode === 'GOOGLE_ACCOUNT') {
+                        throw new Error(
+                            'This account was created with Google. Please click "Continue with Google" below to sign in.'
+                        );
+                    }
                     const msg = data.message || data.error || `Login failed (HTTP ${res.status})`;
                     throw new Error(msg);
                 }
 
                 console.log('[Login] Server accepted credentials. Verifying session…');
 
-                // ══════════════════════════════════════════════════════════
-                //  STEP 2: Verify the cookie is actually set
-                //  Retry a few times because cookies may land slightly delayed
-                // ══════════════════════════════════════════════════════════
                 let verifyRes = null;
                 let verifyAttempts = 0;
                 const MAX_VERIFY_ATTEMPTS = 3;
@@ -147,7 +144,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     if (verifyRes.ok) break;
 
-                    // Wait 400ms before retry (cookie may not have landed yet)
                     if (verifyAttempts < MAX_VERIFY_ATTEMPTS) {
                         await new Promise(r => setTimeout(r, 400));
                     }
@@ -167,20 +163,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 const meData = await verifyRes.json();
                 console.log('[Login] ✅ Session verified. User:', meData?.user?.username || meData?.user?.email || 'unknown');
 
-                // ══════════════════════════════════════════════════════════
-                //  STEP 3: Redirect to Home.html
-                // ══════════════════════════════════════════════════════════
                 console.log('[Login] Redirecting to Home.html');
                 window.location.href = 'Home.html';
 
             } catch (err) {
                 console.error('[Login] ❌ Error:', err);
 
-                // Show error on the appropriate field
                 const errMsg = err.message || 'Failed to log in. Please try again.';
                 showError('passwordError', errMsg);
 
-                // Reset button
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'Log in';
             }
