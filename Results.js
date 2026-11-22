@@ -196,6 +196,7 @@
     return [];
   }
 
+  // ✅ FIXED: Now listens for 'stage' event with 'complete' status
   function handleFrame(frame) {
     let event = 'message';
     const data = [];
@@ -212,11 +213,19 @@
         const found = extractCompanies(payload);
         if (found.length) lastCompanies = found;
         break;
+      
+      case 'stage':
+        if (payload?.stage === 'complete') {
+          onComplete(lastCompanies);
+        }
+        break;
+
       case 'research_completed':
       case 'done':
         const final = extractCompanies(payload);
         onComplete(final.length ? final : lastCompanies);
         break;
+
       case 'error':
       case 'failed':
         showFailed(payload?.message || undefined);
