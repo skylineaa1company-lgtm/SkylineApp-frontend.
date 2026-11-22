@@ -1514,3 +1514,44 @@ body {
     transition-duration: 0.01ms !important;
   }
   }
+/* ============================================================
+   SIMPLE THINKING CARD
+   ============================================================ */
+.thinking-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-blue);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 26px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+}
+
+.thinking-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.thinking-pulse {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cyan-bright);
+  box-shadow: 0 0 0 0 rgba(0, 223, 255, 0.55);
+  animation: thinkingPulse 1.5s infinite;
+}
+
+.thinking-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+@keyframes thinkingPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 223, 255, 0.55); }
+  70% { box-shadow: 0 0 0 12px rgba(0, 223, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 223, 255, 0); }
+      }
