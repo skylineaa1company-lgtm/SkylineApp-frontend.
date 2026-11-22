@@ -9,6 +9,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="Results.css" />
+  
+  <style>
+    /* Simple Loading Styles */
+    .loading-indicator {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--cyan);
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 223, 255, 0.2);
+      border-top: 4px solid var(--cyan-bright);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
 
@@ -40,15 +62,13 @@
         <p class="query-line" id="queryLine">Loading…</p>
       </section>
 
-      <!-- THINKING CARD (Simplified) -->
-      <section class="thinking-card" id="thinkingCard" hidden>
-        <div class="thinking-content">
-          <span class="thinking-pulse" aria-hidden="true"></span>
-          <span class="thinking-text">Thinking…</span>
-        </div>
-      </section>
+      <!-- SIMPLE LOADING INDICATOR -->
+      <div id="loadingIndicator" class="loading-indicator" hidden>
+        <div class="spinner"></div>
+        <p>Researching companies...</p>
+      </div>
 
-      <!-- FRESH RESULTS (Now Above Recent History) -->
+      <!-- RESULTS AREA (Area A) -->
       <section class="results-list" id="resultsList" hidden></section>
 
       <!-- FAILED STATE -->
@@ -59,7 +79,7 @@
           </svg>
         </span>
         <h3 class="failed-title">Research could not be completed</h3>
-        <p class="failed-text">We could not retrieve the company information right now.</p>
+        <p class="failed-text" id="failedText">We could not retrieve the company information right now.</p>
         <div class="failed-actions">
           <button class="btn-primary" id="retryBtn" type="button">Try again</button>
           <a class="btn-ghost" href="Home.html">Return home</a>
@@ -116,8 +136,10 @@
   document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('skylineLogo');
     if (!canvas) return;
+
     const DATA = {
-      w: 1620, h: 1080, navy: "#00235C", blue: "#006EFE",
+      w: 1620, h: 1080,
+      navy: "#00235C", blue: "#006EFE",
       navyPaths: [
         [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
         [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
@@ -129,33 +151,51 @@
         [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
         [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
       ],
-      bluePaths: [[[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]]
+      bluePaths: [
+        [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
+      ]
     };
+
     function renderLogo() {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
       const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
       const offsetX = (rect.width - DATA.w * scale) / 2;
       const offsetY = (rect.height - DATA.h * scale) / 2;
-      ctx.save(); ctx.translate(offsetX, offsetY); ctx.scale(scale, scale);
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
       function buildPath(points) {
-        const p = new Path2D(); p.moveTo(points[0][0], points[0][1]);
+        const p = new Path2D();
+        p.moveTo(points[0][0], points[0][1]);
         for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
-        p.closePath(); return p;
+        p.closePath();
+        return p;
       }
-      ctx.fillStyle = DATA.navy; for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
-      ctx.fillStyle = DATA.blue; for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
+      ctx.fillStyle = DATA.navy;
+      for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
+      ctx.fillStyle = DATA.blue;
+      for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
       ctx.restore();
     }
+
     renderLogo();
     let resizeTimeout;
-    window.addEventListener('resize', () => { clearTimeout(resizeTimeout); resizeTimeout = setTimeout(renderLogo, 50); });
-    const observer = new ResizeObserver(() => { clearTimeout(resizeTimeout); resizeTimeout = setTimeout(renderLogo, 50); });
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(renderLogo, 50);
+    });
+    const observer = new ResizeObserver(() => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(renderLogo, 50);
+    });
     observer.observe(canvas);
   });
   </script>
 </body>
-</html>
+        </html>
