@@ -40,22 +40,15 @@
         <p class="query-line" id="queryLine">Loading…</p>
       </section>
 
-      <!-- CURRENT STAGE (Single Box) -->
-      <section class="research-card" id="researchCard" aria-live="polite" hidden>
-        <div class="current-stage">
-          <span class="stage-pulse" aria-hidden="true"></span>
-          <span class="current-stage-text" id="currentStageText">Understanding your request</span>
-        </div>
-        <div class="leave-note">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-          </svg>
-          <span>You can leave this page and return later.</span>
+      <!-- THINKING CARD (Simplified) -->
+      <section class="thinking-card" id="thinkingCard" hidden>
+        <div class="thinking-content">
+          <span class="thinking-pulse" aria-hidden="true"></span>
+          <span class="thinking-text">Thinking…</span>
         </div>
       </section>
 
-      <!-- RESULTS AREA -->
-      <section class="placeholder" id="placeholder" hidden></section>
+      <!-- FRESH RESULTS (Now Above Recent History) -->
       <section class="results-list" id="resultsList" hidden></section>
 
       <!-- FAILED STATE -->
@@ -76,7 +69,7 @@
       <!-- DIVIDER -->
       <hr class="section-divider" />
 
-      <!-- RECENT RESULTS -->
+      <!-- RECENT HISTORY (Area B) -->
       <section class="recent-head">
         <h2 class="recent-title">Recent result sets</h2>
         <p class="recent-sub">Previous research</p>
@@ -165,4 +158,4 @@
   });
   </script>
 </body>
-  </html>
+</html>
