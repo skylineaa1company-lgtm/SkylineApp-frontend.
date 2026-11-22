@@ -7,9 +7,7 @@
 
   const el = {
     queryLine: document.getElementById('queryLine'),
-    researchCard: document.getElementById('researchCard'),
-    currentStageText: document.getElementById('currentStageText'),
-    placeholder: document.getElementById('placeholder'),
+    thinkingCard: document.getElementById('thinkingCard'),
     resultsList: document.getElementById('resultsList'),
     failedCard: document.getElementById('failedCard'),
     retryBtn: document.getElementById('retryBtn'),
@@ -94,47 +92,39 @@
   }
 
   /* ---------- Area A states ---------- */
-  function showResearching() {
-    el.researchCard.hidden = false;
+  function showThinking() {
+    el.thinkingCard.hidden = false;
     el.failedCard.hidden = true;
-    el.placeholder.hidden = false;
-    el.placeholder.innerHTML = `<span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M20 4v6h6"/><circle cx="16" cy="17" r="3.5"/><path d="M18.5 19.5L21 22"/></svg></span><div class="ph-text"><div class="ph-title">New company results will appear here</div><div class="ph-sub">when research is complete.</div></div>`;
     el.resultsList.hidden = true;
   }
-  function setCurrentStage(message) {
-    if (!el.currentStageText) return;
-    el.currentStageText.textContent = message;
+
+  function hideThinking() {
+    el.thinkingCard.hidden = true;
   }
+
   function showAreaAComplete(companies) {
-    el.researchCard.hidden = true;
+    hideThinking();
     el.failedCard.hidden = true;
     if (!companies || companies.length === 0) {
-      el.placeholder.hidden = false;
-      el.placeholder.innerHTML = `<span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><div class="ph-text"><div class="ph-title">No companies matched your search</div><div class="ph-sub">Try a different description on Home.</div></div>`;
-      el.resultsList.hidden = true;
+      el.resultsList.hidden = false;
+      el.resultsList.innerHTML = `<div class="ph-text"><div class="ph-title">No companies matched your search</div><div class="ph-sub">Try a different description on Home.</div></div>`;
       return;
     }
-    el.placeholder.hidden = true;
     el.resultsList.hidden = false;
     el.resultsList.innerHTML = companies.map(companyCard).join('');
   }
-  function showAreaAIdle() {
-    el.researchCard.hidden = true;
-    el.failedCard.hidden = true;
-    el.resultsList.hidden = true;
-    el.placeholder.hidden = true;
-  }
+
   function showFailed(message) {
     pipelineState = 'FAILED';
-    el.researchCard.hidden = true;
+    hideThinking();
     el.resultsList.hidden = true;
-    el.placeholder.hidden = true;
     el.failedCard.hidden = false;
     if (message) {
       const textNode = el.failedCard.querySelector('.failed-text');
       if (textNode) textNode.textContent = message;
     }
   }
+
   function renderQueryLine(params) {
     if (!el.queryLine) return;
     el.queryLine.textContent = params && params.q ? params.q : '';
@@ -159,12 +149,11 @@
     currentParams = params;
     lastCompanies = [];
     pipelineState = 'RUNNING';
-    showResearching();
-    setCurrentStage('Understanding your request');
+    showThinking();
     streamSearch(params).then(() => {
       if (pipelineState === 'RUNNING') {
         if (lastCompanies.length) onComplete(lastCompanies);
-        else showFailed('The research connection closed before results were returned. Please try again.');
+        else showFailed('The research connection closed before results were returned.');
       }
     }).catch(err => {
       console.error('[Results] stream error:', err);
@@ -204,7 +193,6 @@
     if (Array.isArray(payload.data?.companies)) return payload.data.companies;
     if (Array.isArray(payload.meta?.companies)) return payload.meta.companies;
     if (Array.isArray(payload.details?.companies)) return payload.details.companies;
-    if (Array.isArray(payload.results)) return payload.results;
     return [];
   }
 
@@ -220,21 +208,18 @@
     try { payload = JSON.parse(data.join('\n')); } catch { return; }
 
     switch (event) {
-      case 'stage':
-        if (payload?.message) setCurrentStage(payload.message);
-        if (payload?.stage === 'complete') onComplete(lastCompanies);
-        break;
       case 'companies':
         const found = extractCompanies(payload);
         if (found.length) lastCompanies = found;
         break;
+      case 'research_completed':
+      case 'done':
+        const final = extractCompanies(payload);
+        onComplete(final.length ? final : lastCompanies);
+        break;
       case 'error':
       case 'failed':
         showFailed(payload?.message || undefined);
-        break;
-      default:
-        const defFound = extractCompanies(payload);
-        if (defFound.length) lastCompanies = defFound;
         break;
     }
   }
@@ -243,8 +228,7 @@
     if (pipelineState === 'COMPLETE') return;
     pipelineState = 'COMPLETE';
     lastCompanies = Array.isArray(companies) ? companies : [];
-    setCurrentStage('Research completed');
-    setTimeout(() => showAreaAComplete(lastCompanies), 500);
+    showAreaAComplete(lastCompanies);
     fetchLeads().then(result => {
       if (!result) return;
       savedCompanyIds = new Set(result.savedCompanyIds);
@@ -471,9 +455,8 @@
     renderQueryLine(q ? { q } : null);
     const resultPromise = fetchLeads();
     if (!q) {
-      showAreaAIdle();
-      el.placeholder.hidden = false;
-      el.placeholder.innerHTML = `<div class="empty-state-card"><div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h2 class="empty-state-title">No active search</h2><p class="empty-state-desc">Start a company search from Home to see your results here.</p><a href="Home.html" class="empty-state-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>Go to Home</a></div>`;
+      hideThinking();
+      el.resultsList.hidden = true;
       const result = await resultPromise;
       if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); } else renderLeadsIntoAreaB(null);
       flashRecentHeading();
@@ -481,7 +464,8 @@
     }
     currentParams = { q };
     if (!isNew) {
-      showAreaAIdle();
+      hideThinking();
+      el.resultsList.hidden = true;
       const result = await resultPromise;
       if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); } else renderLeadsIntoAreaB(null);
       flashRecentHeading();
