@@ -213,14 +213,14 @@
         if (found.length) lastCompanies = found;
         break;
       
-      case 'research_completed': // ✅ This now carries the data from backend
+      case 'research_completed': 
+      case 'done':
         const final = extractCompanies(payload);
         onComplete(final.length ? final : lastCompanies);
         break;
 
       case 'stage':
         if (payload?.stage === 'complete') {
-          // Fallback if research_completed wasn't caught
           onComplete(lastCompanies);
         }
         break;
