@@ -662,7 +662,11 @@
           pipelineState !==
           'COMPLETE'
         ) {
-          showFailed();
+          showFailed(
+            err && err.message
+              ? `Research could not be completed: ${err.message}`
+              : 'Research could not be completed. Please try again.'
+          );
         }
       });
   }
