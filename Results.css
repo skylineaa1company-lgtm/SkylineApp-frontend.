@@ -327,428 +327,68 @@ body:has(.empty-state-card) .query-line {
   pointer-events: none;
 }
 
-.research-head {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 18px;
-}
-
-.research-title {
-  display: block;
-  margin: 0 0 6px;
-  font-size: clamp(20px, 3.4vw, 26px);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--white);
-}
-
-.research-status {
-  margin: 0;
-  font-size: clamp(14px, 2.4vw, 16px);
-  color: var(--lavender);
-}
-
-/* Legacy header variant (kept for compatibility) */
-.research-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  margin-bottom: 20px;
-}
-
-.research-pulse {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--cyan-bright);
-  box-shadow: 0 0 0 0 rgba(0, 223, 255, 0.55);
-  animation: skyline-pulse 1.6s infinite;
-  flex-shrink: 0;
-}
-
-.time-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.estimated-time {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--cyan-bright);
-  white-space: nowrap;
-}
-
-.elapsed-time {
-  font-size: 12px;
-  color: var(--lavender);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 /* ============================================================
-   PROGRESS BAR
+   CURRENT STAGE (single live stage box)
    ============================================================ */
 
-.progress-block {
-  position: relative;
-  z-index: 1;
-  margin: 8px 0 22px;
-}
-
-.progress-track {
-  width: 100%;
-  height: 14px;
-  border-radius: 999px;
-  background: #021a30;
-  border: 1px solid rgba(7, 143, 239, 0.5);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--cyan), var(--cyan-bright), var(--green));
-  box-shadow: 0 0 18px rgba(8, 200, 245, 0.45);
-  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.progress-fill.is-complete {
-  box-shadow: 0 0 20px rgba(0, 234, 192, 0.55);
-}
-
-/* ============================================================
-   FIVE-STAGE TIMELINE
-   <li class="tstage" data-stage="1" data-state="waiting">
-     <span class="tdot"></span>
-     <div class="tbody">
-       <div class="ttitle">…</div>
-       <div class="tdesc">…</div>
-       <div class="tstatus"><span class="status-pill next">Next</span></div>
-     </div>
-   </li>
-   States: waiting | active | complete
-   Pills:  next | in-progress | completed
-   ============================================================ */
-
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tstage {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 16px;
-  align-items: flex-start;
-  padding: 10px 0;
-  border-radius: 14px;
-  transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    margin 0.25s ease,
-    padding 0.25s ease;
-}
-
-/* Connector line */
-.tstage:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 21px;
-  top: 54px;
-  bottom: -8px;
-  width: 2px;
-  border-radius: 999px;
-  background: rgba(169, 185, 245, 0.28);
-  z-index: 0;
-}
-
-.tstage[data-state="complete"]:not(:last-child)::after {
-  background: var(--green);
-  box-shadow: 0 0 8px rgba(0, 234, 192, 0.45);
-}
-
-.tstage[data-state="active"]:not(:last-child)::after {
-  background: linear-gradient(to bottom, var(--cyan-bright), rgba(169, 185, 245, 0.28));
-}
-
-/* Dashed connector into the final upcoming stage */
-.tstage[data-stage="4"][data-state="waiting"]:not(:last-child)::after {
-  width: 0;
-  background: transparent;
-  border-left: 2px dashed rgba(169, 185, 245, 0.42);
-}
-
-/* Active highlighted container */
-.tstage[data-state="active"] {
-  margin: 6px -12px;
-  padding: 16px 12px;
-  border: 1px solid rgba(0, 223, 255, 0.42);
-  background: linear-gradient(135deg, rgba(0, 223, 255, 0.10), rgba(0, 89, 130, 0.16));
-  box-shadow:
-    0 0 24px rgba(0, 223, 255, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.tstage[data-state="active"]:not(:last-child)::after {
-  left: 33px;
-  top: 62px;
-}
-
-/* Circle indicator */
-.tdot {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--bg-main);
-  border: 2px solid rgba(169, 185, 245, 0.55);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.tstage[data-state="waiting"] .tdot {
-  border-color: rgba(169, 185, 245, 0.55);
-  background: var(--bg-main);
-}
-
-.tstage[data-state="complete"] .tdot {
-  border-color: var(--green);
-  background: radial-gradient(circle, rgba(0, 234, 192, 0.20), rgba(0, 234, 192, 0.06));
-  box-shadow: 0 0 16px rgba(0, 234, 192, 0.55);
-}
-
-/* Checkmark */
-.tstage[data-state="complete"] .tdot::after {
-  content: '';
-  width: 17px;
-  height: 10px;
-  border-left: 2.5px solid var(--green);
-  border-bottom: 2.5px solid var(--green);
-  transform: rotate(-45deg) translate(1px, -2px);
-}
-
-.tstage[data-state="active"] .tdot {
-  border-color: var(--cyan-bright);
-  background: rgba(0, 223, 255, 0.08);
-  box-shadow:
-    0 0 0 6px rgba(0, 223, 255, 0.10),
-    0 0 22px rgba(0, 223, 255, 0.58);
-}
-
-.tstage[data-state="active"] .tdot::after {
-  content: '';
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--cyan-bright);
-  box-shadow: 0 0 12px var(--cyan-bright);
-  animation: pulseDot 1.55s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50%      { transform: scale(1.25); opacity: 0.72; }
-}
-
-/* Stage text */
-.tbody {
-  min-width: 0;
-  padding-top: 2px;
-}
-
-.ttitle {
-  font-size: clamp(15px, 2.4vw, 17px);
-  font-weight: 800;
-  color: var(--white);
-  line-height: 1.3;
-}
-
-.tstage[data-state="waiting"] .ttitle {
-  color: #cbd6f1;
-}
-
-.tdesc {
-  margin-top: 3px;
-  font-size: clamp(12px, 1.7vw, 13.5px);
-  font-weight: 400;
-  line-height: 1.4;
-  color: var(--lavender);
-  opacity: 0.85;
-}
-
-.tstage[data-state="waiting"] .tdesc {
-  opacity: 0.6;
-}
-
-.tstage[data-state="active"] .tdesc {
-  color: #c9d6f5;
-  opacity: 0.95;
-}
-
-.tstatus {
-  margin-top: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--lavender);
-  line-height: 1.35;
-}
-
-.tstage[data-state="complete"] .tstatus { color: var(--green); }
-.tstage[data-state="active"] .tstatus   { color: var(--cyan-bright); }
-
-/* Status pills */
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-
-.status-pill svg {
-  flex-shrink: 0;
-}
-
-.status-pill.next,
-.status-pill.waiting {
-  color: var(--lavender);
-  border: 1px solid rgba(169, 185, 245, 0.30);
-  background: rgba(169, 185, 245, 0.06);
-}
-
-.status-pill.in-progress,
-.status-pill.active {
-  color: var(--cyan-bright);
-  border: 1px solid rgba(0, 223, 255, 0.50);
-  background: rgba(0, 223, 255, 0.10);
-  box-shadow: 0 0 14px rgba(0, 223, 255, 0.14);
-}
-
-.status-pill.completed,
-.status-pill.complete {
-  color: var(--green);
-  border: 1px solid rgba(0, 234, 192, 0.48);
-  background: rgba(0, 234, 192, 0.08);
-}
-
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
-  flex-shrink: 0;
-  animation: pillPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pillPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50%      { transform: scale(1.35); opacity: 0.55; }
-}
-
-/* Legacy single-stage / activity log blocks (kept) */
 .current-stage {
+  position: relative;
+  z-index: 1;
+
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
+  gap: 14px;
+
+  padding: 18px 20px;
+
   border-radius: var(--radius);
-  background: rgba(8, 200, 245, 0.07);
-  border: 1px solid rgba(8, 200, 245, 0.2);
-  animation: skyline-stage-in 0.35s ease;
+
+  background: rgba(8, 200, 245, 0.08);
+
+  border: 1px solid
+    rgba(8, 200, 245, 0.28);
+
+  box-shadow:
+    0 0 24px rgba(0, 223, 255, 0.08),
+    inset 0 1px 0
+      rgba(255, 255, 255, 0.05);
+
+  animation: skyline-stage-in
+    0.35s ease;
 }
 
 .stage-pulse {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
+
   border-radius: 50%;
+
   background: var(--cyan-bright);
-  box-shadow: 0 0 0 0 rgba(0, 223, 255, 0.5);
-  animation: skyline-pulse 1.5s infinite;
+
+  box-shadow: 0 0 0 0
+    rgba(0, 223, 255, 0.55);
+
+  animation: skyline-pulse
+    1.5s infinite;
+
   flex-shrink: 0;
 }
 
+.current-stage-text,
 #currentStageText {
-  font-size: 14.5px;
-  font-weight: 650;
+  font-size: clamp(
+    15px,
+    2.6vw,
+    17px
+  );
+
+  font-weight: 700;
+
   color: var(--white);
+
   line-height: 1.4;
-}
 
-.activity-log {
-  margin-top: 20px;
-  border-top: 1px solid rgba(7, 143, 239, 0.2);
-  padding-top: 15px;
-}
-
-.activity-title {
-  font-size: 11px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--lavender);
-  margin-bottom: 10px;
-}
-
-.activity-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 185px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(8, 200, 245, 0.35) transparent;
-}
-
-.activity-list::-webkit-scrollbar { width: 5px; }
-
-.activity-list::-webkit-scrollbar-thumb {
-  background: rgba(8, 200, 245, 0.28);
-  border-radius: 999px;
-}
-
-.activity-list li {
-  display: flex;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(245, 247, 255, 0.76);
-  padding: 6px 0;
-  animation: skyline-stage-in 0.25s ease;
-}
-
-.activity-time {
-  color: rgba(169, 185, 245, 0.48);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
+  word-break: break-word;
 }
 
 .leave-note {
@@ -1971,86 +1611,14 @@ body:has(.empty-state-card) .query-line {
     padding: 18px;
   }
 
-  .research-header {
-    flex-direction: column;
-    align-items: flex-start;
+  .current-stage {
+    padding: 15px 16px;
     gap: 12px;
   }
 
-  .time-info {
-    align-items: flex-start;
-  }
-
-  .current-stage {
-    padding: 13px 15px;
-  }
-
-  #currentStageText {
-    font-size: 13.5px;
-  }
-
-  .activity-list {
-    max-height: 160px;
-  }
-
-  /* Timeline mobile */
-  .timeline {
-    gap: 4px;
-  }
-
-  .tstage {
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 14px;
-    padding: 9px 0;
-  }
-
-  .tdot {
-    width: 40px;
-    height: 40px;
-  }
-
-  .tstage:not(:last-child)::after {
-    left: 19px;
-    top: 50px;
-    bottom: -7px;
-  }
-
-  .tstage[data-state="active"] {
-    margin: 5px -8px;
-    padding: 14px 8px;
-  }
-
-  .tstage[data-state="active"]:not(:last-child)::after {
-    left: 27px;
-    top: 58px;
-  }
-
-  .tstage[data-state="complete"] .tdot::after {
-    width: 15px;
+  .stage-pulse {
+    width: 9px;
     height: 9px;
-  }
-
-  .tstage[data-state="active"] .tdot::after {
-    width: 12px;
-    height: 12px;
-  }
-
-  .ttitle {
-    font-size: 15px;
-  }
-
-  .tdesc {
-    font-size: 12.5px;
-  }
-
-  .tstatus {
-    margin-top: 7px;
-    font-size: 13px;
-  }
-
-  .status-pill {
-    font-size: 11px;
-    padding: 4px 10px;
   }
 
   .leave-note {
@@ -2208,36 +1776,14 @@ body:has(.empty-state-card) .query-line {
     height: 22px;
   }
 
-  .tstage {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
+  .current-stage {
+    padding: 14px 15px;
+    gap: 11px;
   }
 
-  .tdot {
-    width: 36px;
-    height: 36px;
-  }
-
-  .tstage:not(:last-child)::after {
-    left: 17px;
-    top: 46px;
-  }
-
-  .tstage[data-state="active"]:not(:last-child)::after {
-    left: 25px;
-    top: 54px;
-  }
-
-  .ttitle {
-    font-size: 14.5px;
-  }
-
-  .tdesc {
-    font-size: 12px;
-  }
-
-  .tstatus {
-    font-size: 12.5px;
+  .current-stage-text,
+  #currentStageText {
+    font-size: 15px;
   }
 }
 
