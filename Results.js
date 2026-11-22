@@ -31,7 +31,7 @@
   let currentSearchTerm = '';
 
   let pipelineState = null;   // null | 'RUNNING' | 'COMPLETE' | 'FAILED'
-  let activeStage = 0;        // highest stage currently active/complete
+  let activeStage = 0;
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -170,20 +170,29 @@
   }
 
   /* ============================================================
-     TIMELINE — matches real HTML:
-     <li class="tstage" data-stage="1" data-state="waiting">
-       <span class="tdot"></span>
-       <div class="tbody"><div class="ttitle">…</div><div class="tstatus">Waiting</div></div>
-     </li>
-     States used by CSS: waiting | active | complete
+     TIMELINE
+     HTML: <li class="tstage" data-stage="1" data-state="waiting">
+             <span class="tdot"></span>
+             <div class="tbody">
+               <div class="ttitle">…</div>
+               <div class="tdesc">…</div>
+               <div class="tstatus"><span class="status-pill next">Next</span></div>
+             </div>
+           </li>
+     CSS states: waiting | active | complete
+     Pill classes: next | in-progress | completed
      ============================================================ */
 
-  const STAGE_LABEL = { waiting: 'Waiting', active: 'In progress', complete: 'Complete' };
+  const PILL_CLASS = { waiting: 'next', active: 'in-progress', complete: 'completed' };
+  const PILL_TEXT  = { waiting: 'Next', active: 'In progress', complete: 'Complete' };
+
+  const CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 
   function getStageNode(n) {
     if (!el.timeline) return null;
     return el.timeline.querySelector(`.tstage[data-stage="${n}"]`)
-        || document.getElementById(`stage-s${n}`); // fallback for older markup
+        || document.getElementById(`stage-s${n}`);
   }
 
   function setProgress(percent) {
@@ -195,6 +204,26 @@
     if (track) track.setAttribute('aria-valuenow', String(Math.round(value)));
   }
 
+  function paintStatus(node, state) {
+    const holder = node.querySelector('.tstatus');
+    if (!holder) return;
+
+    const pill = holder.querySelector('.status-pill');
+    if (pill) {
+      pill.className = `status-pill ${PILL_CLASS[state] || 'next'}`;
+      if (state === 'active') {
+        pill.innerHTML = `<span class="pulse-dot"></span> ${PILL_TEXT.active}`;
+      } else if (state === 'complete') {
+        pill.innerHTML = `${CHECK_SVG} ${PILL_TEXT.complete}`;
+      } else {
+        pill.innerHTML = `${CLOCK_SVG} ${PILL_TEXT.waiting}`;
+      }
+    } else {
+      // Plain-text fallback if no pill markup exists
+      holder.textContent = state === 'waiting' ? 'Waiting' : PILL_TEXT[state];
+    }
+  }
+
   function setStage(n, state) {
     const node = getStageNode(n);
     if (!node) return;
@@ -204,26 +233,10 @@
     node.classList.add(state);
     if (state === 'active') node.classList.add('active-highlight');
 
-    const label = STAGE_LABEL[state] || 'Waiting';
-
-    const statusText = node.querySelector('.tstatus');
-    if (statusText) statusText.textContent = label;
-
-    // Optional pill markup (only if present in HTML)
-    const pill = node.querySelector('.status-pill');
-    if (pill) {
-      pill.className = `status-pill ${state === 'complete' ? 'completed' : state === 'active' ? 'in-progress' : 'next'}`;
-      if (state === 'active') {
-        pill.innerHTML = '<span class="pulse-dot"></span> In progress';
-      } else if (state === 'complete') {
-        pill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Complete';
-      } else {
-        pill.textContent = 'Next';
-      }
-    }
+    paintStatus(node, state);
   }
 
-  // Marks stages 1..n-1 complete, stage n active, rest waiting.
+  // Stages 1..n-1 complete, stage n active, remainder waiting.
   function activateStage(n) {
     const stage = Math.max(1, Math.min(STAGE_COUNT, n));
     activeStage = Math.max(activeStage, stage);
@@ -232,12 +245,11 @@
       else if (i === stage) setStage(i, 'active');
       else setStage(i, 'waiting');
     }
-    // Honest progress: completed stages only.
     setProgress(((stage - 1) / STAGE_COUNT) * 100);
     if (el.researchStatus) el.researchStatus.textContent = 'Research in progress';
   }
 
-  // Backend reported stage n finished → next stage becomes active.
+  // Backend reported stage n finished.
   function completeStage(n) {
     const stage = Math.max(1, Math.min(STAGE_COUNT, n));
     for (let i = 1; i <= stage; i++) setStage(i, 'complete');
@@ -296,7 +308,7 @@
 
   /* ============================================================
      SSE PIPELINE
-     Supports both frame shapes:
+     Handles both:
        event: s3 \n data: {...}
        data: {"stage":"s3", ...}
      ============================================================ */
@@ -311,13 +323,9 @@
 
     streamSearch(params)
       .then(() => {
-        // Stream closed. If backend never sent done/error, resolve honestly.
         if (pipelineState === 'RUNNING') {
-          if (lastCompanies.length) {
-            onComplete(lastCompanies);
-          } else {
-            showFailed('The research connection closed before results were returned. Please try again.');
-          }
+          if (lastCompanies.length) onComplete(lastCompanies);
+          else showFailed('The research connection closed before results were returned. Please try again.');
         }
       })
       .catch(err => {
@@ -381,7 +389,6 @@
     let payload = null;
     try { payload = JSON.parse(data.join('\n')); } catch { payload = null; }
 
-    // Fall back to payload.stage when no explicit event name was sent.
     if ((!event || event === 'message') && payload?.stage) event = String(payload.stage).trim();
 
     const stageMatch = /^s?([1-5])$/.exec(event);
@@ -421,7 +428,7 @@
   }
 
   function onComplete(companies) {
-    if (pipelineState === 'COMPLETE') return;   // guard duplicate done events
+    if (pipelineState === 'COMPLETE') return;
     pipelineState = 'COMPLETE';
     lastCompanies = Array.isArray(companies) ? companies : [];
     markAllComplete();
