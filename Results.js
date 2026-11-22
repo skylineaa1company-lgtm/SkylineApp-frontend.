@@ -96,9 +96,7 @@
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map(
-        w => w[0] || ''
-      )
+      .map(w => w[0] || '')
       .join('')
       .toUpperCase() || '?';
 
@@ -696,6 +694,14 @@
       }
     );
 
+    console.log(
+      '[Results] Stream response:',
+      res.status,
+      res.headers.get(
+        'content-type'
+      )
+    );
+
     if (!res.ok || !res.body) {
       throw new Error(
         `HTTP ${res.status}`
@@ -709,7 +715,7 @@
       'utf-8'
     );
 
-    let buf = '';
+    let buffer = '';
 
     while (true) {
       const {
@@ -721,23 +727,32 @@
         break;
       }
 
-      buf += decoder.decode(
+      buffer += decoder.decode(
         value,
         { stream: true }
       );
 
-      let idx;
+      buffer = buffer.replace(
+        /\r\n/g,
+        '\n'
+      );
+
+      let boundary;
 
       while (
-        (idx = buf.indexOf(
-          '\n\n'
-        )) !== -1
+        (boundary =
+          buffer.indexOf(
+            '\n\n'
+          )) !== -1
       ) {
         const frame =
-          buf.slice(0, idx);
+          buffer.slice(
+            0,
+            boundary
+          );
 
-        buf = buf.slice(
-          idx + 2
+        buffer = buffer.slice(
+          boundary + 2
         );
 
         handleFrame(frame);
@@ -819,19 +834,26 @@
   function handleFrame(
     frame
   ) {
-    let event = 'message';
+    let eventName =
+      'message';
 
-    const data = [];
+    const dataLines = [];
 
     frame
       .split('\n')
-      .forEach(line => {
+      .forEach(rawLine => {
+        const line =
+          rawLine.replace(
+            /\r$/,
+            ''
+          );
+
         if (
           line.startsWith(
             'event:'
           )
         ) {
-          event = line
+          eventName = line
             .slice(6)
             .trim();
         } else if (
@@ -839,13 +861,15 @@
             'data:'
           )
         ) {
-          data.push(
-            line.slice(5).trim()
+          dataLines.push(
+            line
+              .slice(5)
+              .trim()
           );
         }
       });
 
-    if (!data.length) {
+    if (!dataLines.length) {
       return;
     }
 
@@ -853,13 +877,28 @@
 
     try {
       payload = JSON.parse(
-        data.join('\n')
+        dataLines.join('\n')
       );
-    } catch {
+
+      console.log(
+        '[Results] SSE event:',
+        eventName,
+        payload
+      );
+    } catch (error) {
+      console.warn(
+        '[Results] Invalid SSE payload:',
+        dataLines.join('\n')
+      );
+
       payload = null;
     }
 
-    switch (event) {
+    if (!payload) {
+      return;
+    }
+
+    switch (eventName) {
       case 'stage': {
         if (
           payload?.message
