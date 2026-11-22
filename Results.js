@@ -5,8 +5,8 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const AVATAR_PALETTE_SIZE = 41;
   const PAGE_SIZE = 10;
+  const STAGE_COUNT = 5;
 
-  // ✅ UPDATED: Selectors match NEW HTML structure
   const el = {
     queryLine:      document.getElementById('queryLine'),
     researchCard:   document.getElementById('researchCard'),
@@ -30,10 +30,14 @@
   let savedCompanyIds = new Set();
   let currentSearchTerm = '';
 
+  let pipelineState = null;   // null | 'RUNNING' | 'COMPLETE' | 'FAILED'
+  let activeStage = 0;        // highest stage currently active/complete
+
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
+
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
   function avatarGradientClass(name) {
@@ -68,6 +72,7 @@
     if (str.includes('small')) return 'Small';
     if (str.includes('medium')) return 'Medium';
     if (str.includes('large')) return 'Large';
+    if (str.includes('enterprise')) return 'Enterprise';
     return 'Startup (not confirmed)';
   }
 
@@ -99,8 +104,15 @@
     }
   }
 
+  function flashRecentHeading() {
+    if (!el.recentTitle) return;
+    el.recentTitle.classList.add('flash-blue');
+    setTimeout(() => el.recentTitle.classList.remove('flash-blue'), 1000);
+  }
+
   /* ---------- skeleton ---------- */
   function showRecentSkeleton() {
+    if (!el.recentList) return;
     el.recentList.innerHTML = `
       <div class="recent-skeleton">
         <div class="skeleton-row"><div class="sk-icon"></div><div class="sk-body"><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-sm"></div></div><div class="sk-button"></div></div>
@@ -114,7 +126,7 @@
     el.failedCard.hidden = true;
     el.placeholder.hidden = false;
     el.placeholder.innerHTML = `
-      <span class="ph-icon"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M20 4v6h6"/><circle cx="16" cy="17" r="3.5"/><path d="M18.5 19.5L21 22"/></svg></span>
+      <span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M20 4v6h6"/><circle cx="16" cy="17" r="3.5"/><path d="M18.5 19.5L21 22"/></svg></span>
       <div class="ph-text"><div class="ph-title">New company results will appear here</div><div class="ph-sub">when research is complete.</div></div>`;
     el.resultsList.hidden = true;
   }
@@ -124,7 +136,7 @@
     el.failedCard.hidden = true;
     if (!companies || companies.length === 0) {
       el.placeholder.hidden = false;
-      el.placeholder.innerHTML = `<span class="ph-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><div class="ph-text"><div class="ph-title">No companies matched your search</div><div class="ph-sub">Try a different description on Home.</div></div>`;
+      el.placeholder.innerHTML = `<span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><div class="ph-text"><div class="ph-title">No companies matched your search</div><div class="ph-sub">Try a different description on Home.</div></div>`;
       el.resultsList.hidden = true;
       return;
     }
@@ -133,56 +145,125 @@
     el.resultsList.innerHTML = companies.map(companyCard).join('');
   }
 
-  function showFailed() {
+  function showAreaAIdle() {
+    el.researchCard.hidden = true;
+    el.failedCard.hidden = true;
+    el.resultsList.hidden = true;
+    el.placeholder.hidden = true;
+  }
+
+  function showFailed(message) {
+    pipelineState = 'FAILED';
     el.researchCard.hidden = true;
     el.resultsList.hidden = true;
     el.placeholder.hidden = true;
     el.failedCard.hidden = false;
+    if (message) {
+      const textNode = el.failedCard.querySelector('.failed-text');
+      if (textNode) textNode.textContent = message;
+    }
   }
 
   function renderQueryLine(params) {
+    if (!el.queryLine) return;
     el.queryLine.textContent = params && params.q ? params.q : '';
   }
 
-  /* ---------- ✅ FIXED: Timeline Logic for NEW HTML ---------- */
-  const STAGE_LABELS = { waiting: 'Waiting', active: 'In progress', completed: 'Complete' };
-  
-  function updateTimeline(stageNum, state) {
-    // Map backend stages (1-5) to DOM elements
-    const node = document.getElementById(`stage-s${stageNum}`);
+  /* ============================================================
+     TIMELINE — matches real HTML:
+     <li class="tstage" data-stage="1" data-state="waiting">
+       <span class="tdot"></span>
+       <div class="tbody"><div class="ttitle">…</div><div class="tstatus">Waiting</div></div>
+     </li>
+     States used by CSS: waiting | active | complete
+     ============================================================ */
+
+  const STAGE_LABEL = { waiting: 'Waiting', active: 'In progress', complete: 'Complete' };
+
+  function getStageNode(n) {
+    if (!el.timeline) return null;
+    return el.timeline.querySelector(`.tstage[data-stage="${n}"]`)
+        || document.getElementById(`stage-s${n}`); // fallback for older markup
+  }
+
+  function setProgress(percent) {
+    if (!el.progressFill) return;
+    const value = Math.max(0, Math.min(100, percent));
+    el.progressFill.style.width = `${value}%`;
+    el.progressFill.classList.toggle('is-complete', value >= 100);
+    const track = el.progressFill.closest('.progress-track');
+    if (track) track.setAttribute('aria-valuenow', String(Math.round(value)));
+  }
+
+  function setStage(n, state) {
+    const node = getStageNode(n);
     if (!node) return;
 
-    // Remove all state classes and add the new one
-    node.classList.remove('waiting', 'active', 'completed', 'active-highlight');
+    node.dataset.state = state;
+    node.classList.remove('waiting', 'active', 'complete', 'completed', 'active-highlight');
     node.classList.add(state);
+    if (state === 'active') node.classList.add('active-highlight');
 
-    // Update status pill text
+    const label = STAGE_LABEL[state] || 'Waiting';
+
+    const statusText = node.querySelector('.tstatus');
+    if (statusText) statusText.textContent = label;
+
+    // Optional pill markup (only if present in HTML)
     const pill = node.querySelector('.status-pill');
     if (pill) {
-      pill.className = `status-pill ${state}`;
+      pill.className = `status-pill ${state === 'complete' ? 'completed' : state === 'active' ? 'in-progress' : 'next'}`;
       if (state === 'active') {
         pill.innerHTML = '<span class="pulse-dot"></span> In progress';
-      } else if (state === 'completed') {
+      } else if (state === 'complete') {
         pill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Complete';
       } else {
         pill.textContent = 'Next';
       }
     }
+  }
 
-    // Update connecting line color via CSS classes (handled by .completed/.active)
-    
-    // Update progress bar
-    const percent = stageNum * 20;
-    el.progressFill.style.width = `${percent}%`;
+  // Marks stages 1..n-1 complete, stage n active, rest waiting.
+  function activateStage(n) {
+    const stage = Math.max(1, Math.min(STAGE_COUNT, n));
+    activeStage = Math.max(activeStage, stage);
+    for (let i = 1; i <= STAGE_COUNT; i++) {
+      if (i < stage) setStage(i, 'complete');
+      else if (i === stage) setStage(i, 'active');
+      else setStage(i, 'waiting');
+    }
+    // Honest progress: completed stages only.
+    setProgress(((stage - 1) / STAGE_COUNT) * 100);
+    if (el.researchStatus) el.researchStatus.textContent = 'Research in progress';
+  }
+
+  // Backend reported stage n finished → next stage becomes active.
+  function completeStage(n) {
+    const stage = Math.max(1, Math.min(STAGE_COUNT, n));
+    for (let i = 1; i <= stage; i++) setStage(i, 'complete');
+    activeStage = Math.max(activeStage, stage);
+    if (stage < STAGE_COUNT) {
+      setStage(stage + 1, 'active');
+      for (let i = stage + 2; i <= STAGE_COUNT; i++) setStage(i, 'waiting');
+    }
+    setProgress((stage / STAGE_COUNT) * 100);
+  }
+
+  function resetTimeline() {
+    activeStage = 0;
+    for (let i = 1; i <= STAGE_COUNT; i++) setStage(i, 'waiting');
+    setProgress(0);
+    if (el.researchStatus) el.researchStatus.textContent = 'Research in progress';
   }
 
   function markAllComplete() {
-    [1,2,3,4,5].forEach(n => updateTimeline(n, 'completed'));
-    el.progressFill.style.width = '100%';
-    el.researchStatus.textContent = 'Research completed';
+    for (let i = 1; i <= STAGE_COUNT; i++) setStage(i, 'complete');
+    activeStage = STAGE_COUNT;
+    setProgress(100);
+    if (el.researchStatus) el.researchStatus.textContent = 'Research completed';
   }
 
-  /* ---------- Company Card ---------- */
+  /* ---------- Company Card (Area A) ---------- */
   function companyCard(c) {
     const name = c.companyName || c.name || 'Unknown company';
     const industry = c.industry || '';
@@ -213,23 +294,36 @@
       </article>`;
   }
 
-  /* ---------- SSE Pipeline ---------- */
+  /* ============================================================
+     SSE PIPELINE
+     Supports both frame shapes:
+       event: s3 \n data: {...}
+       data: {"stage":"s3", ...}
+     ============================================================ */
+
   function startResearch(params) {
     currentParams = params;
     lastCompanies = [];
+    pipelineState = 'RUNNING';
     showResearching();
-    el.researchStatus.textContent = 'Research in progress';
-    
-    // Reset all stages to waiting first
-    [1,2,3,4,5].forEach(n => updateTimeline(n, 'waiting'));
-    
-    // Start with stage 1 active immediately
-    updateTimeline(1, 'active');
+    resetTimeline();
+    activateStage(1);
 
-    streamSearch(params).catch(err => {
-      console.error('stream error:', err);
-      showFailed();
-    });
+    streamSearch(params)
+      .then(() => {
+        // Stream closed. If backend never sent done/error, resolve honestly.
+        if (pipelineState === 'RUNNING') {
+          if (lastCompanies.length) {
+            onComplete(lastCompanies);
+          } else {
+            showFailed('The research connection closed before results were returned. Please try again.');
+          }
+        }
+      })
+      .catch(err => {
+        console.error('[Results] stream error:', err);
+        if (pipelineState !== 'COMPLETE') showFailed();
+      });
   }
 
   async function streamSearch(params) {
@@ -239,6 +333,7 @@
       credentials: 'include',
       body: JSON.stringify({ q: params.q, locations: [], industries: [], sizes: [] }),
     });
+
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
     const reader = res.body.getReader();
@@ -249,52 +344,96 @@
       const { value, done } = await reader.read();
       if (done) break;
       buf += decoder.decode(value, { stream: true });
+
       let idx;
       while ((idx = buf.indexOf('\n\n')) !== -1) {
         const frame = buf.slice(0, idx);
         buf = buf.slice(idx + 2);
         handleFrame(frame);
+        if (pipelineState === 'COMPLETE' || pipelineState === 'FAILED') {
+          try { await reader.cancel(); } catch (_) {}
+          return;
+        }
       }
     }
+  }
+
+  function extractCompanies(payload) {
+    if (!payload || typeof payload !== 'object') return [];
+    if (Array.isArray(payload.companies)) return payload.companies;
+    if (Array.isArray(payload.data?.companies)) return payload.data.companies;
+    if (Array.isArray(payload.meta?.companies)) return payload.meta.companies;
+    if (Array.isArray(payload.results)) return payload.results;
+    return [];
   }
 
   function handleFrame(frame) {
     let event = 'message';
     const data = [];
-    frame.split('\n').forEach(l => {
-      if (l.startsWith('event:')) event = l.slice(6).trim();
-      else if (l.startsWith('data:')) data.push(l.slice(5).trim());
-    });
-    if (!data.length) return;
-    
-    let payload;
-    try { payload = JSON.parse(data.join('\n')); } catch { return; }
 
-    // ✅ FIXED: Map backend events (s1-s5) to timeline updates
+    frame.split('\n').forEach(line => {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) data.push(line.slice(5).trim());
+    });
+
+    if (!data.length) return;
+
+    let payload = null;
+    try { payload = JSON.parse(data.join('\n')); } catch { payload = null; }
+
+    // Fall back to payload.stage when no explicit event name was sent.
+    if ((!event || event === 'message') && payload?.stage) event = String(payload.stage).trim();
+
+    const stageMatch = /^s?([1-5])$/.exec(event);
+    if (stageMatch) {
+      completeStage(parseInt(stageMatch[1], 10));
+      const found = extractCompanies(payload);
+      if (found.length) lastCompanies = found;
+      return;
+    }
+
     switch (event) {
-      case 's1': updateTimeline(1, 'completed'); updateTimeline(2, 'active'); break;
-      case 's2': updateTimeline(2, 'completed'); updateTimeline(3, 'active'); break;
-      case 's3': updateTimeline(3, 'completed'); updateTimeline(4, 'active'); break;
-      case 's4': updateTimeline(4, 'completed'); updateTimeline(5, 'active'); break;
-      case 's5': 
-        updateTimeline(5, 'completed'); 
-        lastCompanies = Array.isArray(payload?.companies) ? payload.companies : [];
+      case 'job_created':
+      case 'research_started':
+      case 'started':
+        activateStage(1);
         break;
-      case 'done':
-      case 'research_completed': {
-        const companies = Array.isArray(payload?.companies) && payload.companies.length ? payload.companies : lastCompanies;
-        markAllComplete();
-        setTimeout(() => showAreaAComplete(companies), 500);
-        fetchLeads().then(result => {
-          if (result) {
-            savedCompanyIds = new Set(result.savedCompanyIds);
-            renderLeadsIntoAreaB(result.leads);
-          }
-        });
+
+      case 'research_completed':
+      case 'complete':
+      case 'done': {
+        const found = extractCompanies(payload);
+        onComplete(found.length ? found : lastCompanies);
         break;
       }
-      case 'error': showFailed(); break;
+
+      case 'error':
+      case 'failed':
+        showFailed(payload?.message || undefined);
+        break;
+
+      default: {
+        const found = extractCompanies(payload);
+        if (found.length) lastCompanies = found;
+        break;
+      }
     }
+  }
+
+  function onComplete(companies) {
+    if (pipelineState === 'COMPLETE') return;   // guard duplicate done events
+    pipelineState = 'COMPLETE';
+    lastCompanies = Array.isArray(companies) ? companies : [];
+    markAllComplete();
+
+    setTimeout(() => showAreaAComplete(lastCompanies), 500);
+
+    fetchLeads().then(result => {
+      if (!result) return;
+      savedCompanyIds = new Set(result.savedCompanyIds);
+      renderLeadsIntoAreaB(result.leads);
+      flashRecentHeading();
+    });
   }
 
   /* ---------- Leads & History ---------- */
@@ -303,8 +442,14 @@
       const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
       if (!res.ok) throw new Error('leads fetch failed');
       const data = await res.json();
-      return { leads: Array.isArray(data?.leads) ? data.leads : [], savedCompanyIds: Array.isArray(data?.savedCompanyIds) ? data.savedCompanyIds : [] };
-    } catch (err) { console.warn('[Results] /api/leads error:', err); return null; }
+      return {
+        leads: Array.isArray(data?.leads) ? data.leads : [],
+        savedCompanyIds: Array.isArray(data?.savedCompanyIds) ? data.savedCompanyIds : []
+      };
+    } catch (err) {
+      console.warn('[Results] /api/leads error:', err);
+      return null;
+    }
   }
 
   function injectSearchBar() {
@@ -322,9 +467,22 @@
   }
 
   function applySearchFilter() {
-    filteredCompanies = currentSearchTerm ? allCompanies.filter(r => (r.company.companyName || r.company.name || '').toLowerCase().includes(currentSearchTerm)) : [...allCompanies];
+    filteredCompanies = currentSearchTerm
+      ? allCompanies.filter(r => (r.company.companyName || r.company.name || '').toLowerCase().includes(currentSearchTerm))
+      : [...allCompanies];
     visibleCount = 0;
     renderFilteredList();
+  }
+
+  function paginationShell() {
+    return `<div id="paginated-companies"></div>
+      <div class="pagination-footer">
+        <div id="pagination-counter" class="pagination-counter"></div>
+        <button id="load-more-btn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Load more companies
+        </button>
+      </div>`;
   }
 
   function renderFilteredList() {
@@ -333,32 +491,41 @@
       el.recentList.innerHTML = `<div class="recent-search-empty"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>No companies found matching "${esc(currentSearchTerm)}"</span></div>`;
       return;
     }
-    el.recentList.innerHTML = `<div id="paginated-companies"></div><div class="pagination-footer"><div id="pagination-counter" class="pagination-counter"></div><button id="load-more-btn" class="load-more-bar" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Load more companies</button></div>`;
+    el.recentList.innerHTML = paginationShell();
     document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
     renderNextBatchSync();
   }
 
-  function renderNextBatchSync() {
-    const container = document.getElementById('paginated-companies');
+  function updatePaginationUI() {
     const btn = document.getElementById('load-more-btn');
     const counter = document.getElementById('pagination-counter');
-    if (!container || !btn || !counter) return;
+    if (!btn || !counter) return;
+    const total = filteredCompanies.length;
+    counter.innerHTML = visibleCount >= total
+      ? `Showing all <strong>${total}</strong> companies`
+      : `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> companies`;
+    btn.style.display = visibleCount >= total ? 'none' : '';
+  }
+
+  function renderNextBatchSync() {
+    const container = document.getElementById('paginated-companies');
+    if (!container) return;
     const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
     visibleCount += nextBatch.length;
     container.insertAdjacentHTML('beforeend', nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join(''));
     attachListeners(container);
-    const total = filteredCompanies.length;
-    counter.innerHTML = visibleCount >= total ? `Showing all <strong>${total}</strong> companies` : `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> companies`;
-    btn.style.display = visibleCount >= total ? 'none' : '';
+    updatePaginationUI();
   }
 
-  function handleLoadMore() { currentSearchTerm ? renderNextBatchSync() : loadNextBatch(); }
+  function handleLoadMore() {
+    if (currentSearchTerm) renderNextBatchSync();
+    else loadNextBatch();
+  }
 
   function loadNextBatch() {
     const container = document.getElementById('paginated-companies');
     const btn = document.getElementById('load-more-btn');
-    const counter = document.getElementById('pagination-counter');
-    if (!container || !btn || !counter || btn.disabled) return;
+    if (!container || !btn || btn.disabled) return;
     btn.disabled = true;
     btn.innerHTML = `<span class="loading-spinner"></span> Loading…`;
     setTimeout(() => {
@@ -366,11 +533,9 @@
       visibleCount += nextBatch.length;
       container.insertAdjacentHTML('beforeend', nextBatch.map((r, i) => savedCompanyRow(r, visibleCount - nextBatch.length + i)).join(''));
       attachListeners(container);
-      const total = filteredCompanies.length;
-      counter.innerHTML = visibleCount >= total ? `Showing all <strong>${total}</strong> companies` : `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong> companies`;
       btn.disabled = false;
       btn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Load more companies`;
-      btn.style.display = visibleCount >= total ? 'none' : '';
+      updatePaginationUI();
     }, 400);
   }
 
@@ -379,33 +544,61 @@
       if (bar.dataset.listenerAttached) return;
       const idx = parseInt(bar.dataset.idx, 10);
       if (isNaN(idx) || !filteredCompanies[idx]) return;
-      bar.querySelector('.action-view')?.addEventListener('click', (e) => { e.stopPropagation(); openCompanyModal(filteredCompanies[idx]); });
-      bar.querySelector('.action-open')?.addEventListener('click', () => window.location.href = 'Home.html');
+      bar.querySelector('.action-view')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCompanyModal(filteredCompanies[idx]);
+      });
+      bar.querySelector('.action-open')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const q = filteredCompanies[idx].query || '';
+        window.location.href = q ? `Results.html?q=${encodeURIComponent(q)}` : 'Home.html';
+      });
       bar.dataset.listenerAttached = 'true';
     });
+
     container.querySelectorAll('.save-company-btn').forEach(btn => {
       if (btn.dataset.listenerAttached) return;
       const idx = parseInt(btn.dataset.idx, 10);
       if (isNaN(idx) || !filteredCompanies[idx]) return;
-      btn.addEventListener('click', (e) => { e.stopPropagation(); toggleSaveCompany(btn, filteredCompanies[idx].company); });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSaveCompany(btn, filteredCompanies[idx].company);
+      });
       btn.dataset.listenerAttached = 'true';
     });
   }
 
   function renderLeadsIntoAreaB(leads) {
+    if (!el.recentList) return;
+
     if (leads === null) {
       el.recentList.innerHTML = `<div class="recent-empty"><span class="re-empty-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span>Could not load saved companies.</span></div>`;
       return;
     }
+
     allCompanies = [];
-    leads.forEach(lead => Array.isArray(lead.companies) && lead.companies.forEach(company => allCompanies.push({ company, query: lead.query || '', leadId: lead.id || '' })));
+    leads.forEach(lead => {
+      const companies = Array.isArray(lead.companies) ? lead.companies : [];
+      companies.forEach(company => allCompanies.push({
+        company,
+        query: lead.query || '',
+        leadId: lead.id || ''
+      }));
+    });
+
     if (allCompanies.length === 0) {
       el.recentList.innerHTML = `<div class="recent-empty"><span class="re-empty-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span>No saved companies yet. Start a search from the Home page.</span></div>`;
       return;
     }
-    filteredCompanies = [...allCompanies];
+
+    filteredCompanies = currentSearchTerm
+      ? allCompanies.filter(r => (r.company.companyName || r.company.name || '').toLowerCase().includes(currentSearchTerm))
+      : [...allCompanies];
     visibleCount = 0;
-    el.recentList.innerHTML = `<div id="paginated-companies"></div><div class="pagination-footer"><div id="pagination-counter" class="pagination-counter"></div><button id="load-more-btn" class="load-more-bar" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Load more companies</button></div>`;
+
+    if (filteredCompanies.length === 0) { renderFilteredList(); return; }
+
+    el.recentList.innerHTML = paginationShell();
     document.getElementById('load-more-btn').addEventListener('click', handleLoadMore);
     loadNextBatch();
   }
@@ -418,6 +611,7 @@
     const gradCls = avatarGradientClass(name);
     const companyId = generateCompanyId(c);
     const isSaved = savedCompanyIds.has(companyId);
+
     return `
       <article class="saved-company-row" data-idx="${idx}">
         <div class="saved-company-top">
@@ -446,25 +640,39 @@
   async function toggleSaveCompany(btn, company) {
     const companyId = generateCompanyId(company);
     const wasSaved = savedCompanyIds.has(companyId);
+
+    const paint = (saved) => {
+      btn.classList.toggle('is-saved', saved);
+      btn.querySelector('span').textContent = saved ? 'Saved' : 'Save';
+      btn.querySelector('svg').setAttribute('fill', saved ? 'currentColor' : 'none');
+    };
+
     if (wasSaved) savedCompanyIds.delete(companyId); else savedCompanyIds.add(companyId);
-    btn.classList.toggle('is-saved');
-    btn.querySelector('span').textContent = wasSaved ? 'Save' : 'Saved';
-    btn.querySelector('svg').setAttribute('fill', wasSaved ? 'none' : 'currentColor');
+    paint(!wasSaved);
     btn.disabled = true;
+
     try {
       const method = wasSaved ? 'DELETE' : 'POST';
-      const url = wasSaved ? `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}` : `${API_BASE}/api/leads/save-company`;
-      const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: wasSaved ? undefined : JSON.stringify({ company }) });
+      const url = wasSaved
+        ? `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}`
+        : `${API_BASE}/api/leads/save-company`;
+      const res = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: wasSaved ? undefined : JSON.stringify({ company })
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
-      console.error('Save error:', err);
+      console.error('[Results] Save error:', err);
       if (wasSaved) savedCompanyIds.add(companyId); else savedCompanyIds.delete(companyId);
-      btn.classList.toggle('is-saved');
-      btn.querySelector('span').textContent = wasSaved ? 'Saved' : 'Save';
-      btn.querySelector('svg').setAttribute('fill', wasSaved ? 'currentColor' : 'none');
-    } finally { btn.disabled = false; }
+      paint(wasSaved);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
+  /* ---------- Company modal ---------- */
   function openCompanyModal(r) {
     const c = r.company;
     const name = c.companyName || c.name || 'Unknown company';
@@ -476,15 +684,23 @@
     const sizeLabel = getCompanySizeLabel(c.companySize || c.size || '');
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const gradCls = avatarGradientClass(name);
-    const emailBadge = !email ? 'Not found' : emailStatus === 'predicted' ? 'Predicted' : emailStatus === 'verified' ? 'Verified' : '';
-    const domainLink = domain ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>` : '<span class="modal-muted">Not found</span>';
+    const whyMatched = c.whyMatched || '';
+
+    const emailBadge = !email ? '' : emailStatus === 'predicted' ? 'Predicted' : emailStatus === 'verified' ? 'Verified' : '';
+    const domainLink = domain
+      ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
+      : '<span class="modal-muted">Not found</span>';
+
+    const linkIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
     let sourceHtml = '<span class="modal-muted">No sources available</span>';
     if (sourceUrls.length > 0) {
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
-      sourceHtml = `<ul class="modal-source-list">${initial.map(u => `<li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
-      if (remaining > 0) sourceHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display:none;"></ul>`;
+      sourceHtml = `<ul class="modal-source-list">${initial.map(u => `<li>${linkIcon}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+      if (remaining > 0) {
+        sourceHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display:none;"></ul>`;
+      }
     }
 
     const html = `
@@ -496,8 +712,9 @@
             <div class="company-modal-headtext"><h2>${esc(name)}</h2>${r.query ? `<div class="company-modal-query">${esc(r.query)}</div>` : ''}</div>
           </div>
           <div class="company-modal-section"><div class="company-modal-label">Description</div><p class="company-modal-desc">${esc(desc)}</p></div>
-          <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(c.industry || 'N/A')}</div></div>
-          <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(c.location || 'N/A')}</div></div>
+          ${whyMatched ? `<div class="company-modal-section"><div class="company-modal-label">Why it matched</div><p class="company-modal-desc">${esc(whyMatched)}</p></div>` : ''}
+          <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(c.industry || 'Not found')}</div></div>
+          <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(c.location || 'Not found')}</div></div>
           <div class="company-modal-section"><div class="company-modal-label">Company Size</div><div class="company-modal-value">${esc(sizeLabel)}</div></div>
           <div class="company-modal-section"><div class="company-modal-label">Email</div><div class="company-modal-value">${email ? `<span>${esc(email)}</span>${emailBadge ? `<span class="modal-badge ${emailStatus === 'predicted' ? 'is-predicted' : 'is-verified'}">${esc(emailBadge)}</span>` : ''}` : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="company-modal-section"><div class="company-modal-label">Phone</div><div class="company-modal-value">${phone ? esc(phone) : '<span class="modal-muted">Not found</span>'}</div></div>
@@ -508,66 +725,85 @@
 
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
-    const close = () => overlay.remove();
+
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    function close() {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
-    
+    document.addEventListener('keydown', onKey);
+
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
         const hiddenList = overlay.querySelector('.hidden-sources');
         const isHidden = hiddenList.style.display === 'none';
-        const urls = JSON.parse(toggleBtn.dataset.urls);
+        const count = toggleBtn.dataset.count;
         if (isHidden) {
-          hiddenList.innerHTML = urls.map(u => `<li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('');
+          const urls = JSON.parse(toggleBtn.dataset.urls);
+          hiddenList.innerHTML = urls.map(u => `<li>${linkIcon}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('');
           hiddenList.style.display = 'flex';
           toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
         } else {
           hiddenList.style.display = 'none';
           hiddenList.innerHTML = '';
-          toggleBtn.innerHTML = `+ Show ${toggleBtn.dataset.count} more source${toggleBtn.dataset.count !== 1 ? 's' : ''}`;
+          toggleBtn.innerHTML = `+ Show ${count} more source${count !== '1' ? 's' : ''}`;
         }
       });
     }
-    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } }, { once: true });
   }
 
   /* ---------- Boot ---------- */
   async function boot() {
     const { q, isNew } = readParamsFromURL();
     if (isNew) stripNewParam();
+
     injectSearchBar();
     showRecentSkeleton();
-    const resultPromise = fetchLeads();
     renderQueryLine(q ? { q } : null);
 
+    const resultPromise = fetchLeads();
+
     if (!q) {
-      el.researchCard.hidden = true;
-      el.failedCard.hidden = true;
-      el.resultsList.hidden = true;
+      showAreaAIdle();
       el.placeholder.hidden = false;
       el.placeholder.innerHTML = `<div class="empty-state-card"><div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h2 class="empty-state-title">No active search</h2><p class="empty-state-desc">Start a company search from Home to see your results here.</p><a href="Home.html" class="empty-state-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>Go to Home</a></div>`;
       const result = await resultPromise;
-      if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); } else { renderLeadsIntoAreaB(null); }
+      if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); }
+      else renderLeadsIntoAreaB(null);
+      flashRecentHeading();
       return;
     }
 
     currentParams = { q };
+
     if (!isNew) {
-      el.researchCard.hidden = true;
-      el.failedCard.hidden = true;
-      el.resultsList.hidden = true;
-      el.placeholder.hidden = true;
+      showAreaAIdle();
       const result = await resultPromise;
-      if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); } else { renderLeadsIntoAreaB(null); }
+      if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); }
+      else renderLeadsIntoAreaB(null);
+      flashRecentHeading();
       return;
     }
 
     const result = await resultPromise;
-    if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); } else { renderLeadsIntoAreaB(null); }
+    if (result) { savedCompanyIds = new Set(result.savedCompanyIds); renderLeadsIntoAreaB(result.leads); }
+    else renderLeadsIntoAreaB(null);
+
     startResearch(currentParams);
   }
 
-  el.retryBtn.addEventListener('click', () => currentParams ? startResearch(currentParams) : location.href = 'Home.html');
-  document.addEventListener('DOMContentLoaded', boot);
+  el.retryBtn?.addEventListener('click', () => {
+    if (currentParams) startResearch(currentParams);
+    else location.href = 'Home.html';
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
