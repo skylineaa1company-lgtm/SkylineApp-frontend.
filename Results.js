@@ -32,6 +32,7 @@
 
   let pipelineState = null;   // null | 'RUNNING' | 'COMPLETE' | 'FAILED'
   let activeStage = 0;
+  let backendProgressSeen = false;   // true once a real 'progress' frame arrives
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({
@@ -204,6 +205,10 @@
     if (track) track.setAttribute('aria-valuenow', String(Math.round(value)));
   }
 
+  function setStatusText(text) {
+    if (el.researchStatus && text) el.researchStatus.textContent = text;
+  }
+
   function paintStatus(node, state) {
     const holder = node.querySelector('.tstatus');
     if (!holder) return;
@@ -219,7 +224,6 @@
         pill.innerHTML = `${CLOCK_SVG} ${PILL_TEXT.waiting}`;
       }
     } else {
-      // Plain-text fallback if no pill markup exists
       holder.textContent = state === 'waiting' ? 'Waiting' : PILL_TEXT[state];
     }
   }
@@ -245,8 +249,8 @@
       else if (i === stage) setStage(i, 'active');
       else setStage(i, 'waiting');
     }
-    setProgress(((stage - 1) / STAGE_COUNT) * 100);
-    if (el.researchStatus) el.researchStatus.textContent = 'Research in progress';
+    // Coarse fallback only — real percentages come from 'progress' frames.
+    if (!backendProgressSeen) setProgress(((stage - 1) / STAGE_COUNT) * 100);
   }
 
   // Backend reported stage n finished.
@@ -258,21 +262,22 @@
       setStage(stage + 1, 'active');
       for (let i = stage + 2; i <= STAGE_COUNT; i++) setStage(i, 'waiting');
     }
-    setProgress((stage / STAGE_COUNT) * 100);
+    if (!backendProgressSeen) setProgress((stage / STAGE_COUNT) * 100);
   }
 
   function resetTimeline() {
     activeStage = 0;
+    backendProgressSeen = false;
     for (let i = 1; i <= STAGE_COUNT; i++) setStage(i, 'waiting');
     setProgress(0);
-    if (el.researchStatus) el.researchStatus.textContent = 'Research in progress';
+    setStatusText('Research in progress');
   }
 
   function markAllComplete() {
     for (let i = 1; i <= STAGE_COUNT; i++) setStage(i, 'complete');
     activeStage = STAGE_COUNT;
     setProgress(100);
-    if (el.researchStatus) el.researchStatus.textContent = 'Research completed';
+    setStatusText('Research completed');
   }
 
   /* ---------- Company Card (Area A) ---------- */
@@ -307,10 +312,15 @@
   }
 
   /* ============================================================
-     SSE PIPELINE
-     Handles both:
-       event: s3 \n data: {...}
-       data: {"stage":"s3", ...}
+     SSE PIPELINE — matches ProgressEmitter + searchController
+
+     Frames received:
+       event: s1_active … s5_active   → stage started
+       event: s1 … s5                 → stage finished
+       event: progress                → { percent, message, details }
+       event: partial_results         → { companies }
+       event: research_completed      → { companies, jobId, leadId }
+       event: error                   → { message }
      ============================================================ */
 
   function startResearch(params) {
@@ -371,6 +381,7 @@
     if (Array.isArray(payload.companies)) return payload.companies;
     if (Array.isArray(payload.data?.companies)) return payload.data.companies;
     if (Array.isArray(payload.meta?.companies)) return payload.meta.companies;
+    if (Array.isArray(payload.details?.companies)) return payload.details.companies;
     if (Array.isArray(payload.results)) return payload.results;
     return [];
   }
@@ -389,17 +400,41 @@
     let payload = null;
     try { payload = JSON.parse(data.join('\n')); } catch { payload = null; }
 
-    if ((!event || event === 'message') && payload?.stage) event = String(payload.stage).trim();
+    // Stage N started
+    const activeMatch = /^s([1-5])_active$/.exec(event);
+    if (activeMatch) {
+      activateStage(parseInt(activeMatch[1], 10));
+      if (payload?.message) setStatusText(payload.message);
+      return;
+    }
 
-    const stageMatch = /^s?([1-5])$/.exec(event);
-    if (stageMatch) {
-      completeStage(parseInt(stageMatch[1], 10));
+    // Stage N finished
+    const doneMatch = /^s([1-5])$/.exec(event);
+    if (doneMatch) {
+      completeStage(parseInt(doneMatch[1], 10));
       const found = extractCompanies(payload);
       if (found.length) lastCompanies = found;
       return;
     }
 
     switch (event) {
+      case 'progress': {
+        if (typeof payload?.percent === 'number') {
+          backendProgressSeen = true;
+          setProgress(payload.percent);
+        }
+        if (payload?.message) setStatusText(payload.message);
+        const found = extractCompanies(payload);
+        if (found.length) lastCompanies = found;
+        break;
+      }
+
+      case 'partial_results': {
+        const found = extractCompanies(payload);
+        if (found.length) lastCompanies = found;
+        break;
+      }
+
       case 'job_created':
       case 'research_started':
       case 'started':
