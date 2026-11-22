@@ -327,7 +327,6 @@ body:has(.empty-state-card) .query-line {
   pointer-events: none;
 }
 
-/* Header used by current Results.html */
 .research-head {
   position: relative;
   z-index: 1;
@@ -424,8 +423,16 @@ body:has(.empty-state-card) .query-line {
 
 /* ============================================================
    FIVE-STAGE TIMELINE
-   Matches: <li class="tstage" data-stage="1" data-state="waiting">
+   <li class="tstage" data-stage="1" data-state="waiting">
+     <span class="tdot"></span>
+     <div class="tbody">
+       <div class="ttitle">…</div>
+       <div class="tdesc">…</div>
+       <div class="tstatus"><span class="status-pill next">Next</span></div>
+     </div>
+   </li>
    States: waiting | active | complete
+   Pills:  next | in-progress | completed
    ============================================================ */
 
 .timeline {
@@ -455,7 +462,7 @@ body:has(.empty-state-card) .query-line {
     padding 0.25s ease;
 }
 
-/* Connecting line */
+/* Connector line */
 .tstage:not(:last-child)::after {
   content: '';
   position: absolute;
@@ -477,7 +484,7 @@ body:has(.empty-state-card) .query-line {
   background: linear-gradient(to bottom, var(--cyan-bright), rgba(169, 185, 245, 0.28));
 }
 
-/* Dashed line into the final upcoming stage */
+/* Dashed connector into the final upcoming stage */
 .tstage[data-stage="4"][data-state="waiting"]:not(:last-child)::after {
   width: 0;
   background: transparent;
@@ -580,8 +587,26 @@ body:has(.empty-state-card) .query-line {
   color: #cbd6f1;
 }
 
+.tdesc {
+  margin-top: 3px;
+  font-size: clamp(12px, 1.7vw, 13.5px);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--lavender);
+  opacity: 0.85;
+}
+
+.tstage[data-state="waiting"] .tdesc {
+  opacity: 0.6;
+}
+
+.tstage[data-state="active"] .tdesc {
+  color: #c9d6f5;
+  opacity: 0.95;
+}
+
 .tstatus {
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--lavender);
@@ -591,16 +616,25 @@ body:has(.empty-state-card) .query-line {
 .tstage[data-state="complete"] .tstatus { color: var(--green); }
 .tstage[data-state="active"] .tstatus   { color: var(--cyan-bright); }
 
-/* Optional pills if JS injects them */
+/* Status pills */
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.status-pill svg {
+  flex-shrink: 0;
 }
 
 .status-pill.next,
@@ -614,22 +648,30 @@ body:has(.empty-state-card) .query-line {
 .status-pill.active {
   color: var(--cyan-bright);
   border: 1px solid rgba(0, 223, 255, 0.50);
-  background: rgba(0, 223, 255, 0.08);
+  background: rgba(0, 223, 255, 0.10);
+  box-shadow: 0 0 14px rgba(0, 223, 255, 0.14);
 }
 
-.status-pill.complete,
-.status-pill.completed {
+.status-pill.completed,
+.status-pill.complete {
   color: var(--green);
   border: 1px solid rgba(0, 234, 192, 0.48);
   background: rgba(0, 234, 192, 0.08);
 }
 
 .pulse-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 10px currentColor;
+  box-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+  animation: pillPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pillPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.35); opacity: 0.55; }
 }
 
 /* Legacy single-stage / activity log blocks (kept) */
@@ -1997,8 +2039,18 @@ body:has(.empty-state-card) .query-line {
     font-size: 15px;
   }
 
+  .tdesc {
+    font-size: 12.5px;
+  }
+
   .tstatus {
+    margin-top: 7px;
     font-size: 13px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    padding: 4px 10px;
   }
 
   .leave-note {
@@ -2180,6 +2232,10 @@ body:has(.empty-state-card) .query-line {
     font-size: 14.5px;
   }
 
+  .tdesc {
+    font-size: 12px;
+  }
+
   .tstatus {
     font-size: 12.5px;
   }
@@ -2193,4 +2249,4 @@ body:has(.empty-state-card) .query-line {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  }
+    }
