@@ -22,10 +22,6 @@
   --radius-lg: 20px;
 }
 
-/* ============================================================
-   GLOBAL
-   ============================================================ */
-
 *,
 *::before,
 *::after {
@@ -128,9 +124,7 @@ body {
    HEADER
    ============================================================ */
 
-.site-header {
-  padding: 30px 0 8px;
-}
+.site-header { padding: 30px 0 8px; }
 
 .brand {
   display: inline-flex;
@@ -140,9 +134,7 @@ body {
   color: inherit;
 }
 
-.brand-logo {
-  display: inline-flex;
-}
+.brand-logo { display: inline-flex; }
 
 .skyline-s-logo {
   width: 66px;
@@ -242,7 +234,6 @@ body {
   padding: 26px;
   background: rgba(3, 25, 44, 0.7);
   margin-bottom: 26px;
-  text-align: left;
 }
 
 .failed-icon {
@@ -317,7 +308,7 @@ body {
 }
 
 /* ============================================================
-   COMPANY CARD (stacked layout + full-width action bar)
+   COMPANY CARD
    ============================================================ */
 
 .results-list {
@@ -361,11 +352,62 @@ body {
   min-width: 0;
 }
 
+.company-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.company-head .company-name {
+  flex: 1;
+  min-width: 0;
+}
+
 .company-name {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: var(--white);
+}
+
+/* ─── Save button ─── */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid rgba(169, 185, 245, 0.55);
+  border-radius: 999px;
+  color: #dfe6ff;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.save-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.save-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 223, 255, 0.06);
+}
+
+.save-btn.is-saved {
+  border-color: var(--cyan-bright);
+  color: var(--cyan-bright);
+  background: rgba(0, 223, 255, 0.12);
+  box-shadow: 0 0 14px rgba(0, 223, 255, 0.35);
 }
 
 .company-meta {
@@ -421,8 +463,7 @@ body {
   top: -1px;
 }
 
-/* ─── Action bar (full width, neon underline) ─── */
-
+/* ─── Action bar ─── */
 .company-action-bar {
   display: flex;
   align-items: stretch;
@@ -482,9 +523,7 @@ body {
    RECENT LEADS (Area B)
    ============================================================ */
 
-.recent-head {
-  margin-bottom: 14px;
-}
+.recent-head { margin-bottom: 14px; }
 
 .recent-title {
   margin: 0 0 4px;
@@ -537,9 +576,7 @@ body {
   text-decoration: none;
 }
 
-.site-footer a:hover {
-  color: var(--cyan);
-}
+.site-footer a:hover { color: var(--cyan); }
 
 .site-footer .dot {
   width: 4px;
@@ -550,7 +587,7 @@ body {
 }
 
 /* ============================================================
-   BOTTOM NAVIGATION
+   BOTTOM NAV
    ============================================================ */
 
 .bottom-nav {
@@ -604,13 +641,9 @@ body {
 }
 
 .nav-item:hover svg,
-.nav-item:hover {
-  color: var(--cyan);
-}
+.nav-item:hover { color: var(--cyan); }
 
-.nav-item.active {
-  color: var(--cyan);
-}
+.nav-item.active { color: var(--cyan); }
 
 .nav-item.active svg {
   color: var(--cyan);
@@ -627,63 +660,6 @@ body {
   border-radius: 999px;
   background: var(--cyan);
   box-shadow: 0 0 10px rgba(8, 200, 245, 0.7);
-}
-
-/* ============================================================
-   SKELETON
-   ============================================================ */
-
-.recent-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.skeleton-row {
-  display: grid;
-  grid-template-columns: 68px 1fr 120px;
-  gap: 16px;
-  align-items: center;
-  background: var(--bg-card);
-  border: 1px solid var(--border-blue);
-  border-radius: 13px;
-  padding: 16px;
-  opacity: 0.85;
-  animation: sk-pulse 1.4s ease-in-out infinite;
-}
-
-.sk-icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 14px;
-  background: rgba(0, 223, 255, 0.06);
-  border: 1px solid var(--border-blue);
-}
-
-.sk-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sk-line {
-  height: 12px;
-  border-radius: 6px;
-  background: rgba(169, 185, 245, 0.12);
-}
-
-.sk-line-lg { width: 55%; }
-.sk-line-sm { width: 35%; }
-
-.sk-button {
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(169, 185, 245, 0.1);
-}
-
-@keyframes sk-pulse {
-  0%, 100% { opacity: 0.85; }
-  50%      { opacity: 0.45; }
 }
 
 /* ============================================================
@@ -748,9 +724,7 @@ body {
   cursor: not-allowed;
 }
 
-.load-more-bar svg {
-  flex-shrink: 0;
-}
+.load-more-bar svg { flex-shrink: 0; }
 
 /* ============================================================
    AVATAR GRADIENTS
@@ -821,9 +795,6 @@ body {
   .thinking-text { font-size: 16px; }
   .failed-actions { flex-direction: column; }
   .btn-primary, .btn-ghost { width: 100%; }
-  .skeleton-row { grid-template-columns: 48px 1fr; }
-  .sk-icon { width: 48px; height: 48px; border-radius: 12px; }
-  .sk-button { grid-column: 1 / -1; height: 36px; }
   .load-more-bar { width: 100%; font-size: 13px; }
 }
 
@@ -831,21 +802,26 @@ body {
   .company-main {
     padding: 12px;
     gap: 10px;
+    grid-template-columns: 42px 1fr;
   }
   .company-logo {
     width: 42px;
     height: 42px;
     font-size: 13px;
   }
+  .company-name { font-size: 15px; }
+  .save-btn {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .save-btn svg { width: 12px; height: 12px; }
   .action-btn {
     font-size: 12.5px;
     gap: 8px;
     padding: 12px 8px;
   }
-  .action-btn svg {
-    width: 16px;
-    height: 16px;
-  }
+  .action-btn svg { width: 16px; height: 16px; }
 }
 
 @media (max-width: 400px) {
@@ -863,7 +839,7 @@ body {
 }
 
 /* ============================================================
-   FRESH RESULTS PLACEHOLDER
+   FRESH PLACEHOLDER
    ============================================================ */
 
 .fresh-placeholder {
@@ -890,17 +866,11 @@ body {
   font-size: 15px;
 }
 
-.ph-title {
-  font-weight: 600;
-  color: #c9d6f5;
-}
-
-.ph-sub {
-  margin-top: 2px;
-}
+.ph-title { font-weight: 600; color: #c9d6f5; }
+.ph-sub { margin-top: 2px; }
 
 /* ============================================================
-   MODAL STYLES
+   MODAL
    ============================================================ */
 
 .company-modal-overlay {
@@ -995,9 +965,7 @@ body {
   gap: 16px;
 }
 
-.company-modal-section {
-  margin-bottom: 18px;
-}
+.company-modal-section { margin-bottom: 18px; }
 
 .company-modal-label {
   font-size: 12px;
@@ -1027,12 +995,8 @@ body {
   text-decoration: none;
 }
 
-.company-modal-value a:hover {
-  text-decoration: underline;
-}
+.company-modal-value a:hover { text-decoration: underline; }
 
 @media (max-width: 640px) {
-  .company-modal-grid {
-    grid-template-columns: 1fr;
-  }
+  .company-modal-grid { grid-template-columns: 1fr; }
   }
