@@ -10,7 +10,6 @@
     thinkingCard: document.getElementById('thinkingCard'),
     resultsList: document.getElementById('resultsList'),
     failedCard: document.getElementById('failedCard'),
-    failedText: document.getElementById('failedText'),
     retryBtn: document.getElementById('retryBtn'),
     recentList: document.getElementById('recentList'),
     recentTitle: document.querySelector('.recent-title'),
@@ -120,8 +119,9 @@
     hideThinking();
     el.resultsList.hidden = true;
     el.failedCard.hidden = false;
-    if (message && el.failedText) {
-      el.failedText.textContent = message;
+    if (message) {
+      const textNode = el.failedCard.querySelector('.failed-text');
+      if (textNode) textNode.textContent = message;
     }
   }
 
@@ -214,8 +214,15 @@
         break;
       
       case 'research_completed': 
+      case 'done':
         const final = extractCompanies(payload);
         onComplete(final.length ? final : lastCompanies);
+        break;
+
+      case 'stage':
+        if (payload?.stage === 'complete') {
+          onComplete(lastCompanies);
+        }
         break;
 
       case 'error':
