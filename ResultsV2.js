@@ -64,7 +64,7 @@
     }
   }
 
-  /* Unified company card (used in BOTH Area A and Area B) */
+  /* Unified company card (stacked layout + full-width action bar) */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -74,22 +74,38 @@
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     return `<article class="company">
-      <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
-      <div class="company-body">
-        <h3 class="company-name">${esc(name)}</h3>
-        <div class="company-meta">
-          ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
-          ${location ? `<span class="meta">${esc(location)}</span>` : ''}
-          ${size ? `<span class="meta">${esc(size)}</span>` : ''}
-        </div>
-        <p class="company-desc">${esc(desc)}</p>
-        <div class="company-foot">
-          ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
-          <div class="company-actions">
-            <button class="view-details-btn" type="button">View details</button>
-            <button class="open-result-btn" type="button">Open result</button>
+      <div class="company-main">
+        <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
+        <div class="company-body">
+          <h3 class="company-name">${esc(name)}</h3>
+          <div class="company-meta">
+            ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
+            ${location ? `<span class="meta">${esc(location)}</span>` : ''}
+            ${size ? `<span class="meta">${esc(size)}</span>` : ''}
           </div>
+          <p class="company-desc">${esc(desc)}</p>
+          ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
         </div>
+      </div>
+      <div class="company-action-bar">
+        <button class="action-btn view-details-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="9" y1="13" x2="15" y2="13"/>
+            <line x1="9" y1="17" x2="15" y2="17"/>
+          </svg>
+          View details
+        </button>
+        <span class="action-divider" aria-hidden="true"></span>
+        <button class="action-btn open-result-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          Open results
+        </button>
       </div>
     </article>`;
   }
