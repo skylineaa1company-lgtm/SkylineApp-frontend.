@@ -9,6 +9,7 @@
     resultsList: document.getElementById('resultsList'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
     loadMoreBtn: document.getElementById('loadMoreBtn'),
+    paginationCounter: document.getElementById('paginationCounter'), // We'll add this ID in HTML
     failedCard: document.getElementById('failedCard'),
     failedText: document.getElementById('failedText'),
     retryBtn: document.getElementById('retryBtn'),
@@ -16,8 +17,8 @@
   };
 
   let currentParams = null;
-  let allFreshCompanies = []; // Stores all companies from the latest search
-  let visibleCount = 0;       // How many are currently shown
+  let allFreshCompanies = []; 
+  let visibleCount = 0;       
   let savedCompanyIds = new Set();
 
   /* ---------- Helpers ---------- */
@@ -114,6 +115,19 @@
 
   /* ---------- Pagination Logic ---------- */
 
+  function updatePaginationUI() {
+    if (!el.loadMoreContainer || !el.paginationCounter) return;
+    
+    const total = allFreshCompanies.length;
+    
+    if (visibleCount >= total) {
+      el.loadMoreContainer.hidden = true;
+    } else {
+      el.loadMoreContainer.hidden = false;
+      el.paginationCounter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong>`;
+    }
+  }
+
   function renderNextBatch() {
     if (!allFreshCompanies.length) return;
     
@@ -123,10 +137,7 @@
     // Append to existing list
     el.resultsList.insertAdjacentHTML('beforeend', nextBatch.map(c => createCompanyCard(c)).join(''));
     
-    // Show/Hide Button
-    if (el.loadMoreContainer) {
-      el.loadMoreContainer.hidden = visibleCount >= allFreshCompanies.length;
-    }
+    updatePaginationUI();
   }
 
   /* ---------- Core Logic ---------- */
