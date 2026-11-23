@@ -34,12 +34,6 @@
 
     <main class="content">
 
-      <!-- HEADING -->
-      <section class="results-head">
-        <h1 class="page-title">Search results</h1>
-        <p class="query-line" id="queryLine">Loading…</p>
-      </section>
-
       <!-- THINKING CARD (Simplified) -->
       <section class="thinking-card" id="thinkingCard" hidden>
         <div class="thinking-content">
@@ -50,6 +44,14 @@
 
       <!-- FRESH RESULTS (Area A) -->
       <section class="results-list" id="resultsList" hidden></section>
+      
+      <!-- LOAD MORE BUTTON FOR AREA A -->
+      <div id="loadMoreContainer" class="pagination-footer" hidden>
+        <button id="loadMoreBtn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Load more companies
+        </button>
+      </div>
 
       <!-- FAILED STATE -->
       <section class="failed-card" id="failedCard" hidden>
@@ -75,7 +77,6 @@
         <p class="recent-sub">Previous research</p>
       </section>
       
-      <!-- Added Skeleton Loader here so it's not empty on load -->
       <div class="recent-list" id="recentList">
         <div class="recent-skeleton">
            <div class="skeleton-row">
@@ -179,4 +180,4 @@
   });
   </script>
 </body>
-                                                 </html>
+  </html>
