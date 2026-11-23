@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (clean rewrite, backend pagination) */
+/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated) */
 (() => {
   'use strict';
 
@@ -19,11 +19,20 @@
   };
 
   let query = null;
-  let currentPage = 0;
-  let totalCompanies = 0;
-  let hasMore = false;
-  let loading = false;
-  const companyCache = {}; // domIndex -> company object
+
+  // Area A state
+  let currentPageA = 0;
+  let totalA = 0;
+  let hasMoreA = false;
+  let loadingA = false;
+  const cacheA = {};
+
+  // Area B state
+  let currentPageB = 0;
+  let totalB = 0;
+  let hasMoreB = false;
+  let loadingB = false;
+  const cacheB = {};
 
   /* Helpers */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -35,7 +44,6 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
-  /* UI state */
   function setThinking(on) {
     if (el.thinkingCard) el.thinkingCard.hidden = !on;
     if (on && el.freshPlaceholder) el.freshPlaceholder.hidden = false;
@@ -56,7 +64,6 @@
     }
   }
 
-  /* Card */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -83,9 +90,68 @@
     </article>`;
   }
 
-  function historyRowHTML(lead, idx) {
-    if (!lead?.companies?.length) return '';
-    const c = lead.companies[0];
+  /* ─────── Area A: fresh search results ─────── */
+  function updatePaginationA() {
+    if (!el.loadMoreContainer || !el.paginationCounter) return;
+    const shown = el.resultsList ? el.resultsList.children.length : 0;
+    if (!hasMoreA || shown === 0) {
+      el.loadMoreContainer.hidden = true;
+    } else {
+      el.loadMoreContainer.hidden = false;
+      el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalA}</strong>`;
+    }
+  }
+
+  async function fetchPageA(page) {
+    const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`;
+    const res = await fetch(url, { credentials: 'include' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function appendA(companies) {
+    if (!companies.length) return;
+    const startIdx = el.resultsList.children.length;
+    companies.forEach((c, i) => { cacheA[startIdx + i] = c; });
+    el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
+    el.resultsList.hidden = false;
+    bindDetailBtns(el.resultsList, cacheA);
+  }
+
+  async function loadFirstPageA() {
+    const data = await fetchPageA(1);
+    currentPageA = 1;
+    totalA = data.total || 0;
+    hasMoreA = !!data.hasMore;
+    el.resultsList.innerHTML = '';
+    appendA(Array.isArray(data.companies) ? data.companies : []);
+    updatePaginationA();
+    return el.resultsList.children.length > 0;
+  }
+
+  async function loadMoreA() {
+    if (loadingA || !hasMoreA) return;
+    loadingA = true;
+    if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
+    try {
+      const next = currentPageA + 1;
+      const data = await fetchPageA(next);
+      currentPageA = next;
+      totalA = data.total ?? totalA;
+      hasMoreA = !!data.hasMore;
+      appendA(Array.isArray(data.companies) ? data.companies : []);
+      updatePaginationA();
+    } catch (err) {
+      console.error('[loadMoreA]', err);
+      showError('Could not load more companies.');
+    } finally {
+      loadingA = false;
+      if (el.loadMoreBtn) el.loadMoreBtn.disabled = false;
+    }
+  }
+
+  /* ─────── Area B: recent history (paginated) ─────── */
+  function historyRowHTML(c, idx) {
     const name = c.companyName || c.name || 'Unknown Company';
     const location = c.location || '';
     return `<article class="saved-company-row" data-idx="${idx}">
@@ -93,88 +159,97 @@
         <div class="saved-company-avatar ${gradClass(name)}">${esc(initials(name))}</div>
         <div class="saved-company-body">
           <div class="saved-company-name">${esc(name)}</div>
-          ${lead.query ? `<div class="saved-company-query">${esc(lead.query)}</div>` : ''}
+          ${c._sourceQuery ? `<div class="saved-company-query">${esc(c._sourceQuery)}</div>` : ''}
           ${location ? `<div class="saved-company-location">${esc(location)}</div>` : ''}
         </div>
       </div>
     </article>`;
   }
 
-  /* Pagination UI */
-  function updatePaginationUI() {
-    if (!el.loadMoreContainer || !el.paginationCounter) return;
-    const shown = el.resultsList ? el.resultsList.children.length : 0;
-    if (!hasMore || shown === 0) {
-      el.loadMoreContainer.hidden = true;
-    } else {
-      el.loadMoreContainer.hidden = false;
-      el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalCompanies}</strong>`;
-    }
-  }
-
-  /* Fetch one page */
-  async function fetchPage(page) {
-    const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`;
+  async function fetchPageB(page) {
+    const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
     const res = await fetch(url, { credentials: 'include' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   }
 
-  /* Append companies */
-  function appendCompanies(companies) {
+  function appendB(companies) {
     if (!companies.length) return;
-    const startIdx = el.resultsList.children.length;
-    companies.forEach((c, i) => { companyCache[startIdx + i] = c; });
-    el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
-    el.resultsList.hidden = false;
+    const startIdx = el.recentList.children.length;
+    companies.forEach((c, i) => { cacheB[startIdx + i] = c; });
+    el.recentList.insertAdjacentHTML('beforeend', companies.map(historyRowHTML).join(''));
+    bindDetailBtns(el.recentList, cacheB);
+  }
 
-    // attach detail handlers to new cards only
-    const btns = el.resultsList.querySelectorAll('.view-details-btn:not([data-attached])');
-    btns.forEach(btn => {
+  async function loadFirstPageB() {
+    const data = await fetchPageB(1);
+    currentPageB = 1;
+    totalB = data.total || 0;
+    hasMoreB = !!data.hasMore;
+    el.recentList.innerHTML = '';
+    appendB(Array.isArray(data.companies) ? data.companies : []);
+    updatePaginationB();
+    return el.recentList.children.length > 0;
+  }
+
+  async function loadMoreB() {
+    if (loadingB || !hasMoreB) return;
+    loadingB = true;
+    if (el.loadMoreHistoryBtn) el.loadMoreHistoryBtn.disabled = true;
+    try {
+      const next = currentPageB + 1;
+      const data = await fetchPageB(next);
+      currentPageB = next;
+      totalB = data.total ?? totalB;
+      hasMoreB = !!data.hasMore;
+      appendB(Array.isArray(data.companies) ? data.companies : []);
+      updatePaginationB();
+    } catch (err) {
+      console.error('[loadMoreB]', err);
+    } finally {
+      loadingB = false;
+      if (el.loadMoreHistoryBtn) el.loadMoreHistoryBtn.disabled = false;
+    }
+  }
+
+  function updatePaginationB() {
+    const shown = el.recentList ? el.recentList.children.length : 0;
+    let footer = document.getElementById('historyLoadMoreContainer');
+    if (!footer) {
+      footer = document.createElement('div');
+      footer.id = 'historyLoadMoreContainer';
+      footer.className = 'pagination-footer';
+      footer.innerHTML = `
+        <div id="historyPaginationCounter" class="pagination-counter"></div>
+        <button id="loadMoreHistoryBtn" class="load-more-bar" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Load more companies
+        </button>`;
+      el.recentList.parentElement.appendChild(footer);
+      document.getElementById('loadMoreHistoryBtn').addEventListener('click', loadMoreB);
+    }
+    el.loadMoreHistoryBtn = document.getElementById('loadMoreHistoryBtn');
+    const counter = document.getElementById('historyPaginationCounter');
+    if (!hasMoreB || shown === 0) {
+      footer.hidden = true;
+    } else {
+      footer.hidden = false;
+      if (counter) counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
+    }
+  }
+
+  /* ─────── Shared detail modal ─────── */
+  function bindDetailBtns(container, cache) {
+    container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const card = e.target.closest('.company');
-        const idx = Array.from(el.resultsList.children).indexOf(card);
-        if (companyCache[idx]) openModal(companyCache[idx]);
+        const card = e.target.closest('.company, .saved-company-row');
+        const idx = Array.from(container.children).indexOf(card);
+        if (cache[idx]) openModal(cache[idx]);
       });
       btn.dataset.attached = 'true';
     });
   }
 
-  /* Load first page */
-  async function loadFirstPage() {
-    const data = await fetchPage(1);
-    currentPage = 1;
-    totalCompanies = data.total || 0;
-    hasMore = !!data.hasMore;
-    el.resultsList.innerHTML = '';
-    appendCompanies(Array.isArray(data.companies) ? data.companies : []);
-    updatePaginationUI();
-    return el.resultsList.children.length > 0;
-  }
-
-  /* Load more */
-  async function loadMore() {
-    if (loading || !hasMore) return;
-    loading = true;
-    if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
-    try {
-      const next = currentPage + 1;
-      const data = await fetchPage(next);
-      currentPage = next;
-      totalCompanies = data.total ?? totalCompanies;
-      hasMore = !!data.hasMore;
-      appendCompanies(Array.isArray(data.companies) ? data.companies : []);
-      updatePaginationUI();
-    } catch (err) {
-      console.error('[loadMore]', err);
-      showError('Could not load more companies.');
-    } finally {
-      loading = false;
-      if (el.loadMoreBtn) el.loadMoreBtn.disabled = false;
-    }
-  }
-
-  /* Modal */
   function openModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const desc = c.companyInformation || c.description || 'No description.';
@@ -210,24 +285,7 @@
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
   }
 
-  /* History */
-  async function loadHistory() {
-    try {
-      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
-      if (!res.ok) throw new Error('history failed');
-      const data = await res.json();
-      const leads = Array.isArray(data?.leads) ? data.leads : [];
-      if (el.recentList) {
-        el.recentList.innerHTML = leads.length
-          ? leads.map(historyRowHTML).join('')
-          : `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
-      }
-    } catch (err) {
-      console.error('[history]', err);
-    }
-  }
-
-  /* Stream a brand-new search */
+  /* ─────── Stream search ─────── */
   async function runStream(q) {
     const res = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
@@ -262,35 +320,39 @@
     return false;
   }
 
-  /* Boot */
+  /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    await loadHistory();
+    // Area B always loads, paginated
+    try { await loadFirstPageB(); } catch (e) { console.warn('[B]', e); }
 
     if (!query) {
+      // No search: show placeholder in Area A, keep B visible
       hideThinking();
       if (el.resultsList) el.resultsList.hidden = true;
       if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+      if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
+      if (el.thinkingCard) el.thinkingCard.hidden = true;
       return;
     }
 
-    // Try existing results
+    // With search: try Area A page 1
     try {
-      const has = await loadFirstPage();
+      const has = await loadFirstPageA();
       if (has) { hideThinking(); return; }
     } catch (err) {
-      console.warn('[boot] initial load failed', err);
+      console.warn('[A]', err);
     }
 
-    // Otherwise run a stream
+    // Otherwise run stream then reload A + B
     setThinking(true);
     try {
       const ok = await runStream(query);
       if (ok) {
-        await loadHistory();
-        const has = await loadFirstPage();
+        await loadFirstPageB();
+        const has = await loadFirstPageA();
         hideThinking();
         if (!has) showError('No companies found.');
       } else {
@@ -302,7 +364,7 @@
     }
   }
 
-  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMore);
+  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMoreA);
   if (el.retryBtn) el.retryBtn.addEventListener('click', () => boot());
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
