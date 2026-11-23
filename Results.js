@@ -9,7 +9,7 @@
     resultsList: document.getElementById('resultsList'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
     loadMoreBtn: document.getElementById('loadMoreBtn'),
-    paginationCounter: document.getElementById('paginationCounter'), // We'll add this ID in HTML
+    paginationCounter: document.getElementById('paginationCounter'),
     failedCard: document.getElementById('failedCard'),
     failedText: document.getElementById('failedText'),
     retryBtn: document.getElementById('retryBtn'),
