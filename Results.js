@@ -131,6 +131,7 @@
   function renderNextBatch() {
     if (!allFreshCompanies.length) return;
     
+    // Strictly slice the next 10 items based on current visibleCount
     const nextBatch = allFreshCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
     visibleCount += nextBatch.length;
     
@@ -172,12 +173,16 @@
       const latestLead = leads[0];
 
       if (latestLead && latestLead.companies) {
+        // ✅ RESET STATE FOR NEW SEARCH
         allFreshCompanies = latestLead.companies;
         visibleCount = 0;
-        el.resultsList.innerHTML = ''; // Clear previous
+        
+        // ✅ CLEAR LIST BEFORE RENDERING
+        el.resultsList.innerHTML = ''; 
         el.resultsList.hidden = false;
         
-        renderNextBatch(); // Show first 10
+        // ✅ RENDER EXACTLY FIRST 10
+        renderNextBatch(); 
         
         if (el.thinkingCard) el.thinkingCard.hidden = true;
       } else {
