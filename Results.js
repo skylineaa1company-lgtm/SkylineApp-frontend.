@@ -3,6 +3,7 @@
   'use strict';
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
+  const AVATAR_PALETTE_SIZE = 41;
 
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
@@ -20,8 +21,9 @@
 
   let allFreshCompanies = []; 
   let visibleCount = 0;       
+  let savedCompanyIds = new Set();
 
-  /* ---------- Helpers ---------- */
+  /* ---------- Helpers & Normalization ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
   
@@ -29,8 +31,45 @@
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return `avatar-g${(h % 41) + 1}`;
+    return `avatar-g${(h % AVATAR_PALETTE_SIZE) + 1}`;
   };
+
+  function normalizeCompany(company) {
+    if (!company || typeof company !== 'object') return null;
+    const name = company.company_name || company.companyName || company.name || 'Unknown company';
+    const website = company.official_website || company.officialWebsite || company.website || company.domain || '';
+    const email = company.business_email || company.businessEmail || company.email || '';
+    const phone = company.phone || company.phoneNumber || company.phone_number || '';
+    const employeeCount = company.employee_count || company.employeeCount || company.companySize || company.size || '';
+    const whyItMatches = company.why_it_matches || company.whyItMatches || company.whyMatched || '';
+    const sourceUrls = company.supporting_urls || company.supportingUrls || company.sourceUrls || [];
+    const location = company.location || [company.city, company.country].filter(Boolean).join(', ');
+
+    return {
+      companyName: name, name, officialWebsite: website, domain: website,
+      companyInformation: company.description || company.companyInformation || 'No description available.',
+      description: company.description || company.companyInformation || 'No description available.',
+      industry: company.industry || '', location, city: company.city || '', country: company.country || '',
+      email, emailStatus: company.emailStatus || (email && email !== 'Not publicly available' ? 'verified' : ''),
+      phoneNumber: phone, companySize: employeeCount, size: employeeCount,
+      whyMatched: whyItMatches, sourceUrls: Array.isArray(sourceUrls) ? sourceUrls : [],
+      lastVerified: company.last_verified || company.lastVerified || ''
+    };
+  }
+
+  function extractCompanies(payload) {
+    if (!payload) return [];
+    const candidates = [
+      payload.companies, payload.final_companies, payload.finalCompanies,
+      payload.deliveryResult?.final_companies, payload.deliveryResult?.companies
+    ];
+    for (const candidate of candidates) {
+      if (Array.isArray(candidate) && candidate.length > 0) {
+        return candidate.map(normalizeCompany).filter(Boolean);
+      }
+    }
+    return [];
+  }
 
   function readParamsFromURL() {
     const p = new URLSearchParams(location.search);
@@ -85,7 +124,7 @@
     const industry = c.industry || '';
     const location = c.location || '';
     const desc = c.companyInformation || c.description || 'No description available.';
-    const size = c.companySize || '';
+    const size = c.companySize || c.size || '';
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const grad = avatarGradientClass(name);
@@ -179,7 +218,14 @@
     const email = c.email || 'Not found';
     const phone = c.phoneNumber || 'Not found';
     const website = c.officialWebsite || c.domain || 'Not found';
+    const whyMatched = c.whyMatched || '';
+    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     
+    let sourceHtml = '<span class="modal-muted">No sources available</span>';
+    if (sourceUrls.length > 0) {
+      sourceHtml = `<ul class="modal-source-list">${sourceUrls.map(u => `<li><a href="${esc(u)}" target="_blank">${esc(u)}</a></li>`).join('')}</ul>`;
+    }
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
@@ -189,6 +235,7 @@
             <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
           <div class="company-modal-section"><div class="company-modal-label">Description</div><p class="company-modal-desc">${esc(desc)}</p></div>
+          ${whyMatched ? `<div class="company-modal-section"><div class="company-modal-label">Why it matched</div><p class="company-modal-desc">${esc(whyMatched)}</p></div>` : ''}
           <div class="company-modal-grid">
             <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>
             <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>
@@ -197,6 +244,7 @@
             <div class="company-modal-section"><div class="company-modal-label">Phone</div><div class="company-modal-value">${esc(phone)}</div></div>
             <div class="company-modal-section"><div class="company-modal-label">Website</div><div class="company-modal-value"><a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank">${esc(website)}</a></div></div>
           </div>
+          <div class="company-modal-section"><div class="company-modal-label">Source URLs</div><div class="company-modal-value">${sourceHtml}</div></div>
         </div>
       </div>
     `;
