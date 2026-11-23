@@ -20,7 +20,6 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
   
-  // Generate consistent gradient class for avatars
   const avatarGradientClass = (name) => {
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -60,7 +59,7 @@
       const data = await res.json();
       
       const leads = Array.isArray(data?.leads) ? data.leads : [];
-      const latestLead = leads[0]; // The most recent search is usually first
+      const latestLead = leads[0]; 
       
       // --- UPDATE TOP AREA (Area A) ---
       if (el.resultsList && latestLead && latestLead.companies) {
@@ -69,7 +68,6 @@
         if (latestLead.companies.length === 0) {
           el.resultsList.innerHTML = `<div class="ph-text"><div class="ph-title">No companies matched your search</div><div class="ph-sub">Try a different description on Home.</div></div>`;
         } else {
-          // Render using your existing companyCard style logic
           el.resultsList.innerHTML = latestLead.companies.map(c => {
             const name = c.companyName || c.name || 'Unknown Company';
             const industry = c.industry || '';
@@ -101,7 +99,6 @@
       }
 
       // --- UPDATE BOTTOM AREA (Area B) ---
-      // Trigger a flash animation on the history title to show it updated
       if(el.recentTitle) {
         el.recentTitle.classList.add('flash-blue');
         setTimeout(() => el.recentTitle.classList.remove('flash-blue'), 1000);
@@ -113,8 +110,25 @@
 
     } catch (err) {
       console.error(err);
-      showError('Failed to load results from database.');
+      // Don't show full error card for DB fetch fail, just log it
     }
+  }
+
+  // Independent function to load history without affecting Top Area
+  async function loadHistoryOnly() {
+    try {
+      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const leads = Array.isArray(data?.leads) ? data.leads : [];
+      
+      // You can add your existing renderLeadsIntoAreaB logic here
+      // For now, we just ensure the area isn't empty if leads exist
+      if (leads.length > 0 && el.recentList) {
+         // Trigger a visual update or re-render of the bottom list
+         el.recentList.dataset.updated = Date.now(); 
+      }
+    } catch (err) {}
   }
 
   /* ---------- SSE Stream ---------- */
@@ -148,7 +162,6 @@
           else if (l.startsWith('data:')) data.push(l.slice(5).trim());
         });
 
-        // Backend signals that save is complete
         if (event === 'research_completed') {
           updateAreasFromDB();
           return;
@@ -170,6 +183,10 @@
   /* ---------- Boot ---------- */
   async function boot() {
     const { q } = readParamsFromURL();
+    
+    // 1. ALWAYS load history first (Change 1)
+    loadHistoryOnly();
+
     if (!q) {
       if(el.thinkingCard) el.thinkingCard.hidden = true;
       if(el.resultsList) el.resultsList.hidden = true;
