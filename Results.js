@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const PAGE_SIZE = 10; // Strictly 10 items per batch
-  
+  const PAGE_SIZE = 10;
+
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
     freshPlaceholder: document.getElementById('freshResultsPlaceholder'),
@@ -18,10 +18,8 @@
     queryLine: document.getElementById('queryLine'),
   };
 
-  let currentParams = null;
-  let allFreshCompanies = []; // Stores ALL companies from the latest search
-  let visibleCount = 0;       // Tracks how many are currently shown
-  let savedCompanyIds = new Set();
+  let allFreshCompanies = []; 
+  let visibleCount = 0;       
 
   /* ---------- Helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -61,7 +59,7 @@
     }
   }
 
-  function showExistingResults(companies) {
+  function renderResults(companies) {
     if(el.thinkingCard) el.thinkingCard.hidden = true;
     if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
     if(el.failedCard) el.failedCard.hidden = true;
@@ -71,13 +69,13 @@
       return;
     }
 
-    // ✅ STRICT RESET: Clear list and reset counter
+    // ✅ STRICT RESET
     allFreshCompanies = companies;
     visibleCount = 0;
     el.resultsList.innerHTML = ''; 
     el.resultsList.hidden = false;
     
-    renderNextBatch(); // Load first 10
+    loadNextBatch();
   }
 
   /* ---------- Renderers ---------- */
@@ -88,7 +86,6 @@
     const location = c.location || '';
     const desc = c.companyInformation || c.description || 'No description available.';
     const size = c.companySize || '';
-    const domain = c.domain || c.officialWebsite || '';
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const grad = avatarGradientClass(name);
@@ -141,9 +138,7 @@
 
   function updatePaginationUI() {
     if (!el.loadMoreContainer || !el.paginationCounter) return;
-    
     const total = allFreshCompanies.length;
-    
     if (visibleCount >= total) {
       el.loadMoreContainer.hidden = true;
     } else {
@@ -152,18 +147,17 @@
     }
   }
 
-  function renderNextBatch() {
+  function loadNextBatch() {
     if (!allFreshCompanies.length) return;
     
-    // ✅ STRICT SLICE: Only take the next 10
+    // ✅ STRICT SLICE
     const nextBatch = allFreshCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
     visibleCount += nextBatch.length;
     
     el.resultsList.insertAdjacentHTML('beforeend', nextBatch.map(c => createCompanyCard(c)).join(''));
     
-    // Attach listeners to new buttons
-    const newButtons = el.resultsList.querySelectorAll('.view-details-btn:not([data-attached])');
-    newButtons.forEach(btn => {
+    // Attach listeners
+    el.resultsList.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const card = e.target.closest('.company');
         const index = Array.from(el.resultsList.children).indexOf(card);
@@ -192,39 +186,16 @@
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
           <div class="company-modal-head">
             <div class="company-modal-avatar ${avatarGradientClass(name)}">${esc(initials(name))}</div>
-            <div class="company-modal-headtext">
-              <h2>${esc(name)}</h2>
-            </div>
+            <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
-          <div class="company-modal-section">
-            <div class="company-modal-label">Description</div>
-            <p class="company-modal-desc">${esc(desc)}</p>
-          </div>
+          <div class="company-modal-section"><div class="company-modal-label">Description</div><p class="company-modal-desc">${esc(desc)}</p></div>
           <div class="company-modal-grid">
-            <div class="company-modal-section">
-              <div class="company-modal-label">Industry</div>
-              <div class="company-modal-value">${esc(industry)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Location</div>
-              <div class="company-modal-value">${esc(location)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Size</div>
-              <div class="company-modal-value">${esc(size)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Email</div>
-              <div class="company-modal-value">${esc(email)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Phone</div>
-              <div class="company-modal-value">${esc(phone)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Website</div>
-              <div class="company-modal-value"><a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank">${esc(website)}</a></div>
-            </div>
+            <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>
+            <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>
+            <div class="company-modal-section"><div class="company-modal-label">Size</div><div class="company-modal-value">${esc(size)}</div></div>
+            <div class="company-modal-section"><div class="company-modal-label">Email</div><div class="company-modal-value">${esc(email)}</div></div>
+            <div class="company-modal-section"><div class="company-modal-label">Phone</div><div class="company-modal-value">${esc(phone)}</div></div>
+            <div class="company-modal-section"><div class="company-modal-label">Website</div><div class="company-modal-value"><a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank">${esc(website)}</a></div></div>
           </div>
         </div>
       </div>
@@ -233,67 +204,48 @@
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const close = () => overlay.remove();
-    
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
-    document.addEventListener('keydown', function escKey(e) {
-      if (e.key === 'Escape') { close(); document.removeEventListener('keydown', escKey); }
-    });
   }
 
   /* ---------- Core Logic ---------- */
 
-  async function loadAllData() {
+  async function fetchAndRenderAll(q) {
     try {
       const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
       if (!res.ok) throw new Error('Fetch failed');
       const data = await res.json();
-      
       const leads = Array.isArray(data?.leads) ? data.leads : [];
-      savedCompanyIds = new Set(Array.isArray(data?.savedCompanyIds) ? data.savedCompanyIds : []);
-
+      
       // Render History (Area B)
       if (el.recentList) {
-        if (leads.length === 0) {
-          el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
-        } else {
-          el.recentList.innerHTML = leads.map((lead, idx) => renderHistoryRow(lead, idx)).join('');
+        el.recentList.innerHTML = leads.length ? leads.map((l, i) => renderHistoryRow(l, i)).join('') : `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+      }
+
+      // Check for Fresh Results (Area A)
+      if (q) {
+        const match = leads.find(l => l.query === q);
+        if (match && match.companies && match.companies.length > 0) {
+          renderResults(match.companies);
+          return true;
         }
       }
-      
-      return leads;
+      return false;
     } catch (err) {
-      console.error('[Data] Load error:', err);
-      return [];
+      console.error(err);
+      return false;
     }
   }
 
-  async function updateTopAreaFromDB() {
-    try {
-      const leads = await loadAllData();
-      const latestLead = leads[0];
-
-      if (latestLead && latestLead.companies) {
-        showExistingResults(latestLead.companies);
-      } else {
-        showError('No companies found.');
-      }
-    } catch (err) {
-      showError('Failed to load results.');
-    }
-  }
-
-  /* ---------- SSE Stream ---------- */
-  async function streamSearch(params) {
+  async function streamSearch(q) {
     const res = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
       credentials: 'include',
-      body: JSON.stringify({ q: params.q })
+      body: JSON.stringify({ q })
     });
 
     if (!res.ok) throw new Error('Stream failed');
-
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
@@ -302,12 +254,10 @@
       const { value, done } = await reader.read();
       if (done) break;
       buf += decoder.decode(value, { stream: true });
-      
       let idx;
       while ((idx = buf.indexOf('\n\n')) !== -1) {
         const frame = buf.slice(0, idx);
         buf = buf.slice(idx + 2);
-        
         let event = 'message', data = [];
         frame.split('\n').forEach(l => {
           if (l.startsWith('event:')) event = l.slice(6).trim();
@@ -315,15 +265,11 @@
         });
 
         if (event === 'research_completed') {
-          updateTopAreaFromDB();
+          await fetchAndRenderAll(q); // Re-fetch to get the saved data
           return;
         }
-        
         if (event === 'error') {
-          try {
-            const payload = JSON.parse(data.join('\n'));
-            showError(payload.message);
-          } catch(e) {}
+          try { showError(JSON.parse(data.join('\n')).message); } catch(e) {}
           return;
         }
       }
@@ -334,43 +280,25 @@
   /* ---------- Boot ---------- */
   async function boot() {
     const { q } = readParamsFromURL();
-    
     if (el.queryLine && q) el.queryLine.textContent = q;
 
-    // 1. ALWAYS load history and data first
-    const leads = await loadAllData();
+    // 1. Try to load from DB first
+    const hasData = await fetchAndRenderAll(q);
 
-    if (!q) {
+    if (q && !hasData) {
+      // 2. If no data in DB, start search
+      showThinking();
+      try { await streamSearch(q); } catch (err) { showError('Network error.'); }
+    } else if (!q) {
+      // 3. If no query, hide top area
       if(el.thinkingCard) el.thinkingCard.hidden = true;
       if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
       if(el.resultsList) el.resultsList.hidden = true;
-      return;
-    }
-    
-    currentParams = { q };
-    
-    // 2. Check if the MOST RECENT lead matches this query
-    const latestLead = leads[0];
-    if (latestLead && latestLead.query === q && latestLead.companies && latestLead.companies.length > 0) {
-      // ✅ FIX 1: Show existing results immediately (No Thinking Card)
-      showExistingResults(latestLead.companies);
-    } else {
-      // 3. If no match or new search, start streaming
-      showThinking();
-      try {
-        await streamSearch(currentParams);
-      } catch (err) {
-        showError('Network error.');
-      }
     }
   }
 
-  // Attach Load More Listener
-  if (el.loadMoreBtn) {
-    el.loadMoreBtn.addEventListener('click', renderNextBatch);
-  }
-
-  if(el.retryBtn) el.retryBtn.addEventListener('click', () => currentParams && boot());
+  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadNextBatch);
+  if (el.retryBtn) el.retryBtn.addEventListener('click', () => boot());
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
