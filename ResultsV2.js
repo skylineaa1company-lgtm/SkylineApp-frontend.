@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated, save toggle) */
+/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save toggle) */
 (() => {
   'use strict';
 
@@ -7,6 +7,8 @@
 
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
+    thinkingStages: document.getElementById('thinkingStages'),
+    thinkingStill: document.getElementById('thinkingStill'),
     freshPlaceholder: document.getElementById('freshResultsPlaceholder'),
     resultsList: document.getElementById('resultsList'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
@@ -34,7 +36,6 @@
   let loadingB = false;
   const cacheB = {};
 
-  // Saved state: Set of companyIds currently saved
   const savedIds = new Set();
 
   /* Helpers */
@@ -47,25 +48,80 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
-  // Must match backend generateCompanyId()
   function companyId(c) {
     const name = (c.companyName || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const domain = (c.officialWebsite || c.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     return `${name}-${domain}`;
   }
 
-  function setThinking(on) {
-    if (el.thinkingCard) el.thinkingCard.hidden = !on;
-    if (on && el.freshPlaceholder) el.freshPlaceholder.hidden = false;
-    if (on && el.resultsList) el.resultsList.hidden = true;
-    if (on && el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+  /* ─────── Thinking stages ─────── */
+  const THINKING_STAGES = [
+    { duration: 10000 }, // Understanding
+    { duration: 12000 }, // Searching
+    { duration: 20000 }, // Extracting
+    { duration: 10000 }, // Verifying
+    { duration: Infinity } // Preparing (stays until results)
+  ];
+  let stageTimers = [];
+  let stageStartTimes = [];
+
+  function setStageState(idx, state) {
+    const node = el.thinkingStages?.querySelector(`[data-stage="${idx + 1}"]`);
+    if (!node) return;
+    node.classList.remove('is-pending', 'is-active', 'is-complete');
+    node.classList.add(`is-${state}`);
   }
+
+  function resetStages() {
+    stageTimers.forEach(t => clearTimeout(t));
+    stageTimers = [];
+    stageStartTimes = [];
+    if (el.thinkingStill) el.thinkingStill.hidden = true;
+    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
+  }
+
+  function beginStages() {
+    resetStages();
+    let cumulative = 0;
+    THINKING_STAGES.forEach((stage, i) => {
+      // Start stage i at `cumulative` ms from now
+      const startAt = cumulative;
+      const t1 = setTimeout(() => {
+        // Mark all previous complete
+        for (let j = 0; j < i; j++) setStageState(j, 'complete');
+        setStageState(i, 'active');
+        // If last stage (Preparing), after its duration begins show "Still working"
+        if (i === THINKING_STAGES.length - 1) {
+          const t2 = setTimeout(() => {
+            if (el.thinkingStill) el.thinkingStill.hidden = false;
+          }, 12000); // after 12s on last stage, show "Still working…"
+          stageTimers.push(t2);
+        }
+      }, startAt);
+      stageTimers.push(t1);
+      if (stage.duration !== Infinity) cumulative += stage.duration;
+    });
+  }
+
+  function endStages() {
+    stageTimers.forEach(t => clearTimeout(t));
+    stageTimers = [];
+    // Mark all complete briefly (70ms), then hide the thinking card
+    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
+    setTimeout(() => {
+      if (el.thinkingCard) el.thinkingCard.hidden = true;
+      if (el.thinkingStill) el.thinkingStill.hidden = true;
+    }, 400);
+  }
+
+  /* ─────── UI helpers ─────── */
   function hideThinking() {
     if (el.thinkingCard) el.thinkingCard.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
   }
   function showError(msg) {
-    hideThinking();
+    endStages();
+    if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
     if (el.resultsList) el.resultsList.hidden = true;
     if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
     if (el.failedCard) {
@@ -74,7 +130,7 @@
     }
   }
 
-  /* Unified company card with save button */
+  /* ─────── Card HTML ─────── */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -130,6 +186,19 @@
     </article>`;
   }
 
+  /* ─────── Skeleton for Area B ─────── */
+  function skeletonHTML() {
+    const row = `<div class="skeleton-row">
+      <div class="sk-icon"></div>
+      <div class="sk-body">
+        <div class="sk-line sk-line-lg"></div>
+        <div class="sk-line sk-line-sm"></div>
+      </div>
+      <div class="sk-button"></div>
+    </div>`;
+    return `<div class="recent-skeleton">${row}${row}${row}</div>`;
+  }
+
   /* ─────── Area A ─────── */
   function updatePaginationA() {
     if (!el.loadMoreContainer || !el.paginationCounter) return;
@@ -183,7 +252,6 @@
       updatePaginationA();
     } catch (err) {
       console.error('[loadMoreA]', err);
-      showError('Could not load more companies.');
     } finally {
       loadingA = false;
       if (el.loadMoreBtn) el.loadMoreBtn.disabled = false;
@@ -267,36 +335,27 @@
   async function toggleSave(company) {
     const cid = companyId(company);
     const currentlySaved = savedIds.has(cid);
-
-    // Optimistic update
-    if (currentlySaved) savedIds.delete(cid);
-    else savedIds.add(cid);
+    if (currentlySaved) savedIds.delete(cid); else savedIds.add(cid);
     updateAllSaveButtons(cid);
 
     try {
       let res;
       if (currentlySaved) {
-        // Unsave
         res = await fetch(`${API_BASE}/api/leads/save-company/${encodeURIComponent(cid)}`, {
-          method: 'DELETE',
-          credentials: 'include',
+          method: 'DELETE', credentials: 'include'
         });
       } else {
-        // Save
         res = await fetch(`${API_BASE}/api/leads/save-company`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ company }),
+          body: JSON.stringify({ company })
         });
       }
-
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
-      // Revert on failure
       console.error('[toggleSave]', err);
-      if (currentlySaved) savedIds.add(cid);
-      else savedIds.delete(cid);
+      if (currentlySaved) savedIds.add(cid); else savedIds.delete(cid);
       updateAllSaveButtons(cid);
     }
   }
@@ -316,7 +375,7 @@
     return String(s).replace(/[^a-zA-Z0-9_-]/g, ch => '\\' + ch);
   }
 
-  /* ─────── Card buttons ─────── */
+  /* ─────── Bind card buttons ─────── */
   function bindCardButtons(container, cache) {
     container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -326,14 +385,10 @@
       });
       btn.dataset.attached = 'true';
     });
-
     container.querySelectorAll('.open-result-btn:not([data-attached])').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.location.href = 'Home.html';
-      });
+      btn.addEventListener('click', () => { window.location.href = 'Home.html'; });
       btn.dataset.attached = 'true';
     });
-
     container.querySelectorAll('[data-save-btn]:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -435,11 +490,19 @@
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    // Load saved IDs first, so cards render with correct save state
+    // 1. Show skeleton in Area B immediately
+    if (el.recentList) el.recentList.innerHTML = skeletonHTML();
+
+    // 2. Load saved IDs (parallel with B fetch)
     await loadSavedIds();
 
-    try { await loadFirstPageB(); } catch (e) { console.warn('[B]', e); }
+    // 3. Load Area B page 1
+    try { await loadFirstPageB(); } catch (e) {
+      console.warn('[B]', e);
+      if (el.recentList) el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+    }
 
+    // 4. No query → placeholder in Area A, done
     if (!query) {
       hideThinking();
       if (el.resultsList) el.resultsList.hidden = true;
@@ -449,6 +512,7 @@
       return;
     }
 
+    // 5. Try Area A page 1 (existing results)
     try {
       const has = await loadFirstPageA();
       if (has) { hideThinking(); return; }
@@ -456,13 +520,19 @@
       console.warn('[A]', err);
     }
 
-    setThinking(true);
+    // 6. Nothing in DB — run stream with staged thinking
+    if (el.resultsList) el.resultsList.hidden = true;
+    if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+    if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
+    if (el.thinkingCard) el.thinkingCard.hidden = false;
+    beginStages();
+
     try {
       const ok = await runStream(query);
       if (ok) {
+        endStages();
         await loadFirstPageB();
         const has = await loadFirstPageA();
-        hideThinking();
         if (!has) showError('No companies found.');
       } else {
         showError('Research failed.');
