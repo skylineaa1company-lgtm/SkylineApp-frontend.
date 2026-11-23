@@ -42,10 +42,26 @@
         </div>
       </section>
 
-      <!-- FRESH RESULTS (Area A) -->
+      <!-- FRESH RESULTS PLACEHOLDER (Area A) -->
+      <div id="freshResultsPlaceholder" class="fresh-placeholder" hidden>
+        <span class="ph-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+            <path d="M20 4v6h6" />
+            <circle cx="16" cy="17" r="3.5" />
+            <path d="M18.5 19.5L21 22" />
+          </svg>
+        </span>
+        <div class="ph-text">
+          <div class="ph-title">New company results will appear here</div>
+          <div class="ph-sub">when research is complete.</div>
+        </div>
+      </div>
+
+      <!-- ACTUAL FRESH RESULTS LIST -->
       <section class="results-list" id="resultsList" hidden></section>
       
-      <!-- LOAD MORE BUTTON FOR AREA A (Modeled after Saved.html) -->
+      <!-- LOAD MORE BUTTON FOR AREA A -->
       <div id="loadMoreContainer" class="pagination-footer" hidden>
         <div id="paginationCounter" class="pagination-counter"></div>
         <button id="loadMoreBtn" class="load-more-bar" type="button">
@@ -181,4 +197,4 @@
   });
   </script>
 </body>
-  </html>
+                 </html>
