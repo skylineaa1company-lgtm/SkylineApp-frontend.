@@ -1,8 +1,8 @@
-/* Results.js — Skyline AI Results page */
+/* Results.js — Skyline AI Results page (backend pagination) */
 (() => {
   'use strict';
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const PAGE_SIZE = 10; // STRICTLY 10
+  const PAGE_SIZE = 10;
 
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
@@ -18,14 +18,15 @@
     queryLine: document.getElementById('queryLine'),
   };
 
-  let allFreshCompanies = []; 
-  let visibleCount = 0;       
-  let savedCompanyIds = new Set();
+  let currentQuery = null;
+  let currentPage = 0;
+  let totalCompanies = 0;
+  let hasMore = false;
+  let loading = false;
 
   /* ---------- Helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
-  
   const avatarGradientClass = (name) => {
     const s = String(name || '').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -36,8 +37,7 @@
   function readParamsFromURL() {
     const p = new URLSearchParams(location.search);
     const q = (p.get('q') || '').trim();
-    if (!q) return { q: null };
-    return { q };
+    return { q: q || null };
   }
 
   /* ---------- UI States ---------- */
@@ -60,27 +60,7 @@
     }
   }
 
-  function renderResults(companies) {
-    if(el.thinkingCard) el.thinkingCard.hidden = true;
-    if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
-    if(el.failedCard) el.failedCard.hidden = true;
-    
-    if (!companies || companies.length === 0) {
-      if(el.resultsList) el.resultsList.hidden = true;
-      return;
-    }
-
-    // ✅ STRICT RESET
-    allFreshCompanies = companies;
-    visibleCount = 0;
-    el.resultsList.innerHTML = ''; 
-    el.resultsList.hidden = false;
-    
-    loadNextBatch(); // Load first 10
-  }
-
   /* ---------- Renderers ---------- */
-  
   function createCompanyCard(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -111,11 +91,11 @@
 
   function renderHistoryRow(lead, idx) {
     if (!lead || !lead.companies || lead.companies.length === 0) return '';
-    const c = lead.companies[0]; 
+    const c = lead.companies[0];
     const name = c.companyName || c.name || 'Unknown Company';
     const location = c.location || '';
     const gradCls = avatarGradientClass(name);
-    
+
     return `
       <article class="saved-company-row" data-idx="${idx}">
         <div class="saved-company-top">
@@ -135,46 +115,67 @@
       </article>`;
   }
 
-  /* ---------- Pagination Logic ---------- */
-
+  /* ---------- Pagination ---------- */
   function updatePaginationUI() {
     if (!el.loadMoreContainer || !el.paginationCounter) return;
-    const total = allFreshCompanies.length;
-    if (visibleCount >= total) {
+    const shown = el.resultsList.children.length;
+    if (!hasMore || shown === 0) {
       el.loadMoreContainer.hidden = true;
     } else {
       el.loadMoreContainer.hidden = false;
-      el.paginationCounter.innerHTML = `Showing <strong>${visibleCount}</strong> of <strong>${total}</strong>`;
+      el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalCompanies}</strong>`;
     }
   }
 
-  function loadNextBatch() {
-    // ===== TEMP DEBUG — REMOVE AFTER =====
-    alert('loadNextBatch called\nvisibleCount (before): ' + visibleCount + '\ntotal: ' + allFreshCompanies.length + '\nPAGE_SIZE: ' + PAGE_SIZE);
-    // ===== END DEBUG =====
-    
-    if (!allFreshCompanies.length) return;
-    
-    // ✅ STRICT SLICE: Only take the next 10
-    const nextBatch = allFreshCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
-    visibleCount += nextBatch.length;
-    
-    el.resultsList.insertAdjacentHTML('beforeend', nextBatch.map(c => createCompanyCard(c)).join(''));
-    
-    // Attach listeners
+  async function fetchPage(page) {
+    const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(currentQuery)}&page=${page}&pageSize=${PAGE_SIZE}`;
+    const res = await fetch(url, { credentials: 'include' });
+    if (!res.ok) throw new Error('Fetch failed');
+    return res.json();
+  }
+
+  async function loadMore() {
+    if (loading || !hasMore) return;
+    loading = true;
+    try {
+      const next = currentPage + 1;
+      const data = await fetchPage(next);
+      currentPage = next;
+      totalCompanies = data.total ?? totalCompanies;
+      hasMore = !!data.hasMore;
+
+      const companies = Array.isArray(data.companies) ? data.companies : [];
+      if (companies.length) {
+        el.resultsList.insertAdjacentHTML('beforeend', companies.map(createCompanyCard).join(''));
+        attachDetailHandlers();
+      }
+      updatePaginationUI();
+    } catch (err) {
+      console.error('[LoadMore]', err);
+    } finally {
+      loading = false;
+    }
+  }
+
+  function attachDetailHandlers() {
     el.resultsList.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const card = e.target.closest('.company');
-        const index = Array.from(el.resultsList.children).indexOf(card);
-        if (allFreshCompanies[index]) openCompanyModal(allFreshCompanies[index]);
+        const idx = Array.from(el.resultsList.children).indexOf(card);
+        const name = card.querySelector('.company-name')?.textContent || '';
+        // We re-fetch details lazily; for now show a modal based on card data only.
+        // Store page cache below.
+        if (pageCache[idx]) openCompanyModal(pageCache[idx]);
+        else openCompanyModal({ companyName: name });
       });
       btn.dataset.attached = 'true';
     });
-
-    updatePaginationUI();
   }
 
-  /* ---------- Modal Logic ---------- */
+  // cache all companies by DOM index
+  const pageCache = {};
+
+  /* ---------- Modal ---------- */
   function openCompanyModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const desc = c.companyInformation || c.description || 'No description available.';
@@ -184,7 +185,7 @@
     const email = c.email || 'Not found';
     const phone = c.phoneNumber || 'Not found';
     const website = c.officialWebsite || c.domain || 'Not found';
-    
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
@@ -205,7 +206,7 @@
         </div>
       </div>
     `;
-    
+
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const close = () => overlay.remove();
@@ -213,33 +214,24 @@
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
   }
 
-  /* ---------- Core Logic ---------- */
-
-  async function fetchAndRenderAll(q) {
+  /* ---------- History (Area B) ---------- */
+  async function fetchHistory() {
     try {
       const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
       if (!res.ok) throw new Error('Fetch failed');
       const data = await res.json();
       const leads = Array.isArray(data?.leads) ? data.leads : [];
-      
       if (el.recentList) {
-        el.recentList.innerHTML = leads.length ? leads.map((l, i) => renderHistoryRow(l, i)).join('') : `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+        el.recentList.innerHTML = leads.length
+          ? leads.map((l, i) => renderHistoryRow(l, i)).join('')
+          : `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
       }
-
-      if (q) {
-        const match = leads.find(l => l.query === q);
-        if (match && match.companies && match.companies.length > 0) {
-          renderResults(match.companies);
-          return true;
-        }
-      }
-      return false;
     } catch (err) {
-      console.error(err);
-      return false;
+      console.error('[History]', err);
     }
   }
 
+  /* ---------- Stream search (new query) ---------- */
   async function streamSearch(q) {
     const res = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
@@ -247,12 +239,10 @@
       credentials: 'include',
       body: JSON.stringify({ q })
     });
-
     if (!res.ok) throw new Error('Stream failed');
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
-
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -266,38 +256,84 @@
           if (l.startsWith('event:')) event = l.slice(6).trim();
           else if (l.startsWith('data:')) data.push(l.slice(5).trim());
         });
-
-        if (event === 'research_completed') {
-          await fetchAndRenderAll(q);
-          return;
-        }
+        if (event === 'research_completed') return true;
         if (event === 'error') {
           try { showError(JSON.parse(data.join('\n')).message); } catch(e) {}
-          return;
+          return false;
         }
       }
     }
-    showError('Connection closed.');
+    return false;
+  }
+
+  /* ---------- First page loader ---------- */
+  async function loadFirstPage() {
+    const data = await fetchPage(1);
+    currentPage = 1;
+    totalCompanies = data.total || 0;
+    hasMore = !!data.hasMore;
+
+    const companies = Array.isArray(data.companies) ? data.companies : [];
+
+    if (el.thinkingCard) el.thinkingCard.hidden = true;
+    if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
+    if (el.failedCard) el.failedCard.hidden = true;
+
+    if (!companies.length) {
+      if (el.resultsList) el.resultsList.hidden = true;
+      if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+      return false;
+    }
+
+    el.resultsList.innerHTML = '';
+    el.resultsList.hidden = false;
+    companies.forEach((c, i) => { pageCache[i] = c; });
+    el.resultsList.insertAdjacentHTML('beforeend', companies.map(createCompanyCard).join(''));
+    attachDetailHandlers();
+    updatePaginationUI();
+    return true;
   }
 
   /* ---------- Boot ---------- */
   async function boot() {
     const { q } = readParamsFromURL();
+    currentQuery = q;
     if (el.queryLine && q) el.queryLine.textContent = q;
 
-    const hasData = await fetchAndRenderAll(q);
+    await fetchHistory();
 
-    if (q && !hasData) {
-      showThinking();
-      try { await streamSearch(q); } catch (err) { showError('Network error.'); }
-    } else if (!q) {
-      if(el.thinkingCard) el.thinkingCard.hidden = true;
-      if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
-      if(el.resultsList) el.resultsList.hidden = true;
+    if (!q) {
+      if (el.thinkingCard) el.thinkingCard.hidden = true;
+      if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
+      if (el.resultsList) el.resultsList.hidden = true;
+      if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+      return;
+    }
+
+    // Try loading existing results first
+    try {
+      const had = await loadFirstPage();
+      if (had) return;
+    } catch (err) {
+      console.warn('[Boot] Initial page load failed, will stream.', err);
+    }
+
+    // No existing results → run stream
+    showThinking();
+    try {
+      const ok = await streamSearch(q);
+      if (ok) {
+        await fetchHistory();
+        await loadFirstPage();
+      } else {
+        showError('Research failed.');
+      }
+    } catch (err) {
+      showError('Network error.');
     }
   }
 
-  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadNextBatch);
+  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMore);
   if (el.retryBtn) el.retryBtn.addEventListener('click', () => boot());
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
