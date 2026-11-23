@@ -149,6 +149,10 @@
   }
 
   function loadNextBatch() {
+    // ===== TEMP DEBUG — REMOVE AFTER =====
+    alert('loadNextBatch called\nvisibleCount (before): ' + visibleCount + '\ntotal: ' + allFreshCompanies.length + '\nPAGE_SIZE: ' + PAGE_SIZE);
+    // ===== END DEBUG =====
+    
     if (!allFreshCompanies.length) return;
     
     // ✅ STRICT SLICE: Only take the next 10
@@ -292,21 +296,6 @@
       if(el.resultsList) el.resultsList.hidden = true;
     }
   }
-
-  // ===== TEMP DEBUG — REMOVE AFTER =====
-  setTimeout(() => {
-    const c = document.getElementById('loadMoreContainer');
-    const b = document.getElementById('loadMoreBtn');
-    alert(
-      'container: ' + (c ? 'FOUND' : 'NULL') + '\n' +
-      'button: ' + (b ? 'FOUND' : 'NULL') + '\n' +
-      'container.hidden: ' + (c ? c.hidden : 'n/a') + '\n' +
-      'total companies: ' + allFreshCompanies.length + '\n' +
-      'visibleCount: ' + visibleCount + '\n' +
-      'PAGE_SIZE: ' + PAGE_SIZE
-    );
-  }, 6000);
-  // ===== END DEBUG =====
 
   if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadNextBatch);
   if (el.retryBtn) el.retryBtn.addEventListener('click', () => boot());
