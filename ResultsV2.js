@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated, unified cards) */
+/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated, save toggle) */
 (() => {
   'use strict';
 
@@ -34,6 +34,9 @@
   let loadingB = false;
   const cacheB = {};
 
+  // Saved state: Set of companyIds currently saved
+  const savedIds = new Set();
+
   /* Helpers */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
@@ -43,6 +46,13 @@
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     return `avatar-g${(h % 41) + 1}`;
   };
+
+  // Must match backend generateCompanyId()
+  function companyId(c) {
+    const name = (c.companyName || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const domain = (c.officialWebsite || c.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `${name}-${domain}`;
+  }
 
   function setThinking(on) {
     if (el.thinkingCard) el.thinkingCard.hidden = !on;
@@ -64,7 +74,7 @@
     }
   }
 
-  /* Unified company card (stacked layout + full-width action bar) */
+  /* Unified company card with save button */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -73,11 +83,21 @@
     const size = c.companySize || '';
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
-    return `<article class="company">
+    const cid = companyId(c);
+    const isSaved = savedIds.has(cid);
+    return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
         <div class="company-body">
-          <h3 class="company-name">${esc(name)}</h3>
+          <div class="company-head">
+            <h3 class="company-name">${esc(name)}</h3>
+            <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
+              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>${isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+          </div>
           <div class="company-meta">
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
@@ -243,6 +263,59 @@
     }
   }
 
+  /* ─────── Save toggle ─────── */
+  async function toggleSave(company) {
+    const cid = companyId(company);
+    const currentlySaved = savedIds.has(cid);
+
+    // Optimistic update
+    if (currentlySaved) savedIds.delete(cid);
+    else savedIds.add(cid);
+    updateAllSaveButtons(cid);
+
+    try {
+      let res;
+      if (currentlySaved) {
+        // Unsave
+        res = await fetch(`${API_BASE}/api/leads/save-company/${encodeURIComponent(cid)}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+      } else {
+        // Save
+        res = await fetch(`${API_BASE}/api/leads/save-company`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ company }),
+        });
+      }
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      // Revert on failure
+      console.error('[toggleSave]', err);
+      if (currentlySaved) savedIds.add(cid);
+      else savedIds.delete(cid);
+      updateAllSaveButtons(cid);
+    }
+  }
+
+  function updateAllSaveButtons(cid) {
+    const isSaved = savedIds.has(cid);
+    document.querySelectorAll(`[data-save-btn][data-cid="${cssEscape(cid)}"]`).forEach(btn => {
+      btn.classList.toggle('is-saved', isSaved);
+      const icon = btn.querySelector('svg');
+      if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+      const label = btn.querySelector('span');
+      if (label) label.textContent = isSaved ? 'Saved' : 'Save';
+    });
+  }
+
+  function cssEscape(s) {
+    return String(s).replace(/[^a-zA-Z0-9_-]/g, ch => '\\' + ch);
+  }
+
   /* ─────── Card buttons ─────── */
   function bindCardButtons(container, cache) {
     container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
@@ -257,6 +330,17 @@
     container.querySelectorAll('.open-result-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', () => {
         window.location.href = 'Home.html';
+      });
+      btn.dataset.attached = 'true';
+    });
+
+    container.querySelectorAll('[data-save-btn]:not([data-attached])').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = btn.closest('.company');
+        const idx = Array.from(container.children).indexOf(card);
+        const company = cache[idx];
+        if (company) toggleSave(company);
       });
       btn.dataset.attached = 'true';
     });
@@ -298,6 +382,19 @@
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
   }
 
+  /* ─────── Load saved IDs ─────── */
+  async function loadSavedIds() {
+    try {
+      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const companies = Array.isArray(data?.companies) ? data.companies : [];
+      companies.forEach(c => { if (c.companyId) savedIds.add(c.companyId); });
+    } catch (err) {
+      console.warn('[loadSavedIds]', err);
+    }
+  }
+
   /* ─────── Stream ─────── */
   async function runStream(q) {
     const res = await fetch(`${API_BASE}/api/search/stream`, {
@@ -337,6 +434,9 @@
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
+
+    // Load saved IDs first, so cards render with correct save state
+    await loadSavedIds();
 
     try { await loadFirstPageB(); } catch (e) { console.warn('[B]', e); }
 
