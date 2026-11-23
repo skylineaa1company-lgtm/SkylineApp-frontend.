@@ -2,160 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#05070A" />
-  <title>Search results · Skyline AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Results</title>
   <link rel="stylesheet" href="Results.css" />
 </head>
 <body>
-
-  <!-- DECORATIVE BACKGROUND -->
-  <div class="bg-sphere-top-right" aria-hidden="true"></div>
-  <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
-
   <div class="shell">
-
-    <!-- HEADER -->
-    <header class="site-header">
-      <a class="brand" href="Home.html" aria-label="Skyline AI home">
-        <span class="brand-logo" aria-hidden="true">
-          <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">Skyline AI</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
-        </span>
-      </a>
-    </header>
-
-    <main class="content">
-
-      <!-- HEADING -->
-      <section class="results-head">
-        <h1 class="page-title">Search results</h1>
-        <p class="query-line" id="queryLine">Loading…</p>
-      </section>
-
-      <!-- SIMPLE THINKING CARD -->
-      <section class="thinking-card" id="thinkingCard" hidden>
-        <div class="thinking-content">
-          <span class="thinking-pulse" aria-hidden="true"></span>
-          <span class="thinking-text">Thinking…</span>
-        </div>
-      </section>
-
-      <!-- RESULTS AREA (Area A) -->
-      <section class="results-list" id="resultsList" hidden></section>
-
-      <!-- FAILED STATE -->
-      <section class="failed-card" id="failedCard" hidden>
-        <span class="failed-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>
-          </svg>
-        </span>
-        <h3 class="failed-title">Research could not be completed</h3>
-        <p class="failed-text" id="failedText">We could not retrieve the company information right now.</p>
-        <div class="failed-actions">
-          <button class="btn-primary" id="retryBtn" type="button">Try again</button>
-          <a class="btn-ghost" href="Home.html">Return home</a>
-        </div>
-      </section>
-
-      <!-- DIVIDER -->
-      <hr class="section-divider" />
-
-      <!-- RECENT HISTORY (Area B) -->
-      <section class="recent-head">
-        <h2 class="recent-title">Recent result sets</h2>
-        <p class="recent-sub">Previous research</p>
-      </section>
-      <div class="recent-list" id="recentList"></div>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="site-footer">
-      <a href="Privacy.html">Privacy</a>
-      <span class="dot" aria-hidden="true"></span>
-      <a href="Terms.html">Terms</a>
-      <span class="dot" aria-hidden="true"></span>
-      <a href="Contact.html">Contact support</a>
-    </footer>
+    <h1 id="queryLine">Loading...</h1>
+    
+    <!-- Simple Loading Text -->
+    <div id="loading" style="padding: 20px; color: cyan;">Thinking...</div>
+    
+    <!-- Results Container -->
+    <div id="resultsList"></div>
+    
+    <!-- Error Container -->
+    <div id="failedCard" hidden>
+      <h3>Error</h3>
+      <p id="failedText"></p>
+    </div>
   </div>
-
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav" aria-label="Primary">
-    <a class="nav-item" href="Home.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-      <span>Home</span>
-    </a>
-    <a class="nav-item active" href="Results.html" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <span>Results</span>
-      <i class="active-bar" aria-hidden="true"></i>
-    </a>
-    <a class="nav-item" href="Saved.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-      <span>Saved</span>
-    </a>
-    <a class="nav-item" href="Settings.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Settings</span>
-    </a>
-  </nav>
-
-  <script src="Results.js" defer></script>
-
-  <!-- Skyline S Logo Renderer -->
-  <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const canvas = document.getElementById('skylineLogo');
-    if (!canvas) return;
-    const DATA = {
-      w: 1620, h: 1080, navy: "#00235C", blue: "#006EFE",
-      navyPaths: [
-        [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
-        [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
-        [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
-        [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
-        [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
-        [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
-        [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
-        [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
-        [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
-      ],
-      bluePaths: [[[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]]
-    };
-    function renderLogo() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rect.width, rect.height);
-      const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
-      const offsetX = (rect.width - DATA.w * scale) / 2;
-      const offsetY = (rect.height - DATA.h * scale) / 2;
-      ctx.save(); ctx.translate(offsetX, offsetY); ctx.scale(scale, scale);
-      function buildPath(points) {
-        const p = new Path2D(); p.moveTo(points[0][0], points[0][1]);
-        for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
-        p.closePath(); return p;
-      }
-      ctx.fillStyle = DATA.navy; for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
-      ctx.fillStyle = DATA.blue; for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
-      ctx.restore();
-    }
-    renderLogo();
-    let resizeTimeout;
-    window.addEventListener('resize', () => { clearTimeout(resizeTimeout); resizeTimeout = setTimeout(renderLogo, 50); });
-    const observer = new ResizeObserver(() => { clearTimeout(resizeTimeout); resizeTimeout = setTimeout(renderLogo, 50); });
-    observer.observe(canvas);
-  });
-  </script>
+  <script src="Results.js"></script>
 </body>
 </html>
