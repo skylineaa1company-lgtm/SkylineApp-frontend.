@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 10; // Strictly 10 items per batch
   
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
@@ -19,8 +19,8 @@
   };
 
   let currentParams = null;
-  let allFreshCompanies = []; 
-  let visibleCount = 0;       
+  let allFreshCompanies = []; // Stores ALL companies from the latest search
+  let visibleCount = 0;       // Tracks how many are currently shown
   let savedCompanyIds = new Set();
 
   /* ---------- Helpers ---------- */
@@ -71,13 +71,13 @@
       return;
     }
 
-    // ✅ STRICT RESET
+    // ✅ STRICT RESET: Clear list and reset counter
     allFreshCompanies = companies;
     visibleCount = 0;
     el.resultsList.innerHTML = ''; 
     el.resultsList.hidden = false;
     
-    renderNextBatch();
+    renderNextBatch(); // Load first 10
   }
 
   /* ---------- Renderers ---------- */
@@ -155,6 +155,7 @@
   function renderNextBatch() {
     if (!allFreshCompanies.length) return;
     
+    // ✅ STRICT SLICE: Only take the next 10
     const nextBatch = allFreshCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
     visibleCount += nextBatch.length;
     
@@ -351,7 +352,7 @@
     // 2. Check if the MOST RECENT lead matches this query
     const latestLead = leads[0];
     if (latestLead && latestLead.query === q && latestLead.companies && latestLead.companies.length > 0) {
-      // ✅ FIX 1: Show existing results immediately
+      // ✅ FIX 1: Show existing results immediately (No Thinking Card)
       showExistingResults(latestLead.companies);
     } else {
       // 3. If no match or new search, start streaming
