@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated) */
+/* ResultsV2.js — Skyline AI Results page (Area A + Area B paginated, unified cards) */
 (() => {
   'use strict';
 
@@ -64,6 +64,7 @@
     }
   }
 
+  /* Unified company card (used in BOTH Area A and Area B) */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -84,13 +85,16 @@
         <p class="company-desc">${esc(desc)}</p>
         <div class="company-foot">
           ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
-          <button class="view-details-btn" type="button">View details</button>
+          <div class="company-actions">
+            <button class="view-details-btn" type="button">View details</button>
+            <button class="open-result-btn" type="button">Open result</button>
+          </div>
         </div>
       </div>
     </article>`;
   }
 
-  /* ─────── Area A: fresh search results ─────── */
+  /* ─────── Area A ─────── */
   function updatePaginationA() {
     if (!el.loadMoreContainer || !el.paginationCounter) return;
     const shown = el.resultsList ? el.resultsList.children.length : 0;
@@ -115,7 +119,7 @@
     companies.forEach((c, i) => { cacheA[startIdx + i] = c; });
     el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
     el.resultsList.hidden = false;
-    bindDetailBtns(el.resultsList, cacheA);
+    bindCardButtons(el.resultsList, cacheA);
   }
 
   async function loadFirstPageA() {
@@ -150,22 +154,7 @@
     }
   }
 
-  /* ─────── Area B: recent history (paginated) ─────── */
-  function historyRowHTML(c, idx) {
-    const name = c.companyName || c.name || 'Unknown Company';
-    const location = c.location || '';
-    return `<article class="saved-company-row" data-idx="${idx}">
-      <div class="saved-company-top">
-        <div class="saved-company-avatar ${gradClass(name)}">${esc(initials(name))}</div>
-        <div class="saved-company-body">
-          <div class="saved-company-name">${esc(name)}</div>
-          ${c._sourceQuery ? `<div class="saved-company-query">${esc(c._sourceQuery)}</div>` : ''}
-          ${location ? `<div class="saved-company-location">${esc(location)}</div>` : ''}
-        </div>
-      </div>
-    </article>`;
-  }
-
+  /* ─────── Area B ─────── */
   async function fetchPageB(page) {
     const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
     const res = await fetch(url, { credentials: 'include' });
@@ -177,8 +166,8 @@
     if (!companies.length) return;
     const startIdx = el.recentList.children.length;
     companies.forEach((c, i) => { cacheB[startIdx + i] = c; });
-    el.recentList.insertAdjacentHTML('beforeend', companies.map(historyRowHTML).join(''));
-    bindDetailBtns(el.recentList, cacheB);
+    el.recentList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
+    bindCardButtons(el.recentList, cacheB);
   }
 
   async function loadFirstPageB() {
@@ -195,7 +184,8 @@
   async function loadMoreB() {
     if (loadingB || !hasMoreB) return;
     loadingB = true;
-    if (el.loadMoreHistoryBtn) el.loadMoreHistoryBtn.disabled = true;
+    const btn = document.getElementById('loadMoreHistoryBtn');
+    if (btn) btn.disabled = true;
     try {
       const next = currentPageB + 1;
       const data = await fetchPageB(next);
@@ -208,7 +198,7 @@
       console.error('[loadMoreB]', err);
     } finally {
       loadingB = false;
-      if (el.loadMoreHistoryBtn) el.loadMoreHistoryBtn.disabled = false;
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -228,7 +218,6 @@
       el.recentList.parentElement.appendChild(footer);
       document.getElementById('loadMoreHistoryBtn').addEventListener('click', loadMoreB);
     }
-    el.loadMoreHistoryBtn = document.getElementById('loadMoreHistoryBtn');
     const counter = document.getElementById('historyPaginationCounter');
     if (!hasMoreB || shown === 0) {
       footer.hidden = true;
@@ -238,18 +227,26 @@
     }
   }
 
-  /* ─────── Shared detail modal ─────── */
-  function bindDetailBtns(container, cache) {
+  /* ─────── Card buttons ─────── */
+  function bindCardButtons(container, cache) {
     container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const card = e.target.closest('.company, .saved-company-row');
+        const card = e.target.closest('.company');
         const idx = Array.from(container.children).indexOf(card);
         if (cache[idx]) openModal(cache[idx]);
       });
       btn.dataset.attached = 'true';
     });
+
+    container.querySelectorAll('.open-result-btn:not([data-attached])').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.location.href = 'Home.html';
+      });
+      btn.dataset.attached = 'true';
+    });
   }
 
+  /* ─────── Modal ─────── */
   function openModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const desc = c.companyInformation || c.description || 'No description.';
@@ -285,7 +282,7 @@
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
   }
 
-  /* ─────── Stream search ─────── */
+  /* ─────── Stream ─────── */
   async function runStream(q) {
     const res = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
@@ -325,11 +322,9 @@
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    // Area B always loads, paginated
     try { await loadFirstPageB(); } catch (e) { console.warn('[B]', e); }
 
     if (!query) {
-      // No search: show placeholder in Area A, keep B visible
       hideThinking();
       if (el.resultsList) el.resultsList.hidden = true;
       if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
@@ -338,7 +333,6 @@
       return;
     }
 
-    // With search: try Area A page 1
     try {
       const has = await loadFirstPageA();
       if (has) { hideThinking(); return; }
@@ -346,7 +340,6 @@
       console.warn('[A]', err);
     }
 
-    // Otherwise run stream then reload A + B
     setThinking(true);
     try {
       const ok = await runStream(query);
