@@ -12,14 +12,12 @@
 </head>
 <body>
 
-  <!-- DECORATIVE BACKGROUND -->
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
 
   <div class="shell">
 
-    <!-- HEADER -->
     <header class="site-header">
       <a class="brand" href="Home.html" aria-label="Skyline AI home">
         <span class="brand-logo" aria-hidden="true">
@@ -34,12 +32,31 @@
 
     <main class="content">
 
-      <!-- THINKING CARD (Simplified) -->
+      <!-- THINKING CARD (progressive stages) -->
       <section class="thinking-card" id="thinkingCard" hidden>
-        <div class="thinking-content">
-          <span class="thinking-pulse" aria-hidden="true"></span>
-          <span class="thinking-text">Thinking…</span>
+        <div class="thinking-stages" id="thinkingStages">
+          <div class="thinking-stage" data-stage="1">
+            <span class="stage-icon" aria-hidden="true"></span>
+            <span class="stage-text">Understanding your request</span>
+          </div>
+          <div class="thinking-stage" data-stage="2">
+            <span class="stage-icon" aria-hidden="true"></span>
+            <span class="stage-text">Searching trusted sources</span>
+          </div>
+          <div class="thinking-stage" data-stage="3">
+            <span class="stage-icon" aria-hidden="true"></span>
+            <span class="stage-text">Extracting company details</span>
+          </div>
+          <div class="thinking-stage" data-stage="4">
+            <span class="stage-icon" aria-hidden="true"></span>
+            <span class="stage-text">Verifying source URLs</span>
+          </div>
+          <div class="thinking-stage" data-stage="5">
+            <span class="stage-icon" aria-hidden="true"></span>
+            <span class="stage-text">Preparing company results</span>
+          </div>
         </div>
+        <div class="thinking-still" id="thinkingStill" hidden>Still working…</div>
       </section>
 
       <!-- FRESH RESULTS PLACEHOLDER (Area A) -->
@@ -60,7 +77,7 @@
 
       <!-- ACTUAL FRESH RESULTS LIST -->
       <section class="results-list" id="resultsList" hidden></section>
-      
+
       <!-- LOAD MORE BUTTON FOR AREA A -->
       <div id="loadMoreContainer" class="pagination-footer" hidden>
         <div id="paginationCounter" class="pagination-counter"></div>
@@ -85,39 +102,18 @@
         </div>
       </section>
 
-      <!-- DIVIDER -->
       <hr class="section-divider" />
 
-      <!-- RECENT HISTORY (Area B) -->
       <section class="recent-head">
         <h2 class="recent-title">Recent result sets</h2>
         <p class="recent-sub">Previous research</p>
       </section>
-      
-      <div class="recent-list" id="recentList">
-        <div class="recent-skeleton">
-           <div class="skeleton-row">
-             <div class="sk-icon"></div>
-             <div class="sk-body">
-               <div class="sk-line sk-line-lg"></div>
-               <div class="sk-line sk-line-sm"></div>
-             </div>
-             <div class="sk-button"></div>
-           </div>
-           <div class="skeleton-row">
-             <div class="sk-icon"></div>
-             <div class="sk-body">
-               <div class="sk-line sk-line-lg"></div>
-               <div class="sk-line sk-line-sm"></div>
-             </div>
-             <div class="sk-button"></div>
-           </div>
-        </div>
-      </div>
+
+      <!-- RECENT HISTORY (Area B) — skeleton rendered by JS -->
+      <div class="recent-list" id="recentList"></div>
 
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
       <a href="Privacy.html">Privacy</a>
       <span class="dot" aria-hidden="true"></span>
@@ -127,7 +123,6 @@
     </footer>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav" aria-label="Primary">
     <a class="nav-item" href="Home.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
@@ -148,10 +143,8 @@
     </a>
   </nav>
 
-  <!-- ✅ CHANGED: Results.js → ResultsV2.js -->
   <script src="ResultsV2.js" defer></script>
 
-  <!-- Skyline S Logo Renderer -->
   <script>
   document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('skylineLogo');
