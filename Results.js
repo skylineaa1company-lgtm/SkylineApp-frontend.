@@ -15,12 +15,14 @@
     failedText: document.getElementById('failedText'),
     retryBtn: document.getElementById('retryBtn'),
     recentList: document.getElementById('recentList'),
+    queryLine: document.getElementById('queryLine'),
   };
 
   let currentParams = null;
   let allFreshCompanies = []; 
   let visibleCount = 0;       
   let savedCompanyIds = new Set();
+  let isSearching = false;
 
   /* ---------- Helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -42,6 +44,7 @@
 
   /* ---------- UI States ---------- */
   function showThinking() {
+    isSearching = true;
     if(el.thinkingCard) el.thinkingCard.hidden = false;
     if(el.freshPlaceholder) el.freshPlaceholder.hidden = false;
     if(el.resultsList) el.resultsList.hidden = true;
@@ -50,6 +53,7 @@
   }
 
   function showError(msg) {
+    isSearching = false;
     if(el.thinkingCard) el.thinkingCard.hidden = true;
     if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
     if(el.resultsList) el.resultsList.hidden = true;
@@ -58,6 +62,26 @@
       el.failedCard.hidden = false;
       if(el.failedText) el.failedText.textContent = msg || 'An error occurred';
     }
+  }
+
+  function showExistingResults(companies) {
+    isSearching = false;
+    if(el.thinkingCard) el.thinkingCard.hidden = true;
+    if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
+    if(el.failedCard) el.failedCard.hidden = true;
+    
+    if (!companies || companies.length === 0) {
+      if(el.resultsList) el.resultsList.hidden = true;
+      return;
+    }
+
+    // ✅ FIX 2: STRICT RESET
+    allFreshCompanies = companies;
+    visibleCount = 0;
+    el.resultsList.innerHTML = ''; 
+    el.resultsList.hidden = false;
+    
+    renderNextBatch();
   }
 
   /* ---------- Renderers ---------- */
@@ -72,9 +96,6 @@
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const grad = avatarGradientClass(name);
-
-    // Added data-company attribute for modal
-    const companyData = encodeURIComponent(JSON.stringify(c));
 
     return `<article class="company">
       <div class="company-logo ${grad}">${esc(initials(name))}</div>
@@ -138,25 +159,21 @@
   function renderNextBatch() {
     if (!allFreshCompanies.length) return;
     
+    // ✅ FIX 2: STRICT SLICE
     const nextBatch = allFreshCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
     visibleCount += nextBatch.length;
     
-    // Append to existing list
     el.resultsList.insertAdjacentHTML('beforeend', nextBatch.map(c => createCompanyCard(c)).join(''));
     
     // Attach listeners to new buttons
-    el.resultsList.querySelectorAll('.view-details-btn').forEach(btn => {
-      if (!btn.dataset.attached) {
-        btn.addEventListener('click', (e) => {
-          const card = e.target.closest('.company');
-          // In a real app, you'd fetch by ID. Here we assume data is nearby or refetch.
-          // For simplicity, we'll just alert or open a generic modal. 
-          // To make it robust, we should store companies in a map by index.
-          const index = Array.from(el.resultsList.children).indexOf(card);
-          if (allFreshCompanies[index]) openCompanyModal(allFreshCompanies[index]);
-        });
-        btn.dataset.attached = 'true';
-      }
+    const newButtons = el.resultsList.querySelectorAll('.view-details-btn:not([data-attached])');
+    newButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const card = e.target.closest('.company');
+        const index = Array.from(el.resultsList.children).indexOf(card);
+        if (allFreshCompanies[index]) openCompanyModal(allFreshCompanies[index]);
+      });
+      btn.dataset.attached = 'true';
     });
 
     updatePaginationUI();
@@ -182,183 +199,4 @@
             <div class="company-modal-headtext">
               <h2>${esc(name)}</h2>
             </div>
-          </div>
-          <div class="company-modal-section">
-            <div class="company-modal-label">Description</div>
-            <p class="company-modal-desc">${esc(desc)}</p>
-          </div>
-          <div class="company-modal-grid">
-            <div class="company-modal-section">
-              <div class="company-modal-label">Industry</div>
-              <div class="company-modal-value">${esc(industry)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Location</div>
-              <div class="company-modal-value">${esc(location)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Size</div>
-              <div class="company-modal-value">${esc(size)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Email</div>
-              <div class="company-modal-value">${esc(email)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Phone</div>
-              <div class="company-modal-value">${esc(phone)}</div>
-            </div>
-            <div class="company-modal-section">
-              <div class="company-modal-label">Website</div>
-              <div class="company-modal-value"><a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank">${esc(website)}</a></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-    
-    document.body.insertAdjacentHTML('beforeend', html);
-    const overlay = document.getElementById('companyModalOverlay');
-    const close = () => overlay.remove();
-    
-    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    overlay.querySelector('.company-modal-close').addEventListener('click', close);
-    document.addEventListener('keydown', function escKey(e) {
-      if (e.key === 'Escape') { close(); document.removeEventListener('keydown', escKey); }
-    });
-  }
-
-  /* ---------- Core Logic ---------- */
-
-  async function loadHistory() {
-    try {
-      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
-      if (!res.ok) throw new Error('Fetch failed');
-      const data = await res.json();
-      
-      const leads = Array.isArray(data?.leads) ? data.leads : [];
-      savedCompanyIds = new Set(Array.isArray(data?.savedCompanyIds) ? data.savedCompanyIds : []);
-
-      if (el.recentList) {
-        if (leads.length === 0) {
-          el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
-        } else {
-          el.recentList.innerHTML = leads.map((lead, idx) => renderHistoryRow(lead, idx)).join('');
-        }
-      }
-    } catch (err) {
-      console.error('[History] Load error:', err);
-    }
-  }
-
-  async function updateTopAreaFromDB() {
-    try {
-      const res = await fetch(`${API_BASE}/api/leads`, { credentials: 'include' });
-      if (!res.ok) throw new Error('Fetch failed');
-      const data = await res.json();
-      const leads = Array.isArray(data?.leads) ? data.leads : [];
-      const latestLead = leads[0];
-
-      if (latestLead && latestLead.companies) {
-        allFreshCompanies = latestLead.companies;
-        visibleCount = 0;
-        el.resultsList.innerHTML = ''; // Clear previous
-        
-        // Hide placeholder and thinking card
-        if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
-        if(el.thinkingCard) el.thinkingCard.hidden = true;
-        
-        el.resultsList.hidden = false;
-        
-        renderNextBatch(); // Show first 10
-      } else {
-        if(el.freshPlaceholder) el.freshPlaceholder.hidden = false; // Keep placeholder if empty
-        if(el.thinkingCard) el.thinkingCard.hidden = true;
-      }
-    } catch (err) {
-      showError('Failed to load results.');
-    }
-  }
-
-  /* ---------- SSE Stream ---------- */
-  async function streamSearch(params) {
-    const res = await fetch(`${API_BASE}/api/search/stream`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
-      credentials: 'include',
-      body: JSON.stringify({ q: params.q })
-    });
-
-    if (!res.ok) throw new Error('Stream failed');
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buf = '';
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      
-      let idx;
-      while ((idx = buf.indexOf('\n\n')) !== -1) {
-        const frame = buf.slice(0, idx);
-        buf = buf.slice(idx + 2);
-        
-        let event = 'message', data = [];
-        frame.split('\n').forEach(l => {
-          if (l.startsWith('event:')) event = l.slice(6).trim();
-          else if (l.startsWith('data:')) data.push(l.slice(5).trim());
-        });
-
-        if (event === 'research_completed') {
-          updateTopAreaFromDB();
-          loadHistory(); 
-          return;
-        }
-        
-        if (event === 'error') {
-          try {
-            const payload = JSON.parse(data.join('\n'));
-            showError(payload.message);
-          } catch(e) {}
-          return;
-        }
-      }
-    }
-    showError('Connection closed.');
-  }
-
-  /* ---------- Boot ---------- */
-  async function boot() {
-    const { q } = readParamsFromURL();
-    
-    // 1. ALWAYS load history immediately
-    loadHistory();
-
-    if (!q) {
-      if(el.thinkingCard) el.thinkingCard.hidden = true;
-      if(el.freshPlaceholder) el.freshPlaceholder.hidden = true;
-      if(el.resultsList) el.resultsList.hidden = true;
-      return;
-    }
-    
-    currentParams = { q };
-    showThinking();
-    
-    try {
-      await streamSearch(currentParams);
-    } catch (err) {
-      showError('Network error.');
-    }
-  }
-
-  // Attach Load More Listener
-  if (el.loadMoreBtn) {
-    el.loadMoreBtn.addEventListener('click', renderNextBatch);
-  }
-
-  if(el.retryBtn) el.retryBtn.addEventListener('click', () => currentParams && boot());
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
+          </div
