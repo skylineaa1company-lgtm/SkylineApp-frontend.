@@ -941,7 +941,7 @@ body {
 }
 
 /* ============================================================
-   PAGINATION (Modeled after Saved.css)
+   PAGINATION
    ============================================================ */
 
 .pagination-footer {
@@ -1218,11 +1218,12 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  }
+}
 
-/* Add to Results.css */
+/* ============================================================
+   FRESH RESULTS PLACEHOLDER
+   ============================================================ */
 
-/* Fresh Results Placeholder */
 .fresh-placeholder {
   display: flex;
   align-items: center;
@@ -1256,7 +1257,10 @@ body {
   margin-top: 2px;
 }
 
-/* View Details Button */
+/* ============================================================
+   VIEW DETAILS BUTTON
+   ============================================================ */
+
 .view-details-btn {
   background: transparent;
   border: 1px solid var(--cyan);
@@ -1266,7 +1270,6 @@ body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  margin-left: auto;
   transition: all 0.2s ease;
 }
 
@@ -1275,7 +1278,55 @@ body {
   box-shadow: 0 0 10px rgba(0, 223, 255, 0.2);
 }
 
-/* Modal Styles */
+/* ============================================================
+   COMPANY CARD — TWO BUTTONS (View details + Open result)
+   ============================================================ */
+
+.company-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.open-result-btn {
+  background: transparent;
+  border: 1px solid rgba(169, 185, 245, 0.55);
+  color: var(--lavender);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.open-result-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 223, 255, 0.08);
+  box-shadow: 0 0 10px rgba(0, 223, 255, 0.2);
+}
+
+@media (max-width: 400px) {
+  .company-actions {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 6px;
+  }
+  .company-actions .view-details-btn,
+  .company-actions .open-result-btn {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   MODAL STYLES
+   ============================================================ */
+
 .company-modal-overlay {
   position: fixed;
   inset: 0;
@@ -1408,4 +1459,4 @@ body {
   .company-modal-grid {
     grid-template-columns: 1fr;
   }
-                            }
+  }
