@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save + info/summary) */
+/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save + modal info/summary) */
 (() => {
   'use strict';
 
@@ -21,15 +21,12 @@
   };
 
   let query = null;
-
-  // Area A state
   let currentPageA = 0;
   let totalA = 0;
   let hasMoreA = false;
   let loadingA = false;
   const cacheA = {};
 
-  // Area B state
   let currentPageB = 0;
   let totalB = 0;
   let hasMoreB = false;
@@ -54,7 +51,6 @@
     return `${name}-${domain}`;
   }
 
-  // New field resolvers
   function getInfo(c) {
     return c.companyDescription || c.companyInformation || c.description || 'No description.';
   }
@@ -116,7 +112,6 @@
     }, 400);
   }
 
-  /* ─────── UI helpers ─────── */
   function hideThinking() {
     if (el.thinkingCard) el.thinkingCard.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
@@ -132,7 +127,7 @@
     }
   }
 
-  /* ─────── Card HTML ─────── */
+  /* ─────── Card HTML (no info / no summary) ─────── */
   function cardHTML(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
@@ -142,8 +137,6 @@
     const predicted = c.emailStatus === 'predicted';
     const cid = companyId(c);
     const isSaved = savedIds.has(cid);
-    const info = getInfo(c);
-    const summary = getSummary(c);
 
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
@@ -163,18 +156,6 @@
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
             ${size ? `<span class="meta">${esc(size)}</span>` : ''}
           </div>
-
-          <div class="company-block">
-            <div class="company-block-label">Information</div>
-            <p class="company-info" data-info-clamp>${esc(info)}</p>
-            <button class="see-more-btn" type="button" data-see-more hidden>See more</button>
-          </div>
-
-          <div class="company-block">
-            <div class="company-block-label">Summary</div>
-            <p class="company-summary">${esc(summary)}</p>
-          </div>
-
           ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
         </div>
       </div>
@@ -240,7 +221,6 @@
     el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
     el.resultsList.hidden = false;
     bindCardButtons(el.resultsList, cacheA);
-    applyClamps(el.resultsList);
   }
 
   async function loadFirstPageA() {
@@ -288,7 +268,6 @@
     companies.forEach((c, i) => { cacheB[startIdx + i] = c; });
     el.recentList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
     bindCardButtons(el.recentList, cacheB);
-    applyClamps(el.recentList);
   }
 
   async function loadFirstPageB() {
@@ -346,45 +325,6 @@
       footer.hidden = false;
       if (counter) counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
     }
-  }
-
-  /* ─────── Info "See more" clamp ─────── */
-  function applyClamps(container) {
-    // Show See-more only if the info element's natural height exceeds 3 lines
-    container.querySelectorAll('.company-block').forEach(block => {
-      const info = block.querySelector('[data-info-clamp]');
-      const btn = block.querySelector('[data-see-more]');
-      if (!info || !btn) return;
-      if (btn.dataset.attached === 'true') {
-        // still re-evaluate clamp state after layout
-        evaluateClamp(info, btn);
-        return;
-      }
-      btn.addEventListener('click', () => {
-        const expanded = block.classList.toggle('is-expanded');
-        btn.textContent = expanded ? 'See less' : 'See more';
-      });
-      btn.dataset.attached = 'true';
-      evaluateClamp(info, btn);
-    });
-  }
-
-  function evaluateClamp(info, btn) {
-    // Temporarily remove clamp to measure natural height
-    const wasClamped = !info.classList.contains('is-unclamped');
-    info.classList.add('is-unclamped');
-    const lineHeight = parseFloat(getComputedStyle(info).lineHeight) || 20;
-    const fullHeight = info.scrollHeight;
-    if (fullHeight > lineHeight * 3 + 2) {
-      btn.hidden = false;
-    } else {
-      btn.hidden = true;
-      // If short, ensure not expanded state lingering
-      const block = btn.closest('.company-block');
-      if (block) block.classList.remove('is-expanded');
-      btn.textContent = 'See more';
-    }
-    if (wasClamped) info.classList.remove('is-unclamped');
   }
 
   /* ─────── Save toggle ─────── */
@@ -457,10 +397,10 @@
     });
   }
 
-  /* ─────── Modal ─────── */
+  /* ─────── Modal (info + summary with See more) ─────── */
   function openModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
-    const desc = getInfo(c);
+    const info = getInfo(c);
     const summary = getSummary(c);
     const industry = c.industry || 'Not found';
     const location = c.location || 'Not found';
@@ -468,6 +408,7 @@
     const email = c.email || 'Not found';
     const phone = c.phoneNumber || 'Not found';
     const website = c.officialWebsite || c.domain || 'Not found';
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
@@ -476,8 +417,18 @@
             <div class="company-modal-avatar ${gradClass(name)}">${esc(initials(name))}</div>
             <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
-          <div class="company-modal-section"><div class="company-modal-label">Description</div><p class="company-modal-desc">${esc(desc)}</p></div>
-          <div class="company-modal-section"><div class="company-modal-label">Summary</div><p class="company-modal-desc">${esc(summary)}</p></div>
+
+          <div class="modal-block" data-modal-block>
+            <div class="modal-block-label">Information</div>
+            <p class="modal-info" data-modal-info>${esc(info)}</p>
+            <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
+          </div>
+
+          <div class="modal-block">
+            <div class="modal-block-label">Summary</div>
+            <p class="modal-summary">${esc(summary)}</p>
+          </div>
+
           <div class="company-modal-grid">
             <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>
             <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>
@@ -488,11 +439,33 @@
           </div>
         </div>
       </div>`;
+
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const close = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
+
+    // Set up See more inside modal
+    const block = overlay.querySelector('[data-modal-block]');
+    const infoEl = overlay.querySelector('[data-modal-info]');
+    const btn = overlay.querySelector('[data-modal-see-more]');
+    if (block && infoEl && btn) {
+      // determine overflow after layout
+      requestAnimationFrame(() => {
+        const lineHeight = parseFloat(getComputedStyle(infoEl).lineHeight) || 20;
+        const fullHeight = infoEl.scrollHeight;
+        if (fullHeight > lineHeight * 3 + 2) {
+          btn.hidden = false;
+        } else {
+          btn.hidden = true;
+        }
+      });
+      btn.addEventListener('click', () => {
+        const expanded = block.classList.toggle('is-expanded');
+        btn.textContent = expanded ? 'See less' : 'See more';
+      });
+    }
   }
 
   /* ─────── Load saved IDs ─────── */
