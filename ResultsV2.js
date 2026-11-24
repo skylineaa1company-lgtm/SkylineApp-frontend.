@@ -397,7 +397,7 @@
     });
   }
 
-  /* ─────── Modal (ordered fields, stacked layout) ─────── */
+  /* ─────── Modal (all fields, always shown, stacked layout) ─────── */
   function openModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const info = getInfo(c);
@@ -409,6 +409,7 @@
     const phone = c.phoneNumber || '';
     const whyMatched = c.whyMatched || '';
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
+    const confidenceScore = c.confidenceScore ?? c.qualityScore ?? c.icpFitScore ?? null;
 
     const websiteHtml = website
       ? `<a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank" rel="noopener">${esc(website)}</a>`
@@ -419,7 +420,13 @@
 
     const sourcesHtml = sourceUrls.length
       ? `<ul class="modal-source-list">${sourceUrls.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`
-      : `<span class="modal-muted">No source URLs</span>`;
+      : `<span class="modal-muted">Not found</span>`;
+
+    const confidenceHtml = (confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== '')
+      ? esc(String(confidenceScore))
+      : `<span class="modal-muted">Not found</span>`;
+
+    const whyHtml = whyMatched ? esc(whyMatched) : `<span class="modal-muted">Not found</span>`;
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
@@ -471,11 +478,15 @@
             <div class="modal-row-value">${sourcesHtml}</div>
           </div>
 
-          ${whyMatched ? `
+          <div class="modal-row">
+            <div class="modal-row-label">Confidence score</div>
+            <div class="modal-row-value">${confidenceHtml}</div>
+          </div>
+
           <div class="modal-block">
             <div class="modal-block-label">Why it matched</div>
-            <p class="modal-why">${esc(whyMatched)}</p>
-          </div>` : ''}
+            <p class="modal-why">${whyHtml}</p>
+          </div>
 
         </div>
       </div>`;
