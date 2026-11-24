@@ -437,7 +437,32 @@
       ? esc(String(confidenceScore))
       : `<span class="modal-muted">Not found</span>`;
 
-    const whyHtml = whyMatched ? esc(whyMatched) : `<span class="modal-muted">Not found</span>`;
+    // ─── Why it matched: split into paragraphs + bullet list ───
+    let whyHtml;
+    if (!whyMatched || !whyMatched.trim()) {
+      whyHtml = `<span class="modal-muted">Not found</span>`;
+    } else {
+      const lines = whyMatched.split(/\r?\n/);
+      const paragraphs = [];
+      const bullets = [];
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('- ')) {
+          bullets.push(line.slice(2).trim());
+        } else if (line === '-') {
+          continue;
+        } else {
+          paragraphs.push(line);
+        }
+      }
+      const parts = [];
+      paragraphs.forEach(p => parts.push(`<p class="modal-why-p">${esc(p)}</p>`));
+      if (bullets.length) {
+        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
+      }
+      whyHtml = parts.join('');
+    }
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
@@ -496,7 +521,7 @@
 
           <div class="modal-block">
             <div class="modal-block-label">Why it matched</div>
-            <p class="modal-why">${whyHtml}</p>
+            <div class="modal-why">${whyHtml}</div>
           </div>
 
         </div>
