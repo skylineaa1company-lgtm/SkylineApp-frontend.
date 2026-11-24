@@ -408,8 +408,10 @@
     const email = c.email || '';
     const phone = c.phoneNumber || '';
     const whyMatched = c.whyMatched || '';
-    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
     const confidenceScore = c.confidenceScore ?? c.qualityScore ?? c.icpFitScore ?? null;
+
+    const sourceRefs = Array.isArray(c.sourceReferences) ? c.sourceReferences.filter(r => r && r.url) : [];
+    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
 
     const websiteHtml = website
       ? `<a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank" rel="noopener">${esc(website)}</a>`
@@ -418,9 +420,18 @@
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
 
-    const sourcesHtml = sourceUrls.length
-      ? `<ul class="modal-source-list">${sourceUrls.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`
-      : `<span class="modal-muted">Not found</span>`;
+    let sourcesHtml;
+    if (sourceRefs.length) {
+      sourcesHtml = `<ul class="modal-source-refs">${sourceRefs.map(r => {
+        const label = r.label ? esc(r.label) : 'Source';
+        const url = esc(r.url);
+        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
+      }).join('')}</ul>`;
+    } else if (sourceUrls.length) {
+      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+    } else {
+      sourcesHtml = `<span class="modal-muted">Not found</span>`;
+    }
 
     const confidenceHtml = (confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== '')
       ? esc(String(confidenceScore))
@@ -474,7 +485,7 @@
           </div>
 
           <div class="modal-row">
-            <div class="modal-row-label">Source URLs</div>
+            <div class="modal-row-label">Source references</div>
             <div class="modal-row-value">${sourcesHtml}</div>
           </div>
 
