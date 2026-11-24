@@ -149,7 +149,7 @@ body {
 }
 
 /* ============================================================
-   THINKING CARD — progressive stages
+   THINKING CARD
    ============================================================ */
 
 .thinking-card {
@@ -192,8 +192,7 @@ body {
 }
 
 .stage-icon {
-  width: 18px;
-  height: 18px;
+  width: 18px; height: 18px;
   border-radius: 50%;
   border: 2px solid rgba(169, 185, 245, 0.4);
   display: inline-flex;
@@ -204,15 +203,11 @@ body {
   position: relative;
 }
 
-/* Pending */
 .thinking-stage.is-pending .stage-icon {
   border-color: rgba(169, 185, 245, 0.3);
 }
 
-/* Active */
-.thinking-stage.is-active {
-  color: var(--cyan);
-}
+.thinking-stage.is-active { color: var(--cyan); }
 .thinking-stage.is-active .stage-icon {
   border-color: var(--cyan);
   background: radial-gradient(circle, rgba(0, 223, 255, 0.35), transparent 70%);
@@ -221,24 +216,19 @@ body {
 }
 .thinking-stage.is-active .stage-icon::after {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 6px; height: 6px;
   border-radius: 50%;
   background: var(--cyan);
 }
 
-/* Complete */
-.thinking-stage.is-complete {
-  color: var(--white);
-}
+.thinking-stage.is-complete { color: var(--white); }
 .thinking-stage.is-complete .stage-icon {
   border-color: var(--green);
   background: var(--green);
 }
 .thinking-stage.is-complete .stage-icon::after {
   content: '';
-  width: 5px;
-  height: 9px;
+  width: 5px; height: 9px;
   border: solid #001a15;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translate(-1px, -1px);
@@ -285,21 +275,9 @@ body {
   color: #ff8f8f;
   margin-bottom: 10px;
 }
-.failed-title {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 700;
-}
-.failed-text {
-  margin: 0 0 16px;
-  color: var(--lavender);
-  font-size: 14px;
-}
-.failed-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.failed-title { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+.failed-text { margin: 0 0 16px; color: var(--lavender); font-size: 14px; }
+.failed-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-primary, .btn-ghost {
   display: inline-flex;
   align-items: center;
@@ -403,7 +381,6 @@ body {
 .save-btn svg {
   width: 14px; height: 14px;
   flex-shrink: 0;
-  transition: color 0.2s ease;
 }
 .save-btn:hover {
   border-color: var(--cyan);
@@ -421,7 +398,7 @@ body {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .meta {
@@ -432,10 +409,70 @@ body {
   color: var(--lavender);
 }
 
-.company-desc {
-  margin: 0 0 8px;
+/* ─── Information / Summary blocks ─── */
+
+.company-block {
+  margin: 10px 0 4px;
+}
+
+.company-block-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.company-info,
+.company-summary {
+  margin: 0;
   color: var(--lavender);
   font-size: 13.5px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+/* Clamp Information to 3 lines by default */
+.company-block .company-info {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.company-block.is-expanded .company-info {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+.company-block .company-info.is-unclamped {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+.see-more-btn {
+  background: transparent;
+  border: none;
+  color: var(--cyan);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0 0;
+  margin-top: 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+.see-more-btn:hover { color: var(--cyan-bright); }
+
+/* Summary: always fully visible */
+.company-summary {
+  color: #c9d6f5;
+  font-style: italic;
+  opacity: 0.92;
 }
 
 .company-size {
@@ -445,7 +482,7 @@ body {
   border-radius: 999px;
   background: rgba(0, 234, 192, 0.1);
   color: var(--green);
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .company-size.is-predicted {
   color: #ffcf70;
@@ -478,14 +515,8 @@ body {
   transition: background 0.2s ease, color 0.2s ease;
   min-width: 0;
 }
-.action-btn:hover {
-  background: rgba(8, 200, 245, 0.08);
-  color: #ffffff;
-}
-.action-btn svg {
-  width: 18px; height: 18px;
-  flex-shrink: 0;
-}
+.action-btn:hover { background: rgba(8, 200, 245, 0.08); color: #ffffff; }
+.action-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .action-divider {
   width: 1px;
   background: rgba(0, 223, 255, 0.35);
@@ -513,11 +544,7 @@ body {
   font-size: clamp(22px, 3.8vw, 28px);
   font-weight: 800;
 }
-.recent-sub {
-  margin: 0;
-  color: var(--lavender);
-  font-size: 14px;
-}
+.recent-sub { margin: 0; color: var(--lavender); font-size: 14px; }
 
 .recent-list {
   display: flex;
@@ -546,7 +573,6 @@ body {
   flex-direction: column;
   gap: 12px;
 }
-
 .skeleton-row {
   display: grid;
   grid-template-columns: 68px 1fr 120px;
@@ -559,33 +585,17 @@ body {
   opacity: 0.85;
   animation: sk-pulse 1.4s ease-in-out infinite;
 }
-
 .sk-icon {
   width: 68px; height: 68px;
   border-radius: 14px;
   background: rgba(0, 223, 255, 0.06);
   border: 1px solid var(--border-blue);
 }
-
-.sk-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sk-line {
-  height: 12px;
-  border-radius: 6px;
-  background: rgba(169, 185, 245, 0.12);
-}
+.sk-body { display: flex; flex-direction: column; gap: 10px; }
+.sk-line { height: 12px; border-radius: 6px; background: rgba(169, 185, 245, 0.12); }
 .sk-line-lg { width: 55%; }
 .sk-line-sm { width: 35%; }
-
-.sk-button {
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(169, 185, 245, 0.1);
-}
+.sk-button { height: 40px; border-radius: 10px; background: rgba(169, 185, 245, 0.1); }
 
 @keyframes sk-pulse {
   0%, 100% { opacity: 0.85; }
@@ -725,10 +735,7 @@ body {
   background: rgba(8, 200, 245, 0.08);
   box-shadow: 0 0 20px rgba(8, 200, 245, 0.25);
 }
-.load-more-bar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.load-more-bar:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ============================================================
    AVATAR GRADIENTS
@@ -810,10 +817,7 @@ body {
     gap: 10px;
     grid-template-columns: 42px 1fr;
   }
-  .company-logo {
-    width: 42px; height: 42px;
-    font-size: 13px;
-  }
+  .company-logo { width: 42px; height: 42px; font-size: 13px; }
   .company-name { font-size: 15px; }
   .save-btn {
     padding: 5px 10px;
@@ -978,4 +982,4 @@ body {
 .company-modal-value a:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   .company-modal-grid { grid-template-columns: 1fr; }
-  }
+    }
