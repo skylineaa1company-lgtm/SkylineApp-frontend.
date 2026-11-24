@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save toggle) */
+/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save + info/summary) */
 (() => {
   'use strict';
 
@@ -54,16 +54,23 @@
     return `${name}-${domain}`;
   }
 
+  // New field resolvers
+  function getInfo(c) {
+    return c.companyDescription || c.companyInformation || c.description || 'No description.';
+  }
+  function getSummary(c) {
+    return c.companySummary || 'No summary.';
+  }
+
   /* ─────── Thinking stages ─────── */
   const THINKING_STAGES = [
-    { duration: 10000 }, // Understanding
-    { duration: 12000 }, // Searching
-    { duration: 20000 }, // Extracting
-    { duration: 10000 }, // Verifying
-    { duration: Infinity } // Preparing (stays until results)
+    { duration: 10000 },
+    { duration: 12000 },
+    { duration: 20000 },
+    { duration: 10000 },
+    { duration: Infinity }
   ];
   let stageTimers = [];
-  let stageStartTimes = [];
 
   function setStageState(idx, state) {
     const node = el.thinkingStages?.querySelector(`[data-stage="${idx + 1}"]`);
@@ -75,7 +82,6 @@
   function resetStages() {
     stageTimers.forEach(t => clearTimeout(t));
     stageTimers = [];
-    stageStartTimes = [];
     if (el.thinkingStill) el.thinkingStill.hidden = true;
     for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
   }
@@ -84,17 +90,14 @@
     resetStages();
     let cumulative = 0;
     THINKING_STAGES.forEach((stage, i) => {
-      // Start stage i at `cumulative` ms from now
       const startAt = cumulative;
       const t1 = setTimeout(() => {
-        // Mark all previous complete
         for (let j = 0; j < i; j++) setStageState(j, 'complete');
         setStageState(i, 'active');
-        // If last stage (Preparing), after its duration begins show "Still working"
         if (i === THINKING_STAGES.length - 1) {
           const t2 = setTimeout(() => {
             if (el.thinkingStill) el.thinkingStill.hidden = false;
-          }, 12000); // after 12s on last stage, show "Still working…"
+          }, 12000);
           stageTimers.push(t2);
         }
       }, startAt);
@@ -106,7 +109,6 @@
   function endStages() {
     stageTimers.forEach(t => clearTimeout(t));
     stageTimers = [];
-    // Mark all complete briefly (70ms), then hide the thinking card
     for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
     setTimeout(() => {
       if (el.thinkingCard) el.thinkingCard.hidden = true;
@@ -135,12 +137,14 @@
     const name = c.companyName || c.name || 'Unknown Company';
     const industry = c.industry || '';
     const location = c.location || '';
-    const desc = c.companyInformation || c.description || 'No description.';
     const size = c.companySize || '';
     const email = c.email || '';
     const predicted = c.emailStatus === 'predicted';
     const cid = companyId(c);
     const isSaved = savedIds.has(cid);
+    const info = getInfo(c);
+    const summary = getSummary(c);
+
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
@@ -159,7 +163,18 @@
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
             ${size ? `<span class="meta">${esc(size)}</span>` : ''}
           </div>
-          <p class="company-desc">${esc(desc)}</p>
+
+          <div class="company-block">
+            <div class="company-block-label">Information</div>
+            <p class="company-info" data-info-clamp>${esc(info)}</p>
+            <button class="see-more-btn" type="button" data-see-more hidden>See more</button>
+          </div>
+
+          <div class="company-block">
+            <div class="company-block-label">Summary</div>
+            <p class="company-summary">${esc(summary)}</p>
+          </div>
+
           ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
         </div>
       </div>
@@ -186,7 +201,7 @@
     </article>`;
   }
 
-  /* ─────── Skeleton for Area B ─────── */
+  /* ─────── Skeleton ─────── */
   function skeletonHTML() {
     const row = `<div class="skeleton-row">
       <div class="sk-icon"></div>
@@ -225,6 +240,7 @@
     el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
     el.resultsList.hidden = false;
     bindCardButtons(el.resultsList, cacheA);
+    applyClamps(el.resultsList);
   }
 
   async function loadFirstPageA() {
@@ -272,6 +288,7 @@
     companies.forEach((c, i) => { cacheB[startIdx + i] = c; });
     el.recentList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
     bindCardButtons(el.recentList, cacheB);
+    applyClamps(el.recentList);
   }
 
   async function loadFirstPageB() {
@@ -329,6 +346,45 @@
       footer.hidden = false;
       if (counter) counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
     }
+  }
+
+  /* ─────── Info "See more" clamp ─────── */
+  function applyClamps(container) {
+    // Show See-more only if the info element's natural height exceeds 3 lines
+    container.querySelectorAll('.company-block').forEach(block => {
+      const info = block.querySelector('[data-info-clamp]');
+      const btn = block.querySelector('[data-see-more]');
+      if (!info || !btn) return;
+      if (btn.dataset.attached === 'true') {
+        // still re-evaluate clamp state after layout
+        evaluateClamp(info, btn);
+        return;
+      }
+      btn.addEventListener('click', () => {
+        const expanded = block.classList.toggle('is-expanded');
+        btn.textContent = expanded ? 'See less' : 'See more';
+      });
+      btn.dataset.attached = 'true';
+      evaluateClamp(info, btn);
+    });
+  }
+
+  function evaluateClamp(info, btn) {
+    // Temporarily remove clamp to measure natural height
+    const wasClamped = !info.classList.contains('is-unclamped');
+    info.classList.add('is-unclamped');
+    const lineHeight = parseFloat(getComputedStyle(info).lineHeight) || 20;
+    const fullHeight = info.scrollHeight;
+    if (fullHeight > lineHeight * 3 + 2) {
+      btn.hidden = false;
+    } else {
+      btn.hidden = true;
+      // If short, ensure not expanded state lingering
+      const block = btn.closest('.company-block');
+      if (block) block.classList.remove('is-expanded');
+      btn.textContent = 'See more';
+    }
+    if (wasClamped) info.classList.remove('is-unclamped');
   }
 
   /* ─────── Save toggle ─────── */
@@ -404,7 +460,8 @@
   /* ─────── Modal ─────── */
   function openModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
-    const desc = c.companyInformation || c.description || 'No description.';
+    const desc = getInfo(c);
+    const summary = getSummary(c);
     const industry = c.industry || 'Not found';
     const location = c.location || 'Not found';
     const size = c.companySize || 'Not found';
@@ -420,6 +477,7 @@
             <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
           <div class="company-modal-section"><div class="company-modal-label">Description</div><p class="company-modal-desc">${esc(desc)}</p></div>
+          <div class="company-modal-section"><div class="company-modal-label">Summary</div><p class="company-modal-desc">${esc(summary)}</p></div>
           <div class="company-modal-grid">
             <div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>
             <div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>
@@ -490,19 +548,15 @@
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    // 1. Show skeleton in Area B immediately
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
-    // 2. Load saved IDs (parallel with B fetch)
     await loadSavedIds();
 
-    // 3. Load Area B page 1
     try { await loadFirstPageB(); } catch (e) {
       console.warn('[B]', e);
       if (el.recentList) el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
     }
 
-    // 4. No query → placeholder in Area A, done
     if (!query) {
       hideThinking();
       if (el.resultsList) el.resultsList.hidden = true;
@@ -512,7 +566,6 @@
       return;
     }
 
-    // 5. Try Area A page 1 (existing results)
     try {
       const has = await loadFirstPageA();
       if (has) { hideThinking(); return; }
@@ -520,7 +573,6 @@
       console.warn('[A]', err);
     }
 
-    // 6. Nothing in DB — run stream with staged thinking
     if (el.resultsList) el.resultsList.hidden = true;
     if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
