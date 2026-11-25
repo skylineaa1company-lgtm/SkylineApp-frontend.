@@ -26,6 +26,7 @@
   let hasMoreA = false;
   let loadingA = false;
   const cacheA = {};
+  let currentJobId = null;   // ⭐ jobId of currently loaded fresh results
 
   let currentPageB = 0;
   let totalB = 0;
@@ -223,19 +224,16 @@
     bindCardButtons(el.resultsList, cacheA);
   }
 
-  // ✅ UPDATED: Returns the first company object so we can get its jobId
   async function loadFirstPageA() {
     const data = await fetchPageA(1);
     currentPageA = 1;
     totalA = data.total || 0;
     hasMoreA = !!data.hasMore;
+    currentJobId = data.jobId || null;   // ⭐ capture jobId from paginated response
     el.resultsList.innerHTML = '';
-    
-    const companies = Array.isArray(data.companies) ? data.companies : [];
-    appendA(companies);
+    appendA(Array.isArray(data.companies) ? data.companies : []);
     updatePaginationA();
-    
-    return companies.length > 0 ? companies[0] : null;
+    return el.resultsList.children.length > 0;
   }
 
   async function loadMoreA() {
@@ -248,6 +246,8 @@
       currentPageA = next;
       totalA = data.total ?? totalA;
       hasMoreA = !!data.hasMore;
+      // keep currentJobId if not set yet
+      if (!currentJobId && data.jobId) currentJobId = data.jobId;
       appendA(Array.isArray(data.companies) ? data.companies : []);
       updatePaginationA();
     } catch (err) {
@@ -601,15 +601,14 @@
     return false;
   }
 
-  /* ─────── Feedback Modal Logic ─────── */
+  /* ─────── Feedback Modal ─────── */
   const feedbackModal = document.getElementById('feedbackModal');
   const closeFeedbackBtn = document.getElementById('closeFeedbackBtn');
   const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
   const starsContainer = document.getElementById('starsContainer');
   const feedbackComment = document.getElementById('feedbackComment');
-  
+
   let selectedRating = 0;
-  let currentJobId = null;
 
   function showFeedbackModal(jobId) {
     if (!feedbackModal) return;
@@ -656,14 +655,16 @@
     });
   }
 
-  if (closeFeedbackBtn) {
-    closeFeedbackBtn.addEventListener('click', hideFeedbackModal);
-  }
+  if (closeFeedbackBtn) closeFeedbackBtn.addEventListener('click', hideFeedbackModal);
 
   if (sendFeedbackBtn) {
     sendFeedbackBtn.addEventListener('click', async () => {
       if (selectedRating === 0) {
         alert('Please select a star rating before sending.');
+        return;
+      }
+      if (!currentJobId) {
+        alert('No job to send feedback for.');
         return;
       }
       sendFeedbackBtn.disabled = true;
@@ -714,22 +715,15 @@
       return;
     }
 
+    // Try loading existing (cached) results first — NO feedback modal on cached
     try {
-      // ✅ UPDATED: Capture the first lead object
-      const firstLead = await loadFirstPageA();
-      
-      if (firstLead) { 
-        hideThinking(); 
-        // Show feedback modal after results load
-        if (firstLead.jobId) {
-          setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
-        }
-        return; 
-      }
+      const has = await loadFirstPageA();
+      if (has) { hideThinking(); return; }
     } catch (err) {
       console.warn('[A]', err);
     }
 
+    // No cached results — run fresh search
     if (el.resultsList) el.resultsList.hidden = true;
     if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
@@ -741,17 +735,12 @@
       if (ok) {
         endStages();
         await loadFirstPageB();
-        
-        // ✅ UPDATED: Capture the first lead object after streaming
-        const firstLead = await loadFirstPageA();
-        
-        if (!firstLead) {
+        const has = await loadFirstPageA();
+        if (!has) {
           showError('No companies found.');
-        } else {
-          // Show feedback modal after stream completes
-          if (firstLead.jobId) {
-            setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
-          }
+        } else if (currentJobId) {
+          // ⭐ Only prompt feedback after a FRESH search with a valid jobId
+          setTimeout(() => showFeedbackModal(currentJobId), 1200);
         }
       } else {
         showError('Research failed.');
