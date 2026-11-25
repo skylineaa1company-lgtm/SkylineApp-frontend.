@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save + modal info/summary) */
+/* ResultsV2.js — Skyline AI Results page (staged thinking + skeleton + save + modal info/summary + FEEDBACK) */
 (() => {
   'use strict';
 
@@ -597,6 +597,96 @@
     return false;
   }
 
+  /* ─────── Feedback Modal Logic ─────── */
+  const feedbackModal = document.getElementById('feedbackModal');
+  const closeFeedbackBtn = document.getElementById('closeFeedbackBtn');
+  const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
+  const starsContainer = document.getElementById('starsContainer');
+  const feedbackComment = document.getElementById('feedbackComment');
+  
+  let selectedRating = 0;
+  let currentJobId = null;
+
+  function showFeedbackModal(jobId) {
+    if (!feedbackModal) return;
+    currentJobId = jobId;
+    selectedRating = 0;
+    if (feedbackComment) feedbackComment.value = '';
+    updateStarsVisual(0);
+    feedbackModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function hideFeedbackModal() {
+    if (!feedbackModal) return;
+    feedbackModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function updateStarsVisual(rating) {
+    if (!starsContainer) return;
+    const stars = starsContainer.querySelectorAll('svg');
+    stars.forEach((star, index) => {
+      if (index < rating) {
+        star.setAttribute('fill', '#FBBF24');
+        star.setAttribute('stroke', '#FBBF24');
+      } else {
+        star.setAttribute('fill', 'none');
+        star.setAttribute('stroke', '#8E929D');
+      }
+    });
+  }
+
+  if (starsContainer) {
+    const stars = starsContainer.querySelectorAll('svg');
+    stars.forEach((star, index) => {
+      const ratingValue = index + 1;
+      star.addEventListener('mouseenter', () => updateStarsVisual(ratingValue));
+      star.addEventListener('click', () => {
+        selectedRating = ratingValue;
+        updateStarsVisual(selectedRating);
+      });
+    });
+    starsContainer.addEventListener('mouseleave', () => {
+      updateStarsVisual(selectedRating);
+    });
+  }
+
+  if (closeFeedbackBtn) {
+    closeFeedbackBtn.addEventListener('click', hideFeedbackModal);
+  }
+
+  if (sendFeedbackBtn) {
+    sendFeedbackBtn.addEventListener('click', async () => {
+      if (selectedRating === 0) {
+        alert('Please select a star rating before sending.');
+        return;
+      }
+      sendFeedbackBtn.disabled = true;
+      sendFeedbackBtn.textContent = 'Sending...';
+      try {
+        const res = await fetch(`${API_BASE}/api/leads/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            jobId: currentJobId,
+            rating: selectedRating,
+            comment: feedbackComment ? feedbackComment.value : ''
+          })
+        });
+        if (!res.ok) throw new Error('Failed to send');
+        hideFeedbackModal();
+      } catch (err) {
+        console.error(err);
+        alert('Could not send feedback. Please try again.');
+      } finally {
+        sendFeedbackBtn.disabled = false;
+        sendFeedbackBtn.textContent = 'Send';
+      }
+    });
+  }
+
   /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
@@ -622,7 +712,15 @@
 
     try {
       const has = await loadFirstPageA();
-      if (has) { hideThinking(); return; }
+      if (has) { 
+        hideThinking(); 
+        // Show feedback modal after results load
+        const firstLead = cacheA[0];
+        if (firstLead && firstLead.jobId) {
+          setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
+        }
+        return; 
+      }
     } catch (err) {
       console.warn('[A]', err);
     }
@@ -640,6 +738,13 @@
         await loadFirstPageB();
         const has = await loadFirstPageA();
         if (!has) showError('No companies found.');
+        else {
+          // Show feedback modal after stream completes
+          const firstLead = cacheA[0];
+          if (firstLead && firstLead.jobId) {
+            setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
+          }
+        }
       } else {
         showError('Research failed.');
       }
