@@ -223,15 +223,19 @@
     bindCardButtons(el.resultsList, cacheA);
   }
 
+  // ✅ UPDATED: Returns the first company object so we can get its jobId
   async function loadFirstPageA() {
     const data = await fetchPageA(1);
     currentPageA = 1;
     totalA = data.total || 0;
     hasMoreA = !!data.hasMore;
     el.resultsList.innerHTML = '';
-    appendA(Array.isArray(data.companies) ? data.companies : []);
+    
+    const companies = Array.isArray(data.companies) ? data.companies : [];
+    appendA(companies);
     updatePaginationA();
-    return el.resultsList.children.length > 0;
+    
+    return companies.length > 0 ? companies[0] : null;
   }
 
   async function loadMoreA() {
@@ -711,12 +715,13 @@
     }
 
     try {
-      const has = await loadFirstPageA();
-      if (has) { 
+      // ✅ UPDATED: Capture the first lead object
+      const firstLead = await loadFirstPageA();
+      
+      if (firstLead) { 
         hideThinking(); 
         // Show feedback modal after results load
-        const firstLead = cacheA[0];
-        if (firstLead && firstLead.jobId) {
+        if (firstLead.jobId) {
           setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
         }
         return; 
@@ -736,12 +741,15 @@
       if (ok) {
         endStages();
         await loadFirstPageB();
-        const has = await loadFirstPageA();
-        if (!has) showError('No companies found.');
-        else {
+        
+        // ✅ UPDATED: Capture the first lead object after streaming
+        const firstLead = await loadFirstPageA();
+        
+        if (!firstLead) {
+          showError('No companies found.');
+        } else {
           // Show feedback modal after stream completes
-          const firstLead = cacheA[0];
-          if (firstLead && firstLead.jobId) {
+          if (firstLead.jobId) {
             setTimeout(() => showFeedbackModal(firstLead.jobId), 1000);
           }
         }
