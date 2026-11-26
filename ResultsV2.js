@@ -55,6 +55,7 @@
   function getInfo(c) {
     return c.companyDescription || c.companyInformation || c.description || 'No description.';
   }
+
   function getSummary(c) {
     return c.companySummary || 'No summary.';
   }
@@ -67,46 +68,68 @@
     { duration: 10000 },
     { duration: Infinity }
   ];
+
   let stageTimers = [];
 
   function setStageState(idx, state) {
     const node = el.thinkingStages?.querySelector(`[data-stage="${idx + 1}"]`);
     if (!node) return;
+
     node.classList.remove('is-pending', 'is-active', 'is-complete');
     node.classList.add(`is-${state}`);
   }
 
   function resetStages() {
-    stageTimers.forEach(t => clearTimeout(t));
+    stageTimers.forEach(timer => clearTimeout(timer));
     stageTimers = [];
+
     if (el.thinkingStill) el.thinkingStill.hidden = true;
-    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
+
+    for (let i = 0; i < THINKING_STAGES.length; i++) {
+      setStageState(i, 'pending');
+    }
   }
 
   function beginStages() {
     resetStages();
-    let cumulative = 0;
-    THINKING_STAGES.forEach((stage, i) => {
-      const startAt = cumulative;
-      const t1 = setTimeout(() => {
-        for (let j = 0; j < i; j++) setStageState(j, 'complete');
-        setStageState(i, 'active');
-        if (i === THINKING_STAGES.length - 1) {
-          const t2 = setTimeout(() => {
+
+    let cumulativeTime = 0;
+
+    THINKING_STAGES.forEach((stage, index) => {
+      const startAt = cumulativeTime;
+
+      const timer = setTimeout(() => {
+        for (let previousIndex = 0; previousIndex < index; previousIndex++) {
+          setStageState(previousIndex, 'complete');
+        }
+
+        setStageState(index, 'active');
+
+        if (index === THINKING_STAGES.length - 1) {
+          const stillTimer = setTimeout(() => {
             if (el.thinkingStill) el.thinkingStill.hidden = false;
           }, 12000);
-          stageTimers.push(t2);
+
+          stageTimers.push(stillTimer);
         }
       }, startAt);
-      stageTimers.push(t1);
-      if (stage.duration !== Infinity) cumulative += stage.duration;
+
+      stageTimers.push(timer);
+
+      if (stage.duration !== Infinity) {
+        cumulativeTime += stage.duration;
+      }
     });
   }
 
   function endStages() {
-    stageTimers.forEach(t => clearTimeout(t));
+    stageTimers.forEach(timer => clearTimeout(timer));
     stageTimers = [];
-    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
+
+    for (let i = 0; i < THINKING_STAGES.length; i++) {
+      setStageState(i, 'complete');
+    }
+
     setTimeout(() => {
       if (el.thinkingCard) el.thinkingCard.hidden = true;
       if (el.thinkingStill) el.thinkingStill.hidden = true;
@@ -117,49 +140,72 @@
     if (el.thinkingCard) el.thinkingCard.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
   }
-  function showError(msg) {
+
+  function showError(message) {
     endStages();
+
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = true;
     if (el.resultsList) el.resultsList.hidden = true;
     if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+
     if (el.failedCard) {
       el.failedCard.hidden = false;
-      if (el.failedText) el.failedText.textContent = msg || 'Error';
+
+      if (el.failedText) {
+        el.failedText.textContent =
+          message ||
+          'Something went wrong while processing your company search. Please try again.';
+      }
     }
   }
 
-  /* ─────── Card HTML (no info / no summary) ─────── */
-  function cardHTML(c) {
-    const name = c.companyName || c.name || 'Unknown Company';
-    const industry = c.industry || '';
-    const location = c.location || '';
-    const size = c.companySize || '';
-    const email = c.email || '';
-    const predicted = c.emailStatus === 'predicted';
-    const cid = companyId(c);
-    const isSaved = savedIds.has(cid);
+  /* ─────── Card HTML ─────── */
+  function cardHTML(company) {
+    const name = company.companyName || company.name || 'Unknown Company';
+    const industry = company.industry || '';
+    const location = company.location || '';
+    const size = company.companySize || '';
+    const email = company.email || '';
+    const predicted = company.emailStatus === 'predicted';
+    const companyIdValue = companyId(company);
+    const isSaved = savedIds.has(companyIdValue);
 
-    return `<article class="company" data-cid="${esc(cid)}">
+    return `<article class="company" data-cid="${esc(companyIdValue)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
+
         <div class="company-body">
           <div class="company-head">
             <h3 class="company-name">${esc(name)}</h3>
-            <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
+
+            <button
+              class="save-btn${isSaved ? ' is-saved' : ''}"
+              type="button"
+              data-save-btn
+              data-cid="${esc(companyIdValue)}"
+            >
               <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
               </svg>
+
               <span>${isSaved ? 'Saved' : 'Save'}</span>
             </button>
           </div>
+
           <div class="company-meta">
             ${industry ? `<span class="meta">${esc(industry)}</span>` : ''}
             ${location ? `<span class="meta">${esc(location)}</span>` : ''}
             ${size ? `<span class="meta">${esc(size)}</span>` : ''}
           </div>
-          ${email ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>` : ''}
+
+          ${
+            email
+              ? `<span class="company-size${predicted ? ' is-predicted' : ''}">${esc(email)}${predicted ? ' (predicted)' : ''}</span>`
+              : ''
+          }
         </div>
       </div>
+
       <div class="company-action-bar">
         <button class="action-btn view-details-btn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -168,15 +214,19 @@
             <line x1="9" y1="13" x2="15" y2="13"/>
             <line x1="9" y1="17" x2="15" y2="17"/>
           </svg>
+
           View details
         </button>
+
         <span class="action-divider" aria-hidden="true"></span>
+
         <button class="action-btn open-result-btn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
             <polyline points="15 3 21 3 21 9"/>
             <line x1="10" y1="14" x2="21" y2="3"/>
           </svg>
+
           Open results
         </button>
       </div>
@@ -187,284 +237,463 @@
   function skeletonHTML() {
     const row = `<div class="skeleton-row">
       <div class="sk-icon"></div>
+
       <div class="sk-body">
         <div class="sk-line sk-line-lg"></div>
         <div class="sk-line sk-line-sm"></div>
       </div>
+
       <div class="sk-button"></div>
     </div>`;
+
     return `<div class="recent-skeleton">${row}${row}${row}</div>`;
   }
 
   /* ─────── Area A ─────── */
   function updatePaginationA() {
     if (!el.loadMoreContainer || !el.paginationCounter) return;
+
     const shown = el.resultsList ? el.resultsList.children.length : 0;
+
     if (!hasMoreA || shown === 0) {
       el.loadMoreContainer.hidden = true;
-    } else {
-      el.loadMoreContainer.hidden = false;
-      el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalA}</strong>`;
+      return;
     }
+
+    el.loadMoreContainer.hidden = false;
+    el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalA}</strong>`;
   }
 
   async function fetchPageA(page) {
     const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`;
-    const res = await fetch(url, { credentials: 'include' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+    const response = await fetch(url, { credentials: 'include' });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    return response.json();
   }
 
   function appendA(companies) {
     if (!companies.length) return;
-    const startIdx = el.resultsList.children.length;
-    companies.forEach((c, i) => { cacheA[startIdx + i] = c; });
-    el.resultsList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
+
+    const startIndex = el.resultsList.children.length;
+
+    companies.forEach((company, index) => {
+      cacheA[startIndex + index] = company;
+    });
+
+    el.resultsList.insertAdjacentHTML(
+      'beforeend',
+      companies.map(company => cardHTML(company)).join('')
+    );
+
     el.resultsList.hidden = false;
     bindCardButtons(el.resultsList, cacheA);
   }
 
   async function loadFirstPageA() {
     const data = await fetchPageA(1);
+
     currentPageA = 1;
     totalA = data.total || 0;
-    hasMoreA = !!data.hasMore;
-    currentJobId = data.jobId || null;   // ⭐ capture jobId from paginated response
+    hasMoreA = Boolean(data.hasMore);
+    currentJobId = data.jobId || null;
+
     el.resultsList.innerHTML = '';
     appendA(Array.isArray(data.companies) ? data.companies : []);
     updatePaginationA();
+
     return el.resultsList.children.length > 0;
   }
 
   async function loadMoreA() {
     if (loadingA || !hasMoreA) return;
+
     loadingA = true;
-    if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
+
+    if (el.loadMoreBtn) {
+      el.loadMoreBtn.disabled = true;
+    }
+
     try {
-      const next = currentPageA + 1;
-      const data = await fetchPageA(next);
-      currentPageA = next;
+      const nextPage = currentPageA + 1;
+      const data = await fetchPageA(nextPage);
+
+      currentPageA = nextPage;
       totalA = data.total ?? totalA;
-      hasMoreA = !!data.hasMore;
-      // keep currentJobId if not set yet
-      if (!currentJobId && data.jobId) currentJobId = data.jobId;
+      hasMoreA = Boolean(data.hasMore);
+
+      if (!currentJobId && data.jobId) {
+        currentJobId = data.jobId;
+      }
+
       appendA(Array.isArray(data.companies) ? data.companies : []);
       updatePaginationA();
-    } catch (err) {
-      console.error('[loadMoreA]', err);
+    } catch (error) {
+      console.error('[loadMoreA]', error);
     } finally {
       loadingA = false;
-      if (el.loadMoreBtn) el.loadMoreBtn.disabled = false;
+
+      if (el.loadMoreBtn) {
+        el.loadMoreBtn.disabled = false;
+      }
     }
   }
 
   /* ─────── Area B ─────── */
   async function fetchPageB(page) {
     const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
-    const res = await fetch(url, { credentials: 'include' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+    const response = await fetch(url, { credentials: 'include' });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    return response.json();
   }
 
   function appendB(companies) {
     if (!companies.length) return;
-    const startIdx = el.recentList.children.length;
-    companies.forEach((c, i) => { cacheB[startIdx + i] = c; });
-    el.recentList.insertAdjacentHTML('beforeend', companies.map(cardHTML).join(''));
+
+    const startIndex = el.recentList.children.length;
+
+    companies.forEach((company, index) => {
+      cacheB[startIndex + index] = company;
+    });
+
+    el.recentList.insertAdjacentHTML(
+      'beforeend',
+      companies.map(company => cardHTML(company)).join('')
+    );
+
     bindCardButtons(el.recentList, cacheB);
   }
 
   async function loadFirstPageB() {
     const data = await fetchPageB(1);
+
     currentPageB = 1;
     totalB = data.total || 0;
-    hasMoreB = !!data.hasMore;
+    hasMoreB = Boolean(data.hasMore);
+
     el.recentList.innerHTML = '';
     appendB(Array.isArray(data.companies) ? data.companies : []);
     updatePaginationB();
+
     return el.recentList.children.length > 0;
   }
 
   async function loadMoreB() {
     if (loadingB || !hasMoreB) return;
+
     loadingB = true;
-    const btn = document.getElementById('loadMoreHistoryBtn');
-    if (btn) btn.disabled = true;
+
+    const button = document.getElementById('loadMoreHistoryBtn');
+
+    if (button) {
+      button.disabled = true;
+    }
+
     try {
-      const next = currentPageB + 1;
-      const data = await fetchPageB(next);
-      currentPageB = next;
+      const nextPage = currentPageB + 1;
+      const data = await fetchPageB(nextPage);
+
+      currentPageB = nextPage;
       totalB = data.total ?? totalB;
-      hasMoreB = !!data.hasMore;
+      hasMoreB = Boolean(data.hasMore);
+
       appendB(Array.isArray(data.companies) ? data.companies : []);
       updatePaginationB();
-    } catch (err) {
-      console.error('[loadMoreB]', err);
+    } catch (error) {
+      console.error('[loadMoreB]', error);
     } finally {
       loadingB = false;
-      if (btn) btn.disabled = false;
+
+      if (button) {
+        button.disabled = false;
+      }
     }
   }
 
   function updatePaginationB() {
     const shown = el.recentList ? el.recentList.children.length : 0;
+
     let footer = document.getElementById('historyLoadMoreContainer');
+
     if (!footer) {
       footer = document.createElement('div');
       footer.id = 'historyLoadMoreContainer';
       footer.className = 'pagination-footer';
+
       footer.innerHTML = `
         <div id="historyPaginationCounter" class="pagination-counter"></div>
+
         <button id="loadMoreHistoryBtn" class="load-more-bar" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+
           Load more companies
-        </button>`;
+        </button>
+      `;
+
       el.recentList.parentElement.appendChild(footer);
-      document.getElementById('loadMoreHistoryBtn').addEventListener('click', loadMoreB);
+
+      document
+        .getElementById('loadMoreHistoryBtn')
+        .addEventListener('click', loadMoreB);
     }
+
     const counter = document.getElementById('historyPaginationCounter');
+
     if (!hasMoreB || shown === 0) {
       footer.hidden = true;
-    } else {
-      footer.hidden = false;
-      if (counter) counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
+      return;
+    }
+
+    footer.hidden = false;
+
+    if (counter) {
+      counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
     }
   }
 
   /* ─────── Save toggle ─────── */
   async function toggleSave(company) {
-    const cid = companyId(company);
-    const currentlySaved = savedIds.has(cid);
-    if (currentlySaved) savedIds.delete(cid); else savedIds.add(cid);
-    updateAllSaveButtons(cid);
+    const companyIdValue = companyId(company);
+    const currentlySaved = savedIds.has(companyIdValue);
+
+    if (currentlySaved) {
+      savedIds.delete(companyIdValue);
+    } else {
+      savedIds.add(companyIdValue);
+    }
+
+    updateAllSaveButtons(companyIdValue);
 
     try {
-      let res;
+      let response;
+
       if (currentlySaved) {
-        res = await fetch(`${API_BASE}/api/leads/save-company/${encodeURIComponent(cid)}`, {
-          method: 'DELETE', credentials: 'include'
-        });
+        response = await fetch(
+          `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyIdValue)}`,
+          {
+            method: 'DELETE',
+            credentials: 'include'
+          }
+        );
       } else {
-        res = await fetch(`${API_BASE}/api/leads/save-company`, {
+        response = await fetch(`${API_BASE}/api/leads/save-company`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json'
+          },
           credentials: 'include',
           body: JSON.stringify({ company })
         });
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    } catch (err) {
-      console.error('[toggleSave]', err);
-      if (currentlySaved) savedIds.add(cid); else savedIds.delete(cid);
-      updateAllSaveButtons(cid);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+    } catch (error) {
+      console.error('[toggleSave]', error);
+
+      if (currentlySaved) {
+        savedIds.add(companyIdValue);
+      } else {
+        savedIds.delete(companyIdValue);
+      }
+
+      updateAllSaveButtons(companyIdValue);
     }
   }
 
-  function updateAllSaveButtons(cid) {
-    const isSaved = savedIds.has(cid);
-    document.querySelectorAll(`[data-save-btn][data-cid="${cssEscape(cid)}"]`).forEach(btn => {
-      btn.classList.toggle('is-saved', isSaved);
-      const icon = btn.querySelector('svg');
-      if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
-      const label = btn.querySelector('span');
-      if (label) label.textContent = isSaved ? 'Saved' : 'Save';
-    });
+  function updateAllSaveButtons(companyIdValue) {
+    const isSaved = savedIds.has(companyIdValue);
+
+    document
+      .querySelectorAll(
+        `[data-save-btn][data-cid="${cssEscape(companyIdValue)}"]`
+      )
+      .forEach(button => {
+        button.classList.toggle('is-saved', isSaved);
+
+        const icon = button.querySelector('svg');
+
+        if (icon) {
+          icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+        }
+
+        const label = button.querySelector('span');
+
+        if (label) {
+          label.textContent = isSaved ? 'Saved' : 'Save';
+        }
+      });
   }
 
-  function cssEscape(s) {
-    return String(s).replace(/[^a-zA-Z0-9_-]/g, ch => '\\' + ch);
+  function cssEscape(value) {
+    return String(value).replace(
+      /[^a-zA-Z0-9_-]/g,
+      character => `\\${character}`
+    );
   }
 
   /* ─────── Bind card buttons ─────── */
   function bindCardButtons(container, cache) {
-    container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const card = e.target.closest('.company');
-        const idx = Array.from(container.children).indexOf(card);
-        if (cache[idx]) openModal(cache[idx]);
+    container
+      .querySelectorAll('.view-details-btn:not([data-attached])')
+      .forEach(button => {
+        button.addEventListener('click', event => {
+          const card = event.target.closest('.company');
+          const index = Array.from(container.children).indexOf(card);
+
+          if (cache[index]) {
+            openModal(cache[index]);
+          }
+        });
+
+        button.dataset.attached = 'true';
       });
-      btn.dataset.attached = 'true';
-    });
-    container.querySelectorAll('.open-result-btn:not([data-attached])').forEach(btn => {
-      btn.addEventListener('click', () => { window.location.href = 'Home.html'; });
-      btn.dataset.attached = 'true';
-    });
-    container.querySelectorAll('[data-save-btn]:not([data-attached])').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const card = btn.closest('.company');
-        const idx = Array.from(container.children).indexOf(card);
-        const company = cache[idx];
-        if (company) toggleSave(company);
+
+    container
+      .querySelectorAll('.open-result-btn:not([data-attached])')
+      .forEach(button => {
+        button.addEventListener('click', () => {
+          window.location.href = 'Home.html';
+        });
+
+        button.dataset.attached = 'true';
       });
-      btn.dataset.attached = 'true';
-    });
+
+    container
+      .querySelectorAll('[data-save-btn]:not([data-attached])')
+      .forEach(button => {
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+
+          const card = button.closest('.company');
+          const index = Array.from(container.children).indexOf(card);
+          const company = cache[index];
+
+          if (company) {
+            toggleSave(company);
+          }
+        });
+
+        button.dataset.attached = 'true';
+      });
   }
 
-  /* ─────── Modal (all fields, always shown, stacked layout) ─────── */
-  function openModal(c) {
-    const name = c.companyName || c.name || 'Unknown Company';
-    const info = getInfo(c);
-    const summary = getSummary(c);
-    const industry = c.industry || '';
-    const location = c.location || '';
-    const website = c.officialWebsite || c.domain || '';
-    const email = c.email || '';
-    const phone = c.phoneNumber || '';
-    const whyMatched = c.whyMatched || '';
-    const confidenceScore = c.confidenceScore ?? c.qualityScore ?? c.icpFitScore ?? null;
+  /* ─────── Modal ─────── */
+  function openModal(company) {
+    const name = company.companyName || company.name || 'Unknown Company';
+    const information = getInfo(company);
+    const summary = getSummary(company);
+    const industry = company.industry || '';
+    const location = company.location || '';
+    const website = company.officialWebsite || company.domain || '';
+    const email = company.email || '';
+    const phone = company.phoneNumber || '';
+    const whyMatched = company.whyMatched || '';
+    const confidenceScore =
+      company.confidenceScore ??
+      company.qualityScore ??
+      company.icpFitScore ??
+      null;
 
-    const sourceRefs = Array.isArray(c.sourceReferences) ? c.sourceReferences.filter(r => r && r.url) : [];
-    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
+    const sourceReferences = Array.isArray(company.sourceReferences)
+      ? company.sourceReferences.filter(reference => reference && reference.url)
+      : [];
+
+    const sourceUrls = Array.isArray(company.sourceUrls)
+      ? company.sourceUrls
+      : [];
 
     const websiteHtml = website
-      ? `<a href="${esc(website.startsWith('http') ? website : 'https://' + website)}" target="_blank" rel="noopener">${esc(website)}</a>`
+      ? `<a href="${esc(website.startsWith('http') ? website : `https://${website}`)}" target="_blank" rel="noopener">${esc(website)}</a>`
       : `<span class="modal-muted">Not found</span>`;
 
-    const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
-    const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
+    const emailHtml = email
+      ? esc(email)
+      : `<span class="modal-muted">Not found</span>`;
+
+    const phoneHtml = phone
+      ? esc(phone)
+      : `<span class="modal-muted">Not found</span>`;
 
     let sourcesHtml;
-    if (sourceRefs.length) {
-      sourcesHtml = `<ul class="modal-source-refs">${sourceRefs.map(r => {
-        const label = r.label ? esc(r.label) : 'Source';
-        const url = esc(r.url);
-        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
-      }).join('')}</ul>`;
+
+    if (sourceReferences.length) {
+      sourcesHtml = `<ul class="modal-source-refs">${sourceReferences
+        .map(reference => {
+          const label = reference.label
+            ? esc(reference.label)
+            : 'Source';
+
+          const url = esc(reference.url);
+
+          return `<li>
+            <div class="source-ref-label">${label}</div>
+            <a href="${url}" target="_blank" rel="noopener">${url}</a>
+          </li>`;
+        })
+        .join('')}</ul>`;
     } else if (sourceUrls.length) {
-      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+      sourcesHtml = `<ul class="modal-source-list">${sourceUrls
+        .map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`)
+        .join('')}</ul>`;
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
-    const confidenceHtml = (confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== '')
-      ? esc(String(confidenceScore))
-      : `<span class="modal-muted">Not found</span>`;
+    const confidenceHtml =
+      confidenceScore !== null &&
+      confidenceScore !== undefined &&
+      confidenceScore !== ''
+        ? esc(String(confidenceScore))
+        : `<span class="modal-muted">Not found</span>`;
 
-    // ─── Why it matched: split into paragraphs + bullet list ───
     let whyHtml;
+
     if (!whyMatched || !whyMatched.trim()) {
       whyHtml = `<span class="modal-muted">Not found</span>`;
     } else {
       const lines = whyMatched.split(/\r?\n/);
       const paragraphs = [];
       const bullets = [];
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
+
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+
+        if (!line) return;
+
         if (line.startsWith('- ')) {
           bullets.push(line.slice(2).trim());
         } else if (line === '-') {
-          continue;
+          return;
         } else {
           paragraphs.push(line);
         }
-      }
+      });
+
       const parts = [];
-      paragraphs.forEach(p => parts.push(`<p class="modal-why-p">${esc(p)}</p>`));
+
+      paragraphs.forEach(paragraph => {
+        parts.push(`<p class="modal-why-p">${esc(paragraph)}</p>`);
+      });
+
       if (bullets.length) {
-        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
+        parts.push(`<ul class="modal-why-list">${bullets
+          .map(bullet => `<li>${esc(bullet)}</li>`)
+          .join('')}</ul>`);
       }
+
       whyHtml = parts.join('');
     }
 
@@ -472,19 +701,27 @@
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
+
           <div class="company-modal-head">
             <div class="company-modal-avatar ${gradClass(name)}">${esc(initials(name))}</div>
-            <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
+
+            <div class="company-modal-headtext">
+              <h2>${esc(name)}</h2>
+            </div>
           </div>
 
           <div class="modal-row">
             <div class="modal-row-label">Industry</div>
-            <div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div>
+            <div class="modal-row-value">${
+              industry ? esc(industry) : '<span class="modal-muted">Not found</span>'
+            }</div>
           </div>
 
           <div class="modal-row">
             <div class="modal-row-label">Location</div>
-            <div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div>
+            <div class="modal-row-value">${
+              location ? esc(location) : '<span class="modal-muted">Not found</span>'
+            }</div>
           </div>
 
           <div class="modal-row">
@@ -494,7 +731,7 @@
 
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
-            <p class="modal-info" data-modal-info>${esc(info)}</p>
+            <p class="modal-info" data-modal-info>${esc(information)}</p>
             <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
           </div>
 
@@ -527,28 +764,44 @@
             <div class="modal-block-label">Why it matched</div>
             <div class="modal-why">${whyHtml}</div>
           </div>
-
         </div>
-      </div>`;
+      </div>
+    `;
 
     document.body.insertAdjacentHTML('beforeend', html);
+
     const overlay = document.getElementById('companyModalOverlay');
-    const close = () => overlay.remove();
-    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    overlay.querySelector('.company-modal-close').addEventListener('click', close);
+    const closeModal = () => overlay.remove();
+
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) {
+        closeModal();
+      }
+    });
+
+    overlay
+      .querySelector('.company-modal-close')
+      .addEventListener('click', closeModal);
 
     const block = overlay.querySelector('[data-modal-block]');
-    const infoEl = overlay.querySelector('[data-modal-info]');
-    const btn = overlay.querySelector('[data-modal-see-more]');
-    if (block && infoEl && btn) {
+    const informationElement = overlay.querySelector('[data-modal-info]');
+    const seeMoreButton = overlay.querySelector('[data-modal-see-more]');
+
+    if (block && informationElement && seeMoreButton) {
       requestAnimationFrame(() => {
-        const lineHeight = parseFloat(getComputedStyle(infoEl).lineHeight) || 20;
-        const fullHeight = infoEl.scrollHeight;
-        if (fullHeight > lineHeight * 3 + 2) btn.hidden = false;
+        const lineHeight =
+          parseFloat(getComputedStyle(informationElement).lineHeight) || 20;
+        const fullHeight = informationElement.scrollHeight;
+
+        if (fullHeight > lineHeight * 3 + 2) {
+          seeMoreButton.hidden = false;
+        }
       });
-      btn.addEventListener('click', () => {
-        const expanded = block.classList.toggle('is-expanded');
-        btn.textContent = expanded ? 'See less' : 'See more';
+
+      seeMoreButton.addEventListener('click', () => {
+        const isExpanded = block.classList.toggle('is-expanded');
+
+        seeMoreButton.textContent = isExpanded ? 'See less' : 'See more';
       });
     }
   }
@@ -556,55 +809,107 @@
   /* ─────── Load saved IDs ─────── */
   async function loadSavedIds() {
     try {
-      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const companies = Array.isArray(data?.companies) ? data.companies : [];
-      companies.forEach(c => { if (c.companyId) savedIds.add(c.companyId); });
-    } catch (err) {
-      console.warn('[loadSavedIds]', err);
+      const response = await fetch(
+        `${API_BASE}/api/leads/saved-companies`,
+        { credentials: 'include' }
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+      const companies = Array.isArray(data?.companies)
+        ? data.companies
+        : [];
+
+      companies.forEach(company => {
+        if (company.companyId) {
+          savedIds.add(company.companyId);
+        }
+      });
+    } catch (error) {
+      console.warn('[loadSavedIds]', error);
     }
   }
 
   /* ─────── Stream ─────── */
-  async function runStream(q) {
-    const res = await fetch(`${API_BASE}/api/search/stream`, {
+  async function runStream(searchQuery) {
+    const response = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream'
+      },
       credentials: 'include',
-      body: JSON.stringify({ q }),
+      body: JSON.stringify({ q: searchQuery })
     });
-    if (!res.ok) throw new Error('stream failed');
-    const reader = res.body.getReader();
+
+    if (!response.ok) {
+      throw new Error('stream failed');
+    }
+
+    const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buf = '';
+    let buffer = '';
+
     while (true) {
       const { value, done } = await reader.read();
+
       if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf('\n\n')) !== -1) {
-        const frame = buf.slice(0, i);
-        buf = buf.slice(i + 2);
-        let event = 'message'; const data = [];
-        frame.split('\n').forEach(l => {
-          if (l.startsWith('event:')) event = l.slice(6).trim();
-          else if (l.startsWith('data:')) data.push(l.slice(5).trim());
+
+      buffer += decoder.decode(value, { stream: true });
+
+      let boundaryIndex;
+
+      while ((boundaryIndex = buffer.indexOf('\n\n')) !== -1) {
+        const frame = buffer.slice(0, boundaryIndex);
+        buffer = buffer.slice(boundaryIndex + 2);
+
+        let eventName = 'message';
+        const dataLines = [];
+
+        frame.split('\n').forEach(line => {
+          if (line.startsWith('event:')) {
+            eventName = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            dataLines.push(line.slice(5).trim());
+          }
         });
-        if (event === 'research_completed') return true;
-        if (event === 'error') {
-          try { showError(JSON.parse(data.join('\n')).message); } catch {}
+
+        if (eventName === 'research_completed') {
+          return true;
+        }
+
+        if (eventName === 'error' || eventName === 'failed') {
+          let message =
+            'Research failed. Please try again.';
+
+          try {
+            const payload = JSON.parse(dataLines.join('\n'));
+
+            message =
+              payload?.message ||
+              payload?.error?.message ||
+              message;
+          } catch (parseError) {
+            console.warn(
+              '[ResultsV2] Could not parse SSE error payload:',
+              parseError
+            );
+          }
+
+          showError(message);
           return false;
         }
       }
     }
+
     return false;
   }
 
   /* ─────── Feedback Modal ─────── */
   const feedbackModal = document.getElementById('feedbackModal');
-  const closeFeedbackBtn = document.getElementById('closeFeedbackBtn');
-  const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
+  const closeFeedbackButton = document.getElementById('closeFeedbackBtn');
+  const sendFeedbackButton = document.getElementById('sendFeedbackBtn');
   const starsContainer = document.getElementById('starsContainer');
   const feedbackComment = document.getElementById('feedbackComment');
 
@@ -612,23 +917,32 @@
 
   function showFeedbackModal(jobId) {
     if (!feedbackModal) return;
+
     currentJobId = jobId;
     selectedRating = 0;
-    if (feedbackComment) feedbackComment.value = '';
+
+    if (feedbackComment) {
+      feedbackComment.value = '';
+    }
+
     updateStarsVisual(0);
+
     feedbackModal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
 
   function hideFeedbackModal() {
     if (!feedbackModal) return;
+
     feedbackModal.hidden = true;
     document.body.style.overflow = '';
   }
 
   function updateStarsVisual(rating) {
     if (!starsContainer) return;
+
     const stars = starsContainer.querySelectorAll('svg');
+
     stars.forEach((star, index) => {
       if (index < rating) {
         star.setAttribute('fill', '#FBBF24');
@@ -640,55 +954,63 @@
     });
   }
 
-  // ✅ FIXED: Ensure listeners are attached safely
   if (starsContainer) {
     const stars = starsContainer.querySelectorAll('svg');
+
     stars.forEach((star, index) => {
       const ratingValue = index + 1;
-      star.addEventListener('mouseenter', () => updateStarsVisual(ratingValue));
+
+      star.addEventListener('mouseenter', () => {
+        updateStarsVisual(ratingValue);
+      });
+
       star.addEventListener('click', () => {
         selectedRating = ratingValue;
         updateStarsVisual(selectedRating);
       });
     });
+
     starsContainer.addEventListener('mouseleave', () => {
       updateStarsVisual(selectedRating);
     });
   }
 
-  // ✅ FIXED: Cancel button logic
-  if (closeFeedbackBtn) {
-    closeFeedbackBtn.addEventListener('click', (e) => {
-      e.preventDefault();
+  if (closeFeedbackButton) {
+    closeFeedbackButton.addEventListener('click', event => {
+      event.preventDefault();
       hideFeedbackModal();
     });
   }
-  
-  // ✅ ADDED: Click outside to close
+
   if (feedbackModal) {
-    feedbackModal.addEventListener('click', (e) => {
-      if (e.target === feedbackModal) {
+    feedbackModal.addEventListener('click', event => {
+      if (event.target === feedbackModal) {
         hideFeedbackModal();
       }
     });
   }
 
-  if (sendFeedbackBtn) {
-    sendFeedbackBtn.addEventListener('click', async () => {
+  if (sendFeedbackButton) {
+    sendFeedbackButton.addEventListener('click', async () => {
       if (selectedRating === 0) {
         alert('Please select a star rating before sending.');
         return;
       }
+
       if (!currentJobId) {
         alert('No job to send feedback for.');
         return;
       }
-      sendFeedbackBtn.disabled = true;
-      sendFeedbackBtn.textContent = 'Sending...';
+
+      sendFeedbackButton.disabled = true;
+      sendFeedbackButton.textContent = 'Sending...';
+
       try {
-        const res = await fetch(`${API_BASE}/api/leads/feedback`, {
+        const response = await fetch(`${API_BASE}/api/leads/feedback`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json'
+          },
           credentials: 'include',
           body: JSON.stringify({
             jobId: currentJobId,
@@ -696,14 +1018,18 @@
             comment: feedbackComment ? feedbackComment.value : ''
           })
         });
-        if (!res.ok) throw new Error('Failed to send');
+
+        if (!response.ok) {
+          throw new Error('Failed to send');
+        }
+
         hideFeedbackModal();
-      } catch (err) {
-        console.error(err);
+      } catch (error) {
+        console.error(error);
         alert('Could not send feedback. Please try again.');
       } finally {
-        sendFeedbackBtn.disabled = false;
-        sendFeedbackBtn.textContent = 'Send';
+        sendFeedbackButton.disabled = false;
+        sendFeedbackButton.textContent = 'Send';
       }
     });
   }
@@ -711,68 +1037,89 @@
   /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
+
     query = (params.get('q') || '').trim() || null;
 
-    if (el.recentList) el.recentList.innerHTML = skeletonHTML();
+    if (el.recentList) {
+      el.recentList.innerHTML = skeletonHTML();
+    }
 
     await loadSavedIds();
 
-    try { await loadFirstPageB(); } catch (e) {
-      console.warn('[B]', e);
-      if (el.recentList) el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+    try {
+      await loadFirstPageB();
+    } catch (error) {
+      console.warn('[B]', error);
+
+      if (el.recentList) {
+        el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+      }
     }
 
     if (!query) {
       hideThinking();
+
       if (el.resultsList) el.resultsList.hidden = true;
       if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
       if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
       if (el.thinkingCard) el.thinkingCard.hidden = true;
+
       return;
     }
 
-    // Try loading existing (cached) results first — NO feedback modal on cached
     try {
-      const has = await loadFirstPageA();
-      if (has) { 
-        hideThinking(); 
-        return; // ⭐ STOP HERE. Do not show modal for cached results.
+      const hasCachedResults = await loadFirstPageA();
+
+      if (hasCachedResults) {
+        hideThinking();
+        return;
       }
-    } catch (err) {
-      console.warn('[A]', err);
+    } catch (error) {
+      console.warn('[A]', error);
     }
 
-    // No cached results — run fresh search
     if (el.resultsList) el.resultsList.hidden = true;
     if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
     if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
     if (el.thinkingCard) el.thinkingCard.hidden = false;
+
     beginStages();
 
     try {
-      const ok = await runStream(query);
-      if (ok) {
+      const searchCompleted = await runStream(query);
+
+      if (searchCompleted) {
         endStages();
+
         await loadFirstPageB();
-        const has = await loadFirstPageA();
-        if (!has) {
+
+        const hasResults = await loadFirstPageA();
+
+        if (!hasResults) {
           showError('No companies found.');
         } else if (currentJobId) {
-          // ⭐ Only prompt feedback after a FRESH search with a valid jobId
-          setTimeout(() => showFeedbackModal(currentJobId), 1200);
+          setTimeout(() => {
+            showFeedbackModal(currentJobId);
+          }, 1200);
         }
-      } else {
-        showError('Research failed.');
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
       showError('Network error.');
     }
   }
 
-  if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMoreA);
-  if (el.retryBtn) el.retryBtn.addEventListener('click', () => boot());
+  if (el.loadMoreBtn) {
+    el.loadMoreBtn.addEventListener('click', loadMoreA);
+  }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  if (el.retryBtn) {
+    el.retryBtn.addEventListener('click', () => boot());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
