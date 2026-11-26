@@ -353,3 +353,10 @@ body {
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
                           }
+/* ✅ FIX C7: Support fade-in after auth verification */
+.home-container {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+/* Note: JS sets opacity to 1 after successful auth check */
+/* If auth fails/network error, JS handles revealing via inline style override */
