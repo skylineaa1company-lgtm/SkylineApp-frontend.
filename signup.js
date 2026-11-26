@@ -5,6 +5,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const toggleButtons = document.querySelectorAll('.toggle-password');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
+    // ✅ FIX S3: Enforce maxlength on inputs to match schema limits
+    const maxLengths = {
+        fullName: 100,
+        email: 254,
+        password: 128,
+        confirmPassword: 128
+    };
+    Object.entries(maxLengths).forEach(([id, max]) => {
+        const input = document.getElementById(id);
+        if (input) input.setAttribute('maxlength', max);
+    });
+
     // ── PASSWORD VISIBILITY TOGGLE ──
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -34,10 +46,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // ✅ FIX T2: In-flight flag prevents double-submit
+    let isSubmitting = false;
+
     // ── FORM VALIDATION & SUBMISSION ──
     if (form) {
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
+
+            if (isSubmitting) return;
+
             clearErrors();
 
             const fullName = document.getElementById('fullName').value.trim();
@@ -57,25 +75,66 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (!isValid) return;
 
+            isSubmitting = true;
             createBtn.disabled = true;
             createBtn.textContent = 'Creating account...';
+
+            // ✅ FIX T1: AbortController timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
 
             try {
                 const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ fullName, username, email, password })
+                    body: JSON.stringify({ fullName, username, email, password }),
+                    signal: controller.signal
                 });
 
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Registration failed');
+                clearTimeout(timeoutId);
 
-                window.location.href = '/Home.html';
+                // ✅ FIX T3: Safe JSON parsing
+                let data;
+                try {
+                    data = await res.json();
+                } catch {
+                    throw new Error('Something went wrong. Please try again.');
+                }
+
+                // ✅ FIX: Preserve HTTP status on the error object
+                if (!res.ok) {
+                    const err = new Error(data.message || 'Registration failed. Please try again.');
+                    err.status = res.status;
+                    throw err;
+                }
+
+                window.location.href = 'Home.html';
 
             } catch (err) {
-                console.error('Registration error:', err);
-                showError('fullNameError', err.message || 'Failed to create account. Please try again.');
+                clearTimeout(timeoutId);
+
+                // ✅ FIX S4: No console.error
+
+                const msg = err.name === 'AbortError'
+                    ? 'Request timed out. Please check your connection and try again.'
+                    : (err.message || 'Something went wrong. Please try again.');
+
+                // ✅ FIX: Route by HTTP status FIRST, then fall back to message text
+                const status = err.status || 0;
+                const lowerMsg = msg.toLowerCase();
+
+                if (status === 409 || lowerMsg.includes('email')) {
+                    showError('emailError', msg);
+                } else if (lowerMsg.includes('username') || lowerMsg.includes('name')) {
+                    showError('fullNameError', msg);
+                } else if (lowerMsg.includes('password')) {
+                    showError('passwordError', msg);
+                } else {
+                    showError('fullNameError', msg);
+                }
+
+                isSubmitting = false;
                 createBtn.disabled = false;
                 createBtn.textContent = 'Create account';
             }
@@ -85,12 +144,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // ─ HELPERS ──
     function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 
+    // ✅ FIX O2: Robust wrapper lookup
     function showError(id, msg) {
         const el = document.getElementById(id);
         if (el) {
-            el.textContent = msg; el.style.display = 'block';
-            const wrapper = el.previousElementSibling?.previousElementSibling || el.previousElementSibling;
-            if (wrapper && wrapper.classList.contains('input-wrapper')) wrapper.classList.add('has-error');
+            el.textContent = msg;
+            el.style.display = 'block';
+
+            let sibling = el.previousElementSibling;
+            while (sibling) {
+                if (sibling.classList.contains('input-wrapper')) {
+                    sibling.classList.add('has-error');
+                    break;
+                }
+                sibling = sibling.previousElementSibling;
+            }
         }
     }
 
