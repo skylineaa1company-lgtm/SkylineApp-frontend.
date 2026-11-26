@@ -635,7 +635,7 @@
         star.setAttribute('stroke', '#FBBF24');
       } else {
         star.setAttribute('fill', 'none');
-        star.setAttribute('stroke', '#8E929D');
+        star.setAttribute('stroke', '#8B949E');
       }
     });
   }
@@ -718,7 +718,10 @@
     // Try loading existing (cached) results first — NO feedback modal on cached
     try {
       const has = await loadFirstPageA();
-      if (has) { hideThinking(); return; }
+      if (has) { 
+        hideThinking(); 
+        return; // ⭐ STOP HERE. Do not show modal for cached results.
+      }
     } catch (err) {
       console.warn('[A]', err);
     }
