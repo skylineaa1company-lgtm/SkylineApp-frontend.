@@ -5,27 +5,51 @@ document.addEventListener('DOMContentLoaded', function() {
     const recentList = document.getElementById('recentList');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ── CHARACTER COUNTER ──
-    if (searchInput && charCounter) {
-        searchInput.addEventListener('input', function() {
-            charCounter.textContent = `${this.value.length} / 500`;
-        });
+    // ✅ Auth guard: redirect to login if not authenticated
+    (async function checkAuth() {
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                credentials: 'include'
+            });
+            if (!res.ok) {
+                window.location.href = 'Login.html';
+                return;
+            }
+        } catch {
+            // Network error — redirect to login to be safe
+            window.location.href = 'Login.html';
+            return;
+        }
+
+        // User is authenticated — load page content
+        initPage();
+    })();
+
+    function initPage() {
+        // ── CHARACTER COUNTER ──
+        if (searchInput && charCounter) {
+            searchInput.addEventListener('input', function() {
+                charCounter.textContent = `${this.value.length} / 500`;
+            });
+        }
+
+        // ── FIND BUTTON → navigate with &new=1 ──
+        if (findBtn) {
+            findBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const query = (searchInput?.value || '').trim();
+                if (!query) { searchInput?.focus(); return; }
+                const params = new URLSearchParams();
+                params.append('q', query);
+                params.append('new', '1');
+                window.location.href = `Results.html?${params.toString()}`;
+            });
+        }
+
+        // ── RECENT SEARCHES ──
+        loadRecentSearches();
     }
 
-    // ── FIND BUTTON → navigate with &new=1 ──
-    if (findBtn) {
-        findBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const query = (searchInput?.value || '').trim();
-            if (!query) { searchInput?.focus(); return; }
-            const params = new URLSearchParams();
-            params.append('q', query);
-            params.append('new', '1');
-            window.location.href = `Results.html?${params.toString()}`;
-        });
-    }
-
-    // ── RECENT SEARCHES (from /api/history, non-clickable rows) ──
     async function loadRecentSearches() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/history?limit=3&skip=0`, {
@@ -53,8 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
                 recentList.appendChild(row);
             });
-        } catch (err) {
-            console.error('History load error:', err);
+        } catch {
             recentList.innerHTML = '<p style="color:#FF5555; text-align:center; padding:10px;">Could not load history.</p>';
         }
     }
@@ -64,6 +87,4 @@ document.addEventListener('DOMContentLoaded', function() {
             '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
         }[ch]));
     }
-
-    loadRecentSearches();
 });
