@@ -640,6 +640,7 @@
     });
   }
 
+  // ✅ FIXED: Ensure listeners are attached safely
   if (starsContainer) {
     const stars = starsContainer.querySelectorAll('svg');
     stars.forEach((star, index) => {
@@ -655,7 +656,22 @@
     });
   }
 
-  if (closeFeedbackBtn) closeFeedbackBtn.addEventListener('click', hideFeedbackModal);
+  // ✅ FIXED: Cancel button logic
+  if (closeFeedbackBtn) {
+    closeFeedbackBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      hideFeedbackModal();
+    });
+  }
+  
+  // ✅ ADDED: Click outside to close
+  if (feedbackModal) {
+    feedbackModal.addEventListener('click', (e) => {
+      if (e.target === feedbackModal) {
+        hideFeedbackModal();
+      }
+    });
+  }
 
   if (sendFeedbackBtn) {
     sendFeedbackBtn.addEventListener('click', async () => {
