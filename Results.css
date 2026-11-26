@@ -1203,6 +1203,13 @@ body {
   padding: 20px;
 }
 
+/* ✅ FIX: author `display:flex` above overrides the browser's
+   [hidden]{display:none}. Without this rule the modal renders
+   on every page load and cannot be closed. */
+.feedback-modal-overlay[hidden] {
+  display: none !important;
+}
+
 .feedback-card {
   background: #161b22; /* Softer dark */
   border: 1px solid #30363d;
