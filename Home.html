@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- ✅ REMOVED user-scalable=no for accessibility (WCAG 1.4.4) -->
     <title>Skyline AI · Home</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,11 +81,12 @@
 
         <!-- Footer -->
         <footer class="page-footer">
-            <a href="/Privacy.html">Privacy</a>
+            <!-- ✅ FIX S17: Consistent relative paths -->
+            <a href="Privacy.html">Privacy</a>
             <span class="footer-sep">•</span>
-            <a href="/Terms.html">Terms</a>
+            <a href="Terms.html">Terms</a>
             <span class="footer-sep">•</span>
-            <a href="/contact">Contact support</a>
+            <a href="Contact.html">Contact support</a>
         </footer>
     </main>
 
@@ -111,7 +113,7 @@
 
     <script src="Home.js"></script>
 
-    <!-- Skyline S Logo Renderer (identical to Login.html / Results.html) -->
+    <!-- Skyline S Logo Renderer -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const canvas = document.getElementById('skylineLogo');
@@ -178,4 +180,4 @@
     });
     </script>
 </body>
-</html>
+    </html>
