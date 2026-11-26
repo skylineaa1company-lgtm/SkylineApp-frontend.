@@ -5,6 +5,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const toggleButtons = document.querySelectorAll('.toggle-password');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
+    // ✅ Redirect logged-in users to Home — prevents seeing signup when already authenticated
+    (async function checkExistingSession() {
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                credentials: 'include'
+            });
+            if (res.ok) {
+                window.location.href = 'Home.html';
+                return;
+            }
+        } catch {
+            // Session check failed — show signup form normally
+        }
+        // User is NOT logged in — reveal the signup card
+        document.querySelector('.signup-card')?.classList.add('visible');
+    })();
+
     // ✅ FIX S3: Enforce maxlength on inputs to match schema limits
     const maxLengths = {
         fullName: 100,
@@ -102,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     throw new Error('Something went wrong. Please try again.');
                 }
 
-                // ✅ FIX: Preserve HTTP status on the error object
+                // ✅ Preserve HTTP status on the error object
                 if (!res.ok) {
                     const err = new Error(data.message || 'Registration failed. Please try again.');
                     err.status = res.status;
@@ -114,13 +131,11 @@ document.addEventListener('DOMContentLoaded', function() {
             } catch (err) {
                 clearTimeout(timeoutId);
 
-                // ✅ FIX S4: No console.error
-
                 const msg = err.name === 'AbortError'
                     ? 'Request timed out. Please check your connection and try again.'
                     : (err.message || 'Something went wrong. Please try again.');
 
-                // ✅ FIX: Route by HTTP status FIRST, then fall back to message text
+                // ✅ Route by HTTP status FIRST, then fall back to message text
                 const status = err.status || 0;
                 const lowerMsg = msg.toLowerCase();
 
