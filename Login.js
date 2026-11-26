@@ -10,8 +10,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const forgotLink = document.getElementById('forgotLink');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
+    // ✅ FIX T10: Enforce maxlength on inputs
+    const identifierInput = document.getElementById('loginIdentifier');
+    const passwordInput = document.getElementById('loginPassword');
+    if (identifierInput) identifierInput.setAttribute('maxlength', 254);
+    if (passwordInput) passwordInput.setAttribute('maxlength', 128);
+
     // ══════════════════════════════════════════════════════════════
-    //  ⭐ AUTO-REDIRECT IF ALREADY LOGGED IN
+    //  AUTO-REDIRECT IF ALREADY LOGGED IN
     // ══════════════════════════════════════════════════════════════
     (async function checkExistingSession() {
         try {
@@ -19,13 +25,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 credentials: 'include'
             });
             if (res.ok) {
-                console.log('[Login] Already logged in — redirecting to Home.html');
                 window.location.href = 'Home.html';
-                return;
             }
-            console.log('[Login] No active session — showing login form');
-        } catch (err) {
-            console.log('[Login] Session check failed (will show form):', err.message);
+        } catch {
+            // Session check failed — show login form normally
         }
     })();
 
@@ -53,25 +56,34 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ── FORGOT PASSWORD (placeholder) ──
+    // ── FORGOT PASSWORD ──
+    // ✅ FIX S14: Inline message instead of alert()
     if (forgotLink) {
         forgotLink.addEventListener('click', function (e) {
             e.preventDefault();
-            alert('Password reset is coming soon. Please contact support if you need help.');
+            // Show message in the identifier error slot (closest visible position)
+            showError('identifierError', 'Password reset is coming soon. Please contact support if you need help.');
         });
     }
 
     // ── GOOGLE OAUTH ──
+    // ✅ FIX C5: Use /google/login — does NOT create accounts for new users
     if (googleBtn) {
         googleBtn.addEventListener('click', function () {
-            window.location.href = `${BACKEND_URL}/api/auth/google`;
+            window.location.href = `${BACKEND_URL}/api/auth/google/login`;
         });
     }
+
+    // ✅ FIX T8: In-flight flag prevents double-submit
+    let isSubmitting = false;
 
     // ── FORM SUBMISSION ──
     if (form) {
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
+
+            if (isSubmitting) return;
+
             clearErrors();
 
             const identifierEl = document.getElementById('loginIdentifier');
@@ -94,84 +106,70 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (!isValid) return;
 
+            isSubmitting = true;
             loginBtn.disabled = true;
             loginBtn.textContent = 'Logging in...';
 
-            try {
-                console.log('[Login] Submitting credentials for:', identifier);
+            // ✅ FIX T7: AbortController timeout for Render cold starts
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
 
+            try {
                 const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ identifier, password, rememberMe })
+                    body: JSON.stringify({ identifier, password, rememberMe }),
+                    signal: controller.signal
                 });
 
-                console.log('[Login] Response status:', res.status);
+                clearTimeout(timeoutId);
 
+                // Safe JSON parsing — server may return HTML on unexpected errors
                 let data = {};
                 try {
                     data = await res.json();
-                } catch (jsonErr) {
-                    console.warn('[Login] Could not parse JSON response:', jsonErr);
+                } catch {
+                    throw new Error('Something went wrong. Please try again.');
                 }
 
                 if (!res.ok) {
-                    // ⭐ Special handling for Google accounts
-                    if (data.errorCode === 'GOOGLE_ACCOUNT') {
-                        throw new Error(
-                            'This account was created with Google. Please click "Continue with Google" below to sign in.'
-                        );
-                    }
-                    const msg = data.message || data.error || `Login failed (HTTP ${res.status})`;
-                    throw new Error(msg);
+                    // Preserve status for routing
+                    const err = new Error(data.message || 'Login failed. Please try again.');
+                    err.status = res.status;
+                    err.errorCode = data.errorCode;
+                    throw err;
                 }
 
-                console.log('[Login] Server accepted credentials. Verifying session…');
-
-                let verifyRes = null;
-                let verifyAttempts = 0;
-                const MAX_VERIFY_ATTEMPTS = 3;
-
-                while (verifyAttempts < MAX_VERIFY_ATTEMPTS) {
-                    verifyAttempts++;
-                    verifyRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
-                        method: 'GET',
-                        credentials: 'include',
-                    });
-
-                    console.log(`[Login] Verification /me attempt ${verifyAttempts} → status:`, verifyRes.status);
-
-                    if (verifyRes.ok) break;
-
-                    if (verifyAttempts < MAX_VERIFY_ATTEMPTS) {
-                        await new Promise(r => setTimeout(r, 400));
-                    }
-                }
-
-                if (!verifyRes || !verifyRes.ok) {
-                    let verifyBody = '';
-                    try { verifyBody = await verifyRes.text(); } catch {}
-                    console.warn('[Login] Verification failed after retries. Response:', verifyBody);
-                    throw new Error(
-                        'Login succeeded but session could not be established. ' +
-                        'Your browser may be blocking cookies. ' +
-                        'Please check that cookies are enabled for skyline-backend-8s0b.onrender.com, then try again.'
-                    );
-                }
-
-                const meData = await verifyRes.json();
-                console.log('[Login] ✅ Session verified. User:', meData?.user?.username || meData?.user?.email || 'unknown');
-
-                console.log('[Login] Redirecting to Home.html');
+                // ✅ FIX T9: No /me verification loop needed.
+                // Server sets cookie before sending response — if we got 200, session is valid.
                 window.location.href = 'Home.html';
 
             } catch (err) {
-                console.error('[Login] ❌ Error:', err);
+                clearTimeout(timeoutId);
 
-                const errMsg = err.message || 'Failed to log in. Please try again.';
-                showError('passwordError', errMsg);
+                const msg = err.name === 'AbortError'
+                    ? 'Request timed out. Please check your connection and try again.'
+                    : (err.message || 'Failed to log in. Please try again.');
 
+                // ✅ FIX S13: Route errors to the correct field
+                const status = err.status || 0;
+                const lowerMsg = msg.toLowerCase();
+
+                if (err.errorCode === 'GOOGLE_ACCOUNT') {
+                    // Google-only account → show under identifier (tells user to use Google button)
+                    showError('identifierError', msg);
+                } else if (status === 429) {
+                    // Rate limited → generic position
+                    showError('identifierError', msg);
+                } else if (lowerMsg.includes('username') || lowerMsg.includes('email')) {
+                    showError('identifierError', msg);
+                } else {
+                    // Wrong password, generic errors → password field
+                    showError('passwordError', msg);
+                }
+
+                isSubmitting = false;
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'Log in';
             }
@@ -179,14 +177,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ── HELPERS ──
+
+    // ✅ FIX O2: Robust wrapper lookup — walks up siblings to find .input-wrapper
     function showError(elementId, message) {
         const el = document.getElementById(elementId);
         if (!el) return;
         el.textContent = message;
         el.style.display = 'block';
-        const wrapper = el.previousElementSibling;
-        if (wrapper && wrapper.classList.contains('input-wrapper')) {
-            wrapper.classList.add('has-error');
+
+        let sibling = el.previousElementSibling;
+        while (sibling) {
+            if (sibling.classList.contains('input-wrapper')) {
+                sibling.classList.add('has-error');
+                break;
+            }
+            sibling = sibling.previousElementSibling;
         }
     }
 
