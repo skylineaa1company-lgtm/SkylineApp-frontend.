@@ -308,3 +308,7 @@ body {
     .signup-card { width: calc(100% - 24px); padding: 16px; }
     .terms-text { font-size: 12px; }
     }
+/* ✅ Hide signup card until session check confirms user is not logged in */
+/* Prevents flash of signup form for already-authenticated users */
+.signup-card { opacity: 0; transition: opacity 0.15s ease; }
+.signup-card.visible { opacity: 1; }
