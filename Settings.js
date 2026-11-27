@@ -1,5 +1,5 @@
 /* Settings.js — Skyline AI Settings page */
-/* FIXED: 401 redirects, secure delete modal, timeouts, safe DOM updates */
+/* Supports password + Google account deletion */
 
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const locationValueEl = document.getElementById('businessLocationValue');
   const searchesCountEl = document.getElementById('searchesCount');
   const savedCountEl = document.getElementById('savedCount');
+
+  // ⭐ Tracks whether current user has a password (set after /me loads)
+  let userHasPassword = null; // null = unknown, true = password account, false = Google account
 
   /* ---------- 26-color map (A–Z) ---------- */
   const AVATAR_COLORS = {
@@ -112,7 +115,6 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(timeoutId);
 
         if (res.status === 401) {
-          // Genuine auth failure — don't retry
           return { ok: false, authFailed: true, status: 401 };
         }
 
@@ -131,7 +133,6 @@ document.addEventListener('DOMContentLoaded', function () {
           return { ok: false, error: err.message };
         }
 
-        // Wait before retry (exponential backoff)
         await new Promise(r => setTimeout(r, 1000 * attempt));
       }
     }
@@ -146,7 +147,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (!result.ok) {
         if (result.authFailed) {
-          // ⭐ FIX: Redirect instead of showing dummy fallback data
           redirectToLogin();
           return;
         } else {
@@ -156,8 +156,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       const data = result.data;
-      // ⭐ FIX: Handle both `{ user: {} }` and direct object shapes
       const user = data?.user || data || {};
+
+      // ⭐ Capture hasPassword from backend
+      userHasPassword = Boolean(user.hasPassword);
+      console.log('[Settings] User hasPassword:', userHasPassword);
 
       const displaySource = user.username || user.fullName || '';
       const displayName = displaySource || null;
@@ -189,7 +192,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       const stats = user.stats || {};
-      // ⭐ FIX: Parse strings safely
       const totalSearches = Number(stats.totalSearches) || 0;
       const totalSavedCompanies = Number(stats.totalSavedCompanies) || 0;
 
@@ -227,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ─────── HELPER: Fetch with timeout (for logout/delete) ─────── */
+  /* ─────── HELPER: Fetch with timeout ─────── */
   async function fetchWithTimeout(url, options = {}, ms = 15000) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), ms);
@@ -252,7 +254,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
       isLoggingOut = true;
       logoutBtn.disabled = true;
-      // ⭐ FIX: Don't destroy innerHTML (keeps SVG intact)
       const label = logoutBtn.querySelector('span') || logoutBtn;
       const originalText = label.textContent;
       label.textContent = 'Logging out…';
@@ -277,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
         isLoggingOut = false;
         logoutBtn.disabled = false;
         label.textContent = originalText;
-        
+
         if (err.name === 'AbortError') {
           alert('Request timed out. Please try again.');
         } else {
@@ -293,20 +294,54 @@ document.addEventListener('DOMContentLoaded', function () {
   const closeDeleteModalBtn = document.getElementById('closeDeleteModalBtn');
   const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
   const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-  const deletePasswordInput = document.getElementById('deletePasswordInput');
   const deleteModalError = document.getElementById('deleteModalError');
+
+  // Password input (password accounts)
+  const deletePasswordInput = document.getElementById('deletePasswordInput');
+  const deletePasswordBlock = document.getElementById('deletePasswordBlock');
+
+  // Confirm input (Google accounts)
+  const deleteConfirmInput = document.getElementById('deleteConfirmInput');
+  const deleteConfirmBlock = document.getElementById('deleteConfirmBlock');
 
   function showDeleteModal() {
     if (!deleteModal) return;
+
+    // Reset state
     if (deletePasswordInput) deletePasswordInput.value = '';
+    if (deleteConfirmInput) deleteConfirmInput.value = '';
     if (deleteModalError) deleteModalError.hidden = true;
     if (confirmDeleteBtn) {
       confirmDeleteBtn.disabled = false;
       confirmDeleteBtn.textContent = 'Delete account';
     }
+
+    // ⭐ Show correct block based on account type
+    if (userHasPassword === false) {
+      // Google account → confirm-text flow
+      if (deletePasswordBlock) deletePasswordBlock.hidden = true;
+      if (deleteConfirmBlock) deleteConfirmBlock.hidden = false;
+    } else if (userHasPassword === true) {
+      // Password account → password flow
+      if (deletePasswordBlock) deletePasswordBlock.hidden = false;
+      if (deleteConfirmBlock) deleteConfirmBlock.hidden = true;
+    } else {
+      // Still loading / unknown → show password block as fallback
+      if (deletePasswordBlock) deletePasswordBlock.hidden = false;
+      if (deleteConfirmBlock) deleteConfirmBlock.hidden = true;
+    }
+
     deleteModal.hidden = false;
     document.body.style.overflow = 'hidden';
-    setTimeout(() => deletePasswordInput?.focus(), 100);
+
+    // Focus correct input
+    setTimeout(() => {
+      if (userHasPassword === false) {
+        deleteConfirmInput?.focus();
+      } else {
+        deletePasswordInput?.focus();
+      }
+    }, 100);
   }
 
   function hideDeleteModal() {
@@ -340,13 +375,31 @@ document.addEventListener('DOMContentLoaded', function () {
   // Handle actual deletion
   if (confirmDeleteBtn) {
     confirmDeleteBtn.addEventListener('click', async () => {
-      if (!deletePasswordInput) return;
-      const password = deletePasswordInput.value.trim();
+      let body = null;
 
-      if (!password) {
-        showDeleteError('Please enter your password.');
-        deletePasswordInput.focus();
-        return;
+      if (userHasPassword === false) {
+        // ─── Google account ───
+        if (!deleteConfirmInput) return;
+        const confirmText = deleteConfirmInput.value;
+
+        if (confirmText !== 'DELETE') {
+          showDeleteError('Type DELETE (all caps) to confirm account deletion.');
+          deleteConfirmInput.focus();
+          return;
+        }
+        body = { confirmText: 'DELETE' };
+
+      } else {
+        // ─── Password account ───
+        if (!deletePasswordInput) return;
+        const password = deletePasswordInput.value.trim();
+
+        if (!password) {
+          showDeleteError('Please enter your password.');
+          deletePasswordInput.focus();
+          return;
+        }
+        body = { password };
       }
 
       confirmDeleteBtn.disabled = true;
@@ -358,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
           method: 'DELETE',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password }),
+          body: JSON.stringify(body),
         });
 
         const data = await res.json().catch(() => ({}));
@@ -375,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn('[Settings] delete-account error:', err);
         confirmDeleteBtn.disabled = false;
         confirmDeleteBtn.textContent = 'Delete account';
-        
+
         if (err.name === 'AbortError') {
           showDeleteError('Request timed out. Please try again.');
         } else {
