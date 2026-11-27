@@ -83,44 +83,27 @@
         <div class="thinking-still" id="thinkingStill" hidden>Still working…</div>
       </section>
 
-      <!-- FRESH RESULTS PLACEHOLDER (Area A) -->
-      <div id="freshResultsPlaceholder" class="fresh-placeholder" hidden>
-        <span class="ph-icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M8 4h12l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
-            <path d="M20 4v6h6" />
-            <circle cx="16" cy="17" r="3.5" />
-            <path d="M18.5 19.5L21 22" />
-          </svg>
-        </span>
-        <div class="ph-text">
-          <div class="ph-title">New company results will appear here</div>
-          <div class="ph-sub">when research is complete.</div>
-        </div>
-      </div>
+      <!-- SECTION HEADER (above the unified list) -->
+      <section class="recent-head">
+        <h2 class="recent-title">Recent results</h2>
+        <p class="recent-sub">Your latest research and previous searches</p>
+      </section>
 
-      <!-- ACTUAL FRESH RESULTS LIST -->
-      <section class="results-list" id="resultsList" hidden></section>
+      <!-- UNIFIED LIST — fresh arrivals at top (NEW badge), history below -->
+      <div class="recent-list" id="recentList"></div>
 
-      <!-- LOAD MORE BUTTON FOR AREA A -->
+      <!-- PAGINATION for history (only shows when more history exists) -->
       <div id="loadMoreContainer" class="pagination-footer" hidden>
         <div id="paginationCounter" class="pagination-counter"></div>
         <button id="loadMoreBtn" class="load-more-bar" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
           Load more companies
         </button>
       </div>
-
-
-      <hr class="section-divider" />
-
-      <section class="recent-head">
-        <h2 class="recent-title">Recent result sets</h2>
-        <p class="recent-sub">Previous research</p>
-      </section>
-
-      <!-- RECENT HISTORY (Area B) — skeleton rendered by JS -->
-      <div class="recent-list" id="recentList"></div>
 
     </main>
 
@@ -230,4 +213,4 @@
   });
   </script>
 </body>
-  </html>
+          </html>
