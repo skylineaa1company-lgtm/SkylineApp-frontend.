@@ -346,7 +346,9 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════
-       DELETE ACCOUNT MODAL (replaces window.confirm/prompt)
+       DELETE ACCOUNT MODAL
+       - Password block: shown for password accounts
+       - Google block:   shown for Google accounts (requires "DELETE")
        ═══════════════════════════════════════════════════════════ -->
   <div id="deleteAccountModal" class="modal-overlay" hidden>
     <div class="modal-card">
@@ -370,14 +372,32 @@
           This action <strong>cannot be undone</strong>.
         </p>
 
-        <label class="modal-label" for="deletePasswordInput">Confirm your password</label>
-        <input 
-          type="password" 
-          id="deletePasswordInput" 
-          class="modal-input" 
-          placeholder="Enter your password" 
-          autocomplete="current-password"
-        />
+        <!-- Password block (shown for password accounts) -->
+        <div id="deletePasswordBlock" hidden>
+          <label class="modal-label" for="deletePasswordInput">Confirm your password</label>
+          <input 
+            type="password" 
+            id="deletePasswordInput" 
+            class="modal-input" 
+            placeholder="Enter your password" 
+            autocomplete="current-password"
+          />
+        </div>
+
+        <!-- Google block (shown for Google accounts) -->
+        <div id="deleteConfirmBlock" hidden>
+          <label class="modal-label" for="deleteConfirmInput">Type DELETE to confirm</label>
+          <input 
+            type="text" 
+            id="deleteConfirmInput" 
+            class="modal-input" 
+            placeholder="Type DELETE (all caps)" 
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+          <p class="modal-hint">This must be exactly <strong>DELETE</strong> in capital letters.</p>
+        </div>
+
         <div id="deleteModalError" class="modal-error" hidden></div>
       </div>
       
@@ -489,4 +509,4 @@
   });
   </script>
 </body>
-            </html>
+  </html>
