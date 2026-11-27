@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* FIXED: toggleSave uses the same fetch shape as the working original. */
+/* FIXED: saved state reflects backend; stages appear instantly on search. */
 
 (() => {
   'use strict';
@@ -62,7 +62,6 @@
     } catch { return '#'; }
   }
 
-  /* Prefer server-provided companyId so save/unsave/delete all use the same key */
   function companyId(c) {
     if (c && c.companyId != null && String(c.companyId).length) return String(c.companyId);
     const name = (c.companyName || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -203,8 +202,8 @@
     if (el.thinkingStill) el.thinkingStill.hidden = true;
   }
 
-  /* ─────── Card HTML ─────── */
-  function cardHTML(company, opts = {}) {
+  /* ─────── Card HTML (uses savedIds — no more forceSaved) ─────── */
+  function cardHTML(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const industry = company.industry || '';
     const location = company.location || '';
@@ -212,7 +211,7 @@
     const email = company.email || '';
     const predicted = company.emailStatus === 'predicted';
     const cid = companyId(company);
-    const isSaved = opts.forceSaved || savedIds.has(cid);
+    const isSaved = savedIds.has(cid);
 
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
@@ -351,7 +350,7 @@
   function appendB(companies) {
     if (!companies.length) return;
     companies.forEach(company => { cacheB[companyId(company)] = company; });
-    el.recentList.insertAdjacentHTML('beforeend', companies.map(company => cardHTML(company, { forceSaved: true })).join(''));
+    el.recentList.insertAdjacentHTML('beforeend', companies.map(company => cardHTML(company)).join(''));
     bindCardButtons(el.recentList);
   }
 
@@ -438,27 +437,24 @@
     if (counter) counter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
   }
 
-  /* ─────── Save toggle — REVERTED to the working fetch shape ─────── */
+  /* ─────── Save toggle — original fetch shape; saved state reflected correctly ─────── */
   async function toggleSave(company) {
     const cid = companyId(company);
     const currentlySaved = savedIds.has(cid);
 
-    // Optimistic UI update
+    // Optimistic UI
     if (currentlySaved) savedIds.delete(cid);
     else savedIds.add(cid);
     updateAllSaveButtons(cid);
 
     try {
       let response;
-
       if (currentlySaved) {
-        // EXACT old delete: no extra headers, no timeout wrapper
         response = await fetch(
           `${API_BASE}/api/leads/save-company/${encodeURIComponent(cid)}`,
           { method: 'DELETE', credentials: 'include' }
         );
       } else {
-        // EXACT old post: only Content-Type header, whole company object
         response = await fetch(`${API_BASE}/api/leads/save-company`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -476,7 +472,6 @@
         throw new Error(`HTTP ${response.status}`);
       }
 
-      // SUCCESS — sync Area B
       if (currentlySaved) {
         removeFromAreaB(cid);
         showToast('Removed from saved.', 'success');
@@ -498,14 +493,15 @@
     }
   }
 
+  /* FIXED: correct dedup — cacheB[cid] is the real check */
   function addToAreaB(company) {
     if (!el.recentList) return;
     const cid = companyId(company);
-    if (el.recentList.querySelector(`.company[data-cid]`) && cacheB[cid]) return;
+    if (cacheB[cid]) return;   // already present
     const empty = el.recentList.querySelector('.recent-empty');
     if (empty) empty.remove();
     cacheB[cid] = company;
-    el.recentList.insertAdjacentHTML('afterbegin', cardHTML(company, { forceSaved: true }));
+    el.recentList.insertAdjacentHTML('afterbegin', cardHTML(company));
     bindCardButtons(el.recentList);
     totalB = Math.max(totalB, el.recentList.children.length);
     updatePaginationB();
@@ -524,7 +520,6 @@
     else updatePaginationB();
   }
 
-  /* Iterate — no dynamic CSS selector needed */
   function updateAllSaveButtons(cid) {
     const isSaved = savedIds.has(cid);
     document.querySelectorAll('[data-save-btn]').forEach(button => {
@@ -537,7 +532,7 @@
     });
   }
 
-  /* ─────── Bind card buttons — delegation ─────── */
+  /* ─────── Bind card buttons (delegation) ─────── */
   function bindCardButtons(container) {
     if (!container || container.dataset.delegated === 'true') return;
     container.dataset.delegated = 'true';
@@ -570,7 +565,7 @@
     });
   }
 
-  /* ─────── Modal (unchanged from your patched version) ─────── */
+  /* ─────── Modal (unchanged) ─────── */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -715,7 +710,7 @@
     }
   }
 
-  /* ─────── Load saved IDs ─────── */
+  /* ─────── Load saved IDs — FIXED: clear before repopulate ─────── */
   async function loadSavedIds() {
     try {
       const response = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
@@ -723,9 +718,11 @@
       if (!response.ok) return;
       const data = await response.json();
       const companies = Array.isArray(data?.companies) ? data.companies : [];
+
+      savedIds.clear();   // ✅ FIX: prevents stale IDs accumulating
       companies.forEach(company => {
         const id = company.companyId != null ? String(company.companyId) : companyId(company);
-        if (id) savedIds.add(id);
+        if (id && id.length > 0) savedIds.add(id);
       });
     } catch (error) {
       console.warn('[loadSavedIds]', error);
@@ -956,7 +953,7 @@
     `;
   }
 
-  /* ─────── Boot ─────── */
+  /* ─────── Boot — FIXED: stages appear INSTANTLY on query ─────── */
   async function boot(isRetry = false) {
     if (booted && !isRetry) return;
     booted = true;
@@ -964,6 +961,15 @@
 
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
+
+    /* ─────── INSTANT: show thinking card before any await ─────── */
+    if (query && el.thinkingCard && el.freshPlaceholder) {
+      if (el.resultsList) el.resultsList.hidden = true;
+      if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+      if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
+      if (el.thinkingCard) el.thinkingCard.hidden = false;
+      beginStages();
+    }
 
     if (isRetry) {
       currentPageA = 0; totalA = 0; hasMoreA = false; loadingA = false;
@@ -999,13 +1005,11 @@
     try { hasCachedResults = await loadFirstPageA(); }
     catch (error) { console.warn('[A]', error); }
 
-    if (hasCachedResults) { hideThinking(); return; }
-
-    if (el.resultsList) el.resultsList.hidden = true;
-    if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
-    if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
-    if (el.thinkingCard) el.thinkingCard.hidden = false;
-    beginStages();
+    if (hasCachedResults) {
+      stopThinkingImmediately();
+      hideThinking();
+      return;
+    }
 
     try {
       const searchCompleted = await runStream(query);
