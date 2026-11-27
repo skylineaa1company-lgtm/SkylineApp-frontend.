@@ -982,7 +982,7 @@ body {
 .company-modal-value a:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   .company-modal-grid { grid-template-columns: 1fr; }
-    }
+}
 /* ============================================================
    MODAL — Information / Summary blocks with See more
    ============================================================ */
@@ -1188,70 +1188,81 @@ body {
   color: var(--cyan);
 }
 
-/* ══════════════════════════════════════
-   FEEDBACK MODAL (Updated Design)
-   ══════════════════════════════════════ */
+/* ============================================================
+   NEW UNIFIED FEEDBACK MODAL (Slide-in, Center, Clear Blur)
+   ============================================================ */
+
 .feedback-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(0, 0, 0, 0.5); /* Less opaque */
-  backdrop-filter: blur(3px);
+  background: rgba(5, 7, 10, 0.6); /* Clear blurry background */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center; /* Center vertically */
+  justify-content: center; /* Center horizontally */
   padding: 20px;
 }
 
-/* ✅ FIX: author `display:flex` above overrides the browser's
-   [hidden]{display:none}. Without this rule the modal renders
-   on every page load and cannot be closed. */
 .feedback-modal-overlay[hidden] {
   display: none !important;
 }
 
 .feedback-card {
-  background: #161b22; /* Softer dark */
-  border: 1px solid #30363d;
+  background: #0b1017;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  width: 500px; /* Smaller width */
-  max-width: 100%;
+  width: 90%;
+  max-width: 400px;
   padding: 24px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  animation: modal-fade-in 0.2s ease;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  
+  /* Slide in from the right */
+  animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes modal-fade-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+@keyframes slideInRight {
+  0% {
+    transform: translateX(100vw) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
 }
 
-.feedback-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.feedback-title {
-  font-size: 18px; /* Smaller title */
-  font-weight: 600;
-  color: #FFFFFF;
-  margin: 0;
-}
-
-.feedback-cancel {
+/* Cancel Button Top Right */
+.feedback-cancel-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
   background: transparent;
   border: none;
   color: #8B949E;
-  font-size: 20px;
   cursor: pointer;
   padding: 4px;
-  line-height: 1;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.feedback-cancel-btn:hover {
+  color: #ffffff;
 }
 
-.feedback-cancel:hover {
-  color: #FFFFFF;
+.feedback-header {
+  margin-bottom: 16px;
+  padding-right: 28px; /* Prevent title overlapping with X */
+}
+
+.feedback-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
 }
 
 .feedback-stars {
@@ -1262,7 +1273,7 @@ body {
 }
 
 .feedback-stars svg {
-  width: 32px; /* Slightly smaller stars */
+  width: 32px;
   height: 32px;
   cursor: pointer;
   transition: transform 0.1s ease;
@@ -1293,7 +1304,7 @@ body {
 
 #feedbackComment {
   width: 100%;
-  height: 100px; /* Shorter input */
+  height: 100px;
   background: #0d1117;
   border: 1px solid #30363d;
   border-radius: 8px;
@@ -1319,7 +1330,7 @@ body {
 }
 
 .send-btn {
-  background: #238636; /* GitHub-style green for "Send" */
+  background: #238636;
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -1338,7 +1349,8 @@ body {
 .send-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  }
+}
+
 /* ══════════════════════════════════════
    FAILURE BANNER (isolated, top of page)
    ══════════════════════════════════════ */
@@ -1448,4 +1460,4 @@ body {
   vertical-align: middle;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-}
+    }
