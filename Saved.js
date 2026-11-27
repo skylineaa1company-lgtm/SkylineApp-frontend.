@@ -1,5 +1,4 @@
-/* Saved.js — Saved companies page (backend-connected + pagination + search + filter modal) */
-
+/* Saved.js — Saved companies page (Hardened: Auth, Optimistic UI, Toasts, Cache Bust) */
 (() => {
   'use strict';
 
@@ -29,6 +28,43 @@
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
 
+  // ✅ FIX: URL Safety Helper to prevent javascript: XSS
+  function safeUrl(url) {
+    if (!url) return '';
+    try {
+      const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+    } catch {}
+    return ''; 
+  }
+
+  // ✅ FIX: Toast System (Non-blocking)
+  function showToast(message, type = 'info') {
+    const existing = document.getElementById('globalToast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'globalToast';
+    toast.style.cssText = `
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: ${type === 'error' ? '#EF4444' : type === 'success' ? '#22C55E' : '#3B82F6'};
+      color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 9999; opacity: 0; transition: opacity 0.3s;
+      max-width: 90%; text-align: center; pointer-events: none;
+    `;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    requestAnimationFrame(() => toast.style.opacity = '1');
+    
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
   /* ---------- helpers ---------- */
   const initials = n => String(n || '?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
 
@@ -57,7 +93,6 @@
   function getCompanySizeLabel(sizeStr) {
     if (!sizeStr) return 'Startup (not confirmed)';
     const str = String(sizeStr).toLowerCase();
-
     const cleaned = str.replace(/[,\s]/g, '');
     const numMatch = cleaned.match(/\d+/);
 
@@ -80,7 +115,6 @@
     return 'Startup (not confirmed)';
   }
 
-  /* ✅ NEW: toggle the 3-dot loading indicator */
   function showLoadingDots(show) {
     const dots = document.getElementById('pageLoadingDots');
     if (dots) dots.hidden = !show;
@@ -270,7 +304,7 @@
           e.stopPropagation();
           const card = b.closest('.saved-card');
           const companyId = card?.dataset.companyId;
-          if (companyId) removeCompany(b, companyId);
+          if (companyId) removeCompany(b, companyId, card);
         });
         b.dataset.listenerAttached = 'true';
       });
@@ -337,23 +371,58 @@
     renderList();
   }
 
-  /* ---------- remove ---------- */
-  async function removeCompany(btn, companyId) {
+  /* ---------- remove (Optimistic UI) ---------- */
+  async function removeCompany(btn, companyId, cardElement) {
+    // Optimistic UI: Remove immediately
+    const originalHtml = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = `<span class="loading-spinner"></span>`;
+    
+    // Hide card visually first
+    if (cardElement) cardElement.style.opacity = '0.5';
 
     try {
       const res = await fetch(
-        `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}`,
+        `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}?_t=${Date.now()}`, // ✅ Cache bust
         { method: 'DELETE', credentials: 'include' }
       );
+      
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      window.location.reload();
+      
+      // Success: Actually remove from DOM and arrays
+      if (cardElement) {
+        cardElement.remove();
+      }
+      
+      // Update internal arrays
+      allSavedCompanies = allSavedCompanies.filter(c => c.companyId !== companyId);
+      filteredCompanies = filteredCompanies.filter(c => c.companyId !== companyId);
+      
+      // Update count
+      el.savedCount.textContent = filteredCompanies.length;
+      if (filteredCompanies.length === 0) renderEmpty();
+      else {
+        // Recalculate visible count if needed, or just hide button if end reached
+        const total = filteredCompanies.length;
+        if (visibleCount >= total) {
+           document.getElementById('load-more-btn').style.display = 'none';
+        } else {
+           document.getElementById('pagination-counter').textContent = 
+             currentSearch 
+               ? `Showing ${visibleCount} of ${total} matches` 
+               : `Showing ${visibleCount} of ${total} saved companies`;
+        }
+      }
+      
+      showToast('Company removed.', 'success');
+
     } catch (err) {
       console.error('[Saved] remove error:', err);
-      alert('Could not remove company. Please try again.');
+      // Rollback UI
+      if (cardElement) cardElement.style.opacity = '1';
       btn.disabled = false;
-      btn.innerHTML = `${trashIcon()} <span>Remove</span>`;
+      btn.innerHTML = originalHtml;
+      showToast('Could not remove company. Please try again.', 'error');
     }
   }
 
@@ -367,7 +436,8 @@
     const industry = c.industry || '';
     const location = c.location || '';
     const companySize = c.companySize || c.size || '';
-    const domain   = c.officialWebsite || c.domain || '';
+    const domainRaw   = c.officialWebsite || c.domain || '';
+    const domainSafe = safeUrl(domainRaw); // ✅ FIX: Safe URL
     const sizeLabel = getCompanySizeLabel(companySize);
     const whyMatched = c.whyMatched || '';
     const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
@@ -389,8 +459,8 @@
       : emailStatus === 'predicted' ? 'Predicted'
       : emailStatus === 'verified' ? 'Verified' : '';
 
-    const domainLink = domain
-      ? `<a href="${esc(domain.startsWith('http') ? domain : 'https://' + domain)}" target="_blank" rel="noopener">${esc(domain)}</a>`
+    const domainLink = domainSafe
+      ? `<a href="${esc(domainSafe)}" target="_blank" rel="noopener">${esc(domainRaw)}</a>`
       : '<span class="modal-muted">Not found</span>';
 
     let sourceUrlsHtml = '';
@@ -398,15 +468,17 @@
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
       sourceUrlsHtml = `<ul class="modal-source-list">
-        ${initial.map(url => `
+        ${initial.map(url => {
+          const safeSrc = safeUrl(url);
+          return `
           <li>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
             </svg>
-            <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
-          </li>
-        `).join('')}
+            <a href="${esc(safeSrc || '#')}" target="_blank" rel="noopener">${esc(url)}</a>
+          </li>`;
+        }).join('')}
       </ul>`;
       if (remaining > 0) {
         sourceUrlsHtml += `
@@ -490,15 +562,17 @@
         const urls = JSON.parse(toggleBtn.dataset.urls);
         const count = toggleBtn.dataset.count;
         if (isHidden) {
-          hiddenList.innerHTML = urls.map(url => `
+          hiddenList.innerHTML = urls.map(url => {
+             const safeSrc = safeUrl(url);
+             return `
             <li>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
               </svg>
-              <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>
-            </li>
-          `).join('');
+              <a href="${esc(safeSrc || '#')}" target="_blank" rel="noopener">${esc(url)}</a>
+            </li>`;
+          }).join('');
           hiddenList.style.display = 'flex';
           toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
         } else {
@@ -514,7 +588,7 @@
     }, { once: true });
   }
 
-  /* ---------- Filter Modal (Industry + Location + Date, all with search) ---------- */
+  /* ---------- Filter Modal ---------- */
   function initFilterModal() {
     const overlay = document.getElementById('filterModal');
     const openBtn = document.getElementById('filterBtn');
@@ -522,19 +596,16 @@
     const clearBtn = document.getElementById('filterClearBtn');
     const applyBtn = document.getElementById('filterApplyBtn');
 
-    // Industry mini-modal
     const industryModal = document.getElementById('industryModal');
     const industryCloseBtn = document.getElementById('industryCloseBtn');
     const industryListEl = document.getElementById('industryModalList');
     const industrySearchInput = document.getElementById('industrySearchInput');
 
-    // Location mini-modal
     const locationModal = document.getElementById('locationModal');
     const locationCloseBtn = document.getElementById('locationCloseBtn');
     const locationListEl = document.getElementById('locationModalList');
     const locationSearchInput = document.getElementById('locationSearchInput');
 
-    // Date mini-modal
     const dateModal = document.getElementById('dateModal');
     const dateCloseBtn = document.getElementById('dateCloseBtn');
     const dateListEl = document.getElementById('dateModalList');
@@ -542,7 +613,6 @@
 
     if (!overlay || !openBtn) return;
 
-    /* ---- Unique values from saved companies ---- */
     function getUniqueIndustries() {
       const set = new Set();
       allSavedCompanies.forEach(c => {
@@ -572,7 +642,6 @@
       return Array.from(set).sort((a, b) => new Date(b) - new Date(a));
     }
 
-    /* ---- Render industry pills in filter modal ---- */
     function renderIndustryPills() {
       const industries = getUniqueIndustries();
       const container = overlay.querySelector('.filter-section:first-child .filter-pills');
@@ -617,7 +686,6 @@
       });
     }
 
-    /* ---- Update dropdown labels ---- */
     function updateLocationDropdownLabel() {
       const btn = document.getElementById('locationDropdown');
       if (!btn) return;
@@ -632,7 +700,6 @@
       if (textEl) textEl.textContent = selectedDate || 'Any date';
     }
 
-    /* ---- Generic list renderer with search filter ---- */
     function renderList(listEl, items, selectedValue, onSelect, emptyText) {
       listEl.innerHTML = '';
 
@@ -640,9 +707,7 @@
       allRow.type = 'button';
       allRow.className = 'industry-row' + (selectedValue === '' ? ' active' : '');
       allRow.innerHTML = `<span>${emptyText}</span>${selectedValue === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-      allRow.addEventListener('click', () => {
-        onSelect('');
-      });
+      allRow.addEventListener('click', () => { onSelect(''); });
       listEl.appendChild(allRow);
 
       if (items.length === 0) {
@@ -658,83 +723,53 @@
         row.type = 'button';
         row.className = 'industry-row' + (selectedValue === item ? ' active' : '');
         row.innerHTML = `<span>${esc(item)}</span>${selectedValue === item ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-        row.addEventListener('click', () => {
-          onSelect(item);
-        });
+        row.addEventListener('click', () => { onSelect(item); });
         listEl.appendChild(row);
       });
     }
 
-    /* ---- Open industry modal ---- */
     function openIndustryModal() {
       if (industrySearchInput) industrySearchInput.value = '';
-      renderList(
-        industryListEl,
-        getUniqueIndustries(),
-        selectedIndustry,
-        (val) => {
-          selectedIndustry = val;
-          renderIndustryPills();
-          industryModal.hidden = true;
-        },
-        'All industries'
-      );
+      renderList(industryListEl, getUniqueIndustries(), selectedIndustry, (val) => {
+        selectedIndustry = val;
+        renderIndustryPills();
+        industryModal.hidden = true;
+      }, 'All industries');
       industryModal.hidden = false;
       setTimeout(() => industrySearchInput?.focus(), 50);
     }
 
-    /* ---- Open location modal ---- */
     function openLocationModal() {
       if (locationSearchInput) locationSearchInput.value = '';
-      renderList(
-        locationListEl,
-        getUniqueLocations(),
-        selectedLocation,
-        (val) => {
-          selectedLocation = val;
-          updateLocationDropdownLabel();
-          locationModal.hidden = true;
-        },
-        'All locations'
-      );
+      renderList(locationListEl, getUniqueLocations(), selectedLocation, (val) => {
+        selectedLocation = val;
+        updateLocationDropdownLabel();
+        locationModal.hidden = true;
+      }, 'All locations');
       locationModal.hidden = false;
       setTimeout(() => locationSearchInput?.focus(), 50);
     }
 
-    /* ---- Open date modal ---- */
     function openDateModal() {
       if (dateSearchInput) dateSearchInput.value = '';
-      renderList(
-        dateListEl,
-        getUniqueDates(),
-        selectedDate,
-        (val) => {
-          selectedDate = val;
-          updateDateDropdownLabel();
-          dateModal.hidden = true;
-        },
-        'Any date'
-      );
+      renderList(dateListEl, getUniqueDates(), selectedDate, (val) => {
+        selectedDate = val;
+        updateDateDropdownLabel();
+        dateModal.hidden = true;
+      }, 'Any date');
       dateModal.hidden = false;
       setTimeout(() => dateSearchInput?.focus(), 50);
     }
 
-    /* ---- Live search inside mini-modals ---- */
     if (industrySearchInput) {
       industrySearchInput.addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         const filtered = getUniqueIndustries().filter(i => i.toLowerCase().includes(q));
-        renderList(
-          industryListEl,
-          filtered,
-          selectedIndustry,
-          (val) => {
-            selectedIndustry = val;
-            renderIndustryPills();
-            industryModal.hidden = true;
-          },
-          'All industries'
-        );
+        renderList(industryListEl, filtered, selectedIndustry, (val) => {
+          selectedIndustry = val;
+          renderIndustryPills();
+          industryModal.hidden = true;
+        }, 'All industries');
       });
     }
 
@@ -742,17 +777,11 @@
       locationSearchInput.addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         const filtered = getUniqueLocations().filter(l => l.toLowerCase().includes(q));
-        renderList(
-          locationListEl,
-          filtered,
-          selectedLocation,
-          (val) => {
-            selectedLocation = val;
-            updateLocationDropdownLabel();
-            locationModal.hidden = true;
-          },
-          'All locations'
-        );
+        renderList(locationListEl, filtered, selectedLocation, (val) => {
+          selectedLocation = val;
+          updateLocationDropdownLabel();
+          locationModal.hidden = true;
+        }, 'All locations');
       });
     }
 
@@ -760,21 +789,14 @@
       dateSearchInput.addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         const filtered = getUniqueDates().filter(d => d.toLowerCase().includes(q));
-        renderList(
-          dateListEl,
-          filtered,
-          selectedDate,
-          (val) => {
-            selectedDate = val;
-            updateDateDropdownLabel();
-            dateModal.hidden = true;
-          },
-          'Any date'
-        );
+        renderList(dateListEl, filtered, selectedDate, (val) => {
+          selectedDate = val;
+          updateDateDropdownLabel();
+          dateModal.hidden = true;
+        }, 'Any date');
       });
     }
 
-    /* ---- Open/close main filter modal ---- */
     function openModal() {
       renderIndustryPills();
       updateLocationDropdownLabel();
@@ -801,32 +823,21 @@
       }
     });
 
-    // Industry close
     if (industryCloseBtn) industryCloseBtn.addEventListener('click', () => { industryModal.hidden = true; });
-    industryModal.addEventListener('click', (e) => {
-      if (e.target === industryModal) industryModal.hidden = true;
-    });
+    industryModal.addEventListener('click', (e) => { if (e.target === industryModal) industryModal.hidden = true; });
 
-    // Location close
     if (locationCloseBtn) locationCloseBtn.addEventListener('click', () => { locationModal.hidden = true; });
-    locationModal.addEventListener('click', (e) => {
-      if (e.target === locationModal) locationModal.hidden = true;
-    });
+    locationModal.addEventListener('click', (e) => { if (e.target === locationModal) locationModal.hidden = true; });
 
-    // Date close
     if (dateCloseBtn) dateCloseBtn.addEventListener('click', () => { dateModal.hidden = true; });
-    dateModal.addEventListener('click', (e) => {
-      if (e.target === dateModal) dateModal.hidden = true;
-    });
+    dateModal.addEventListener('click', (e) => { if (e.target === dateModal) dateModal.hidden = true; });
 
-    /* ---- Dropdown triggers ---- */
     const locationBtn = document.getElementById('locationDropdown');
     if (locationBtn) locationBtn.addEventListener('click', openLocationModal);
 
     const dateBtn = document.getElementById('dateDropdown');
     if (dateBtn) dateBtn.addEventListener('click', openDateModal);
 
-    /* ---- Size pills ---- */
     overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(pill => {
       pill.addEventListener('click', () => {
         overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => p.classList.remove('active'));
@@ -835,7 +846,6 @@
       });
     });
 
-    /* ---- Clear all ---- */
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         selectedIndustry = '';
@@ -851,7 +861,6 @@
       });
     }
 
-    /* ---- Apply filters ---- */
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
         applyFilters();
@@ -860,29 +869,21 @@
     }
   }
 
-  /* ---------- Apply all active filters ---------- */
   function applyFilters() {
     let result = [...allSavedCompanies];
 
     if (selectedIndustry) {
-      result = result.filter(c =>
-        (c.industry || '').toLowerCase() === selectedIndustry.toLowerCase()
-      );
+      result = result.filter(c => (c.industry || '').toLowerCase() === selectedIndustry.toLowerCase());
     }
-
     if (selectedLocation) {
-      result = result.filter(c =>
-        (c.location || '').toLowerCase() === selectedLocation.toLowerCase()
-      );
+      result = result.filter(c => (c.location || '').toLowerCase() === selectedLocation.toLowerCase());
     }
-
     if (selectedSize) {
       result = result.filter(c => {
         const sz = getCompanySizeLabel(c.companySize || c.size || '');
         return sz.toLowerCase() === selectedSize.toLowerCase();
       });
     }
-
     if (selectedDate) {
       result = result.filter(c => formatDate(c.savedAt) === selectedDate);
     }
@@ -905,17 +906,33 @@
 
   /* ---------- boot ---------- */
   async function loadSavedCompanies() {
+    // ✅ FIX: Auth Guard
+    try {
+      const authRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+      if (!authRes.ok) {
+        window.location.href = 'Login.html';
+        return;
+      }
+    } catch {
+      window.location.href = 'Login.html';
+      return;
+    }
+
     renderSkeleton();
-    showLoadingDots(true);   // ✅ show the 3 dots
+    showLoadingDots(true);
 
     let data;
     try {
-      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
+      // ✅ FIX: Cache Busting
+      const res = await fetch(`${API_BASE}/api/leads/saved-companies?_t=${Date.now()}`, { 
+        credentials: 'include',
+        headers: { 'Cache-Control': 'no-cache' }
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
     } catch (err) {
       console.warn('[Saved] load error:', err);
-      showLoadingDots(false);   // ✅ hide on error
+      showLoadingDots(false);
       el.savedList.innerHTML = `
         <div class="saved-empty">
           <h3>Could not load saved companies</h3>
@@ -928,7 +945,7 @@
       return;
     }
 
-    showLoadingDots(false);   // ✅ hide on success
+    showLoadingDots(false);
 
     allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
     filteredCompanies = [...allSavedCompanies];
