@@ -1,5 +1,6 @@
 /* Saved.js — Saved companies page (backend-connected + pagination + search + filter modal) */
 /* FIXED: remove uses the same fetch shape as the working original. */
+/* FIXED: openModal now perfectly matches ResultsV2.js. */
 
 (() => {
   'use strict';
@@ -123,6 +124,13 @@
     if (str.includes('startup')) return 'Startup';
 
     return 'Startup (not confirmed)';
+  }
+
+  function getInfo(c) {
+    return c.companyDescription || c.companyInformation || c.description || 'No description.';
+  }
+  function getSummary(c) {
+    return c.companySummary || 'No summary.';
   }
 
   function showLoadingDots(show) {
@@ -346,7 +354,7 @@
           removeCompany(actionBtn, id);
         } else if (action === 'view') {
           const company = filteredCompanies.find(c => String(c.companyId) === String(id));
-          if (company) openCompanyModal(company);
+          if (company) openModal(company);
           else showToast('Company details unavailable.');
         }
       });
@@ -463,7 +471,6 @@
     btn.innerHTML = `<span class="loading-spinner"></span>`;
 
     try {
-      // EXACT same request as the original working code:
       const res = await fetch(
         `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}`,
         { method: 'DELETE', credentials: 'include' }
@@ -476,7 +483,6 @@
       }
 
       if (!res.ok) {
-        // Try to read body for a useful message
         let detail = '';
         try { detail = await res.text(); } catch {}
         console.error('[Saved] remove failed:', {
@@ -500,7 +506,6 @@
         return;
       }
 
-      // SUCCESS — optimistic local removal (no reload)
       allSavedCompanies = allSavedCompanies.filter(c => String(c.companyId) !== String(companyId));
       filteredCompanies = filteredCompanies.filter(c => String(c.companyId) !== String(companyId));
 
@@ -544,197 +549,118 @@
     }
   }
 
-  /* ---------- full modal ---------- */
-  function openCompanyModal(c) {
-    const name     = c.companyName || c.name || 'Unknown company';
-    const desc     = c.companyInformation || c.description || 'No description available.';
-    const email    = c.email || '';
-    const emailStatus = c.emailStatus || '';
-    const phone    = c.phoneNumber || '';
-    const industry = c.industry || '';
-    const location = c.location || '';
-    const companySize = c.companySize || c.size || '';
-    const domain   = c.officialWebsite || c.domain || '';
-    const sizeLabel = getCompanySizeLabel(companySize);
-    const whyMatched = c.whyMatched || '';
-    const sourceUrls = Array.isArray(c.sourceUrls) ? c.sourceUrls : [];
-    const lastVerified = c.lastVerified || '';
-    const query = c.query || '';
-    const gradCls = avatarGradientClass(name);
+  /* ---------- EXACT ResultsV2 Modal ---------- */
+  function openModal(company) {
+    const name = company.companyName || company.name || 'Unknown Company';
+    const information = getInfo(company);
+    const summary = getSummary(company);
+    const industry = company.industry || '';
+    const location = company.location || '';
+    const website = company.officialWebsite || company.domain || '';
+    const email = company.email || '';
+    const phone = company.phoneNumber || '';
+    const whyMatched = company.whyMatched || '';
+    const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
+    const sourceReferences = Array.isArray(company.sourceReferences)
+      ? company.sourceReferences.filter(reference => reference && reference.url)
+      : [];
+    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
-    let cleanDate = '';
-    if (lastVerified) {
-      try {
-        const d = new Date(lastVerified);
-        if (!isNaN(d.getTime())) {
-          cleanDate = d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
-        } else cleanDate = lastVerified;
-      } catch { cleanDate = lastVerified; }
+    const websiteHtml = website
+      ? `<a href="${esc(website.startsWith('http') ? website : `https://${website}`)}" target="_blank" rel="noopener">${esc(website)}</a>`
+      : `<span class="modal-muted">Not found</span>`;
+    const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
+    const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
+
+    let sourcesHtml;
+    if (sourceReferences.length) {
+      sourcesHtml = `<ul class="modal-source-refs">${sourceReferences.map(reference => {
+        const label = reference.label ? esc(reference.label) : 'Source';
+        const url = esc(reference.url);
+        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
+      }).join('')}</ul>`;
+    } else if (sourceUrls.length) {
+      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
+    } else {
+      sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
-    const emailBadge = !email ? 'Not found'
-      : emailStatus === 'predicted' ? 'Predicted'
-      : emailStatus === 'verified' ? 'Verified' : '';
+    const confidenceHtml = confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== ''
+      ? esc(String(confidenceScore))
+      : `<span class="modal-muted">Not found</span>`;
 
-    const safeDomain = safeUrl(domain.startsWith('http') ? domain : 'https://' + domain);
-    const domainLink = domain && safeDomain !== '#'
-      ? `<a href="${esc(safeDomain)}" target="_blank" rel="noopener noreferrer">${esc(domain)}</a>`
-      : '<span class="modal-muted">Not found</span>';
-
-    let sourceUrlsHtml = '';
-    if (sourceUrls.length > 0) {
-      const initial = sourceUrls.slice(0, 3);
-      const remaining = sourceUrls.length - 3;
-      sourceUrlsHtml = `<ul class="modal-source-list">
-        ${initial.map(url => {
-          const safe = safeUrl(url);
-          return `
-            <li>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-              ${safe !== '#'
-                ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`
-                : `<span class="modal-muted">${esc(url)}</span>`}
-            </li>`;
-        }).join('')}
-      </ul>`;
-      if (remaining > 0) {
-        sourceUrlsHtml += `
-          <div class="source-toggle-wrapper">
-            <button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">
-              + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
-            </button>
-          </div>
-          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>
-        `;
-      }
+    let whyHtml;
+    if (!whyMatched || !whyMatched.trim()) {
+      whyHtml = `<span class="modal-muted">Not found</span>`;
     } else {
-      sourceUrlsHtml = '<span class="modal-muted">No sources available</span>';
+      const lines = whyMatched.split(/\r?\n/);
+      const paragraphs = [];
+      const bullets = [];
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (line.startsWith('- ')) bullets.push(line.slice(2).trim());
+        else if (line === '-') return;
+        else paragraphs.push(line);
+      });
+      const parts = [];
+      paragraphs.forEach(paragraph => parts.push(`<p class="modal-why-p">${esc(paragraph)}</p>`));
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul>`);
+      whyHtml = parts.join('');
     }
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
-        <div class="company-modal-card" role="dialog" aria-modal="true" aria-labelledby="companyModalTitle" tabindex="-1">
+        <div class="company-modal-card" role="dialog" aria-modal="true">
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
-
           <div class="company-modal-head">
-            <div class="company-modal-avatar ${gradCls}">${esc(initials(name))}</div>
-            <div class="company-modal-headtext">
-              <h2 id="companyModalTitle">${esc(name)}</h2>
-              ${query ? `<div class="company-modal-query">${esc(query)}</div>` : ''}
-            </div>
+            <div class="company-modal-avatar ${avatarGradientClass(name)}">${esc(initials(name))}</div>
+            <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Description</div>
-            <p class="company-modal-desc">${esc(desc)}</p>
+          <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
+          <div class="modal-block" data-modal-block>
+            <div class="modal-block-label">Information</div>
+            <p class="modal-info" data-modal-info>${esc(information)}</p>
+            <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
           </div>
-
-          ${whyMatched ? `<div class="company-modal-section"><div class="company-modal-label">Why it matched</div><p class="company-modal-desc">${esc(whyMatched)}</p></div>` : ''}
-          ${industry ? `<div class="company-modal-section"><div class="company-modal-label">Industry</div><div class="company-modal-value">${esc(industry)}</div></div>` : ''}
-          ${location ? `<div class="company-modal-section"><div class="company-modal-label">Location</div><div class="company-modal-value">${esc(location)}</div></div>` : ''}
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Company Size</div>
-            <div class="company-modal-value">${esc(sizeLabel)} ${companySize && companySize !== sizeLabel ? `(${esc(companySize)})` : ''}</div>
+          <div class="modal-block">
+            <div class="modal-block-label">Summary</div>
+            <p class="modal-summary">${esc(summary)}</p>
           </div>
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Email</div>
-            <div class="company-modal-value">
-              ${email ? `<span>${esc(email)}</span>${emailBadge ? `<span class="modal-badge ${emailStatus === 'predicted' ? 'is-predicted' : emailStatus === 'verified' ? 'is-verified' : ''}">${esc(emailBadge)}</span>` : ''}` : '<span class="modal-muted">Not found</span>'}
-            </div>
+          <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
+          <div class="modal-block">
+            <div class="modal-block-label">Why it matched</div>
+            <div class="modal-why">${whyHtml}</div>
           </div>
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Phone</div>
-            <div class="company-modal-value">${phone ? esc(phone) : '<span class="modal-muted">Not found</span>'}</div>
-          </div>
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Website</div>
-            <div class="company-modal-value">${domainLink}</div>
-          </div>
-
-          <div class="company-modal-section">
-            <div class="company-modal-label">Source URLs</div>
-            <div class="company-modal-value">${sourceUrlsHtml}</div>
-          </div>
-
-          ${cleanDate ? `<div class="company-modal-section"><div class="company-modal-label">Last Verified</div><div class="company-modal-value">${esc(cleanDate)}</div></div>` : ''}
         </div>
       </div>
     `;
 
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
-    if (!overlay) return;
+    const closeModal = () => overlay.remove();
 
-    const triggerEl = document.activeElement;
-    const closeBtn = overlay.querySelector('.company-modal-close');
-    const dialogEl = overlay.querySelector('.company-modal-card');
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+    overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
-    function onKeydown(e) {
-      if (e.key === 'Escape') { close(); return; }
-      if (e.key === 'Tab' && dialogEl) {
-        const focusables = dialogEl.querySelectorAll(
-          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    }
+    const block = overlay.querySelector('[data-modal-block]');
+    const informationElement = overlay.querySelector('[data-modal-info]');
+    const seeMoreButton = overlay.querySelector('[data-modal-see-more]');
 
-    function close() {
-      document.removeEventListener('keydown', onKeydown);
-      overlay.remove();
-      if (triggerEl && typeof triggerEl.focus === 'function') triggerEl.focus();
-    }
-
-    document.addEventListener('keydown', onKeydown);
-    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    if (closeBtn) closeBtn.addEventListener('click', close);
-    if (closeBtn) closeBtn.focus();
-
-    const toggleBtn = overlay.querySelector('.source-toggle-btn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const hiddenList = overlay.querySelector('.hidden-sources');
-        if (!hiddenList) return;
-        const isHidden = hiddenList.style.display === 'none';
-        let urls = [];
-        try {
-          urls = JSON.parse(toggleBtn.dataset.urls || '[]');
-          if (!Array.isArray(urls)) urls = [];
-        } catch { urls = []; }
-        const count = toggleBtn.dataset.count;
-
-        if (isHidden) {
-          hiddenList.innerHTML = urls.map(url => {
-            const safe = safeUrl(url);
-            return `
-              <li>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                </svg>
-                ${safe !== '#'
-                  ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`
-                  : `<span class="modal-muted">${esc(url)}</span>`}
-              </li>`;
-          }).join('');
-          hiddenList.style.display = 'flex';
-          toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
-        } else {
-          hiddenList.style.display = 'none';
-          hiddenList.innerHTML = '';
-          toggleBtn.innerHTML = `+ Show ${count} more source${count !== '1' ? 's' : ''}`;
-        }
+    if (block && informationElement && seeMoreButton) {
+      requestAnimationFrame(() => {
+        const lineHeight = parseFloat(getComputedStyle(informationElement).lineHeight) || 20;
+        const fullHeight = informationElement.scrollHeight;
+        if (fullHeight > lineHeight * 3 + 2) seeMoreButton.hidden = false;
+      });
+      seeMoreButton.addEventListener('click', () => {
+        const isExpanded = block.classList.toggle('is-expanded');
+        seeMoreButton.textContent = isExpanded ? 'See less' : 'See more';
       });
     }
   }
