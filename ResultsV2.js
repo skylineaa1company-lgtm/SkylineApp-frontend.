@@ -386,7 +386,6 @@
       .map(c => cardHTML(c, freshCompanyIds.has(companyId(c))))
       .join('');
     
-    // ✅ FIX: Instead of appending to skeleton, we append to a clean list
     el.recentList.insertAdjacentHTML('beforeend', html);
     newOnes.forEach(c => renderedIds.push(companyId(c)));
     bindCardButtons(el.recentList);
@@ -399,7 +398,7 @@
     totalB = data.total || 0;
     hasMoreB = Boolean(data.hasMore);
     
-    // ✅ Clear skeleton first
+    // Clear skeleton first
     if (el.recentList) el.recentList.innerHTML = '';
 
     appendHistory(Array.isArray(data.companies) ? data.companies : []);
@@ -899,12 +898,24 @@
         try {
           const data = await fetchFreshResults();
           const companies = Array.isArray(data.companies) ? data.companies : [];
+          
+          // Fallback: If currentJobId is missing from the stream, try to grab it from the DB response
+          if (!currentJobId && data.jobId) {
+            currentJobId = data.jobId;
+          }
+
           if (companies.length > 0) {
             insertFreshCompanies(companies);
           }
+          
           endStages();
-          if (currentJobId && companies.length > 0) {
-            setTimeout(() => showFeedbackModal(currentJobId), 1200);
+
+          // ✅ Trigger feedback modal
+          if (companies.length > 0) {
+            setTimeout(() => {
+              // Use currentJobId or a fallback placeholder if backend didn't send it
+              showFeedbackModal(currentJobId || 'unknown-job');
+            }, 1200);
           } else if (companies.length === 0) {
             showFailureBanner('No companies found for this query.', () => boot());
           }
