@@ -1,9 +1,14 @@
 /* ResultsV2.js — Skyline AI Results page (isolated failure banner) */
+/* PATCHED: all fixes applied. Search the file for "FIX " to trace each change. */
+
 (() => {
   'use strict';
 
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
+  const FETCH_TIMEOUT_MS = 15000;      // FIX 2.2 — cold-start tolerance
+  const STREAM_TIMEOUT_MS = 90000;     // FIX 2.2 — SSE is allowed to be slow
+  const MAX_SSE_BUFFER = 1_000_000;    // FIX 1.7 — bound the SSE buffer
 
   const el = {
     thinkingCard: document.getElementById('thinkingCard'),
@@ -25,7 +30,7 @@
   let totalA = 0;
   let hasMoreA = false;
   let loadingA = false;
-  const cacheA = {};
+  const cacheA = {};               // FIX 2.4/4.6 — keyed by companyId, not index
   let currentJobId = null;
 
   let currentPageB = 0;
@@ -35,10 +40,13 @@
   const cacheB = {};
 
   const savedIds = new Set();
+  let feedbackTimer = null;        // FIX 2.9
+  let streamController = null;     // FIX 2.3
+  let booted = false;
 
-  /* Helpers */
+  /* ─────── Helpers ─────── */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
+  const initials = n => String(n || '?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
   const gradClass = (name) => {
     const s = String(name || '?').trim() || '?';
     let h = 2166136261 >>> 0;
@@ -46,7 +54,19 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
+  /* FIX 1.4 — safe URL sanitizer */
+  function safeUrl(u) {
+    if (!u) return '#';
+    try {
+      const p = new URL(String(u), 'https://placeholder.invalid');
+      if (!/^https?:$/.test(p.protocol)) return '#';
+      return String(u);
+    } catch { return '#'; }
+  }
+
+  /* FIX 1.1 / 4.14 — prefer server-provided companyId */
   function companyId(c) {
+    if (c && c.companyId != null && String(c.companyId).length) return String(c.companyId);
     const name = (c.companyName || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const domain = (c.officialWebsite || c.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     return `${name}-${domain}`;
@@ -60,13 +80,80 @@
     return c.companySummary || 'No summary.';
   }
 
-  /* ─────── Failure banner (fully isolated) ─────── */
-  function showFailureBanner(message) {
+  /* FIX 2.2 / 1.5 — fetch with timeout + auth handling */
+  async function fetchWithTimeout(url, options = {}, ms = FETCH_TIMEOUT_MS) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { ...options, signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function handleAuthFailure(response) {
+    if (response.status === 401 || response.status === 403) {
+      const next = encodeURIComponent(location.pathname + location.search);
+      window.location.href = `Login.html?next=${next}`;
+      return true;
+    }
+    return false;
+  }
+
+  /* FIX 3.1 — non-blocking toast */
+  function showToast(message, type = 'error') {
+    let host = document.getElementById('resultsToastHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'resultsToastHost';
+      host.style.cssText =
+        'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;' +
+        'display:flex;flex-direction:column;gap:8px;pointer-events:none;';
+      document.body.appendChild(host);
+    }
+    const t = document.createElement('div');
+    t.textContent = message;
+    t.style.cssText =
+      'pointer-events:auto;padding:10px 16px;border-radius:8px;font-size:14px;' +
+      'color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;' +
+      (type === 'error' ? 'background:#c0392b;' : 'background:#2ecc71;');
+    host.appendChild(t);
+    requestAnimationFrame(() => { t.style.opacity = '1'; });
+    setTimeout(() => {
+      t.style.opacity = '0';
+      setTimeout(() => t.remove(), 250);
+    }, 3200);
+  }
+
+  /* ─────── Failure banner (FIX 3.2 / 3.7 — with retry) ─────── */
+  function showFailureBanner(message, onRetry) {
     if (!el.failureBanner) return;
     if (el.failureBannerMessage) {
       el.failureBannerMessage.textContent =
         message || 'Something went wrong. Please try again.';
     }
+
+    let retryBtn = document.getElementById('failureRetryBtn');
+    if (!retryBtn) {
+      retryBtn = document.createElement('button');
+      retryBtn.id = 'failureRetryBtn';
+      retryBtn.type = 'button';
+      retryBtn.textContent = 'Try again';
+      retryBtn.style.cssText =
+        'margin-left:12px;padding:6px 12px;border-radius:6px;border:1px solid currentColor;' +
+        'background:transparent;color:inherit;cursor:pointer;font:inherit;';
+      if (el.failureCloseBtn && el.failureCloseBtn.parentElement) {
+        el.failureCloseBtn.parentElement.insertBefore(retryBtn, el.failureCloseBtn);
+      } else if (el.failureBanner) {
+        el.failureBanner.appendChild(retryBtn);
+      }
+    }
+    retryBtn.onclick = () => {
+      hideFailureBanner();
+      if (typeof onRetry === 'function') onRetry();
+    };
+    retryBtn.style.display = onRetry ? '' : 'none';
+
     el.failureBanner.hidden = false;
   }
 
@@ -155,18 +242,18 @@
     if (el.thinkingStill) el.thinkingStill.hidden = true;
   }
 
-  /* ─────── Card HTML ─────── */
-  function cardHTML(company) {
+  /* ─────── Card HTML (FIX 4.5 — forceSaved for Area B) ─────── */
+  function cardHTML(company, opts = {}) {
     const name = company.companyName || company.name || 'Unknown Company';
     const industry = company.industry || '';
     const location = company.location || '';
     const size = company.companySize || '';
     const email = company.email || '';
     const predicted = company.emailStatus === 'predicted';
-    const companyIdValue = companyId(company);
-    const isSaved = savedIds.has(companyIdValue);
+    const cid = companyId(company);
+    const isSaved = opts.forceSaved || savedIds.has(cid);
 
-    return `<article class="company" data-cid="${esc(companyIdValue)}">
+    return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(name)}">${esc(initials(name))}</div>
 
@@ -178,7 +265,7 @@
               class="save-btn${isSaved ? ' is-saved' : ''}"
               type="button"
               data-save-btn
-              data-cid="${esc(companyIdValue)}"
+              data-cid="${esc(cid)}"
             >
               <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
@@ -253,23 +340,22 @@
 
   async function fetchPageA(page) {
     const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`;
-    const response = await fetch(url, { credentials: 'include' });
+    const response = await fetchWithTimeout(url, { credentials: 'include' });
+    if (handleAuthFailure(response)) throw new Error('auth');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
 
+  /* FIX 2.4 / 4.6 — keyed cache, no index drift */
   function appendA(companies) {
     if (!companies.length) return;
-    const startIndex = el.resultsList.children.length;
-    companies.forEach((company, index) => {
-      cacheA[startIndex + index] = company;
-    });
+    companies.forEach(company => { cacheA[companyId(company)] = company; });
     el.resultsList.insertAdjacentHTML(
       'beforeend',
       companies.map(company => cardHTML(company)).join('')
     );
     el.resultsList.hidden = false;
-    bindCardButtons(el.resultsList, cacheA);
+    bindCardButtons(el.resultsList);
   }
 
   async function loadFirstPageA() {
@@ -277,8 +363,10 @@
     currentPageA = 1;
     totalA = data.total || 0;
     hasMoreA = Boolean(data.hasMore);
-    currentJobId = data.jobId || null;
+    // FIX 4.4 — only set jobId if we don't already have one from the stream
+    if (!currentJobId && data.jobId) currentJobId = data.jobId;
     el.resultsList.innerHTML = '';
+    for (const key in cacheA) delete cacheA[key];   // FIX 2.4 — clear stale keys
     appendA(Array.isArray(data.companies) ? data.companies : []);
     updatePaginationA();
     return el.resultsList.children.length > 0;
@@ -286,8 +374,8 @@
 
   async function loadMoreA() {
     if (loadingA || !hasMoreA) return;
+    if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;   // FIX 2.8 — disable first
     loadingA = true;
-    if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
 
     try {
       const nextPage = currentPageA + 1;
@@ -300,6 +388,9 @@
       updatePaginationA();
     } catch (error) {
       console.error('[loadMoreA]', error);
+      if (error && error.message === 'auth') return;
+      // FIX 2.5 — user feedback
+      showToast('Could not load more results. Please try again.');
     } finally {
       loadingA = false;
       if (el.loadMoreBtn) el.loadMoreBtn.disabled = false;
@@ -309,22 +400,39 @@
   /* ─────── Area B ─────── */
   async function fetchPageB(page) {
     const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
-    const response = await fetch(url, { credentials: 'include' });
+    const response = await fetchWithTimeout(url, { credentials: 'include' });
+    if (handleAuthFailure(response)) throw new Error('auth');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
 
   function appendB(companies) {
     if (!companies.length) return;
-    const startIndex = el.recentList.children.length;
-    companies.forEach((company, index) => {
-      cacheB[startIndex + index] = company;
-    });
+    companies.forEach(company => { cacheB[companyId(company)] = company; });
     el.recentList.insertAdjacentHTML(
       'beforeend',
-      companies.map(company => cardHTML(company)).join('')
+      companies.map(company => cardHTML(company, { forceSaved: true })).join('')
     );
-    bindCardButtons(el.recentList, cacheB);
+    bindCardButtons(el.recentList);
+  }
+
+  /* FIX 3.6 — separate empty vs error */
+  function renderRecentEmpty() {
+    if (!el.recentList) return;
+    el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+  }
+  function renderRecentError() {
+    if (!el.recentList) return;
+    el.recentList.innerHTML = `
+      <div class="recent-empty">
+        <span>Could not load saved companies.</span>
+        <button type="button" class="empty-cta" id="recentRetryBtn" style="margin-left:8px;">Retry</button>
+      </div>`;
+    const retry = document.getElementById('recentRetryBtn');
+    if (retry) retry.addEventListener('click', () => {
+      el.recentList.innerHTML = skeletonHTML();
+      loadFirstPageB().catch(() => renderRecentError());
+    });
   }
 
   async function loadFirstPageB() {
@@ -333,6 +441,7 @@
     totalB = data.total || 0;
     hasMoreB = Boolean(data.hasMore);
     el.recentList.innerHTML = '';
+    for (const key in cacheB) delete cacheB[key];
     appendB(Array.isArray(data.companies) ? data.companies : []);
     updatePaginationB();
     return el.recentList.children.length > 0;
@@ -340,9 +449,9 @@
 
   async function loadMoreB() {
     if (loadingB || !hasMoreB) return;
-    loadingB = true;
     const button = document.getElementById('loadMoreHistoryBtn');
     if (button) button.disabled = true;
+    loadingB = true;
 
     try {
       const nextPage = currentPageB + 1;
@@ -354,6 +463,8 @@
       updatePaginationB();
     } catch (error) {
       console.error('[loadMoreB]', error);
+      if (error && error.message === 'auth') return;
+      showToast('Could not load more saved companies. Please try again.');
     } finally {
       loadingB = false;
       if (button) button.disabled = false;
@@ -376,7 +487,7 @@
             <line x1="12" y1="8" x2="12" y2="16"/>
             <line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
-          Load more companies
+          Show more
         </button>
       `;
       el.recentList.parentElement.appendChild(footer);
@@ -394,85 +505,165 @@
     }
   }
 
-  /* ─────── Save toggle ─────── */
+  /* ─────── Save toggle (FIX 4.1 / 4.2 / 3.4 / 3.5) ─────── */
   async function toggleSave(company) {
-    const companyIdValue = companyId(company);
-    const currentlySaved = savedIds.has(companyIdValue);
+    const cid = companyId(company);
+    const currentlySaved = savedIds.has(cid);
 
-    if (currentlySaved) savedIds.delete(companyIdValue);
-    else savedIds.add(companyIdValue);
-    updateAllSaveButtons(companyIdValue);
+    // Optimistic update
+    if (currentlySaved) savedIds.delete(cid);
+    else savedIds.add(cid);
+    updateAllSaveButtons(cid);
+
+    const originalSaveState = currentlySaved;
 
     try {
       let response;
       if (currentlySaved) {
-        response = await fetch(
-          `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyIdValue)}`,
-          { method: 'DELETE', credentials: 'include' }
+        // FIX 1.1 — prefer server companyId
+        const idForDelete = (company && company.companyId != null) ? company.companyId : cid;
+        response = await fetchWithTimeout(
+          `${API_BASE}/api/leads/save-company/${encodeURIComponent(idForDelete)}`,
+          {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',   // FIX 1.6
+              'Accept': 'application/json',
+            },
+          }
         );
       } else {
-        response = await fetch(`${API_BASE}/api/leads/save-company`, {
+        // FIX 1.2 — whitelist payload
+        const payload = {
+          companyId: company.companyId,
+          companyName: company.companyName || company.name,
+          industry: company.industry,
+          location: company.location,
+          companySize: company.companySize,
+          email: company.email,
+          phoneNumber: company.phoneNumber,
+          emailStatus: company.emailStatus,
+          officialWebsite: company.officialWebsite || company.domain,
+          companyInformation: company.companyInformation || company.companyDescription || company.description,
+          companySummary: company.companySummary,
+          whyMatched: company.whyMatched,
+          sourceUrls: Array.isArray(company.sourceUrls) ? company.sourceUrls : [],
+          sourceReferences: Array.isArray(company.sourceReferences) ? company.sourceReferences : [],
+        };
+        response = await fetchWithTimeout(`${API_BASE}/api/leads/save-company`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',   // FIX 1.6
+            'Accept': 'application/json',
+          },
           credentials: 'include',
-          body: JSON.stringify({ company })
+          body: JSON.stringify({ company: payload })
         });
       }
+
+      if (handleAuthFailure(response)) return;
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      // FIX 4.1 — sync Area B with save/unsave
+      if (originalSaveState) {
+        removeFromAreaB(cid);
+      } else {
+        addToAreaB(company);
+      }
+      showToast(originalSaveState ? 'Removed from saved.' : 'Company saved.', 'success');   // FIX 3.5
     } catch (error) {
       console.error('[toggleSave]', error);
-      if (currentlySaved) savedIds.add(companyIdValue);
-      else savedIds.delete(companyIdValue);
-      updateAllSaveButtons(companyIdValue);
+      // Revert optimistic update
+      if (originalSaveState) savedIds.add(cid);
+      else savedIds.delete(cid);
+      updateAllSaveButtons(cid);
+      if (!(error && error.message === 'auth')) {
+        showToast(originalSaveState
+          ? "Couldn't unsave company. Please try again."
+          : "Couldn't save company. Please try again.");   // FIX 3.4
+      }
     }
   }
 
-  function updateAllSaveButtons(companyIdValue) {
-    const isSaved = savedIds.has(companyIdValue);
-    document
-      .querySelectorAll(`[data-save-btn][data-cid="${cssEscape(companyIdValue)}"]`)
-      .forEach(button => {
-        button.classList.toggle('is-saved', isSaved);
-        const icon = button.querySelector('svg');
-        if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
-        const label = button.querySelector('span');
-        if (label) label.textContent = isSaved ? 'Saved' : 'Save';
-      });
+  /* FIX 4.1 — Area B sync helpers */
+  function addToAreaB(company) {
+    if (!el.recentList) return;
+    // Don't duplicate
+    if (el.recentList.querySelector(`[data-cid="${attrEscape(companyId(company))}"]`)) return;
+    // Remove empty-state if present
+    const empty = el.recentList.querySelector('.recent-empty');
+    if (empty) empty.remove();
+    cacheB[companyId(company)] = company;
+    el.recentList.insertAdjacentHTML('afterbegin', cardHTML(company, { forceSaved: true }));
+    bindCardButtons(el.recentList);
+    totalB = Math.max(totalB, el.recentList.children.length);
+    updatePaginationB();
   }
 
-  function cssEscape(value) {
-    return String(value).replace(/[^a-zA-Z0-9_-]/g, character => `\\${character}`);
+  function removeFromAreaB(cid) {
+    if (!el.recentList) return;
+    const card = el.recentList.querySelector(`.company[data-cid="${attrEscape(cid)}"]`);
+    if (card) card.remove();
+    delete cacheB[cid];
+    totalB = Math.max(0, totalB - 1);
+    if (el.recentList.children.length === 0) renderRecentEmpty();
+    else updatePaginationB();
   }
 
-  /* ─────── Bind card buttons ─────── */
-  function bindCardButtons(container, cache) {
-    container.querySelectorAll('.view-details-btn:not([data-attached])').forEach(button => {
-      button.addEventListener('click', event => {
-        const card = event.target.closest('.company');
-        const index = Array.from(container.children).indexOf(card);
-        if (cache[index]) openModal(cache[index]);
-      });
-      button.dataset.attached = 'true';
+  /* FIX 1.3 — don't build dynamic CSS selectors from data; iterate + compare */
+  function updateAllSaveButtons(cid) {
+    const isSaved = savedIds.has(cid);
+    document.querySelectorAll('[data-save-btn]').forEach(button => {
+      if (button.dataset.cid !== cid) return;
+      button.classList.toggle('is-saved', isSaved);
+      const icon = button.querySelector('svg');
+      if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+      const label = button.querySelector('span');
+      if (label) label.textContent = isSaved ? 'Saved' : 'Save';
     });
+  }
 
-    container.querySelectorAll('.open-result-btn:not([data-attached])').forEach(button => {
-      button.addEventListener('click', () => { window.location.href = 'Home.html'; });
-      button.dataset.attached = 'true';
-    });
+  /* FIX 1.3 — only used for attribute value escaping, not selectors */
+  function attrEscape(value) {
+    return String(value).replace(/["\\]/g, '\\$&');
+  }
 
-    container.querySelectorAll('[data-save-btn]:not([data-attached])').forEach(button => {
-      button.addEventListener('click', event => {
+  /* ─────── Bind card buttons (FIX 4.7 — event delegation) ─────── */
+  function bindCardButtons(container) {
+    if (!container || container.dataset.delegated === 'true') return;
+    container.dataset.delegated = 'true';
+
+    container.addEventListener('click', event => {
+      const card = event.target.closest('.company');
+      if (!card || !container.contains(card)) return;
+      const cid = card.dataset.cid;
+      const cache = container === el.resultsList ? cacheA : cacheB;
+
+      if (event.target.closest('.view-details-btn')) {
+        const company = cache[cid];
+        if (company) openModal(company);
+        else showToast('Company details unavailable.');
+        return;
+      }
+
+      if (event.target.closest('.open-result-btn')) {
+        window.location.href = 'Home.html';
+        return;
+      }
+
+      const saveBtn = event.target.closest('[data-save-btn]');
+      if (saveBtn) {
         event.stopPropagation();
-        const card = button.closest('.company');
-        const index = Array.from(container.children).indexOf(card);
-        const company = cache[index];
+        const company = cache[cid];
         if (company) toggleSave(company);
-      });
-      button.dataset.attached = 'true';
+        return;
+      }
     });
   }
 
-  /* ─────── Modal ─────── */
+  /* ─────── Modal (FIX 1.4 + 3.11 + 4.12) ─────── */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -483,7 +674,7 @@
     const email = company.email || '';
     const phone = company.phoneNumber || '';
     const whyMatched = company.whyMatched || '';
-    const confidenceScore =
+    const confidenceRaw =
       company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
 
     const sourceReferences = Array.isArray(company.sourceReferences)
@@ -491,8 +682,11 @@
       : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
-    const websiteHtml = website
-      ? `<a href="${esc(website.startsWith('http') ? website : `https://${website}`)}" target="_blank" rel="noopener">${esc(website)}</a>`
+    // FIX 1.4 — safe URL
+    const websiteCandidate = website.startsWith('http') ? website : `https://${website}`;
+    const safeWebsite = safeUrl(websiteCandidate);
+    const websiteHtml = website && safeWebsite !== '#'
+      ? `<a href="${esc(safeWebsite)}" target="_blank" rel="noopener noreferrer">${esc(website)}</a>`
       : `<span class="modal-muted">Not found</span>`;
 
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
@@ -502,18 +696,26 @@
     if (sourceReferences.length) {
       sourcesHtml = `<ul class="modal-source-refs">${sourceReferences.map(reference => {
         const label = reference.label ? esc(reference.label) : 'Source';
-        const url = esc(reference.url);
-        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
+        const safe = safeUrl(reference.url);
+        if (safe === '#') return `<li><div class="source-ref-label">${label}</div><span class="modal-muted">${esc(reference.url)}</span></li>`;
+        const url = esc(safe);
+        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a></li>`;
       }).join('')}</ul>`;
     } else if (sourceUrls.length) {
-      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
+      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(url => {
+        const safe = safeUrl(url);
+        if (safe === '#') return `<li><span class="modal-muted">${esc(url)}</span></li>`;
+        return `<li><a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a></li>`;
+      }).join('')}</ul>`;
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
+    // FIX 4.11 — type check
     const confidenceHtml =
-      confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== ''
-        ? esc(String(confidenceScore))
+      (typeof confidenceRaw === 'number' && Number.isFinite(confidenceRaw)) ||
+      (typeof confidenceRaw === 'string' && confidenceRaw.trim().length)
+        ? esc(String(confidenceRaw))
         : `<span class="modal-muted">Not found</span>`;
 
     let whyHtml;
@@ -540,11 +742,11 @@
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
-        <div class="company-modal-card" role="dialog" aria-modal="true">
+        <div class="company-modal-card" role="dialog" aria-modal="true" aria-labelledby="resultsModalTitle" tabindex="-1">
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
           <div class="company-modal-head">
             <div class="company-modal-avatar ${gradClass(name)}">${esc(initials(name))}</div>
-            <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
+            <div class="company-modal-headtext"><h2 id="resultsModalTitle">${esc(name)}</h2></div>
           </div>
           <div class="modal-row">
             <div class="modal-row-label">Industry</div>
@@ -561,7 +763,7 @@
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
             <p class="modal-info" data-modal-info>${esc(information)}</p>
-            <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
+            <button class="see-more-btn" type="button" data-modal-see-more aria-expanded="false" hidden>See more</button>
           </div>
           <div class="modal-block">
             <div class="modal-block-label">Summary</div>
@@ -594,12 +796,38 @@
     document.body.insertAdjacentHTML('beforeend', html);
 
     const overlay = document.getElementById('companyModalOverlay');
-    const closeModal = () => overlay.remove();
+    if (!overlay) return;
 
-    overlay.addEventListener('click', event => {
-      if (event.target === overlay) closeModal();
-    });
-    overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
+    const triggerEl = document.activeElement;
+    const closeBtn = overlay.querySelector('.company-modal-close');
+    const dialogEl = overlay.querySelector('.company-modal-card');
+
+    // FIX 3.9 / 3.12 — focus + Escape + Tab trap
+    function onKeydown(e) {
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key === 'Tab' && dialogEl) {
+        const focusables = dialogEl.querySelectorAll(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    function closeModal() {
+      document.removeEventListener('keydown', onKeydown);
+      overlay.remove();
+      if (triggerEl && typeof triggerEl.focus === 'function') triggerEl.focus();
+    }
+
+    document.addEventListener('keydown', onKeydown);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+      closeBtn.focus();
+    }
 
     const block = overlay.querySelector('[data-modal-block]');
     const informationElement = overlay.querySelector('[data-modal-info]');
@@ -609,83 +837,141 @@
       requestAnimationFrame(() => {
         const lineHeight = parseFloat(getComputedStyle(informationElement).lineHeight) || 20;
         const fullHeight = informationElement.scrollHeight;
+        // FIX 3.11 — only show when actually clamped
         if (fullHeight > lineHeight * 3 + 2) seeMoreButton.hidden = false;
       });
       seeMoreButton.addEventListener('click', () => {
         const isExpanded = block.classList.toggle('is-expanded');
         seeMoreButton.textContent = isExpanded ? 'See less' : 'See more';
+        seeMoreButton.setAttribute('aria-expanded', String(isExpanded));   // FIX 4.12
       });
     }
   }
 
-  /* ─────── Load saved IDs ─────── */
+  /* ─────── Load saved IDs (FIX 1.5) ─────── */
   async function loadSavedIds() {
     try {
-      const response = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
+      const response = await fetchWithTimeout(
+        `${API_BASE}/api/leads/saved-companies`,
+        { credentials: 'include', headers: { 'Accept': 'application/json' } }
+      );
+      if (handleAuthFailure(response)) return;
       if (!response.ok) return;
       const data = await response.json();
       const companies = Array.isArray(data?.companies) ? data.companies : [];
       companies.forEach(company => {
-        if (company.companyId) savedIds.add(company.companyId);
+        const id = company.companyId != null ? String(company.companyId) : companyId(company);
+        if (id) savedIds.add(id);
       });
     } catch (error) {
       console.warn('[loadSavedIds]', error);
     }
   }
 
-  /* ─────── Stream ─────── */
+  /* ─────── Stream (FIX 2.3 / 4.3 / 4.4) ─────── */
   async function runStream(searchQuery) {
-    const response = await fetch(`${API_BASE}/api/search/stream`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-      credentials: 'include',
-      body: JSON.stringify({ q: searchQuery })
-    });
+    streamController = new AbortController();
+    const streamTimer = setTimeout(() => streamController.abort(), STREAM_TIMEOUT_MS);
 
-    if (!response.ok) throw new Error('stream failed');
+    let response;
+    try {
+      response = await fetch(`${API_BASE}/api/search/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        credentials: 'include',
+        body: JSON.stringify({ q: searchQuery }),
+        signal: streamController.signal,
+      });
+    } catch (error) {
+      clearTimeout(streamTimer);
+      throw error;
+    }
+
+    if (handleAuthFailure(response)) { clearTimeout(streamTimer); throw new Error('auth'); }
+    if (!response.ok) { clearTimeout(streamTimer); throw new Error('stream failed'); }
+    if (!response.body) { clearTimeout(streamTimer); throw new Error('no stream body'); }
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let completed = false;
+    let serverError = null;
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
 
-      let boundaryIndex;
-      while ((boundaryIndex = buffer.indexOf('\n\n')) !== -1) {
-        const frame = buffer.slice(0, boundaryIndex);
-        buffer = buffer.slice(boundaryIndex + 2);
-
-        let eventName = 'message';
-        const dataLines = [];
-        frame.split('\n').forEach(line => {
-          if (line.startsWith('event:')) eventName = line.slice(6).trim();
-          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
-        });
-
-        if (eventName === 'research_completed') return true;
-
-        if (eventName === 'error' || eventName === 'failed') {
-          let message = 'Research failed. Please try again.';
-          try {
-            const payload = JSON.parse(dataLines.join('\n'));
-            message = payload?.message || payload?.error?.message || message;
-          } catch (parseError) {
-            console.warn('[ResultsV2] Could not parse SSE error payload:', parseError);
-          }
-          showFailureBanner(message);
-          stopThinkingImmediately();
-          return false;
+        // FIX 1.7 — bound the buffer
+        if (buffer.length > MAX_SSE_BUFFER) {
+          serverError = 'Response too large. Please try again.';
+          try { await reader.cancel(); } catch {}
+          break;
         }
+
+        let boundaryIndex;
+        while ((boundaryIndex = buffer.indexOf('\n\n')) !== -1) {
+          const frame = buffer.slice(0, boundaryIndex);
+          buffer = buffer.slice(boundaryIndex + 2);
+
+          let eventName = 'message';
+          const dataLines = [];
+          frame.split('\n').forEach(line => {
+            if (line.startsWith('event:')) eventName = line.slice(6).trim();
+            else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+          });
+
+          // FIX 4.4 — capture jobId from the stream
+          if (eventName === 'job_started' || eventName === 'started') {
+            try {
+              const payload = JSON.parse(dataLines.join('\n'));
+              if (payload?.jobId) currentJobId = payload.jobId;
+            } catch { /* ignore */ }
+          }
+
+          if (eventName === 'research_completed') {
+            completed = true;
+            // FIX 4.3 — drain the rest of the stream quickly, then return
+            try { await reader.cancel(); } catch {}
+            clearTimeout(streamTimer);
+            return true;
+          }
+
+          if (eventName === 'error' || eventName === 'failed') {
+            let message = 'Research failed. Please try again.';
+            try {
+              const payload = JSON.parse(dataLines.join('\n'));
+              message = payload?.message || payload?.error?.message || message;
+            } catch (parseError) {
+              console.warn('[ResultsV2] Could not parse SSE error payload:', parseError);
+            }
+            serverError = message;
+            try { await reader.cancel(); } catch {}
+            break;
+          }
+        }
+
+        if (serverError) break;
       }
+    } finally {
+      clearTimeout(streamTimer);
+      try { reader.releaseLock?.(); } catch {}
     }
 
-    // Stream ended without research_completed — treat as failure
-    showFailureBanner('Connection lost. Please try again.');
-    stopThinkingImmediately();
-    return false;
+    if (serverError) {
+      showFailureBanner(serverError, () => boot(true));
+      stopThinkingImmediately();
+      return false;
+    }
+
+    // Stream ended without research_completed — treat as failure (unless completed already)
+    if (!completed) {
+      showFailureBanner('Connection lost. Please try again.', () => boot(true));
+      stopThinkingImmediately();
+      return false;
+    }
+    return true;
   }
 
   /* ─────── Feedback Modal ─────── */
@@ -711,6 +997,8 @@
     if (!feedbackModal) return;
     feedbackModal.hidden = true;
     document.body.style.overflow = '';
+    // FIX 2.9 — cancel pending timer
+    if (feedbackTimer) { clearTimeout(feedbackTimer); feedbackTimer = null; }
   }
 
   function updateStarsVisual(rating) {
@@ -735,6 +1023,9 @@
       star.addEventListener('click', () => {
         selectedRating = ratingValue;
         updateStarsVisual(selectedRating);
+        // FIX 3.8 — clear inline error
+        const err = document.getElementById('feedbackError');
+        if (err) err.remove();
       });
     });
     starsContainer.addEventListener('mouseleave', () => updateStarsVisual(selectedRating));
@@ -753,14 +1044,39 @@
     });
   }
 
+  // FIX 3.9 — Escape closes feedback modal
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && feedbackModal && !feedbackModal.hidden) {
+      hideFeedbackModal();
+    }
+  });
+
+  // FIX 3.10 — reset overflow on nav
+  window.addEventListener('pagehide', () => {
+    if (feedbackModal && !feedbackModal.hidden) {
+      document.body.style.overflow = '';
+    }
+    if (feedbackTimer) { clearTimeout(feedbackTimer); feedbackTimer = null; }
+  });
+
   if (sendFeedbackButton) {
     sendFeedbackButton.addEventListener('click', async () => {
+      // FIX 3.8 — inline error instead of alert
+      const existing = document.getElementById('feedbackError');
+      if (existing) existing.remove();
+
       if (selectedRating === 0) {
-        alert('Please select a star rating before sending.');
+        const err = document.createElement('div');
+        err.id = 'feedbackError';
+        err.textContent = 'Please select a star rating before sending.';
+        err.style.cssText = 'color:#c0392b;font-size:13px;margin-top:8px;';
+        if (starsContainer && starsContainer.parentElement) {
+          starsContainer.parentElement.appendChild(err);
+        }
         return;
       }
       if (!currentJobId) {
-        alert('No job to send feedback for.');
+        showToast('No job to send feedback for.');
         return;
       }
 
@@ -768,9 +1084,13 @@
       sendFeedbackButton.textContent = 'Sending...';
 
       try {
-        const response = await fetch(`${API_BASE}/api/leads/feedback`, {
+        const response = await fetchWithTimeout(`${API_BASE}/api/leads/feedback`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+          },
           credentials: 'include',
           body: JSON.stringify({
             jobId: currentJobId,
@@ -778,11 +1098,15 @@
             comment: feedbackComment ? feedbackComment.value : ''
           })
         });
+        if (handleAuthFailure(response)) return;
         if (!response.ok) throw new Error('Failed to send');
         hideFeedbackModal();
+        showToast('Feedback sent. Thank you!', 'success');
       } catch (error) {
         console.error(error);
-        alert('Could not send feedback. Please try again.');
+        if (!(error && error.message === 'auth')) {
+          showToast('Could not send feedback. Please try again.');
+        }
       } finally {
         sendFeedbackButton.disabled = false;
         sendFeedbackButton.textContent = 'Send';
@@ -790,25 +1114,50 @@
     });
   }
 
-  /* ─────── Boot ─────── */
-  async function boot() {
-    // Clear any lingering failure banner on fresh load
+  /* FIX 3.3 — empty results state */
+  function renderResultsEmpty() {
+    if (!el.resultsList) return;
+    el.resultsList.hidden = false;
+    el.resultsList.innerHTML = `
+      <div class="results-empty">
+        <h3>No companies found</h3>
+        <p>We couldn't find any companies matching "${esc(query || '')}".</p>
+        <a href="Home.html" class="empty-cta">Try another search</a>
+      </div>
+    `;
+  }
+
+  /* ─────── Boot (FIX 2.1 / 3.7 / 4.8 / 4.9) ─────── */
+  async function boot(isRetry = false) {
+    if (booted && !isRetry) return;
+    booted = true;
+
     hideFailureBanner();
 
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
+    // Reset state on retry
+    if (isRetry) {
+      currentPageA = 0; totalA = 0; hasMoreA = false; loadingA = false;
+      currentPageB = 0; totalB = 0; hasMoreB = false; loadingB = false;
+      currentJobId = null;
+      for (const k in cacheA) delete cacheA[k];
+      for (const k in cacheB) delete cacheB[k];
+      if (el.resultsList) el.resultsList.innerHTML = '';
+    }
+
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
     await loadSavedIds();
 
+    let bLoaded = false;
     try {
       await loadFirstPageB();
+      bLoaded = true;
     } catch (error) {
       console.warn('[B]', error);
-      if (el.recentList) {
-        el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
-      }
+      if (!(error && error.message === 'auth')) renderRecentError();   // FIX 3.6
     }
 
     if (!query) {
@@ -821,14 +1170,17 @@
     }
 
     // Try cached results first
+    let hasCachedResults = false;
     try {
-      const hasCachedResults = await loadFirstPageA();
-      if (hasCachedResults) {
-        hideThinking();
-        return;
-      }
+      hasCachedResults = await loadFirstPageA();
     } catch (error) {
       console.warn('[A]', error);
+    }
+
+    if (hasCachedResults) {
+      hideThinking();
+      // FIX 2.1 — don't refetch B, it's already loaded above
+      return;
     }
 
     // No cache → run fresh search
@@ -842,28 +1194,57 @@
       const searchCompleted = await runStream(query);
 
       if (searchCompleted) {
-        endStages();
-        await loadFirstPageB();
+        // FIX 2.1 — only refetch A. B was loaded above and we keep it.
         const hasResults = await loadFirstPageA();
 
-        if (hasResults && currentJobId) {
-          setTimeout(() => showFeedbackModal(currentJobId), 1200);
+        if (!hasResults) {
+          // FIX 3.3 / 4.8 — show empty state before closing stages
+          renderResultsEmpty();
         }
-        // No "No companies found" error — results list just stays empty,
-        // Load More stays hidden if hasMore=false. No card shown.
+
+        endStages();
+
+        // FIX 4.9 — feedback regardless of page-1 emptiness, as long as job ran
+        if (currentJobId) {
+          if (feedbackTimer) clearTimeout(feedbackTimer);
+          feedbackTimer = setTimeout(() => {
+            if (currentJobId) showFeedbackModal(currentJobId);
+          }, 1200);
+        }
+
+        // If B failed to load initially, retry once now that the job is done
+        if (!bLoaded) {
+          try { await loadFirstPageB(); } catch { /* ignore */ }
+        }
       }
     } catch (error) {
       console.error(error);
       stopThinkingImmediately();
-      showFailureBanner('Network error. Please check your connection and go home to try again.');
+      if (error && error.message === 'auth') return;
+      showFailureBanner(
+        'Network error. Please check your connection and try again.',
+        () => boot(true)
+      );
     }
   }
 
   if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMoreA);
 
+  // FIX 4.2 — refresh savedIds when returning to the tab/page
+  window.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      loadSavedIds().then(() => {
+        document.querySelectorAll('[data-save-btn]').forEach(btn => {
+          const cid = btn.dataset.cid;
+          if (cid) updateAllSaveButtons(cid);
+        });
+      });
+    }
+  });
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', () => boot(false));
   } else {
-    boot();
+    boot(false);
   }
 })();
