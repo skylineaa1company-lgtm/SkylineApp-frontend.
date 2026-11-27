@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* Unified list. NEW badges for fresh arrivals. Cache-first boot. */
+/* Complete Fixed Version: Unified list, NEW badges, Cache-first boot, Skeleton bug fixed. */
 
 (() => {
   'use strict';
@@ -22,7 +22,7 @@
 
   let query = null;
 
-  /* History pagination (Area: history) */
+  /* History pagination */
   let currentPageB = 0;
   let totalB = 0;
   let hasMoreB = false;
@@ -187,7 +187,7 @@
     if (el.thinkingStill) el.thinkingStill.hidden = true;
   }
 
-  /* ─────── Card HTML (with NEW badge) ─────── */
+  /* ─────── Card HTML ─────── */
   function cardHTML(company, isNew) {
     const name = company.companyName || company.name || 'Unknown Company';
     const industry = company.industry || '';
@@ -264,7 +264,6 @@
     const out = [];
     const seen = new Set();
 
-    // Fresh arrivals first
     freshCompaniesData.forEach(c => {
       const id = companyId(c);
       if (!seen.has(id) && cache[id]) {
@@ -273,7 +272,6 @@
       }
     });
 
-    // Then history (all companies in cache that aren't fresh)
     for (const id in cache) {
       if (!seen.has(id)) {
         seen.add(id);
@@ -310,9 +308,13 @@
   function insertFreshCompanies(companies) {
     if (!Array.isArray(companies) || companies.length === 0) return;
 
-    // Remove empty state if present
-    const empty = el.recentList.querySelector('.recent-empty');
-    if (empty) empty.remove();
+    // ✅ CLEAR SKELETON if it's still there
+    if (el.recentList) {
+      const skeleton = el.recentList.querySelector('.recent-skeleton');
+      if (skeleton) el.recentList.innerHTML = ''; 
+      const empty = el.recentList.querySelector('.recent-empty');
+      if (empty) empty.remove();
+    }
 
     let inserted = 0;
     companies.forEach(c => {
@@ -332,14 +334,12 @@
 
     if (inserted === 0) return;
 
-    // Prepend new fresh cards at the top of the DOM (before existing cards)
     const newHtml = companies
       .filter(c => freshCompanyIds.has(companyId(c)))
-      .slice(-inserted) // only the ones we just added
+      .slice(-inserted)
       .map(c => cardHTML(c, true))
       .join('');
 
-    // Insert fresh batch at the very top
     el.recentList.insertAdjacentHTML('afterbegin', newHtml);
     bindCardButtons(el.recentList);
     updatePagination();
@@ -355,17 +355,26 @@
   }
 
   function appendHistory(companies) {
-    if (!Array.isArray(companies) || companies.length === 0) return;
+    // ✅ CLEAR SKELETON if it's still there
+    if (el.recentList) {
+      const skeleton = el.recentList.querySelector('.recent-skeleton');
+      if (skeleton) el.recentList.innerHTML = '';
+      const empty = el.recentList.querySelector('.recent-empty');
+      if (empty) empty.remove();
+    }
 
-    const empty = el.recentList.querySelector('.recent-empty');
-    if (empty) empty.remove();
+    if (!Array.isArray(companies) || companies.length === 0) {
+      if (el.recentList && el.recentList.children.length === 0) {
+        el.recentList.innerHTML = `<div class="recent-empty"><span>No companies yet. Start a search to see results.</span></div>`;
+      }
+      return;
+    }
 
     const newOnes = [];
     companies.forEach(c => {
       const id = companyId(c);
       if (!id) return;
       if (!cache[id]) cache[id] = c;
-      // Don't append if already rendered (fresh or already-loaded history)
       if (!renderedIds.includes(id)) {
         newOnes.push(cache[id]);
       }
@@ -376,6 +385,8 @@
     const html = newOnes
       .map(c => cardHTML(c, freshCompanyIds.has(companyId(c))))
       .join('');
+    
+    // ✅ FIX: Instead of appending to skeleton, we append to a clean list
     el.recentList.insertAdjacentHTML('beforeend', html);
     newOnes.forEach(c => renderedIds.push(companyId(c)));
     bindCardButtons(el.recentList);
@@ -387,6 +398,10 @@
     currentPageB = 1;
     totalB = data.total || 0;
     hasMoreB = Boolean(data.hasMore);
+    
+    // ✅ Clear skeleton first
+    if (el.recentList) el.recentList.innerHTML = '';
+
     appendHistory(Array.isArray(data.companies) ? data.companies : []);
     updatePagination();
     return el.recentList.children.length > 0;
@@ -426,7 +441,7 @@
     el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
   }
 
-  /* ─────── Save toggle — old working fetch shape ─────── */
+  /* ─────── Save toggle ─────── */
   async function toggleSave(company) {
     const cid = companyId(company);
     const currentlySaved = savedIds.has(cid);
@@ -480,7 +495,7 @@
     });
   }
 
-  /* ─────── Bind card buttons (delegation) ─────── */
+  /* ─────── Bind card buttons ─────── */
   function bindCardButtons(container) {
     if (!container || container.dataset.delegated === 'true') return;
     container.dataset.delegated = 'true';
@@ -511,7 +526,7 @@
     });
   }
 
-  /* ─────── Modal (unchanged from working version) ─────── */
+  /* ─────── Modal ─────── */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -710,7 +725,7 @@
     return false;
   }
 
-  /* ─────── Fetch fresh results from DB (after stream completes) ─────── */
+  /* ─────── Fetch fresh results from DB ─────── */
   async function fetchFreshResults() {
     const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=1&pageSize=${PAGE_SIZE}`;
     const response = await fetch(url, { credentials: 'include' });
@@ -812,12 +827,12 @@
     });
   }
 
-  /* ─────── Boot — cache-first; no thinking flash on refresh ─────── */
+  /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    /* Reset per-page-load state */
+    /* Reset state */
     freshCompanyIds.clear();
     freshCompaniesData.length = 0;
     renderedIds = [];
@@ -829,7 +844,7 @@
 
     await loadSavedIds();
 
-    /* Check if cached results exist for this query */
+    /* Check cache */
     let hasCachedResults = false;
     if (query) {
       try {
@@ -839,21 +854,20 @@
           hasCachedResults = true;
           currentJobId = data.jobId || null;
 
-          /* Render as history (not fresh — they're from cache, no NEW badge) */
           companies.forEach(c => {
             const id = companyId(c);
             if (!cache[id]) cache[id] = c;
           });
           totalB = data.total || companies.length;
           hasMoreB = Boolean(data.hasMore);
-          currentPageB = 1;   /* first page of history is already loaded */
+          currentPageB = 1; 
         }
       } catch (error) {
         console.warn('[A-cache]', error);
       }
     }
 
-    /* Load history (further pages for pagination) */
+    /* Load history */
     if (!hasCachedResults) {
       try {
         await loadFirstPageB();
@@ -865,38 +879,30 @@
         return;
       }
     } else {
-      /* Cache hit — render what we have + let loadMoreB handle pagination */
       renderAll();
     }
 
-    /* If no query, we're done (history only page) */
     if (!query) return;
 
-    /* Cache hit — show results, no thinking */
     if (hasCachedResults) {
       stopThinkingImmediately();
       return;
     }
 
-    /* Cache miss — NOW show thinking card and run the search */
+    /* Cache miss — run search */
     if (el.thinkingCard) el.thinkingCard.hidden = false;
     beginStages();
 
     try {
       const searchCompleted = await runStream(query);
-
       if (searchCompleted) {
-        /* Fetch fresh results from DB */
         try {
           const data = await fetchFreshResults();
           const companies = Array.isArray(data.companies) ? data.companies : [];
-
           if (companies.length > 0) {
             insertFreshCompanies(companies);
           }
-
           endStages();
-
           if (currentJobId && companies.length > 0) {
             setTimeout(() => showFeedbackModal(currentJobId), 1200);
           } else if (companies.length === 0) {
