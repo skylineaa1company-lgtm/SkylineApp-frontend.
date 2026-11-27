@@ -345,6 +345,49 @@
 
   </div>
 
+  <!-- ═══════════════════════════════════════════════════════════
+       DELETE ACCOUNT MODAL (replaces window.confirm/prompt)
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="deleteAccountModal" class="modal-overlay" hidden>
+    <div class="modal-card">
+      <button id="closeDeleteModalBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+      
+      <div class="modal-header">
+        <h2 class="modal-title">Delete your account?</h2>
+      </div>
+      
+      <div class="modal-body">
+        <p class="modal-desc">
+          This will <strong>permanently delete</strong>:
+        </p>
+        <ul class="modal-list">
+          <li>Your profile</li>
+          <li>All saved companies</li>
+          <li>Your search history</li>
+          <li>All leads</li>
+        </ul>
+        <p class="modal-desc" style="margin-top: 16px;">
+          This action <strong>cannot be undone</strong>.
+        </p>
+
+        <label class="modal-label" for="deletePasswordInput">Confirm your password</label>
+        <input 
+          type="password" 
+          id="deletePasswordInput" 
+          class="modal-input" 
+          placeholder="Enter your password" 
+          autocomplete="current-password"
+        />
+        <div id="deleteModalError" class="modal-error" hidden></div>
+      </div>
+      
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="modal-btn modal-btn-ghost" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="modal-btn modal-btn-danger" type="button">Delete account</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-nav" aria-label="Primary">
     <a class="nav-item" href="Home.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -446,4 +489,4 @@
   });
   </script>
 </body>
-                </html>
+            </html>
