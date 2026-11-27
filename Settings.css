@@ -780,6 +780,26 @@ body {
   color: #8B949E;
 }
 
+/* ⭐ NEW: Hint text under Google confirm input */
+.modal-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #8B949E;
+  line-height: 1.5;
+}
+
+.modal-hint strong {
+  color: #58a6ff;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* ⭐ NEW: Hidden blocks must stay hidden */
+#deletePasswordBlock[hidden],
+#deleteConfirmBlock[hidden] {
+  display: none !important;
+}
+
 .modal-error {
   margin-top: 8px;
   font-size: 13px;
@@ -827,4 +847,4 @@ body {
 
 .modal-btn-danger:hover {
   background: #f85149;
-}
+  }
