@@ -12,6 +12,30 @@
 </head>
 <body>
 
+<!-- FAILURE BANNER (fixed at top, above header) -->
+<div id="failureBanner" class="failure-banner" hidden>
+  <div class="failure-banner-content">
+    <svg class="failure-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <div class="failure-banner-text">
+      <div class="failure-banner-title">Request failed</div>
+      <div class="failure-banner-message" id="failureBannerMessage">Something went wrong. Please try again.</div>
+    </div>
+  </div>
+  <div class="failure-banner-actions">
+    <a class="failure-home-link" href="Home.html">Return home</a>
+    <button class="failure-close" type="button" id="failureCloseBtn" aria-label="Dismiss">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -87,20 +111,6 @@
         </button>
       </div>
 
-      <!-- FAILED STATE -->
-      <section class="failed-card" id="failedCard" hidden>
-        <span class="failed-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>
-          </svg>
-        </span>
-        <h3 class="failed-title">Research could not be completed</h3>
-        <p class="failed-text" id="failedText">We could not retrieve the company information right now.</p>
-        <div class="failed-actions">
-          <button class="btn-primary" id="retryBtn" type="button">Try again</button>
-          <a class="btn-ghost" href="Home.html">Return home</a>
-        </div>
-      </section>
 
       <hr class="section-divider" />
 
@@ -148,7 +158,7 @@
     <div class="feedback-card">
       <div class="feedback-header">
         <h3 class="feedback-title">Rate this response</h3>
-        <button id="closeFeedbackBtn" class="feedback-cancel" type="button" aria-label="Close">✕</button>
+        <button id="closeFeedbackBtn" class="feedback-cancel" type="button" aria-label="Close"></button>
       </div>
       
       <div class="feedback-stars" id="starsContainer">
