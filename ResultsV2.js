@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* Old-code flow preserved. Only change: thinking stages appear instantly on search. */
+/* Cache-first boot: refresh with cached results = no thinking animation. */
 
 (() => {
   'use strict';
@@ -399,55 +399,36 @@
       if (currentlySaved) {
         response = await fetch(
           `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyIdValue)}`,
-          {
-            method: 'DELETE',
-            credentials: 'include'
-          }
+          { method: 'DELETE', credentials: 'include' }
         );
       } else {
         response = await fetch(`${API_BASE}/api/leads/save-company`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ company })
         });
       }
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
     } catch (error) {
       console.error('[toggleSave]', error);
-
-      if (currentlySaved) {
-        savedIds.add(companyIdValue);
-      } else {
-        savedIds.delete(companyIdValue);
-      }
-
+      if (currentlySaved) savedIds.add(companyIdValue);
+      else savedIds.delete(companyIdValue);
       updateAllSaveButtons(companyIdValue);
     }
   }
 
   function updateAllSaveButtons(companyIdValue) {
     const isSaved = savedIds.has(companyIdValue);
-
     document
       .querySelectorAll(`[data-save-btn][data-cid="${cssEscape(companyIdValue)}"]`)
       .forEach(button => {
         button.classList.toggle('is-saved', isSaved);
-
         const icon = button.querySelector('svg');
-        if (icon) {
-          icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
-        }
-
+        if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
         const label = button.querySelector('span');
-        if (label) {
-          label.textContent = isSaved ? 'Saved' : 'Save';
-        }
+        if (label) label.textContent = isSaved ? 'Saved' : 'Save';
       });
   }
 
@@ -463,9 +444,7 @@
         button.addEventListener('click', event => {
           const card = event.target.closest('.company');
           const index = Array.from(container.children).indexOf(card);
-          if (cache[index]) {
-            openModal(cache[index]);
-          }
+          if (cache[index]) openModal(cache[index]);
         });
         button.dataset.attached = 'true';
       });
@@ -473,9 +452,7 @@
     container
       .querySelectorAll('.open-result-btn:not([data-attached])')
       .forEach(button => {
-        button.addEventListener('click', () => {
-          window.location.href = 'Home.html';
-        });
+        button.addEventListener('click', () => { window.location.href = 'Home.html'; });
         button.dataset.attached = 'true';
       });
 
@@ -487,15 +464,13 @@
           const card = button.closest('.company');
           const index = Array.from(container.children).indexOf(card);
           const company = cache[index];
-          if (company) {
-            toggleSave(company);
-          }
+          if (company) toggleSave(company);
         });
         button.dataset.attached = 'true';
       });
   }
 
-  /* ─────── Modal (old working version) ─────── */
+  /* ─────── Modal ─────── */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -506,8 +481,7 @@
     const email = company.email || '';
     const phone = company.phoneNumber || '';
     const whyMatched = company.whyMatched || '';
-    const confidenceScore =
-      company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
+    const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
 
     const sourceReferences = Array.isArray(company.sourceReferences)
       ? company.sourceReferences.filter(reference => reference && reference.url)
@@ -534,10 +508,9 @@
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
-    const confidenceHtml =
-      confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== ''
-        ? esc(String(confidenceScore))
-        : `<span class="modal-muted">Not found</span>`;
+    const confidenceHtml = confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== ''
+      ? esc(String(confidenceScore))
+      : `<span class="modal-muted">Not found</span>`;
 
     let whyHtml;
     if (!whyMatched || !whyMatched.trim()) {
@@ -555,9 +528,7 @@
       });
       const parts = [];
       paragraphs.forEach(paragraph => parts.push(`<p class="modal-why-p">${esc(paragraph)}</p>`));
-      if (bullets.length) {
-        parts.push(`<ul class="modal-why-list">${bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul>`);
-      }
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul>`);
       whyHtml = parts.join('');
     }
 
@@ -569,18 +540,9 @@
             <div class="company-modal-avatar ${gradClass(name)}">${esc(initials(name))}</div>
             <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
           </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Industry</div>
-            <div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div>
-          </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Location</div>
-            <div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div>
-          </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Official website</div>
-            <div class="modal-row-value">${websiteHtml}</div>
-          </div>
+          <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
             <p class="modal-info" data-modal-info>${esc(information)}</p>
@@ -590,22 +552,10 @@
             <div class="modal-block-label">Summary</div>
             <p class="modal-summary">${esc(summary)}</p>
           </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Email</div>
-            <div class="modal-row-value">${emailHtml}</div>
-          </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Phone number</div>
-            <div class="modal-row-value">${phoneHtml}</div>
-          </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Source references</div>
-            <div class="modal-row-value">${sourcesHtml}</div>
-          </div>
-          <div class="modal-row">
-            <div class="modal-row-label">Confidence score</div>
-            <div class="modal-row-value">${confidenceHtml}</div>
-          </div>
+          <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
+          <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
           <div class="modal-block">
             <div class="modal-block-label">Why it matched</div>
             <div class="modal-why">${whyHtml}</div>
@@ -618,9 +568,7 @@
     const overlay = document.getElementById('companyModalOverlay');
     const closeModal = () => overlay.remove();
 
-    overlay.addEventListener('click', event => {
-      if (event.target === overlay) closeModal();
-    });
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
     const block = overlay.querySelector('[data-modal-block]');
@@ -658,14 +606,11 @@
     }
   }
 
-  /* ─────── Stream (old — waits for research_completed) ─────── */
+  /* ─────── Stream ─────── */
   async function runStream(searchQuery) {
     const response = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream'
-      },
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
       credentials: 'include',
       body: JSON.stringify({ q: searchQuery })
     });
@@ -708,7 +653,6 @@
         }
       }
     }
-
     return false;
   }
 
@@ -814,20 +758,10 @@
     });
   }
 
-  /* ─────── Boot ─────── */
+  /* ─────── Boot — CACHE FIRST, then thinking if needed ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
-
-    /* ═══════ INSTANT STAGES — the ONLY change from old code ═══════ */
-    if (query && el.thinkingCard && el.freshPlaceholder) {
-      if (el.resultsList) el.resultsList.hidden = true;
-      if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
-      if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
-      if (el.thinkingCard) el.thinkingCard.hidden = false;
-      beginStages();
-    }
-    /* ═══════════════════════════════════════════════════════════════ */
 
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
@@ -851,20 +785,31 @@
       return;
     }
 
+    /* ═══════════════════════════════════════════════════════════════════
+       CACHE CHECK FIRST — do NOT show thinking card before this resolves.
+       If cached results exist, show them like a normal page.
+       If not, show the thinking card and run the search.
+       ═══════════════════════════════════════════════════════════════════ */
+    let hasCachedResults = false;
     try {
-      const hasCachedResults = await loadFirstPageA();
-      if (hasCachedResults) {
-        /* Cached results found — kill the stages we optimistically started */
-        if (el.thinkingCard) el.thinkingCard.hidden = true;
-        if (el.thinkingStill) el.thinkingStill.hidden = true;
-        stageTimers.forEach(timer => clearTimeout(timer));
-        stageTimers = [];
-        hideThinking();
-        return;
-      }
+      hasCachedResults = await loadFirstPageA();
     } catch (error) {
       console.warn('[A]', error);
     }
+
+    if (hasCachedResults) {
+      /* Cache hit — results are already rendered by loadFirstPageA().
+         No thinking animation was ever shown. */
+      hideThinking();
+      return;
+    }
+
+    /* Cache miss — now show the thinking card and run the search. */
+    if (el.resultsList) el.resultsList.hidden = true;
+    if (el.loadMoreContainer) el.loadMoreContainer.hidden = true;
+    if (el.freshPlaceholder) el.freshPlaceholder.hidden = false;
+    if (el.thinkingCard) el.thinkingCard.hidden = false;
+    beginStages();
 
     try {
       const searchCompleted = await runStream(query);
