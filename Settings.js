@@ -1,4 +1,5 @@
 /* Settings.js — Skyline AI Settings page */
+/* FIXED: 401 redirects, secure delete modal, timeouts, safe DOM updates */
 
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -58,12 +59,19 @@ document.addEventListener('DOMContentLoaded', function () {
     return parts.length > 0 ? parts.join(', ') : 'Not set';
   }
 
+  /* ---------- Helper: redirect to login on 401 ---------- */
+  function redirectToLogin() {
+    const next = encodeURIComponent(location.pathname + location.search);
+    window.location.href = `Login.html?next=${next}`;
+  }
+
   /* ---------- Helper: show fallback state ---------- */
   function showFallbackState(reason) {
     console.warn('[Settings] Falling back:', reason);
     if (avatarEl) {
       avatarEl.classList.remove('skeleton');
       avatarEl.textContent = '??';
+      avatarEl.style.background = FALLBACK_COLOR;
     }
     if (nameEl) {
       nameEl.classList.remove('skeleton', 'skeleton-text');
@@ -134,12 +142,13 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- Load real user profile ---------- */
   async function loadUserProfile() {
     try {
-      // ⭐ Try with retries — keep skeletons visible while loading
       const result = await fetchProfileWithRetry(3, 15000);
 
       if (!result.ok) {
         if (result.authFailed) {
-          showFallbackState('Not authenticated (401)');
+          // ⭐ FIX: Redirect instead of showing dummy fallback data
+          redirectToLogin();
+          return;
         } else {
           showFallbackState('Fetch failed: ' + (result.error || 'unknown'));
         }
@@ -147,12 +156,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       const data = result.data;
-      const user = data?.user || {};
+      // ⭐ FIX: Handle both `{ user: {} }` and direct object shapes
+      const user = data?.user || data || {};
 
       const displaySource = user.username || user.fullName || '';
       const displayName = displaySource || null;
 
-      // ⭐ Success — replace skeletons with real data
       if (nameEl) {
         nameEl.classList.remove('skeleton', 'skeleton-text');
         nameEl.textContent = displayName || 'Username not set yet';
@@ -180,8 +189,9 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       const stats = user.stats || {};
-      const totalSearches = Number.isFinite(stats.totalSearches) ? stats.totalSearches : 0;
-      const totalSavedCompanies = Number.isFinite(stats.totalSavedCompanies) ? stats.totalSavedCompanies : 0;
+      // ⭐ FIX: Parse strings safely
+      const totalSearches = Number(stats.totalSearches) || 0;
+      const totalSavedCompanies = Number(stats.totalSavedCompanies) || 0;
 
       if (searchesCountEl) {
         searchesCountEl.classList.remove('skeleton', 'skeleton-text');
@@ -217,6 +227,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* ─────── HELPER: Fetch with timeout (for logout/delete) ─────── */
+  async function fetchWithTimeout(url, options = {}, ms = 15000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      return res;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   /* ---------- LOG OUT ---------- */
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
@@ -230,11 +252,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
       isLoggingOut = true;
       logoutBtn.disabled = true;
-      const original = logoutBtn.innerHTML;
-      logoutBtn.innerHTML = 'Logging out…';
+      // ⭐ FIX: Don't destroy innerHTML (keeps SVG intact)
+      const label = logoutBtn.querySelector('span') || logoutBtn;
+      const originalText = label.textContent;
+      label.textContent = 'Logging out…';
 
       try {
-        const res = await fetch(`${API_BASE}/api/auth/logout`, {
+        const res = await fetchWithTimeout(`${API_BASE}/api/auth/logout`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -252,45 +276,85 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn('[Settings] logout error:', err);
         isLoggingOut = false;
         logoutBtn.disabled = false;
-        logoutBtn.innerHTML = original;
-        alert(err.message || 'Could not log out. Please try again.');
+        label.textContent = originalText;
+        
+        if (err.name === 'AbortError') {
+          alert('Request timed out. Please try again.');
+        } else {
+          alert(err.message || 'Could not log out. Please try again.');
+        }
       }
     });
   }
 
-  /* ---------- DELETE ACCOUNT ---------- */
+  /* ---------- DELETE ACCOUNT (Custom Modal) ---------- */
   const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+  const deleteModal = document.getElementById('deleteAccountModal');
+  const closeDeleteModalBtn = document.getElementById('closeDeleteModalBtn');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const deletePasswordInput = document.getElementById('deletePasswordInput');
+  const deleteModalError = document.getElementById('deleteModalError');
+
+  function showDeleteModal() {
+    if (!deleteModal) return;
+    if (deletePasswordInput) deletePasswordInput.value = '';
+    if (deleteModalError) deleteModalError.hidden = true;
+    if (confirmDeleteBtn) {
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = 'Delete account';
+    }
+    deleteModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => deletePasswordInput?.focus(), 100);
+  }
+
+  function hideDeleteModal() {
+    if (!deleteModal) return;
+    deleteModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function showDeleteError(msg) {
+    if (!deleteModalError) return;
+    deleteModalError.textContent = msg;
+    deleteModalError.hidden = false;
+  }
+
   if (deleteAccountBtn) {
-    let isDeleting = false;
+    deleteAccountBtn.addEventListener('click', showDeleteModal);
+  }
 
-    deleteAccountBtn.addEventListener('click', async () => {
-      if (isDeleting) return;
+  if (closeDeleteModalBtn) {
+    closeDeleteModalBtn.addEventListener('click', hideDeleteModal);
+  }
+  if (cancelDeleteBtn) {
+    cancelDeleteBtn.addEventListener('click', hideDeleteModal);
+  }
+  if (deleteModal) {
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) hideDeleteModal();
+    });
+  }
 
-      const firstConfirm = window.confirm(
-        'Delete your Skyline AI account?\n\n' +
-        'This will permanently delete:\n' +
-        '• Your profile\n' +
-        '• All saved companies\n' +
-        '• Your search history\n' +
-        '• All leads\n\n' +
-        'This action cannot be undone.'
-      );
-      if (!firstConfirm) return;
+  // Handle actual deletion
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!deletePasswordInput) return;
+      const password = deletePasswordInput.value.trim();
 
-      const password = window.prompt('Enter your password to confirm account deletion:');
-      if (password === null) return;
       if (!password) {
-        alert('Password is required to delete your account.');
+        showDeleteError('Please enter your password.');
+        deletePasswordInput.focus();
         return;
       }
 
-      isDeleting = true;
-      deleteAccountBtn.disabled = true;
-      const original = deleteAccountBtn.innerHTML;
-      deleteAccountBtn.innerHTML = 'Deleting account…';
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = 'Deleting…';
+      if (deleteModalError) deleteModalError.hidden = true;
 
       try {
-        const res = await fetch(`${API_BASE}/api/auth/account`, {
+        const res = await fetchWithTimeout(`${API_BASE}/api/auth/account`, {
           method: 'DELETE',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -303,15 +367,20 @@ document.addEventListener('DOMContentLoaded', function () {
           throw new Error(data.error || 'Failed to delete account');
         }
 
+        // Success! Redirect to login.
         setTimeout(() => {
           window.location.href = 'Login.html';
         }, 400);
       } catch (err) {
         console.warn('[Settings] delete-account error:', err);
-        isDeleting = false;
-        deleteAccountBtn.disabled = false;
-        deleteAccountBtn.innerHTML = original;
-        alert(err.message || 'Could not delete account. Please try again.');
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = 'Delete account';
+        
+        if (err.name === 'AbortError') {
+          showDeleteError('Request timed out. Please try again.');
+        } else {
+          showDeleteError(err.message || 'Could not delete account. Please try again.');
+        }
       }
     });
   }
