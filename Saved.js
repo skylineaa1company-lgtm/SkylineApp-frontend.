@@ -1,5 +1,5 @@
 /* Saved.js — Saved companies page (backend-connected + pagination + search + filter modal) */
-/* PATCHED: all 24 fixes applied (see inline `FIX 1.1`, `FIX 4.2`, etc.) */
+/* FIXED: remove uses the same fetch shape as the working original. */
 
 (() => {
   'use strict';
@@ -7,8 +7,6 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
   const AVATAR_PALETTE_SIZE = 41;
-  const FETCH_TIMEOUT_MS = 15000;     // FIX 2.3 — cold-start tolerance
-  const SEARCH_DEBOUNCE_MS = 150;     // FIX 3.7 — debounce
 
   const el = {
     savedList:       document.getElementById('savedList'),
@@ -21,9 +19,8 @@
   let filteredCompanies = [];
   let visibleCount = 0;
   let currentSearch = '';
-  let booted = false;                 // FIX 2.2
+  let booted = false;
 
-  // Filter state
   let selectedIndustry = '';
   let selectedSize = '';
   let selectedLocation = '';
@@ -33,7 +30,7 @@
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
 
-  /* FIX 1.3 — block javascript:/data: URLs */
+  /* ---------- URL safety ---------- */
   function safeUrl(u) {
     if (!u) return '#';
     try {
@@ -43,7 +40,7 @@
     } catch { return '#'; }
   }
 
-  /* FIX 3.1 — non-blocking toast */
+  /* ---------- toast ---------- */
   function showToast(message, type = 'error') {
     let host = document.getElementById('savedToastHost');
     if (!host) {
@@ -86,14 +83,13 @@
     if (!dateStr) return '';
     try {
       const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return '';
+      if (isNaN(d.getTime())) return dateStr;
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch (e) {
-      return '';
+      return dateStr;
     }
   }
 
-  /* FIX 4.6 — proper range handling */
   function getCompanySizeLabel(sizeStr) {
     if (!sizeStr) return 'Startup (not confirmed)';
     const str = String(sizeStr).toLowerCase();
@@ -132,27 +128,6 @@
   function showLoadingDots(show) {
     const dots = document.getElementById('pageLoadingDots');
     if (dots) dots.hidden = !show;
-  }
-
-  /* FIX 2.3 — fetch with timeout */
-  async function fetchWithTimeout(url, options = {}, ms = FETCH_TIMEOUT_MS) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), ms);
-    try {
-      return await fetch(url, { ...options, signal: ctrl.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  /* FIX 1.5 — auth expiry handling */
-  function handleAuthFailure(res) {
-    if (res.status === 401 || res.status === 403) {
-      const next = encodeURIComponent(location.pathname + location.search);
-      window.location.href = `Login.html?next=${next}`;
-      return true;
-    }
-    return false;
   }
 
   /* ---------- SVG icons ---------- */
@@ -214,7 +189,7 @@
     if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
   }
 
-  /* ---------- empty states (FIX 3.2 — unified with CTAs) ---------- */
+  /* ---------- empty states ---------- */
   function renderEmpty() {
     if (!el.savedList) return;
     el.savedList.innerHTML = `
@@ -259,7 +234,6 @@
     if (el.savedCountLabel) el.savedCountLabel.textContent = 'matches';
   }
 
-  /* FIX 4.3 — filter-specific empty state */
   function renderNoFilterResults() {
     if (!el.savedList) return;
     el.savedList.innerHTML = `
@@ -328,7 +302,7 @@
     `;
   }
 
-  /* ---------- render list (with pagination) ---------- */
+  /* ---------- render list ---------- */
   function renderList() {
     if (!el.savedList) return;
 
@@ -359,7 +333,6 @@
     const btn = document.getElementById('load-more-btn');
     if (btn) btn.addEventListener('click', handleLoadMore);
 
-    // FIX 4.4 — event delegation (no per-element listener bookkeeping)
     const container = document.getElementById('paginated-saved');
     if (container) {
       container.addEventListener('click', (e) => {
@@ -372,7 +345,6 @@
         if (action === 'remove') {
           removeCompany(actionBtn, id);
         } else if (action === 'view') {
-          // FIX 4.5 — string coercion on both sides
           const company = filteredCompanies.find(c => String(c.companyId) === String(id));
           if (company) openCompanyModal(company);
           else showToast('Company details unavailable.');
@@ -394,7 +366,6 @@
 
     const isFirstBatch = visibleCount === 0;
 
-    // FIX 2.4 — first batch instant; subsequent batches use rAF (no artificial 300ms)
     const renderBatch = () => {
       const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
@@ -403,7 +374,6 @@
       container.insertAdjacentHTML('beforeend', html);
 
       const total = filteredCompanies.length;
-      // FIX 4.14 + FIX 3.3 — use anyFilter, clarify counters
       const anyFilter = !!(currentSearch || selectedIndustry || selectedSize || selectedLocation || selectedDate);
 
       if (visibleCount >= total) {
@@ -439,7 +409,7 @@
     loadNextBatch();
   }
 
-  /* ---------- FIX 4.2 — unified filter computation ---------- */
+  /* ---------- filter composition ---------- */
   function computeFiltered() {
     let r = allSavedCompanies.slice();
     const q = currentSearch.trim().toLowerCase();
@@ -470,58 +440,69 @@
     filteredCompanies = computeFiltered();
 
     if (el.savedCount) el.savedCount.textContent = filteredCompanies.length;
-    // FIX 3.5 — label always reflects active state
     if (el.savedCountLabel) {
       el.savedCountLabel.textContent = hasAnyFilter() ? 'matches' : 'saved companies';
     }
     renderList();
   }
 
-  /* ---------- search (FIX 3.7 — debounced) ---------- */
+  /* ---------- search (debounced) ---------- */
   let searchTimer = null;
   function handleSearchInput(value) {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       currentSearch = String(value || '').trim();
       refresh();
-    }, SEARCH_DEBOUNCE_MS);
+    }, 150);
   }
 
-  /* ---------- FIX 2.1 — optimistic remove, no reload ---------- */
+  /* ---------- remove — SAME fetch shape as the working original ---------- */
   async function removeCompany(btn, companyId) {
-    // FIX 1.2 — resolve against the local source of truth, not DOM-trusted id
-    const record = allSavedCompanies.find(c => String(c.companyId) === String(companyId));
-    if (!record) {
-      showToast('Company not found. Refreshing…');
-      return;
-    }
-    const safeId = record.companyId;
-
     const original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = `<span class="loading-spinner"></span>`;
 
     try {
-      const res = await fetchWithTimeout(
-        `${API_BASE}/api/leads/save-company/${encodeURIComponent(safeId)}`,
-        {
-          method: 'DELETE',
-          credentials: 'include',
-          // FIX 1.1 — CSRF-safe custom header (backend should require it, or use SameSite=Strict)
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json',
-          },
-        }
+      // EXACT same request as the original working code:
+      const res = await fetch(
+        `${API_BASE}/api/leads/save-company/${encodeURIComponent(companyId)}`,
+        { method: 'DELETE', credentials: 'include' }
       );
 
-      if (handleAuthFailure(res)) return;
+      if (res.status === 401 || res.status === 403) {
+        const next = encodeURIComponent(location.pathname + location.search);
+        window.location.href = `Login.html?next=${next}`;
+        return;
+      }
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        // Try to read body for a useful message
+        let detail = '';
+        try { detail = await res.text(); } catch {}
+        console.error('[Saved] remove failed:', {
+          status: res.status,
+          url: res.url,
+          companyId,
+          body: detail,
+        });
 
-      // Optimistic local update
-      allSavedCompanies = allSavedCompanies.filter(c => String(c.companyId) !== String(safeId));
-      filteredCompanies = filteredCompanies.filter(c => String(c.companyId) !== String(safeId));
+        if (res.status === 404) {
+          showToast('Company not found on server. Refreshing…');
+          setTimeout(() => window.location.reload(), 900);
+        } else if (res.status === 500) {
+          showToast('Server error removing company. Check console.');
+        } else {
+          showToast(`Could not remove company (${res.status}). Try again.`);
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+        return;
+      }
+
+      // SUCCESS — optimistic local removal (no reload)
+      allSavedCompanies = allSavedCompanies.filter(c => String(c.companyId) !== String(companyId));
+      filteredCompanies = filteredCompanies.filter(c => String(c.companyId) !== String(companyId));
 
       const card = btn.closest('.saved-card');
       if (card) card.remove();
@@ -536,7 +517,6 @@
         else if (selectedIndustry || selectedSize || selectedLocation || selectedDate) renderNoFilterResults();
         else renderEmpty();
       } else {
-        // Refresh counter if pagination footer exists
         const counter = document.getElementById('pagination-counter');
         const loadBtn = document.getElementById('load-more-btn');
         if (counter && loadBtn) {
@@ -557,11 +537,8 @@
 
       showToast('Company removed.', 'success');
     } catch (err) {
-      if (err && err.name === 'AbortError') {
-        showToast('Request timed out. Please try again.');
-      } else {
-        showToast('Could not remove company. Please try again.');
-      }
+      console.error('[Saved] remove error:', err);
+      showToast('Could not remove company. Please try again.');
       btn.disabled = false;
       btn.innerHTML = original;
     }
@@ -599,7 +576,6 @@
       : emailStatus === 'predicted' ? 'Predicted'
       : emailStatus === 'verified' ? 'Verified' : '';
 
-    // FIX 1.3 — safe URL
     const safeDomain = safeUrl(domain.startsWith('http') ? domain : 'https://' + domain);
     const domainLink = domain && safeDomain !== '#'
       ? `<a href="${esc(safeDomain)}" target="_blank" rel="noopener noreferrer">${esc(domain)}</a>`
@@ -700,10 +676,8 @@
     const closeBtn = overlay.querySelector('.company-modal-close');
     const dialogEl = overlay.querySelector('.company-modal-card');
 
-    // FIX 4.11 — proper keydown add/remove (no `once` bug)
     function onKeydown(e) {
       if (e.key === 'Escape') { close(); return; }
-      // FIX 3.8 — Tab focus trap
       if (e.key === 'Tab' && dialogEl) {
         const focusables = dialogEl.querySelectorAll(
           'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -719,15 +693,12 @@
     function close() {
       document.removeEventListener('keydown', onKeydown);
       overlay.remove();
-      // FIX 3.8 — restore focus
       if (triggerEl && typeof triggerEl.focus === 'function') triggerEl.focus();
     }
 
     document.addEventListener('keydown', onKeydown);
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     if (closeBtn) closeBtn.addEventListener('click', close);
-
-    // FIX 3.8 — focus on open
     if (closeBtn) closeBtn.focus();
 
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
@@ -736,14 +707,11 @@
         const hiddenList = overlay.querySelector('.hidden-sources');
         if (!hiddenList) return;
         const isHidden = hiddenList.style.display === 'none';
-
-        // FIX 4.12 — guard JSON.parse
         let urls = [];
         try {
           urls = JSON.parse(toggleBtn.dataset.urls || '[]');
           if (!Array.isArray(urls)) urls = [];
         } catch { urls = []; }
-
         const count = toggleBtn.dataset.count;
 
         if (isHidden) {
@@ -796,7 +764,6 @@
 
     if (!overlay || !openBtn) return;
 
-    /* ---- Unique values ---- */
     function getUniqueIndustries() {
       const set = new Set();
       allSavedCompanies.forEach(c => {
@@ -815,7 +782,6 @@
       return Array.from(set).sort();
     }
 
-    /* FIX 4.9 + 3.6 — skip invalid dates, sort by ISO */
     function getUniqueDates() {
       const map = new Map();
       allSavedCompanies.forEach(c => {
@@ -831,7 +797,6 @@
         .filter(Boolean);
     }
 
-    /* ---- Industry pills ---- */
     function renderIndustryPills() {
       const industries = getUniqueIndustries();
       const container = overlay.querySelector('.filter-section:first-child .filter-pills');
@@ -890,7 +855,6 @@
       if (textEl) textEl.textContent = selectedDate || 'Any date';
     }
 
-    /* ---- Generic list renderer ---- */
     function renderMiniList(listEl, items, selectedValue, onSelect, emptyText) {
       if (!listEl) return;
       listEl.innerHTML = '';
@@ -1060,14 +1024,11 @@
 
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
-        // FIX 4.2 — single source of truth
         refresh();
         closeModal();
       });
     }
 
-    // Expose for external sync (used by clear buttons in empty states)
-    // FIX 3.5 — keep filter UI in sync after clearing
     window.__savedSyncFilterUI = () => {
       try {
         renderIndustryPills();
@@ -1084,7 +1045,7 @@
     if (typeof window.__savedSyncFilterUI === 'function') window.__savedSyncFilterUI();
   }
 
-  /* ---------- boot (FIX 2.2 + 4.7 + 4.8) ---------- */
+  /* ---------- boot ---------- */
   async function loadSavedCompanies() {
     if (!el.savedList) {
       console.error('[Saved] #savedList missing — aborting boot');
@@ -1096,22 +1057,25 @@
 
     let data;
     try {
-      const res = await fetchWithTimeout(`${API_BASE}/api/leads/saved-companies`, {
+      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, {
         credentials: 'include',
         headers: { 'Accept': 'application/json' },
       });
 
-      if (handleAuthFailure(res)) return;
+      if (res.status === 401 || res.status === 403) {
+        const next = encodeURIComponent(location.pathname + location.search);
+        window.location.href = `Login.html?next=${next}`;
+        return;
+      }
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
     } catch (err) {
       console.warn('[Saved] load error:', err);
-      const isAbort = err && err.name === 'AbortError';
       el.savedList.innerHTML = `
         <div class="saved-empty">
-          <h3>${isAbort ? 'Request timed out' : 'Could not load saved companies'}</h3>
-          <p>${isAbort ? 'The server took too long to respond.' : 'Please check your connection and try again.'}</p>
+          <h3>Could not load saved companies</h3>
+          <p>Please check your connection and try again.</p>
           <button class="empty-cta" type="button" id="savedRetryBtn">Retry</button>
         </div>
       `;
@@ -1119,7 +1083,6 @@
       if (retry) retry.addEventListener('click', () => window.location.reload());
       if (el.savedCount) el.savedCount.textContent = '0';
       if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
-      // FIX 4.8 — still init the filter modal so the page chrome is consistent
       initFilterModal();
       return;
     } finally {
@@ -1150,7 +1113,6 @@
     initFilterModal();
   }
 
-  // FIX 2.2 — prevent double boot (bfcache / re-dispatch)
   document.addEventListener('DOMContentLoaded', () => {
     if (booted) return;
     booted = true;
