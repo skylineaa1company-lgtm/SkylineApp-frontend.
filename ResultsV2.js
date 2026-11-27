@@ -1,4 +1,4 @@
-/* ResultsV2.js — Skyline AI Results page (Hardened: Auth, Stream Safety, XSS, Friendly Errors) */
+/* ResultsV2.js — Skyline AI Results page (Hardened: Auth, Stream Safety, XSS, Friendly Errors, Race Condition Fix) */
 (() => {
   'use strict';
 
@@ -22,6 +22,8 @@
   };
 
   let query = null;
+  
+  // Area A State (Fresh Results)
   let currentPageA = 0;
   let totalA = 0;
   let hasMoreA = false;
@@ -29,6 +31,7 @@
   const cacheA = {};
   let currentJobId = null;
 
+  // Area B State (Recent History)
   let currentPageB = 0;
   let totalB = 0;
   let hasMoreB = false;
@@ -258,8 +261,13 @@
   }
 
   async function fetchPageA(page) {
-    const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`;
-    const response = await fetch(url, { credentials: 'include' });
+    // ✅ FIX: Bust cache with timestamp and no-cache header
+    const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}&_t=${Date.now()}`;
+    const response = await fetch(url, { 
+      credentials: 'include',
+      headers: { 'Cache-Control': 'no-cache' } 
+    });
+    
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
@@ -320,8 +328,13 @@
 
   /* ─────── Area B ─────── */
   async function fetchPageB(page) {
-    const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
-    const response = await fetch(url, { credentials: 'include' });
+    // ✅ FIX: Bust cache with timestamp and no-cache header
+    const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}&_t=${Date.now()}`;
+    const response = await fetch(url, { 
+      credentials: 'include',
+      headers: { 'Cache-Control': 'no-cache' } 
+    });
+    
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
@@ -588,7 +601,10 @@
   async function loadSavedIds() {
     try {
       // ✅ FIX S20: Cap loading to prevent memory bloat
-      const response = await fetch(`${API_BASE}/api/leads/saved-companies?limit=500`, { credentials: 'include' });
+      const response = await fetch(`${API_BASE}/api/leads/saved-companies?limit=500&_t=${Date.now()}`, { 
+        credentials: 'include',
+        headers: { 'Cache-Control': 'no-cache' }
+      });
       if (!response.ok) return;
       const data = await response.json();
       const companies = Array.isArray(data?.companies) ? data.companies : [];
@@ -756,8 +772,7 @@
         return;
       }
     } catch {
-      // Network error during auth check – proceed cautiously or redirect? 
-      // Safer to redirect to login to avoid broken UX
+      // Network error during auth check – safer to redirect to login
       window.location.href = 'Login.html';
       return;
     }
@@ -769,10 +784,23 @@
 
     await loadSavedIds();
 
+    // ✅ FIX RACE CONDITION: Full state reset on Area B failure
     try {
       await loadFirstPageB();
     } catch (error) {
-      if (el.recentList) el.recentList.innerHTML = `<div class="recent-empty"><span>No saved companies yet.</span></div>`;
+      currentPageB = 0;
+      totalB = 0;
+      hasMoreB = false;
+      loadingB = false;
+      Object.keys(cacheB).forEach(k => delete cacheB[k]); // Clear cache object
+      
+      if (el.recentList) {
+        el.recentList.innerHTML = `<div class="recent-empty"><span>Could not load recent results. Please refresh.</span></div>`;
+      }
+      
+      // Hide pagination footer if it exists
+      const footer = document.getElementById('historyLoadMoreContainer');
+      if (footer) footer.hidden = true;
     }
 
     if (!query) {
@@ -784,6 +812,7 @@
       return;
     }
 
+    // ✅ FIX RACE CONDITION: Full state reset on Area A failure
     try {
       const hasCachedResults = await loadFirstPageA();
       if (hasCachedResults) {
@@ -791,7 +820,16 @@
         return;
       }
     } catch (error) {
-      // Cache miss – proceed to stream
+      currentPageA = 0;
+      totalA = 0;
+      hasMoreA = false;
+      loadingA = false;
+      Object.keys(cacheA).forEach(k => delete cacheA[k]);
+      
+      const footerA = document.getElementById('loadMoreContainer');
+      if (footerA) footerA.hidden = true;
+      
+      // Proceed to stream if cache miss/fail
     }
 
     if (el.resultsList) el.resultsList.hidden = true;
