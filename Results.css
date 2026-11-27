@@ -1461,3 +1461,73 @@ body {
   letter-spacing: 0.5px;
   text-transform: uppercase;
     }
+
+/* ============================================================
+   MODAL: TRUNCATION & SEE MORE (Summary & Why it matched)
+   ============================================================ */
+
+/* Clamp Summary to 3 lines by default */
+.modal-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+[data-modal-block-summary].is-expanded .modal-summary {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+/* Clamp Why it Matched to 4 lines by default */
+.modal-why {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+[data-modal-block-why].is-expanded .modal-why {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+/* See more button styling */
+.see-more-btn {
+  background: transparent;
+  border: none;
+  color: var(--cyan, #00DFFF);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 6px 0 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  display: inline-block;
+}
+.see-more-btn:hover {
+  color: var(--cyan-bright, #00dfff);
+}
+
+/* Source toggle button */
+.source-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--cyan, #00DFFF);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.source-toggle-btn:hover {
+  text-decoration: underline;
+}
+.source-toggle-btn svg {
+  width: 14px; height: 14px;
+}
