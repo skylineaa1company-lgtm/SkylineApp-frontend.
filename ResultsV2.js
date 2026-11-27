@@ -525,7 +525,7 @@
     });
   }
 
-  /* ─────── Modal ─────── */
+  /* ─────── Modal (Universal See More) ─────── */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -548,15 +548,42 @@
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
 
+    // Sources HTML with max 3 items + See more
     let sourcesHtml;
     if (sourceReferences.length) {
-      sourcesHtml = `<ul class="modal-source-refs">${sourceReferences.map(reference => {
-        const label = reference.label ? esc(reference.label) : 'Source';
-        const url = esc(reference.url);
+      const initial = sourceReferences.slice(0, 3);
+      const remaining = sourceReferences.length - 3;
+      sourcesHtml = `<ul class="modal-source-refs">${initial.map(ref => {
+        const label = ref.label ? esc(ref.label) : 'Source';
+        const url = esc(ref.url);
         return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
       }).join('')}</ul>`;
+      
+      if (remaining > 0) {
+        sourcesHtml += `
+          <div class="source-toggle-wrapper">
+            <button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceReferences.slice(3)))}" data-count="${remaining}">
+              + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
+            </button>
+          </div>
+          <ul class="modal-source-refs hidden-sources" style="display: none;"></ul>
+        `;
+      }
     } else if (sourceUrls.length) {
-      sourcesHtml = `<ul class="modal-source-list">${sourceUrls.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
+      const initial = sourceUrls.slice(0, 3);
+      const remaining = sourceUrls.length - 3;
+      sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
+      
+      if (remaining > 0) {
+        sourcesHtml += `
+          <div class="source-toggle-wrapper">
+            <button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">
+              + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
+            </button>
+          </div>
+          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>
+        `;
+      }
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
@@ -596,22 +623,28 @@
           <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
+          
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
             <p class="modal-info" data-modal-info>${esc(information)}</p>
             <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
           </div>
-          <div class="modal-block">
+          
+          <div class="modal-block" data-modal-block-summary>
             <div class="modal-block-label">Summary</div>
-            <p class="modal-summary">${esc(summary)}</p>
+            <p class="modal-summary" data-modal-summary>${esc(summary)}</p>
+            <button class="see-more-btn" type="button" data-modal-summary-see-more hidden>See more</button>
           </div>
+          
           <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
-          <div class="modal-block">
+          
+          <div class="modal-block" data-modal-block-why>
             <div class="modal-block-label">Why it matched</div>
-            <div class="modal-why">${whyHtml}</div>
+            <div class="modal-why" data-modal-why>${whyHtml}</div>
+            <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
         </div>
       </div>
@@ -624,19 +657,65 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
-    const block = overlay.querySelector('[data-modal-block]');
-    const informationElement = overlay.querySelector('[data-modal-info]');
-    const seeMoreButton = overlay.querySelector('[data-modal-see-more]');
+    // Helper to check overflow and show/hide "See more"
+    function attachSeeMore(blockSelector, textSelector, btnSelector) {
+      const block = overlay.querySelector(blockSelector);
+      const textEl = overlay.querySelector(textSelector);
+      const btn = overlay.querySelector(btnSelector);
 
-    if (block && informationElement && seeMoreButton) {
+      if (!block || !textEl || !btn) return;
+
       requestAnimationFrame(() => {
-        const lineHeight = parseFloat(getComputedStyle(informationElement).lineHeight) || 20;
-        const fullHeight = informationElement.scrollHeight;
-        if (fullHeight > lineHeight * 3 + 2) seeMoreButton.hidden = false;
+        // Check if text is taller than the clamped height
+        if (textEl.scrollHeight > textEl.clientHeight + 2) {
+          btn.hidden = false;
+        }
       });
-      seeMoreButton.addEventListener('click', () => {
+
+      btn.addEventListener('click', () => {
         const isExpanded = block.classList.toggle('is-expanded');
-        seeMoreButton.textContent = isExpanded ? 'See less' : 'See more';
+        btn.textContent = isExpanded ? 'See less' : 'See more';
+      });
+    }
+
+    // Attach See More to Information, Summary, and Why it Matched
+    attachSeeMore('[data-modal-block]', '[data-modal-info]', '[data-modal-see-more]');
+    attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
+    attachSeeMore('[data-modal-block-why]', '[data-modal-why]', '[data-modal-why-see-more]');
+
+    // Handle Source URLs toggle
+    const toggleBtn = overlay.querySelector('.source-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const hiddenList = overlay.querySelector('.hidden-sources');
+        if (!hiddenList) return;
+        const isHidden = hiddenList.style.display === 'none';
+        let urls = [];
+        try {
+          urls = JSON.parse(toggleBtn.dataset.urls || '[]');
+          if (!Array.isArray(urls)) urls = [];
+        } catch { urls = []; }
+        const count = toggleBtn.dataset.count;
+
+        if (isHidden) {
+          // Render based on whether it's source references or source URLs
+          const isRefs = hiddenList.classList.contains('modal-source-refs');
+          hiddenList.innerHTML = urls.map(item => {
+            if (isRefs) {
+              const label = item.label ? esc(item.label) : 'Source';
+              const url = esc(item.url);
+              return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
+            } else {
+              return `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`;
+            }
+          }).join('');
+          hiddenList.style.display = isRefs ? 'flex' : 'block';
+          toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
+        } else {
+          hiddenList.style.display = 'none';
+          hiddenList.innerHTML = '';
+          toggleBtn.innerHTML = `+ Show ${count} more source${count !== '1' ? 's' : ''}`;
+        }
       });
     }
   }
