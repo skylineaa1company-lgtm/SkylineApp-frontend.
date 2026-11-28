@@ -1,5 +1,6 @@
 /* Saved.js — Saved companies page */
-/* Complete Fixed Version: Exact ResultsV2 modal, perfect See More logic. */
+/* Matches ResultsV2 modal: amber toggles, under-name website line,
+   height-clamped Why it matched, inline Report incorrect information. */
 
 (() => {
   'use strict';
@@ -7,6 +8,19 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
   const AVATAR_PALETTE_SIZE = 41;
+
+  /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
+  const REPORT_FIELDS = [
+    { value: 'companyName',        label: 'Company name' },
+    { value: 'industry',           label: 'Industry' },
+    { value: 'location',           label: 'Location' },
+    { value: 'officialWebsite',    label: 'Official website' },
+    { value: 'email',              label: 'Email' },
+    { value: 'phoneNumber',        label: 'Phone number' },
+    { value: 'companySize',        label: 'Company size' },
+    { value: 'companyInformation', label: 'Description' },
+    { value: 'other',              label: 'Other' }
+  ];
 
   const el = {
     savedList:       document.getElementById('savedList'),
@@ -495,9 +509,9 @@
           showToast('Company not found on server. Refreshing…');
           setTimeout(() => window.location.reload(), 900);
         } else if (res.status === 500) {
-          showToast('Server error removing company. Check console.');
+          showToast('Server error removing company. Please try again.');
         } else {
-          showToast(`Could not remove company (${res.status}). Try again.`);
+          showToast('Could not remove company. Please try again.');
         }
 
         btn.disabled = false;
@@ -548,7 +562,121 @@
     }
   }
 
-  /* ---------- EXACT ResultsV2 Modal (with universal See More) ---------- */
+  /* ---------- Report incorrect information (inline, inside modal) ---------- */
+  function attachReportForm(overlay, company, currentValueMap) {
+    const trigger   = overlay.querySelector('[data-report-trigger]');
+    const form      = overlay.querySelector('[data-report-form]');
+    const select    = overlay.querySelector('[data-report-field]');
+    const textarea  = overlay.querySelector('[data-report-text]');
+    const submitBtn = overlay.querySelector('[data-report-submit]');
+    const cancelBtn = overlay.querySelector('[data-report-cancel]');
+    const errorEl   = overlay.querySelector('[data-report-error]');
+    const doneEl    = overlay.querySelector('[data-report-done]');
+
+    if (!trigger || !form || !select || !textarea || !submitBtn) return;
+
+    const cid  = String(company.companyId || '');
+    const name = company.companyName || company.name || 'Unknown Company';
+
+    function syncSubmitState() {
+      const ok = !!select.value && textarea.value.trim().length > 0;
+      submitBtn.disabled = !ok;
+    }
+
+    function openForm() {
+      trigger.hidden = true;
+      doneEl.hidden = true;
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+      form.hidden = false;
+      select.value = '';
+      textarea.value = '';
+      syncSubmitState();
+      requestAnimationFrame(() => {
+        form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        textarea.focus();
+      });
+    }
+
+    function closeForm() {
+      form.hidden = true;
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+      trigger.hidden = false;
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
+
+    trigger.addEventListener('click', openForm);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeForm);
+    select.addEventListener('change', syncSubmitState);
+    textarea.addEventListener('input', syncSubmitState);
+
+    submitBtn.addEventListener('click', async () => {
+      if (submitBtn.disabled) return;
+
+      const field = select.value;
+      const correction = textarea.value.trim();
+      if (!field || !correction) return;
+
+      submitBtn.disabled = true;
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = 'Submitting…';
+      errorEl.hidden = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/leads/report-correction`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            companyId: cid,
+            companyName: name,
+            field,
+            currentValue: String(currentValueMap[field] || ''),
+            correction
+          })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          const next = encodeURIComponent(location.pathname + location.search);
+          window.location.href = `Login.html?next=${next}`;
+          return;
+        }
+
+        let payload = {};
+        try { payload = await res.json(); } catch {}
+
+        if (!res.ok) {
+          showError(payload?.error || 'Could not submit. Please try again.');
+          submitBtn.textContent = originalLabel;
+          syncSubmitState();
+          return;
+        }
+
+        form.hidden = true;
+        doneEl.hidden = false;
+        submitBtn.textContent = originalLabel;
+
+        setTimeout(() => {
+          if (!document.body.contains(overlay)) return;
+          doneEl.hidden = true;
+          trigger.hidden = false;
+        }, 4000);
+
+      } catch (err) {
+        console.error('[reportCorrection]', err);
+        showError('Could not submit. Please check your connection and try again.');
+        submitBtn.textContent = originalLabel;
+        syncSubmitState();
+      }
+    });
+  }
+
+  /* ---------- Modal — matches ResultsV2 exactly ---------- */
   function openModal(company) {
     const name = company.companyName || company.name || 'Unknown Company';
     const information = getInfo(company);
@@ -558,6 +686,7 @@
     const website = company.officialWebsite || company.domain || '';
     const email = company.email || '';
     const phone = company.phoneNumber || '';
+    const companySize = company.companySize || company.size || '';
     const whyMatched = company.whyMatched || '';
     const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
     const sourceReferences = Array.isArray(company.sourceReferences)
@@ -565,13 +694,31 @@
       : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
+    /* Snapshot of what the user sees — sent with the report */
+    const currentValueMap = {
+      companyName: name,
+      industry,
+      location,
+      officialWebsite: website,
+      email,
+      phoneNumber: phone,
+      companySize,
+      companyInformation: information,
+      other: ''
+    };
+
     const websiteHtml = website
       ? `<a href="${esc(website.startsWith('http') ? website : `https://${website}`)}" target="_blank" rel="noopener">${esc(website)}</a>`
       : `<span class="modal-muted">Not found</span>`;
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
 
-    // Sources HTML with max 3 items + See more
+    /* Second line under the name — only when a website exists */
+    const subLineHtml = website
+      ? `<div class="company-modal-sub">${esc(website)}</div>`
+      : '';
+
+    // Sources HTML with max 3 items + toggle
     let sourcesHtml;
     if (sourceReferences.length) {
       const initial = sourceReferences.slice(0, 3);
@@ -581,7 +728,7 @@
         const url = esc(ref.url);
         return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
       }).join('')}</ul>`;
-      
+
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -596,7 +743,7 @@
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
       sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
-      
+
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -635,39 +782,84 @@
       whyHtml = parts.join('');
     }
 
+    const fieldOptions = REPORT_FIELDS
+      .map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`)
+      .join('');
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
           <div class="company-modal-head">
             <div class="company-modal-avatar ${avatarGradientClass(name)}">${esc(initials(name))}</div>
-            <div class="company-modal-headtext"><h2>${esc(name)}</h2></div>
+            <div class="company-modal-headtext">
+              <h2>${esc(name)}</h2>
+              ${subLineHtml}
+            </div>
           </div>
           <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
-          
+
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
             <p class="modal-info" data-modal-info>${esc(information)}</p>
             <button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button>
           </div>
-          
+
           <div class="modal-block" data-modal-block-summary>
             <div class="modal-block-label">Summary</div>
             <p class="modal-summary" data-modal-summary>${esc(summary)}</p>
             <button class="see-more-btn" type="button" data-modal-summary-see-more hidden>See more</button>
           </div>
-          
+
           <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
-          
+
           <div class="modal-block" data-modal-block-why>
             <div class="modal-block-label">Why it matched</div>
             <div class="modal-why" data-modal-why>${whyHtml}</div>
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
+          </div>
+
+          <!-- REPORT INCORRECT INFORMATION -->
+          <div class="modal-report">
+            <button class="modal-report-trigger" type="button" data-report-trigger>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              Report incorrect information
+            </button>
+
+            <div class="modal-report-form" data-report-form hidden>
+              <div class="modal-report-title">Report incorrect information</div>
+
+              <label class="modal-report-label">Which field is incorrect?</label>
+              <select class="modal-report-select" data-report-field>
+                <option value="">Select a field</option>
+                ${fieldOptions}
+              </select>
+
+              <label class="modal-report-label">What should it be?</label>
+              <textarea class="modal-report-textarea" data-report-text rows="3" maxlength="500" placeholder="What is the correct information?"></textarea>
+
+              <div class="modal-report-error" data-report-error hidden></div>
+
+              <div class="modal-report-actions">
+                <button class="modal-report-cancel" type="button" data-report-cancel>Cancel</button>
+                <button class="modal-report-submit" type="button" data-report-submit disabled>Submit report</button>
+              </div>
+            </div>
+
+            <div class="modal-report-done" data-report-done hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Thank you. Your correction has been submitted and will be reviewed.
+            </div>
           </div>
         </div>
       </div>
@@ -680,7 +872,6 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
-    // Helper to check overflow and show/hide "See more"
     function attachSeeMore(blockSelector, textSelector, btnSelector) {
       const block = overlay.querySelector(blockSelector);
       const textEl = overlay.querySelector(textSelector);
@@ -704,7 +895,7 @@
     attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
     attachSeeMore('[data-modal-block-why]', '[data-modal-why]', '[data-modal-why-see-more]');
 
-    // Handle Source URLs toggle
+    // Source URLs toggle
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
@@ -738,6 +929,8 @@
         }
       });
     }
+
+    attachReportForm(overlay, company, currentValueMap);
   }
 
   /* ---------- Filter Modal ---------- */
@@ -960,28 +1153,28 @@
       });
     }
 
-    function openModal() {
+    function openFilter() {
       renderIndustryPills();
       updateLocationDropdownLabel();
       updateDateDropdownLabel();
       overlay.hidden = false;
       document.body.style.overflow = 'hidden';
     }
-    function closeModal() {
+    function closeFilter() {
       overlay.hidden = true;
       document.body.style.overflow = '';
     }
 
-    openBtn.addEventListener('click', openModal);
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+    openBtn.addEventListener('click', openFilter);
+    if (closeBtn) closeBtn.addEventListener('click', closeFilter);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeFilter(); });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (industryModal && !industryModal.hidden) industryModal.hidden = true;
         else if (locationModal && !locationModal.hidden) locationModal.hidden = true;
         else if (dateModal && !dateModal.hidden) dateModal.hidden = true;
-        else if (!overlay.hidden) closeModal();
+        else if (!overlay.hidden) closeFilter();
       }
     });
 
@@ -1026,7 +1219,7 @@
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
         refresh();
-        closeModal();
+        closeFilter();
       });
     }
 
