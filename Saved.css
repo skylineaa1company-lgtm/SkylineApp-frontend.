@@ -547,7 +547,7 @@ body {
 @media (max-width: 400px) {
   .search-row { flex-direction: column; }
   .filter-btn { width: 100%; justify-content: center; }
-  }
+}
 
 /* ============================================================
  * SKELETON LOADING (for saved companies)
@@ -852,7 +852,7 @@ body {
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
-  }
+}
 
 /* ============================================================
  * PAGINATION (override — styled to match Skyline theme)
@@ -916,7 +916,7 @@ body {
 
 .load-more-bar svg {
   flex-shrink: 0;
-  }
+}
 
 /* ============================================================
  * AVATAR GRADIENT PALETTE — 41 gradients (matches Results page)
@@ -1444,17 +1444,20 @@ body {
     animation: none;
     opacity: 0.8;
   }
-               }
+}
+
 /* ============================================================
-   MODAL: TRUNCATION & SEE MORE (Summary & Why it matched)
+   MODAL: TRUNCATION & BEAUTIFUL SEE MORE (Summary & Why it matched)
    ============================================================ */
 
-/* Clamp Summary to 3 lines by default */
+/* 1. Clamp Summary to exactly 3 lines */
 .modal-summary {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.6;
+  transition: all 0.3s ease;
 }
 [data-modal-block-summary].is-expanded .modal-summary {
   -webkit-line-clamp: unset;
@@ -1462,12 +1465,14 @@ body {
   overflow: visible;
 }
 
-/* Clamp Why it Matched to 4 lines by default */
+/* 2. Clamp Why it Matched to exactly 3 lines */
 .modal-why {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.6;
+  transition: all 0.3s ease;
 }
 [data-modal-block-why].is-expanded .modal-why {
   -webkit-line-clamp: unset;
@@ -1475,42 +1480,53 @@ body {
   overflow: visible;
 }
 
-/* See more button styling */
+/* 3. Beautiful See More Button */
 .see-more-btn {
   background: transparent;
   border: none;
   color: var(--cyan, #00DFFF);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  padding: 6px 0 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  display: inline-block;
+  padding: 8px 0 0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s, transform 0.2s;
 }
 .see-more-btn:hover {
   color: var(--cyan-bright, #00dfff);
+  text-decoration: underline;
 }
 
-/* Source toggle button */
+/* 4. Source Toggle Wrapper & Button */
+.source-toggle-wrapper {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
 .source-toggle-btn {
   background: transparent;
-  border: none;
+  border: 1px solid rgba(0, 223, 255, 0.4);
+  border-radius: 6px;
   color: var(--cyan, #00DFFF);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  padding: 4px 0 0;
+  padding: 6px 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
+  transition: all 0.2s ease;
 }
 .source-toggle-btn:hover {
-  text-decoration: underline;
+  background: rgba(0, 223, 255, 0.1);
+  border-color: var(--cyan, #00DFFF);
 }
 .source-toggle-btn svg {
   width: 14px; height: 14px;
-  }
+               }
