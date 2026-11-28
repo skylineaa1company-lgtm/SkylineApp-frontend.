@@ -12,6 +12,10 @@
   --lavender: #a9b9f5;
   --white: #f5f7ff;
 
+  /* Toggle accent — deliberately distinct from cyan labels/links */
+  --toggle: #FBBF24;
+  --toggle-hover: #FCD34D;
+
   --border-blue: rgba(7, 143, 239, 0.55);
   --border-muted: rgba(145, 174, 245, 0.28);
 
@@ -409,7 +413,7 @@ body {
   color: var(--lavender);
 }
 
-/* ─── Information / Summary blocks ─── */
+/* ─── Information / Summary blocks (card-level) ─── */
 
 .company-block {
   margin: 10px 0 4px;
@@ -434,7 +438,6 @@ body {
   word-break: break-word;
 }
 
-/* Clamp Information to 3 lines by default */
 .company-block .company-info {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -452,23 +455,6 @@ body {
   overflow: visible;
 }
 
-.see-more-btn {
-  background: transparent;
-  border: none;
-  color: var(--cyan);
-  font-size: 12.5px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 4px 0 0;
-  margin-top: 2px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s ease;
-}
-.see-more-btn:hover { color: var(--cyan-bright); }
-
-/* Summary: always fully visible */
 .company-summary {
   color: #c9d6f5;
   font-style: italic;
@@ -535,7 +521,7 @@ body {
 }
 
 /* ============================================================
-   RECENT LEADS (Area B)
+   RECENT LEADS
    ============================================================ */
 
 .recent-head { margin-bottom: 14px; }
@@ -930,6 +916,7 @@ body {
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
+  padding-right: 30px;
 }
 .company-modal-avatar {
   width: 64px; height: 64px;
@@ -944,11 +931,25 @@ body {
   justify-content: center;
   flex-shrink: 0;
 }
+.company-modal-headtext { min-width: 0; }
 .company-modal-headtext h2 {
   font-size: clamp(19px, 3.4vw, 23px);
   font-weight: 800;
   margin: 0;
+  word-break: break-word;
 }
+
+/* ✅ Second line UNDER the name (website / domain) */
+.company-modal-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lavender);
+  opacity: 0.85;
+  word-break: break-all;
+  line-height: 1.4;
+}
+
 .company-modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -983,8 +984,9 @@ body {
 @media (max-width: 640px) {
   .company-modal-grid { grid-template-columns: 1fr; }
 }
+
 /* ============================================================
-   MODAL — Information / Summary blocks with See more
+   MODAL — Information / Summary blocks
    ============================================================ */
 
 .modal-block {
@@ -1023,22 +1025,6 @@ body {
   overflow: visible;
 }
 
-.modal-block .see-more-btn {
-  background: transparent;
-  border: none;
-  color: var(--cyan);
-  font-size: 12.5px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 6px 0 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.modal-block .see-more-btn:hover {
-  color: var(--cyan-bright);
-}
-
 .modal-summary {
   color: #c9d6f5;
   font-style: italic;
@@ -1046,7 +1032,7 @@ body {
 }
 
 /* ============================================================
-   MODAL — ordered rows (stacked layout)
+   MODAL — ordered rows
    ============================================================ */
 
 .modal-row {
@@ -1107,14 +1093,6 @@ body {
 
 .modal-source-list a:hover {
   text-decoration: underline;
-}
-
-.modal-why {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--white);
-  word-break: break-word;
 }
 
 .modal-source-refs {
@@ -1189,19 +1167,19 @@ body {
 }
 
 /* ============================================================
-   NEW UNIFIED FEEDBACK MODAL (Slide-in, Center, Clear Blur)
+   FEEDBACK MODAL
    ============================================================ */
 
 .feedback-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(5, 7, 10, 0.6); /* Clear blurry background */
+  background: rgba(5, 7, 10, 0.6);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
-  align-items: center; /* Center vertically */
-  justify-content: center; /* Center horizontally */
+  align-items: center;
+  justify-content: center;
   padding: 20px;
 }
 
@@ -1218,8 +1196,6 @@ body {
   padding: 24px;
   position: relative;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  
-  /* Slide in from the right */
   animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -1234,7 +1210,6 @@ body {
   }
 }
 
-/* Cancel Button Top Right */
 .feedback-cancel-btn {
   position: absolute;
   top: 16px;
@@ -1255,7 +1230,7 @@ body {
 
 .feedback-header {
   margin-bottom: 16px;
-  padding-right: 28px; /* Prevent title overlapping with X */
+  padding-right: 28px;
 }
 
 .feedback-title {
@@ -1352,7 +1327,7 @@ body {
 }
 
 /* ══════════════════════════════════════
-   FAILURE BANNER (isolated, top of page)
+   FAILURE BANNER
    ══════════════════════════════════════ */
 .failure-banner {
   position: fixed;
@@ -1460,13 +1435,13 @@ body {
   vertical-align: middle;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-    }
+}
 
 /* ============================================================
-   MODAL: TRUNCATION & SEE MORE (Summary & Why it matched)
+   MODAL: TRUNCATION CLAMPS
    ============================================================ */
 
-/* Clamp Summary to 3 lines by default */
+/* Summary — 3 lines */
 .modal-summary {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1479,7 +1454,7 @@ body {
   overflow: visible;
 }
 
-/* Clamp Why it Matched to 4 lines by default */
+/* Why it matched — 4 lines */
 .modal-why {
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -1492,42 +1467,215 @@ body {
   overflow: visible;
 }
 
-/* See more button styling */
-.see-more-btn {
-  background: transparent;
-  border: none;
-  color: var(--cyan, #00DFFF);
-  font-size: 12.5px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 6px 0 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  display: inline-block;
-}
-.see-more-btn:hover {
-  color: var(--cyan-bright, #00dfff);
-}
+/* ============================================================
+   TOGGLES — AMBER (distinct from cyan labels & links)
+   Covers Information, Summary, Why it matched, Source references.
+   Includes the higher-specificity .modal-block selector so the
+   earlier cyan rule cannot win the cascade.
+   ============================================================ */
 
-/* Source toggle button */
+.see-more-btn,
+.modal-block .see-more-btn,
 .source-toggle-btn {
   background: transparent;
   border: none;
-  color: var(--cyan, #00DFFF);
+  color: var(--toggle);
   font-size: 12.5px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.see-more-btn,
+.modal-block .see-more-btn {
+  padding: 6px 0 0;
+  display: inline-block;
+}
+
+.source-toggle-btn {
   padding: 4px 0 0;
+  margin-top: 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
 }
+
+.see-more-btn:hover,
+.modal-block .see-more-btn:hover,
 .source-toggle-btn:hover {
-  text-decoration: underline;
+  color: var(--toggle-hover);
 }
+
 .source-toggle-btn svg {
-  width: 14px; height: 14px;
+  width: 14px;
+  height: 14px;
 }
+
+/* ============================================================
+   REPORT INCORRECT INFORMATION (inline, bottom of modal)
+   ============================================================ */
+
+.modal-report {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(145, 174, 245, 0.18);
+}
+
+.modal-report-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--lavender);
+  opacity: 0.75;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.modal-report-trigger:hover {
+  opacity: 1;
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.modal-report-trigger svg { flex-shrink: 0; }
+.modal-report-trigger[hidden] { display: none !important; }
+
+.modal-report-form[hidden] { display: none !important; }
+
+.modal-report-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+
+.modal-report-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lavender);
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.modal-report-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+  background: rgba(2, 8, 20, 0.6);
+  border: 1px solid rgba(145, 174, 245, 0.28);
+  border-radius: 8px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b9f5' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
+}
+.modal-report-select:focus { border-color: var(--cyan); }
+.modal-report-select option {
+  background: #04182b;
+  color: var(--white);
+}
+
+.modal-report-textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 10px 12px;
+  background: rgba(2, 8, 20, 0.6);
+  border: 1px solid rgba(145, 174, 245, 0.28);
+  border-radius: 8px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+.modal-report-textarea:focus { border-color: var(--cyan); }
+.modal-report-textarea::placeholder {
+  color: var(--lavender);
+  opacity: 0.5;
+}
+
+.modal-report-error {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #fca5a5;
+  word-break: break-word;
+}
+.modal-report-error[hidden] { display: none !important; }
+
+.modal-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.modal-report-cancel {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  color: var(--lavender);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.modal-report-cancel:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.modal-report-submit {
+  background: var(--cyan-bright);
+  border: 1px solid var(--cyan-bright);
+  border-radius: 8px;
+  padding: 9px 18px;
+  color: #001c27;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.modal-report-submit:hover:not(:disabled) { background: var(--cyan); }
+.modal-report-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.modal-report-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #00eac0;
+}
+.modal-report-done[hidden] { display: none !important; }
+.modal-report-done svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  }
