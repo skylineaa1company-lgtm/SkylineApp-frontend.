@@ -1454,16 +1454,14 @@ body {
   overflow: visible;
 }
 
-/* Why it matched — 4 lines */
+/* Why it matched — HEIGHT clamp (block children break line-clamp).
+   4 lines × 1.6 line-height = 6.4em */
 .modal-why {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
+  max-height: 6.4em;
   overflow: hidden;
 }
 [data-modal-block-why].is-expanded .modal-why {
-  -webkit-line-clamp: unset;
-  display: block;
+  max-height: none;
   overflow: visible;
 }
 
@@ -1678,4 +1676,4 @@ body {
 .modal-report-done svg {
   flex-shrink: 0;
   margin-top: 2px;
-  }
+    }
