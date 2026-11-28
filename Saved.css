@@ -12,6 +12,10 @@
   --text-soft:    #94A3B8;
   --text-slate:   #8892B0;
 
+  /* Toggle accent — deliberately distinct from cyan labels/links */
+  --toggle:       #FBBF24;
+  --toggle-hover: #FCD34D;
+
   --nav-h:        88px;
   --content-max:  864px;
 }
@@ -247,7 +251,6 @@ body {
   position: relative;
   overflow: hidden;
 }
-/* Leaf motif on first card */
 .avatar-leaf {
   position: absolute;
   right: 4px;
@@ -545,7 +548,7 @@ body {
 }
 
 /* ============================================================
- * SKELETON LOADING (for saved companies)
+ * SKELETON LOADING
  * ============================================================ */
 
 .skeleton-card {
@@ -640,6 +643,8 @@ body {
   font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
   transition: background 0.15s ease;
 }
 .empty-cta:hover {
@@ -725,7 +730,7 @@ body {
 }
 
 /* ============================================================
- * AVATAR GRADIENT PALETTE — 41 gradients (matches Results page)
+ * AVATAR GRADIENT PALETTE — 41 gradients
  * ============================================================ */
 .card-avatar[class*="avatar-g"],
 .company-modal-avatar[class*="avatar-g"] {
@@ -821,12 +826,8 @@ body {
   to   { transform: scale(1);    opacity: 1; }
 }
 
-/* Drag handle — hidden in centered mode */
-.filter-drag-handle {
-  display: none;
-}
+.filter-drag-handle { display: none; }
 
-/* Header */
 .filter-modal-head {
   display: flex;
   align-items: center;
@@ -855,7 +856,6 @@ body {
 }
 .filter-close-btn:hover { background: rgba(255, 255, 255, 0.06); }
 
-/* Body */
 .filter-modal-body {
   display: flex;
   flex-direction: column;
@@ -871,7 +871,6 @@ body {
   color: #FFFFFF;
 }
 
-/* Pills */
 .filter-pills {
   display: flex;
   flex-wrap: wrap;
@@ -913,7 +912,6 @@ body {
   box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.15), 0 0 12px rgba(0, 229, 255, 0.25);
 }
 
-/* Dropdowns */
 .filter-dropdown {
   display: flex;
   align-items: center;
@@ -946,7 +944,6 @@ body {
   white-space: nowrap;
 }
 
-/* Footer actions */
 .filter-modal-footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -988,7 +985,6 @@ body {
   box-shadow: 0 4px 18px rgba(0, 245, 160, 0.35);
 }
 
-/* Match counter */
 .filter-match-counter {
   border-top: 1px solid #0E2A47;
   padding-top: 14px;
@@ -1001,11 +997,8 @@ body {
   font-weight: 700;
 }
 
-/* Mobile: keep modal inside screen edges */
 @media (max-width: 640px) {
-  .filter-modal-overlay {
-    padding: 16px;
-  }
+  .filter-modal-overlay { padding: 16px; }
   .filter-modal-sheet {
     padding: 20px 16px;
     max-height: 85vh;
@@ -1015,7 +1008,7 @@ body {
 }
 
 /* ============================================================
- * SEE ALL INDUSTRIES BUTTON (inside filter modal)
+ * SEE ALL INDUSTRIES BUTTON
  * ============================================================ */
 
 .filter-see-all-btn {
@@ -1045,7 +1038,7 @@ body {
 }
 
 /* ============================================================
- * INDUSTRY MINI-MODAL ("See all")
+ * INDUSTRY / LOCATION / DATE MINI-MODAL
  * ============================================================ */
 
 .industry-modal-overlay {
@@ -1102,7 +1095,6 @@ body {
   gap: 4px;
 }
 
-/* Industry row inside mini-modal */
 .industry-row {
   display: flex;
   align-items: center;
@@ -1138,10 +1130,6 @@ body {
   flex-shrink: 0;
   color: #00E5FF;
 }
-
-/* ============================================================
- * SEARCH BAR INSIDE MINI-MODALS (Industry / Location / Date)
- * ============================================================ */
 
 .industry-modal-search {
   position: relative;
@@ -1182,10 +1170,6 @@ body {
   border-color: rgba(0, 229, 255, 0.35);
 }
 
-/* ============================================================
- * EMPTY STATE INSIDE MINI-MODAL ("No results")
- * ============================================================ */
-
 .industry-empty {
   padding: 20px;
   text-align: center;
@@ -1194,7 +1178,7 @@ body {
 }
 
 /* ============================================================
- * THREE-DOT LOADING INDICATOR (beside "Saved companies" title)
+ * THREE-DOT LOADING INDICATOR
  * ============================================================ */
 
 .page-title-row {
@@ -1215,9 +1199,7 @@ body {
   transition: opacity 0.2s ease;
 }
 
-.loading-dots[hidden] {
-  display: none !important;
-}
+.loading-dots[hidden] { display: none !important; }
 
 .loading-dots span {
   display: inline-block;
@@ -1244,7 +1226,6 @@ body {
   }
 }
 
-/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .loading-dots span {
     animation: none;
@@ -1254,8 +1235,8 @@ body {
 
 /* ════════════════════════════════════════════════════════════
    VIEW DETAILS MODAL — EXACT COPY OF Results.css
-   Values are literal (not var()) so they match Results 1:1
-   regardless of this page's own theme variables.
+   Literal values so it matches Results 1:1 regardless of
+   this page's own theme variables.
    ════════════════════════════════════════════════════════════ */
 
 .company-modal-overlay {
@@ -1315,6 +1296,7 @@ body {
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
+  padding-right: 30px;
 }
 
 .company-modal-avatar {
@@ -1331,13 +1313,26 @@ body {
   flex-shrink: 0;
 }
 
+.company-modal-headtext { min-width: 0; }
 .company-modal-headtext h2 {
   font-size: clamp(19px, 3.4vw, 23px);
   font-weight: 800;
   margin: 0;
+  word-break: break-word;
 }
 
-/* ─── Rows (Industry, Location, Website, Email, Phone, Sources, Confidence) ─── */
+/* ✅ Second line UNDER the name (website / domain) */
+.company-modal-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a9b9f5;
+  opacity: 0.85;
+  word-break: break-all;
+  line-height: 1.4;
+}
+
+/* ─── Rows ─── */
 
 .modal-row {
   display: flex;
@@ -1375,7 +1370,7 @@ body {
   font-style: italic;
 }
 
-/* ─── Blocks (Information, Summary, Why it matched) ─── */
+/* ─── Blocks ─── */
 
 .modal-block {
   margin-bottom: 20px;
@@ -1400,7 +1395,7 @@ body {
   word-break: break-word;
 }
 
-/* Information — clamp 3 lines */
+/* Information — plain <p>, line-clamp works */
 .modal-block .modal-info {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1413,7 +1408,7 @@ body {
   overflow: visible;
 }
 
-/* Summary — italic tint + clamp 3 lines */
+/* Summary — plain <p>, line-clamp works */
 .modal-summary {
   color: #c9d6f5;
   font-style: italic;
@@ -1429,21 +1424,23 @@ body {
   overflow: visible;
 }
 
-/* Why it matched — clamp 4 lines */
+/* ══════════════════════════════════════════════════════════
+   WHY IT MATCHED — HEIGHT clamp, not line-clamp.
+   Contains block children (<p>, <ul>) which -webkit-line-clamp
+   cannot clamp reliably. max-height cuts at exactly 4 line-boxes
+   (4 × 1.6 = 6.4em) so "See more" sits right at the cut.
+   ══════════════════════════════════════════════════════════ */
 .modal-why {
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
   color: #f5f7ff;
   word-break: break-word;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
+  max-height: 6.4em;
   overflow: hidden;
 }
 [data-modal-block-why].is-expanded .modal-why {
-  -webkit-line-clamp: unset;
-  display: block;
+  max-height: none;
   overflow: visible;
 }
 
@@ -1474,26 +1471,7 @@ body {
   color: #08c8f5;
 }
 
-/* ─── See more / See less ─── */
-
-.see-more-btn {
-  background: transparent;
-  border: none;
-  color: #08c8f5;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 6px 0 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  display: inline-block;
-}
-.see-more-btn:hover {
-  color: #00dfff;
-}
-
-/* ─── Source references (label + url pairs) ─── */
+/* ─── Source references ─── */
 
 .modal-source-refs {
   list-style: none;
@@ -1524,7 +1502,7 @@ body {
   text-decoration: underline;
 }
 
-/* ─── Source urls (plain list fallback) ─── */
+/* ─── Source urls fallback ─── */
 
 .modal-source-list {
   list-style: none;
@@ -1546,25 +1524,25 @@ body {
   text-decoration: underline;
 }
 
-/* ─── Source toggle ─── */
+/* ══════════════════════════════════════════════════════════
+   TOGGLES — AMBER (distinct from cyan labels & links)
+   Information · Summary · Why it matched · Source references
+   ══════════════════════════════════════════════════════════ */
 
+.see-more-btn,
+.modal-block .see-more-btn,
 .source-toggle-btn {
   background: transparent;
   border: none;
-  color: #08c8f5;
+  color: var(--toggle);
   font-size: 12.5px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  padding: 4px 0 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-}
-.source-toggle-btn:hover {
   text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
 }
-.source-toggle-btn svg {
-  width: 14px; height: 14px;
-  }
+
+.see-more-btn,
+.modal-block
