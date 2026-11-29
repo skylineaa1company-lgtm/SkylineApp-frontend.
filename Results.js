@@ -163,8 +163,6 @@
         const card = e.target.closest('.company');
         const idx = Array.from(el.resultsList.children).indexOf(card);
         const name = card.querySelector('.company-name')?.textContent || '';
-        // We re-fetch details lazily; for now show a modal based on card data only.
-        // Store page cache below.
         if (pageCache[idx]) openCompanyModal(pageCache[idx]);
         else openCompanyModal({ companyName: name });
       });
@@ -172,10 +170,9 @@
     });
   }
 
-  // cache all companies by DOM index
   const pageCache = {};
 
-  /* ---------- Modal ---------- */
+  /* ---------- Company Modal ---------- */
   function openCompanyModal(c) {
     const name = c.companyName || c.name || 'Unknown Company';
     const desc = c.companyInformation || c.description || 'No description available.';
@@ -212,6 +209,94 @@
     const close = () => overlay.remove();
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', close);
+  }
+
+  /* ---------- Feedback Modal (Slim, Persistent, Clear Background) ---------- */
+  let feedbackRating = 0;
+
+  function openFeedbackModal(companyName) {
+    // Remove any existing instance first
+    const existing = document.getElementById('feedbackModalOverlay');
+    if (existing) existing.remove();
+
+    feedbackRating = 0;
+
+    const html = `
+      <div class="feedback-modal-overlay" id="feedbackModalOverlay">
+        <div class="feedback-card" role="dialog" aria-modal="true" aria-label="Give feedback">
+          <div class="feedback-header">
+            <h3 class="feedback-title">How was this result?</h3>
+            <button class="feedback-cancel-btn" type="button" aria-label="Cancel">&times;</button>
+          </div>
+
+          <div class="feedback-stars" id="feedbackStars">
+            ${[1,2,3,4,5].map(n => `
+              <svg data-star="${n}" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            `).join('')}
+          </div>
+
+          <div class="feedback-input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <textarea id="feedbackComment" placeholder="What could be improved? (optional)"></textarea>
+          </div>
+
+          <div class="feedback-footer">
+            <button class="send-btn" type="button" id="feedbackSendBtn" disabled>Send Feedback</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+
+    const overlay = document.getElementById('feedbackModalOverlay');
+    const cancelBtn = overlay.querySelector('.feedback-cancel-btn');
+    const sendBtn = document.getElementById('feedbackSendBtn');
+    const starsContainer = document.getElementById('feedbackStars');
+
+    // ✅ NO outside-click dismiss — overlay has pointer-events:none in CSS
+    // Only Cancel button or Send button closes the modal
+
+    cancelBtn.addEventListener('click', () => overlay.remove());
+
+    // Star selection
+    starsContainer.addEventListener('click', (e) => {
+      const starEl = e.target.closest('[data-star]');
+      if (!starEl) return;
+      feedbackRating = parseInt(starEl.dataset.star, 10);
+      starsContainer.querySelectorAll('svg').forEach(svg => {
+        svg.classList.toggle('is-active', parseInt(svg.dataset.star, 10) <= feedbackRating);
+      });
+      sendBtn.disabled = false;
+    });
+
+    // Send feedback
+    sendBtn.addEventListener('click', async () => {
+      const comment = document.getElementById('feedbackComment')?.value?.trim() || '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending…';
+
+      try {
+        await fetch(`${API_BASE}/api/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            companyName,
+            rating: feedbackRating,
+            comment,
+            query: currentQuery,
+            timestamp: new Date().toISOString()
+          })
+        });
+      } catch (err) {
+        console.error('[Feedback] Submit failed:', err);
+      } finally {
+        overlay.remove();
+      }
+    });
   }
 
   /* ---------- History (Area B) ---------- */
@@ -310,7 +395,6 @@
       return;
     }
 
-    // Try loading existing results first
     try {
       const had = await loadFirstPage();
       if (had) return;
@@ -318,7 +402,6 @@
       console.warn('[Boot] Initial page load failed, will stream.', err);
     }
 
-    // No existing results → run stream
     showThinking();
     try {
       const ok = await streamSearch(q);
