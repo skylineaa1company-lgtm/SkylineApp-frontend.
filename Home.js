@@ -2,45 +2,27 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
     const charCounter = document.getElementById('charCounter');
     const findBtn = document.getElementById('findBtn');
-    const homeContainer = document.querySelector('.home-container');
-    const bottomNav = document.querySelector('.bottom-nav');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // Hide page content until auth is verified
-    if (homeContainer) homeContainer.style.opacity = '0';
-    if (bottomNav) bottomNav.style.display = 'none';
+    // ✅ Page is visible immediately — no hiding, no opacity tricks
+    // Initialize all interactive elements right away
+    initPage();
 
-    // Auth guard — redirect only if confirmed unauthorized, not on network error
+    // ✅ Auth check runs silently in background
+    // Only redirects if CONFIRMED unauthorized (401/403)
+    // Never blocks rendering or hides content
     (async function checkAuth() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
                 credentials: 'include'
             });
-            
-            if (!res.ok) {
-                // Confirmed not logged in → redirect to login
+
+            if (res.status === 401 || res.status === 403) {
                 window.location.href = 'Login.html';
-                return;
             }
-            
-            // Authenticated → reveal page
-            if (homeContainer) {
-                homeContainer.style.transition = 'opacity 0.2s ease';
-                homeContainer.style.opacity = '1';
-            }
-            if (bottomNav) bottomNav.style.display = '';
-            
-            initPage();
-            
+            // Any other response (200, 500, etc.) → stay on page
         } catch {
-            // Network error — don't kick user out, show offline state
-            if (homeContainer) {
-                homeContainer.style.transition = 'opacity 0.2s ease';
-                homeContainer.style.opacity = '1';
-            }
-            if (bottomNav) bottomNav.style.display = '';
-            
-            initPage();
+            // Network error → stay on page, don't kick user out
         }
     })();
 
@@ -73,16 +55,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function submitSearch() {
         const query = (searchInput?.value || '').trim();
-        if (!query) { 
-            searchInput?.focus(); 
-            return; 
+        if (!query) {
+            searchInput?.focus();
+            return;
         }
-        
+
         // Basic length guard before navigating
         if (query.length > 500) {
             searchInput.value = query.slice(0, 500);
         }
-        
+
         const params = new URLSearchParams();
         params.append('q', query);
         params.append('new', '1');
