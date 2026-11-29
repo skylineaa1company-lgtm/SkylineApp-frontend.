@@ -939,7 +939,6 @@ body {
   word-break: break-word;
 }
 
-/* ✅ Second line UNDER the name (website / domain) */
 .company-modal-sub {
   margin-top: 4px;
   font-size: 13px;
@@ -1174,7 +1173,6 @@ body {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  /* ✅ CLEAR BACKGROUND — no blur, subtle dim only */
   background: rgba(5, 7, 10, 0.3);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1182,7 +1180,6 @@ body {
   align-items: flex-end;
   justify-content: center;
   padding: 0;
-  /* ✅ Clicks pass through overlay — only card receives events */
   pointer-events: none;
 }
 
@@ -1191,7 +1188,6 @@ body {
 }
 
 .feedback-card {
-  /* ✅ SLIM & COMPACT bottom-sheet */
   background: linear-gradient(180deg, #0b1017 0%, #0d1117 100%);
   border: 1px solid rgba(8, 200, 245, 0.25);
   border-bottom: none;
@@ -1258,7 +1254,80 @@ body {
 }
 .feedback-stars svg:hover,
 .feedback-stars svg.is-active {
-  color: var
+  color: var(--toggle);
+  transform: scale(1.1);
+}
+
+.feedback-input-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.input-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  pointer-events: none;
+  color: var(--lavender);
+  opacity: 0.6;
+}
+
+#feedbackComment {
+  width: 100%;
+  height: 72px;
+  background: rgba(2, 8, 20, 0.6);
+  border: 1px solid rgba(145, 174, 245, 0.28);
+  border-radius: 10px;
+  padding: 10px 12px 10px 34px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+#feedbackComment:focus {
+  border-color: var(--cyan);
+}
+#feedbackComment::placeholder {
+  color: var(--lavender);
+  opacity: 0.5;
+}
+
+.feedback-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.send-btn {
+  background: var(--cyan-bright);
+  color: #001c27;
+  border: 1px solid var(--cyan-bright);
+  border-radius: 8px;
+  padding: 0 20px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.send-btn:hover:not(:disabled) {
+  background: var(--cyan);
+}
+.send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .feedback-card {
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+  }
+}
 
 /* ══════════════════════════════════════
    FAILURE BANNER
@@ -1375,7 +1444,6 @@ body {
    MODAL: TRUNCATION CLAMPS
    ============================================================ */
 
-/* Summary — 3 lines */
 .modal-summary {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1388,8 +1456,6 @@ body {
   overflow: visible;
 }
 
-/* Why it matched — HEIGHT clamp (block children break line-clamp).
-   4 lines × 1.6 line-height = 6.4em */
 .modal-why {
   max-height: 6.4em;
   overflow: hidden;
@@ -1400,10 +1466,7 @@ body {
 }
 
 /* ============================================================
-   TOGGLES — AMBER (distinct from cyan labels & links)
-   Covers Information, Summary, Why it matched, Source references.
-   Includes the higher-specificity .modal-block selector so the
-   earlier cyan rule cannot win the cascade.
+   TOGGLES — AMBER
    ============================================================ */
 
 .see-more-btn,
@@ -1447,7 +1510,7 @@ body {
 }
 
 /* ============================================================
-   REPORT INCORRECT INFORMATION (inline, bottom of modal)
+   REPORT INCORRECT INFORMATION
    ============================================================ */
 
 .modal-report {
@@ -1610,4 +1673,4 @@ body {
 .modal-report-done svg {
   flex-shrink: 0;
   margin-top: 2px;
-    }
+  }
