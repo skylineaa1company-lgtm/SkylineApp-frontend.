@@ -84,6 +84,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: clamp(24px, 4vh, 40px);
+    /* ✅ VISIBLE IMMEDIATELY — no opacity:0, no fade-in delay */
 }
 
 /* ── BRANDING ─ */
@@ -93,7 +94,6 @@ body {
     gap: 16px;
 }
 
-/* Canvas logo — matches Login / Results sizing */
 .skyline-s-logo {
     width: clamp(50px, 8vw, 72px);
     height: clamp(50px, 8vw, 72px);
@@ -214,7 +214,7 @@ body {
 .section-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
 .view-all-link { color: var(--accent-cyan); text-decoration: none; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 
-/* Recent List Items — ✅ non-clickable */
+/* Recent List Items — non-clickable */
 .recent-item {
     display: flex;
     align-items: center;
@@ -297,6 +297,7 @@ body {
     align-items: center;
     z-index: 100;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    /* ✅ ALWAYS VISIBLE — never hidden by JS */
 }
 
 .nav-item {
@@ -352,11 +353,4 @@ body {
     .home-container { max-width: 1000px; }
     .bg-sphere-top-right { width: 50vw; height: 50vw; }
     .bg-sphere-bottom-left { width: 40vw; height: 40vw; }
-                          }
-/* ✅ FIX C7: Support fade-in after auth verification */
-.home-container {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-/* Note: JS sets opacity to 1 after successful auth check */
-/* If auth fails/network error, JS handles revealing via inline style override */
+    }
