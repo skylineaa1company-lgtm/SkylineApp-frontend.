@@ -1,7 +1,8 @@
 /* ResultsV2.js — Skyline AI Results page */
 /* Unified list, NEW badges, cache-first boot, amber See-more toggles,
    under-name website line, inline Report incorrect information form.
-   ✅ UPDATED: Slim persistent feedback modal with clear background */
+   ✅ UPDATED: Slim persistent feedback modal with clear background
+   ✅ UPDATED: No retry on refresh, no retry button, go-to-Home message */
 
 (() => {
   'use strict';
@@ -113,34 +114,17 @@
     }, 3200);
   }
 
-  /* ─────── Failure banner ─────── */
-  function showFailureBanner(message, onRetry) {
+  /* ─────── Failure banner (NO RETRY BUTTON) ─────── */
+  function showFailureBanner(message) {
     if (!el.failureBanner) return;
     if (el.failureBannerMessage) {
-      el.failureBannerMessage.textContent = message || 'Something went wrong. Please try again.';
+      el.failureBannerMessage.textContent =
+        message || 'Something went wrong. To start a new research, please return to the Home page.';
     }
-    let retryBtn = document.getElementById('failureRetryBtn');
-    if (!retryBtn) {
-      retryBtn = document.createElement('button');
-      retryBtn.id = 'failureRetryBtn';
-      retryBtn.type = 'button';
-      retryBtn.textContent = 'Try again';
-      retryBtn.style.cssText =
-        'margin-left:12px;padding:6px 12px;border-radius:6px;border:1px solid currentColor;' +
-        'background:transparent;color:inherit;cursor:pointer;font:inherit;';
-      if (el.failureCloseBtn && el.failureCloseBtn.parentElement) {
-        el.failureCloseBtn.parentElement.insertBefore(retryBtn, el.failureCloseBtn);
-      } else if (el.failureBanner) {
-        el.failureBanner.appendChild(retryBtn);
-      }
-    }
-    retryBtn.onclick = () => {
-      hideFailureBanner();
-      if (typeof onRetry === 'function') onRetry();
-    };
-    retryBtn.style.display = onRetry ? '' : 'none';
+    // ✅ Retry button completely removed — no creation, no display
     el.failureBanner.hidden = false;
   }
+
   function hideFailureBanner() {
     if (!el.failureBanner) return;
     el.failureBanner.hidden = true;
@@ -959,12 +943,15 @@
         }
 
         if (eventName === 'error' || eventName === 'failed') {
-          let message = 'Research failed. Please try again.';
+          let message = 'Research failed. To start a new research, please return to the Home page.';
           try {
             const payload = JSON.parse(dataLines.join('\n'));
-            message = payload?.message || payload?.error?.message || message;
+            message = payload?.message
+              ? `${payload.message} To start a new research, please return to the Home page.`
+              : message;
           } catch {}
-          showFailureBanner(message, () => boot());
+          // ✅ No retry callback — banner shows message only
+          showFailureBanner(message);
           return false;
         }
       }
@@ -981,11 +968,10 @@
     return response.json();
   }
 
-  /* ─────── ✅ Feedback Modal (Slim, Persistent, Clear Background) ─────── */
+  /* ─────── Feedback Modal (Slim, Persistent, Clear Background) ─────── */
   let feedbackRating = 0;
 
   function showFeedbackModal(jobId) {
-    // Remove any existing instance
     const existing = document.getElementById('feedbackModalOverlay');
     if (existing) existing.remove();
 
@@ -1026,9 +1012,6 @@
     const cancelBtn = overlay.querySelector('.feedback-cancel-btn');
     const sendBtn = document.getElementById('feedbackSendBtn');
     const starsContainer = document.getElementById('feedbackStars');
-
-    // ✅ NO outside-click dismiss — overlay has pointer-events:none in CSS
-    // Only Cancel button or Send button closes the modal
 
     cancelBtn.addEventListener('click', () => overlay.remove());
 
@@ -1072,7 +1055,7 @@
     });
   }
 
-  /* ─────── Boot ─────── */
+  /* ─────── Boot (NO AUTO-RETRY ON REFRESH) ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
@@ -1127,8 +1110,21 @@
 
     if (hasCachedResults) {
       stopThinkingImmediately();
+      // ✅ Clear attempt flag on successful cache load
+      sessionStorage.removeItem(`skyline_attempted_${query}`);
       return;
     }
+
+    // ✅ CHECK: Was this query already attempted in this session?
+    // If yes → this is a refresh after failure → skip stream, show normal page
+    const attemptKey = `skyline_attempted_${query}`;
+    if (sessionStorage.getItem(attemptKey)) {
+      stopThinkingImmediately();
+      return;
+    }
+
+    // ✅ First visit with this query → mark as attempted, then run stream
+    sessionStorage.setItem(attemptKey, '1');
 
     if (el.thinkingCard) el.thinkingCard.hidden = false;
     beginStages();
@@ -1136,6 +1132,9 @@
     try {
       const searchCompleted = await runStream(query);
       if (searchCompleted) {
+        // ✅ Success → clear attempt flag so future visits load cache normally
+        sessionStorage.removeItem(attemptKey);
+
         try {
           const data = await fetchFreshResults();
           const companies = Array.isArray(data.companies) ? data.companies : [];
@@ -1155,21 +1154,27 @@
               showFeedbackModal(currentJobId || 'unknown-job');
             }, 1200);
           } else if (companies.length === 0) {
-            showFailureBanner('No companies found for this query.', () => boot());
+            // ✅ No retry callback — go-to-Home message only
+            showFailureBanner('No companies found for this query. To start a new research, please return to the Home page.');
           }
         } catch (error) {
           console.warn('[fresh]', error);
           endStages();
           if (!(error && error.message === 'auth')) {
-            showFailureBanner('Could not load results. Please try again.', () => boot());
+            // ✅ No retry callback
+            showFailureBanner('Could not load results. To start a new research, please return to the Home page.');
           }
         }
       }
+      // If searchCompleted is false, runStream already showed the failure banner
+      // Attempt flag stays set → refresh will NOT retry
     } catch (error) {
       console.error(error);
       stopThinkingImmediately();
       if (error && error.message === 'auth') return;
-      showFailureBanner('Network error. Please check your connection and try again.', () => boot());
+      // ✅ No retry callback — go-to-Home message only
+      showFailureBanner('Network error. To start a new research, please return to the Home page.');
+      // Attempt flag stays set → refresh will NOT retry
     }
   }
 
