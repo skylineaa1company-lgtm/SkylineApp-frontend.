@@ -1,6 +1,7 @@
 /* ResultsV2.js — Skyline AI Results page */
 /* Unified list, NEW badges, cache-first boot, amber See-more toggles,
-   under-name website line, inline Report incorrect information form. */
+   under-name website line, inline Report incorrect information form.
+   ✅ UPDATED: Slim persistent feedback modal with clear background */
 
 (() => {
   'use strict';
@@ -627,7 +628,6 @@
           return;
         }
 
-        // Success — replace form with confirmation, then restore link after 4s
         form.hidden = true;
         doneEl.hidden = false;
         submitBtn.textContent = originalLabel;
@@ -665,7 +665,6 @@
       : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
-    /* Snapshot of what the user is looking at — sent with the report */
     const currentValueMap = {
       companyName: name,
       industry,
@@ -684,12 +683,10 @@
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
 
-    /* Second line under the name — only when a website exists */
     const subLineHtml = website
       ? `<div class="company-modal-sub">${esc(website)}</div>`
       : '';
 
-    // Sources HTML with max 3 items + toggle
     let sourcesHtml;
     if (sourceReferences.length) {
       const initial = sourceReferences.slice(0, 3);
@@ -795,7 +792,6 @@
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
 
-          <!-- REPORT INCORRECT INFORMATION -->
           <div class="modal-report">
             <button class="modal-report-trigger" type="button" data-report-trigger>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -807,18 +803,14 @@
 
             <div class="modal-report-form" data-report-form hidden>
               <div class="modal-report-title">Report incorrect information</div>
-
               <label class="modal-report-label">Which field is incorrect?</label>
               <select class="modal-report-select" data-report-field>
                 <option value="">Select a field</option>
                 ${fieldOptions}
               </select>
-
               <label class="modal-report-label">What should it be?</label>
               <textarea class="modal-report-textarea" data-report-text rows="3" maxlength="500" placeholder="What is the correct information?"></textarea>
-
               <div class="modal-report-error" data-report-error hidden></div>
-
               <div class="modal-report-actions">
                 <button class="modal-report-cancel" type="button" data-report-cancel>Cancel</button>
                 <button class="modal-report-submit" type="button" data-report-submit disabled>Submit report</button>
@@ -847,15 +839,10 @@
       const block = overlay.querySelector(blockSelector);
       const textEl = overlay.querySelector(textSelector);
       const btn = overlay.querySelector(btnSelector);
-
       if (!block || !textEl || !btn) return;
-
       requestAnimationFrame(() => {
-        if (textEl.scrollHeight > textEl.clientHeight + 2) {
-          btn.hidden = false;
-        }
+        if (textEl.scrollHeight > textEl.clientHeight + 2) btn.hidden = false;
       });
-
       btn.addEventListener('click', () => {
         const isExpanded = block.classList.toggle('is-expanded');
         btn.textContent = isExpanded ? 'See less' : 'See more';
@@ -866,7 +853,6 @@
     attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
     attachSeeMore('[data-modal-block-why]', '[data-modal-why]', '[data-modal-why-see-more]');
 
-    // Source URLs toggle
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
@@ -879,7 +865,6 @@
           if (!Array.isArray(urls)) urls = [];
         } catch { urls = []; }
         const count = toggleBtn.dataset.count;
-
         if (isHidden) {
           const isRefs = hiddenList.classList.contains('modal-source-refs');
           hiddenList.innerHTML = urls.map(item => {
@@ -996,76 +981,72 @@
     return response.json();
   }
 
-  /* ─────── Feedback Modal ─────── */
-  const feedbackModal = document.getElementById('feedbackModal');
-  const closeFeedbackButton = document.getElementById('closeFeedbackBtn');
-  const sendFeedbackButton = document.getElementById('sendFeedbackBtn');
-  const starsContainer = document.getElementById('starsContainer');
-  const feedbackComment = document.getElementById('feedbackComment');
-  let selectedRating = 0;
+  /* ─────── ✅ Feedback Modal (Slim, Persistent, Clear Background) ─────── */
+  let feedbackRating = 0;
 
   function showFeedbackModal(jobId) {
-    if (!feedbackModal) return;
+    // Remove any existing instance
+    const existing = document.getElementById('feedbackModalOverlay');
+    if (existing) existing.remove();
+
+    feedbackRating = 0;
     currentJobId = jobId;
-    selectedRating = 0;
-    if (feedbackComment) feedbackComment.value = '';
-    updateStarsVisual(0);
-    feedbackModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
-  function hideFeedbackModal() {
-    if (!feedbackModal) return;
-    feedbackModal.hidden = true;
-    document.body.style.overflow = '';
-  }
-  function updateStarsVisual(rating) {
-    if (!starsContainer) return;
-    const stars = starsContainer.querySelectorAll('svg');
-    stars.forEach((star, index) => {
-      if (index < rating) {
-        star.setAttribute('fill', '#FBBF24');
-        star.setAttribute('stroke', '#FBBF24');
-      } else {
-        star.setAttribute('fill', 'none');
-        star.setAttribute('stroke', '#8B949E');
-      }
-    });
-  }
-  if (starsContainer) {
-    const stars = starsContainer.querySelectorAll('svg');
-    stars.forEach((star, index) => {
-      const ratingValue = index + 1;
-      star.addEventListener('mouseenter', () => updateStarsVisual(ratingValue));
-      star.addEventListener('click', () => {
-        selectedRating = ratingValue;
-        updateStarsVisual(selectedRating);
+
+    const html = `
+      <div class="feedback-modal-overlay" id="feedbackModalOverlay">
+        <div class="feedback-card" role="dialog" aria-modal="true" aria-label="Give feedback">
+          <div class="feedback-header">
+            <h3 class="feedback-title">How was this result?</h3>
+            <button class="feedback-cancel-btn" type="button" aria-label="Cancel">&times;</button>
+          </div>
+
+          <div class="feedback-stars" id="feedbackStars">
+            ${[1,2,3,4,5].map(n => `
+              <svg data-star="${n}" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            `).join('')}
+          </div>
+
+          <div class="feedback-input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <textarea id="feedbackComment" placeholder="What could be improved? (optional)"></textarea>
+          </div>
+
+          <div class="feedback-footer">
+            <button class="send-btn" type="button" id="feedbackSendBtn" disabled>Send Feedback</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+
+    const overlay = document.getElementById('feedbackModalOverlay');
+    const cancelBtn = overlay.querySelector('.feedback-cancel-btn');
+    const sendBtn = document.getElementById('feedbackSendBtn');
+    const starsContainer = document.getElementById('feedbackStars');
+
+    // ✅ NO outside-click dismiss — overlay has pointer-events:none in CSS
+    // Only Cancel button or Send button closes the modal
+
+    cancelBtn.addEventListener('click', () => overlay.remove());
+
+    starsContainer.addEventListener('click', (e) => {
+      const starEl = e.target.closest('[data-star]');
+      if (!starEl) return;
+      feedbackRating = parseInt(starEl.dataset.star, 10);
+      starsContainer.querySelectorAll('svg').forEach(svg => {
+        svg.classList.toggle('is-active', parseInt(svg.dataset.star, 10) <= feedbackRating);
       });
+      sendBtn.disabled = false;
     });
-    starsContainer.addEventListener('mouseleave', () => updateStarsVisual(selectedRating));
-  }
-  if (closeFeedbackButton) {
-    closeFeedbackButton.addEventListener('click', event => {
-      event.preventDefault();
-      hideFeedbackModal();
-    });
-  }
-  if (feedbackModal) {
-    feedbackModal.addEventListener('click', event => {
-      if (event.target === feedbackModal) hideFeedbackModal();
-    });
-  }
-  if (sendFeedbackButton) {
-    sendFeedbackButton.addEventListener('click', async () => {
-      if (selectedRating === 0) {
-        showToast('Please select a star rating before sending.');
-        return;
-      }
-      if (!currentJobId) {
-        showToast('Feedback is unavailable for this result.');
-        return;
-      }
-      sendFeedbackButton.disabled = true;
-      sendFeedbackButton.textContent = 'Sending...';
+
+    sendBtn.addEventListener('click', async () => {
+      const comment = document.getElementById('feedbackComment')?.value?.trim() || '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending…';
+
       try {
         const response = await fetch(`${API_BASE}/api/leads/feedback`, {
           method: 'POST',
@@ -1073,20 +1054,20 @@
           credentials: 'include',
           body: JSON.stringify({
             jobId: currentJobId,
-            rating: selectedRating,
-            comment: feedbackComment ? feedbackComment.value : ''
+            rating: feedbackRating,
+            comment
           })
         });
+
         if (handleAuthFailure(response)) return;
         if (!response.ok) throw new Error('Failed to send');
-        hideFeedbackModal();
+
         showToast('Thanks for your feedback.', 'success');
       } catch (error) {
-        console.error(error);
+        console.error('[Feedback]', error);
         showToast('Could not send feedback. Please try again.');
       } finally {
-        sendFeedbackButton.disabled = false;
-        sendFeedbackButton.textContent = 'Send';
+        overlay.remove();
       }
     });
   }
@@ -1096,19 +1077,16 @@
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
 
-    /* Reset state */
     freshCompanyIds.clear();
     freshCompaniesData.length = 0;
     renderedIds = [];
     Object.keys(cache).forEach(k => delete cache[k]);
     currentJobId = null;
 
-    /* Skeleton before data arrives */
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
     await loadSavedIds();
 
-    /* Check cache */
     let hasCachedResults = false;
     if (query) {
       try {
@@ -1131,7 +1109,6 @@
       }
     }
 
-    /* Load history */
     if (!hasCachedResults) {
       try {
         await loadFirstPageB();
@@ -1153,7 +1130,6 @@
       return;
     }
 
-    /* Cache miss — run search */
     if (el.thinkingCard) el.thinkingCard.hidden = false;
     beginStages();
 
