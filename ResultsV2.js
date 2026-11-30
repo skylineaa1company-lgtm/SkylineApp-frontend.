@@ -1,8 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* Unified list, NEW badges, cache-first boot, amber See-more toggles,
-   under-name website line, inline Report incorrect information form.
-   ✅ UPDATED: Slim persistent feedback modal with clear background
-   ✅ UPDATED: No retry on refresh, no retry button, go-to-Home message */
+/* ✅ Usage pill (top right), 429 limit banner with Upgrade → Plan.html */
 
 (() => {
   'use strict';
@@ -10,7 +7,6 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
 
-  /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
   const REPORT_FIELDS = [
     { value: 'companyName',        label: 'Company name' },
     { value: 'industry',           label: 'Industry' },
@@ -34,26 +30,26 @@
     failureBanner:    document.getElementById('failureBanner'),
     failureBannerMessage: document.getElementById('failureBannerMessage'),
     failureCloseBtn:  document.getElementById('failureCloseBtn'),
+    // ✅ usage + limit
+    usagePill:        document.getElementById('usagePill'),
+    usageCount:       document.getElementById('usageCount'),
+    limitBanner:      document.getElementById('limitBanner'),
+    limitBannerMessage: document.getElementById('limitBannerMessage'),
+    limitUpgradeBtn:  document.getElementById('limitUpgradeBtn'),
+    limitCloseBtn:    document.getElementById('limitCloseBtn'),
   };
 
   let query = null;
 
-  /* History pagination */
   let currentPageB = 0;
   let totalB = 0;
   let hasMoreB = false;
   let loadingB = false;
 
-  /* Cache of company objects by companyId */
   const cache = {};
-
-  /* Fresh companies from current session (drives NEW badge) */
   const freshCompanyIds = new Set();
   const freshCompaniesData = [];
-
-  /* All companies currently rendered, in display order */
   let renderedIds = [];
-
   const savedIds = new Set();
   let currentJobId = null;
 
@@ -114,20 +110,72 @@
     }, 3200);
   }
 
-  /* ─────── Failure banner (NO RETRY BUTTON) ─────── */
+  /* ═══════════════════════════════════════════
+     ✅ USAGE PILL
+     ═══════════════════════════════════════════ */
+  function renderUsage(usage) {
+    if (!el.usagePill || !el.usageCount || !usage) return;
+
+    const limit = Number(usage.searchLimit || 0);
+    const used  = Number(usage.searchesUsed || 0);
+    const bonus = Number(usage.bonusSearches || 0);
+    const monthlyLeft = Math.max(0, limit - used);
+    const totalLeft = monthlyLeft + bonus;
+
+    el.usageCount.textContent = bonus > 0
+      ? `${monthlyLeft}/${limit} +${bonus}`
+      : `${monthlyLeft}/${limit}`;
+
+    el.usagePill.classList.remove('is-low', 'is-empty');
+    if (totalLeft === 0) el.usagePill.classList.add('is-empty');
+    else if (totalLeft <= Math.max(1, Math.ceil(limit * 0.2))) el.usagePill.classList.add('is-low');
+
+    el.usagePill.hidden = false;
+  }
+
+  async function loadUsage() {
+    try {
+      const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
+      if (handleAuthFailure(res)) return;
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.ok && data.usage) renderUsage(data.usage);
+    } catch (err) {
+      console.warn('[loadUsage]', err);
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     ✅ LIMIT BANNER
+     ═══════════════════════════════════════════ */
+  function showLimitBanner(payload) {
+    if (!el.limitBanner) return;
+    if (el.limitBannerMessage) {
+      el.limitBannerMessage.textContent =
+        payload?.message || 'You have reached your search limit.';
+    }
+    if (el.limitUpgradeBtn) {
+      el.limitUpgradeBtn.href = payload?.upgradeUrl || 'Plan.html';
+    }
+    hideFailureBanner();
+    el.limitBanner.hidden = false;
+  }
+  function hideLimitBanner() {
+    if (el.limitBanner) el.limitBanner.hidden = true;
+  }
+  if (el.limitCloseBtn) el.limitCloseBtn.addEventListener('click', hideLimitBanner);
+
+  /* ─────── Failure banner ─────── */
   function showFailureBanner(message) {
     if (!el.failureBanner) return;
     if (el.failureBannerMessage) {
       el.failureBannerMessage.textContent =
         message || 'Something went wrong. To start a new research, please return to the Home page.';
     }
-    // ✅ Retry button completely removed — no creation, no display
     el.failureBanner.hidden = false;
   }
-
   function hideFailureBanner() {
-    if (!el.failureBanner) return;
-    el.failureBanner.hidden = true;
+    if (el.failureBanner) el.failureBanner.hidden = true;
   }
   if (el.failureCloseBtn) el.failureCloseBtn.addEventListener('click', hideFailureBanner);
 
@@ -203,12 +251,7 @@
         <div class="company-body">
           <div class="company-head">
             <h3 class="company-name">${esc(name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}</h3>
-            <button
-              class="save-btn${isSaved ? ' is-saved' : ''}"
-              type="button"
-              data-save-btn
-              data-cid="${esc(cid)}"
-            >
+            <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
               <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
               </svg>
@@ -262,82 +305,56 @@
   function recomputeRenderedIds() {
     const out = [];
     const seen = new Set();
-
     freshCompaniesData.forEach(c => {
       const id = companyId(c);
-      if (!seen.has(id) && cache[id]) {
-        seen.add(id);
-        out.push(id);
-      }
+      if (!seen.has(id) && cache[id]) { seen.add(id); out.push(id); }
     });
-
     for (const id in cache) {
-      if (!seen.has(id)) {
-        seen.add(id);
-        out.push(id);
-      }
+      if (!seen.has(id)) { seen.add(id); out.push(id); }
     }
-
     renderedIds = out;
   }
 
   function renderAll() {
     if (!el.recentList) return;
     recomputeRenderedIds();
-
     if (renderedIds.length === 0) {
       el.recentList.innerHTML = `<div class="recent-empty"><span>No companies yet. Start a search to see results.</span></div>`;
       updatePagination();
       return;
     }
-
-    const html = renderedIds
-      .map(id => {
-        const company = cache[id];
-        const isNew = freshCompanyIds.has(id);
-        return cardHTML(company, isNew);
-      })
+    el.recentList.innerHTML = renderedIds
+      .map(id => cardHTML(cache[id], freshCompanyIds.has(id)))
       .join('');
-
-    el.recentList.innerHTML = html;
     bindCardButtons(el.recentList);
     updatePagination();
   }
 
   function insertFreshCompanies(companies) {
     if (!Array.isArray(companies) || companies.length === 0) return;
-
     if (el.recentList) {
       const skeleton = el.recentList.querySelector('.recent-skeleton');
       if (skeleton) el.recentList.innerHTML = '';
       const empty = el.recentList.querySelector('.recent-empty');
       if (empty) empty.remove();
     }
-
     let inserted = 0;
     companies.forEach(c => {
       const id = companyId(c);
       if (!id) return;
-
-      if (!cache[id]) {
-        cache[id] = c;
-      }
-
+      if (!cache[id]) cache[id] = c;
       if (!freshCompanyIds.has(id)) {
         freshCompanyIds.add(id);
         freshCompaniesData.push(cache[id]);
         inserted++;
       }
     });
-
     if (inserted === 0) return;
-
     const newHtml = companies
       .filter(c => freshCompanyIds.has(companyId(c)))
       .slice(-inserted)
       .map(c => cardHTML(c, true))
       .join('');
-
     el.recentList.insertAdjacentHTML('afterbegin', newHtml);
     bindCardButtons(el.recentList);
     updatePagination();
@@ -359,30 +376,21 @@
       const empty = el.recentList.querySelector('.recent-empty');
       if (empty) empty.remove();
     }
-
     if (!Array.isArray(companies) || companies.length === 0) {
       if (el.recentList && el.recentList.children.length === 0) {
         el.recentList.innerHTML = `<div class="recent-empty"><span>No companies yet. Start a search to see results.</span></div>`;
       }
       return;
     }
-
     const newOnes = [];
     companies.forEach(c => {
       const id = companyId(c);
       if (!id) return;
       if (!cache[id]) cache[id] = c;
-      if (!renderedIds.includes(id)) {
-        newOnes.push(cache[id]);
-      }
+      if (!renderedIds.includes(id)) newOnes.push(cache[id]);
     });
-
     if (newOnes.length === 0) return;
-
-    const html = newOnes
-      .map(c => cardHTML(c, freshCompanyIds.has(companyId(c))))
-      .join('');
-
+    const html = newOnes.map(c => cardHTML(c, freshCompanyIds.has(companyId(c)))).join('');
     el.recentList.insertAdjacentHTML('beforeend', html);
     newOnes.forEach(c => renderedIds.push(companyId(c)));
     bindCardButtons(el.recentList);
@@ -394,9 +402,7 @@
     currentPageB = 1;
     totalB = data.total || 0;
     hasMoreB = Boolean(data.hasMore);
-
     if (el.recentList) el.recentList.innerHTML = '';
-
     appendHistory(Array.isArray(data.companies) ? data.companies : []);
     updatePagination();
     return el.recentList.children.length > 0;
@@ -406,7 +412,6 @@
     if (loadingB || !hasMoreB) return;
     loadingB = true;
     if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
-
     try {
       const nextPage = currentPageB + 1;
       const data = await fetchPageB(nextPage);
@@ -440,7 +445,6 @@
   async function toggleSave(company) {
     const cid = companyId(company);
     const currentlySaved = savedIds.has(cid);
-
     if (currentlySaved) savedIds.delete(cid);
     else savedIds.add(cid);
     updateAllSaveButtons(cid);
@@ -460,10 +464,8 @@
           body: JSON.stringify({ company })
         });
       }
-
       if (handleAuthFailure(response)) return;
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
       showToast(currentlySaved ? 'Removed from saved.' : 'Company saved.', 'success');
     } catch (error) {
       console.error('[toggleSave]', error);
@@ -506,12 +508,10 @@
         else showToast('Company details unavailable.');
         return;
       }
-
       if (event.target.closest('.open-result-btn')) {
         window.location.href = 'Home.html';
         return;
       }
-
       const saveBtn = event.target.closest('[data-save-btn]');
       if (saveBtn) {
         event.stopPropagation();
@@ -521,7 +521,7 @@
     });
   }
 
-  /* ─────── Report incorrect information (inline, inside modal) ─────── */
+  /* ─────── Report form ─────── */
   function attachReportForm(overlay, company, currentValueMap) {
     const trigger   = overlay.querySelector('[data-report-trigger]');
     const form      = overlay.querySelector('[data-report-form]');
@@ -538,10 +538,8 @@
     const name = company.companyName || company.name || 'Unknown Company';
 
     function syncSubmitState() {
-      const ok = !!select.value && textarea.value.trim().length > 0;
-      submitBtn.disabled = !ok;
+      submitBtn.disabled = !(select.value && textarea.value.trim().length > 0);
     }
-
     function openForm() {
       trigger.hidden = true;
       doneEl.hidden = true;
@@ -556,14 +554,12 @@
         textarea.focus();
       });
     }
-
     function closeForm() {
       form.hidden = true;
       errorEl.hidden = true;
       errorEl.textContent = '';
       trigger.hidden = false;
     }
-
     function showError(msg) {
       errorEl.textContent = msg;
       errorEl.hidden = false;
@@ -576,7 +572,6 @@
 
     submitBtn.addEventListener('click', async () => {
       if (submitBtn.disabled) return;
-
       const field = select.value;
       const correction = textarea.value.trim();
       if (!field || !correction) return;
@@ -645,20 +640,13 @@
     const whyMatched = company.whyMatched || '';
     const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
     const sourceReferences = Array.isArray(company.sourceReferences)
-      ? company.sourceReferences.filter(reference => reference && reference.url)
-      : [];
+      ? company.sourceReferences.filter(r => r && r.url) : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
     const currentValueMap = {
-      companyName: name,
-      industry,
-      location,
-      officialWebsite: website,
-      email,
-      phoneNumber: phone,
-      companySize,
-      companyInformation: information,
-      other: ''
+      companyName: name, industry, location, officialWebsite: website,
+      email, phoneNumber: phone, companySize,
+      companyInformation: information, other: ''
     };
 
     const websiteHtml = website
@@ -666,10 +654,7 @@
       : `<span class="modal-muted">Not found</span>`;
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
-
-    const subLineHtml = website
-      ? `<div class="company-modal-sub">${esc(website)}</div>`
-      : '';
+    const subLineHtml = website ? `<div class="company-modal-sub">${esc(website)}</div>` : '';
 
     let sourcesHtml;
     if (sourceReferences.length) {
@@ -680,7 +665,6 @@
         const url = esc(ref.url);
         return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
       }).join('')}</ul>`;
-
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -688,14 +672,12 @@
               + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
             </button>
           </div>
-          <ul class="modal-source-refs hidden-sources" style="display: none;"></ul>
-        `;
+          <ul class="modal-source-refs hidden-sources" style="display: none;"></ul>`;
       }
     } else if (sourceUrls.length) {
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
       sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
-
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -703,8 +685,7 @@
               + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
             </button>
           </div>
-          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>
-        `;
+          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>`;
       }
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
@@ -729,14 +710,12 @@
         else paragraphs.push(line);
       });
       const parts = [];
-      paragraphs.forEach(paragraph => parts.push(`<p class="modal-why-p">${esc(paragraph)}</p>`));
-      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul>`);
+      paragraphs.forEach(p => parts.push(`<p class="modal-why-p">${esc(p)}</p>`));
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
       whyHtml = parts.join('');
     }
 
-    const fieldOptions = REPORT_FIELDS
-      .map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`)
-      .join('');
+    const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
 
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
@@ -856,9 +835,8 @@
               const label = item.label ? esc(item.label) : 'Source';
               const url = esc(item.url);
               return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
-            } else {
-              return `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`;
             }
+            return `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`;
           }).join('');
           hiddenList.style.display = isRefs ? 'flex' : 'block';
           toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
@@ -876,10 +854,7 @@
   /* ─────── Load saved IDs ─────── */
   async function loadSavedIds() {
     try {
-      const response = await fetch(
-        `${API_BASE}/api/leads/saved-companies`,
-        { credentials: 'include' }
-      );
+      const response = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
       if (handleAuthFailure(response)) return;
       if (!response.ok) return;
       const data = await response.json();
@@ -904,6 +879,17 @@
     });
 
     if (handleAuthFailure(response)) throw new Error('auth');
+
+    // ✅ 429 — search limit reached. Show real message + Upgrade button.
+    if (response.status === 429) {
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      showLimitBanner(payload);
+      if (payload?.usage) renderUsage(payload.usage);
+      else loadUsage();
+      throw new Error('limit');
+    }
+
     if (!response.ok) throw new Error('stream failed');
 
     const reader = response.body.getReader();
@@ -938,6 +924,8 @@
           try {
             const payload = JSON.parse(dataLines.join('\n'));
             if (payload?.jobId) currentJobId = payload.jobId;
+            // ✅ refresh pill from authoritative usage
+            if (payload?.usage) renderUsage(payload.usage);
           } catch {}
           return true;
         }
@@ -950,7 +938,6 @@
               ? `${payload.message} To start a new research, please return to the Home page.`
               : message;
           } catch {}
-          // ✅ No retry callback — banner shows message only
           showFailureBanner(message);
           return false;
         }
@@ -959,7 +946,7 @@
     return false;
   }
 
-  /* ─────── Fetch fresh results from DB ─────── */
+  /* ─────── Fetch fresh results ─────── */
   async function fetchFreshResults() {
     const url = `${API_BASE}/api/search/leads/paginated?q=${encodeURIComponent(query)}&page=1&pageSize=${PAGE_SIZE}`;
     const response = await fetch(url, { credentials: 'include' });
@@ -968,7 +955,7 @@
     return response.json();
   }
 
-  /* ─────── Feedback Modal (Slim, Persistent, Clear Background) ─────── */
+  /* ─────── Feedback Modal ─────── */
   let feedbackRating = 0;
 
   function showFeedbackModal(jobId) {
@@ -985,7 +972,6 @@
             <h3 class="feedback-title">How was this result?</h3>
             <button class="feedback-cancel-btn" type="button" aria-label="Cancel">&times;</button>
           </div>
-
           <div class="feedback-stars" id="feedbackStars">
             ${[1,2,3,4,5].map(n => `
               <svg data-star="${n}" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -993,12 +979,10 @@
               </svg>
             `).join('')}
           </div>
-
           <div class="feedback-input-wrap">
             <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <textarea id="feedbackComment" placeholder="What could be improved? (optional)"></textarea>
           </div>
-
           <div class="feedback-footer">
             <button class="send-btn" type="button" id="feedbackSendBtn" disabled>Send Feedback</button>
           </div>
@@ -1029,22 +1013,15 @@
       const comment = document.getElementById('feedbackComment')?.value?.trim() || '';
       sendBtn.disabled = true;
       sendBtn.textContent = 'Sending…';
-
       try {
         const response = await fetch(`${API_BASE}/api/leads/feedback`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({
-            jobId: currentJobId,
-            rating: feedbackRating,
-            comment
-          })
+          body: JSON.stringify({ jobId: currentJobId, rating: feedbackRating, comment })
         });
-
         if (handleAuthFailure(response)) return;
         if (!response.ok) throw new Error('Failed to send');
-
         showToast('Thanks for your feedback.', 'success');
       } catch (error) {
         console.error('[Feedback]', error);
@@ -1055,7 +1032,7 @@
     });
   }
 
-  /* ─────── Boot (NO AUTO-RETRY ON REFRESH) ─────── */
+  /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
@@ -1068,6 +1045,8 @@
 
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
+    // ✅ load usage pill early, in parallel with saved ids
+    loadUsage();
     await loadSavedIds();
 
     let hasCachedResults = false;
@@ -1078,7 +1057,6 @@
         if (companies.length > 0) {
           hasCachedResults = true;
           currentJobId = data.jobId || null;
-
           companies.forEach(c => {
             const id = companyId(c);
             if (!cache[id]) cache[id] = c;
@@ -1110,20 +1088,16 @@
 
     if (hasCachedResults) {
       stopThinkingImmediately();
-      // ✅ Clear attempt flag on successful cache load
       sessionStorage.removeItem(`skyline_attempted_${query}`);
       return;
     }
 
-    // ✅ CHECK: Was this query already attempted in this session?
-    // If yes → this is a refresh after failure → skip stream, show normal page
     const attemptKey = `skyline_attempted_${query}`;
     if (sessionStorage.getItem(attemptKey)) {
       stopThinkingImmediately();
       return;
     }
 
-    // ✅ First visit with this query → mark as attempted, then run stream
     sessionStorage.setItem(attemptKey, '1');
 
     if (el.thinkingCard) el.thinkingCard.hidden = false;
@@ -1132,49 +1106,40 @@
     try {
       const searchCompleted = await runStream(query);
       if (searchCompleted) {
-        // ✅ Success → clear attempt flag so future visits load cache normally
         sessionStorage.removeItem(attemptKey);
-
         try {
           const data = await fetchFreshResults();
           const companies = Array.isArray(data.companies) ? data.companies : [];
-
-          if (!currentJobId && data.jobId) {
-            currentJobId = data.jobId;
-          }
-
-          if (companies.length > 0) {
-            insertFreshCompanies(companies);
-          }
-
+          if (!currentJobId && data.jobId) currentJobId = data.jobId;
+          if (companies.length > 0) insertFreshCompanies(companies);
           endStages();
-
           if (companies.length > 0) {
-            setTimeout(() => {
-              showFeedbackModal(currentJobId || 'unknown-job');
-            }, 1200);
-          } else if (companies.length === 0) {
-            // ✅ No retry callback — go-to-Home message only
+            setTimeout(() => showFeedbackModal(currentJobId || 'unknown-job'), 1200);
+          } else {
             showFailureBanner('No companies found for this query. To start a new research, please return to the Home page.');
           }
         } catch (error) {
           console.warn('[fresh]', error);
           endStages();
           if (!(error && error.message === 'auth')) {
-            // ✅ No retry callback
             showFailureBanner('Could not load results. To start a new research, please return to the Home page.');
           }
         }
       }
-      // If searchCompleted is false, runStream already showed the failure banner
-      // Attempt flag stays set → refresh will NOT retry
     } catch (error) {
       console.error(error);
       stopThinkingImmediately();
+
       if (error && error.message === 'auth') return;
-      // ✅ No retry callback — go-to-Home message only
+
+      // ✅ Limit reached — banner already shown. Clear flag so returning
+      //    from Plan.html after upgrading re-runs the search.
+      if (error && error.message === 'limit') {
+        sessionStorage.removeItem(attemptKey);
+        return;
+      }
+
       showFailureBanner('Network error. To start a new research, please return to the Home page.');
-      // Attempt flag stays set → refresh will NOT retry
     }
   }
 
