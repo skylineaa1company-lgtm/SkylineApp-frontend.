@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<!-- FAILURE BANNER (fixed at top, above header) -->
+<!-- FAILURE BANNER -->
 <div id="failureBanner" class="failure-banner" hidden>
   <div class="failure-banner-content">
     <svg class="failure-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -28,6 +28,29 @@
   <div class="failure-banner-actions">
     <a class="failure-home-link" href="Home.html">Return home</a>
     <button class="failure-close" type="button" id="failureCloseBtn" aria-label="Dismiss">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ✅ NEW: SEARCH LIMIT BANNER -->
+<div id="limitBanner" class="limit-banner" hidden>
+  <div class="limit-banner-content">
+    <svg class="limit-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </svg>
+    <div class="limit-banner-text">
+      <div class="limit-banner-title">Search limit reached</div>
+      <div class="limit-banner-message" id="limitBannerMessage">You've used all your searches.</div>
+    </div>
+  </div>
+  <div class="limit-banner-actions">
+    <a class="limit-upgrade-link" id="limitUpgradeBtn" href="Plan.html">Upgrade</a>
+    <button class="limit-close" type="button" id="limitCloseBtn" aria-label="Dismiss">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"/>
         <line x1="6" y1="6" x2="18" y2="18"/>
@@ -52,11 +75,20 @@
           <span class="brand-sub">COMPANY RESEARCH</span>
         </span>
       </a>
+
+      <!-- ✅ NEW: top-right searches pill -->
+      <a class="usage-pill" id="usagePill" href="Plan.html" hidden aria-label="Search allowance">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+        </svg>
+        <span class="usage-count" id="usageCount">—</span>
+        <span class="usage-label">searches</span>
+      </a>
     </header>
 
     <main class="content">
 
-      <!-- THINKING CARD (progressive stages) -->
+      <!-- THINKING CARD -->
       <section class="thinking-card" id="thinkingCard" hidden>
         <div class="thinking-stages" id="thinkingStages">
           <div class="thinking-stage" data-stage="1">
@@ -83,16 +115,13 @@
         <div class="thinking-still" id="thinkingStill" hidden>Still working…</div>
       </section>
 
-      <!-- SECTION HEADER (above the unified list) -->
       <section class="recent-head">
         <h2 class="recent-title">Recent results</h2>
         <p class="recent-sub">Your latest research and previous searches</p>
       </section>
 
-      <!-- UNIFIED LIST — fresh arrivals at top (NEW badge), history below -->
       <div class="recent-list" id="recentList"></div>
 
-      <!-- PAGINATION for history (only shows when more history exists) -->
       <div id="loadMoreContainer" class="pagination-footer" hidden>
         <div id="paginationCounter" class="pagination-counter"></div>
         <button id="loadMoreBtn" class="load-more-bar" type="button">
@@ -135,42 +164,6 @@
       <span>Settings</span>
     </a>
   </nav>
-
-  <!-- FEEDBACK MODAL -->
-  <div id="feedbackModal" class="feedback-modal-overlay" hidden>
-    <div class="feedback-card">
-      <!-- ✅ Cancel X Button at Top Right -->
-      <button id="closeFeedbackBtn" class="feedback-cancel-btn" type="button" aria-label="Cancel">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-
-      <div class="feedback-header">
-        <h3 class="feedback-title">Rate this response</h3>
-      </div>
-      
-      <div class="feedback-stars" id="starsContainer">
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#8B949E" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#8B949E" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#8B949E" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#8B949E" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#8B949E" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      </div>
-      
-      <p class="feedback-subtitle">Your feedback helps us improve (optional)</p>
-      
-      <div class="feedback-input-wrap">
-        <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8B949E" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-        <textarea id="feedbackComment" placeholder="Tell us what you think..."></textarea>
-      </div>
-      
-      <div class="feedback-footer">
-        <button id="sendFeedbackBtn" class="send-btn" type="button">Send</button>
-      </div>
-    </div>
-  </div>
 
   <script src="ResultsV2.js" defer></script>
 
@@ -220,4 +213,4 @@
   });
   </script>
 </body>
-  </html>
+            </html>
