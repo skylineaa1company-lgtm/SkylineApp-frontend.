@@ -1045,8 +1045,8 @@
 
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
-    // ✅ load usage pill early, in parallel with saved ids
-    loadUsage();
+    // ✅ FIXED: await loadUsage so pill is accurate before any search runs
+    await loadUsage();
     await loadSavedIds();
 
     let hasCachedResults = false;
