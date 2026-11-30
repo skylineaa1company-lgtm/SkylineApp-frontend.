@@ -284,6 +284,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
+    var SUBSCRIPTION_TIERS = ['starter', 'growth', 'agency'];
+
     var CARD_MAP = {
       free:         'card-free',
       starter:      'card-starter',
@@ -292,14 +294,12 @@
       agencycredit: 'card-credit'
     };
 
-    // ─── Always remove skeletons, no matter what ───
     function revealCards() {
       document.querySelectorAll('.plan-card').forEach(function (card) {
         card.classList.remove('is-skeleton');
       });
     }
 
-    // Hard fallback: cards become interactive after 6s even if everything fails
     var revealed = false;
     function revealOnce() {
       if (revealed) return;
@@ -308,7 +308,6 @@
     }
     setTimeout(revealOnce, 6000);
 
-    // ─── Toast on ?payment=success ───
     var params = new URLSearchParams(window.location.search);
     if (params.get('payment') === 'success') {
       if (window.SkylinePaddle && window.SkylinePaddle.showToast) {
@@ -317,7 +316,7 @@
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // ─── Wire buttons IMMEDIATELY (do not wait for Paddle) ───
+    // Wire buttons immediately
     document.querySelectorAll('.btn-plan[data-tier]').forEach(function (btn) {
       btn.addEventListener('click', async function (e) {
         e.preventDefault();
@@ -325,7 +324,6 @@
 
         var tier = btn.dataset.tier;
         var originalText = btn.textContent;
-
         btn.classList.add('is-busy');
         btn.textContent = 'Opening checkout…';
 
@@ -345,7 +343,6 @@
       });
     });
 
-    // ─── Wait for SkylinePaddle, then mark current plan ───
     function waitForSkylinePaddle(cb, attemptsLeft) {
       attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 50;
       if (window.SkylinePaddle && window.SkylinePaddle.getSubscription) { cb(); return; }
@@ -353,31 +350,52 @@
       setTimeout(function () { waitForSkylinePaddle(cb, attemptsLeft - 1); }, 100);
     }
 
-    async function markCurrentPlan() {
+    function setButton(btn, text, cls, disabled) {
+      if (!btn) return;
+      btn.textContent = text;
+      btn.className = 'btn-plan ' + cls;
+      btn.disabled = !!disabled;
+    }
+
+    async function applyPlanState() {
       try {
         var sub = await window.SkylinePaddle.getSubscription();
         var tier = String((sub && sub.tier) || 'free').toLowerCase().trim();
-        var cardId = CARD_MAP[tier] || CARD_MAP.free;
-        var card = document.getElementById(cardId);
+        var isPaid = SUBSCRIPTION_TIERS.indexOf(tier) !== -1;
 
-        if (card) {
-          card.classList.add('current');
-          var btn = card.querySelector('.btn-plan');
-          if (btn) {
-            btn.textContent = "You're on this plan";
-            btn.className = 'btn-plan btn-disabled';
-            btn.disabled = true;
-          }
+        // Mark current card
+        var currentCard = document.getElementById(CARD_MAP[tier] || CARD_MAP.free);
+        if (currentCard) {
+          currentCard.classList.add('current');
+          setButton(currentCard.querySelector('.btn-plan'), "You're on this plan", 'btn-disabled', true);
         }
+
+        // ✅ OPTION A: paid users cannot switch subscriptions.
+        //    Prevents creating a second Paddle subscription (double billing).
+        if (isPaid) {
+          SUBSCRIPTION_TIERS.forEach(function (t) {
+            if (t === tier) return;
+            var card = document.getElementById(CARD_MAP[t]);
+            if (!card) return;
+            setButton(card.querySelector('.btn-plan'), 'Contact support to change', 'btn-disabled', true);
+          });
+        }
+
+        // Credit pack is one-time and additive — ALWAYS available.
+        var packCard = document.getElementById(CARD_MAP.agencycredit);
+        if (packCard) {
+          setButton(packCard.querySelector('.btn-plan'), 'Buy credit pack', 'btn-outline', false);
+        }
+
       } catch (err) {
         console.warn('[Plan] could not load subscription:', err);
       } finally {
-        revealOnce();   // ✅ guaranteed reveal
+        revealOnce();
       }
     }
 
-    waitForSkylinePaddle(markCurrentPlan);
+    waitForSkylinePaddle(applyPlanState);
   });
-  </script>
+          </script>
 </body>
   </html>
