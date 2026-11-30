@@ -4,13 +4,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const findBtn = document.getElementById('findBtn');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ✅ Page is visible immediately — no hiding, no opacity tricks
-    // Initialize all interactive elements right away
+    // ✅ Page is visible immediately
     initPage();
+    
+    // ✅ Load Plan Pill
+    loadPlanPill();
 
     // ✅ Auth check runs silently in background
-    // Only redirects if CONFIRMED unauthorized (401/403)
-    // Never blocks rendering or hides content
     (async function checkAuth() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
@@ -20,9 +20,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (res.status === 401 || res.status === 403) {
                 window.location.href = 'Login.html';
             }
-            // Any other response (200, 500, etc.) → stay on page
         } catch {
-            // Network error → stay on page, don't kick user out
+            // Network error → stay on page
         }
     })();
 
@@ -60,7 +59,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Basic length guard before navigating
         if (query.length > 500) {
             searchInput.value = query.slice(0, 500);
         }
@@ -69,5 +67,44 @@ document.addEventListener('DOMContentLoaded', function() {
         params.append('q', query);
         params.append('new', '1');
         window.location.href = `Results.html?${params.toString()}`;
+    }
+
+    // ═══════════════════════════════════════════
+    // ✅ PLAN PILL LOGIC
+    // ═══════════════════════════════════════════
+    async function loadPlanPill() {
+        const pill = document.getElementById('planPill');
+        const nameEl = document.getElementById('planName');
+        if (!pill || !nameEl) return;
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/subscription/me`, {
+                credentials: 'include'
+            });
+            
+            if (!res.ok) return;
+            
+            const data = await res.json();
+            if (!data.ok) return;
+
+            const tier = data.tier || 'free';
+            const isPaid = ['starter', 'growth', 'agency'].includes(tier);
+
+            // Format name
+            nameEl.textContent = tier === 'free' ? 'Free Plan' : 
+                                 tier.charAt(0).toUpperCase() + tier.slice(1) + ' Plan';
+
+            // Style based on tier
+            pill.classList.remove('is-free', 'is-paid');
+            pill.classList.add(isPaid ? 'is-paid' : 'is-free');
+
+            // Update link text/behavior if needed (optional)
+            // For now, it always goes to Plan.html
+            
+            pill.hidden = false;
+
+        } catch (err) {
+            console.warn('[Home] Could not load plan pill', err);
+        }
     }
 });
