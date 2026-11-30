@@ -25,7 +25,7 @@
       --white: #FFFFFF;
       --slate: #94A3B8;
       --border-faint: #1E293B;
-      --content-max: 420px; /* Mobile-focused max width */
+      --content-max: 420px;
       --radius: 16px;
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -38,7 +38,7 @@
       -webkit-font-smoothing: antialiased;
       min-height: 100%; overflow-x: hidden;
     }
-    
+
     /* Ambient Glows */
     .bg-glow {
       position: fixed; pointer-events: none; z-index: -1;
@@ -56,53 +56,61 @@
     /* Header */
     .site-header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
     .brand-mark {
       width: 28px; height: 28px; background: linear-gradient(135deg, var(--cyan-deep), var(--cyan));
       border-radius: 6px; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; color: #fff;
+      font-weight: 800; font-size: 16px; color: #fff; flex-shrink: 0;
     }
     .brand-text { display: flex; flex-direction: column; line-height: 1; }
     .brand-name { font-size: 16px; font-weight: 800; color: var(--white); }
-    .brand-sub { font-size: 9px; font-weight: 600; letter-spacing: 2px; color: var(--cyan-deep); margin-top: 2px; }
+    .brand-sub { font-size: 9px; font-weight: 600; letter-spacing: 2px; color: var(--cyan-deep); margin-top: 3px; }
     .header-link { font-size: 14px; font-weight: 600; color: var(--slate); text-decoration: none; }
 
     /* Typography */
-    .page-title { font-size: 28px; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.02em; }
-    .page-sub { font-size: 15px; color: var(--slate); margin: 0 0 32px; line-height: 1.6; }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--cyan); margin: 0 0 10px;
+    }
+    .page-title { font-size: 26px; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.02em; line-height: 1.25; }
+    .page-sub { font-size: 14.5px; color: var(--slate); margin: 0 0 10px; line-height: 1.6; }
+    .page-sub:last-of-type { margin-bottom: 0; }
     .section-label {
       font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--slate); margin: 40px 0 16px; display: block;
+      color: var(--slate); margin: 36px 0 14px; display: block;
     }
 
     /* Cards */
     .plan-card {
       background: var(--bg-card); border: 1px solid var(--border-faint);
-      border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      border-radius: var(--radius); padding: 22px; margin-bottom: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
     }
-    .plan-card:hover { transform: translateY(-2px); }
-    
-    /* Specific Card Styles */
     .card-free { border-color: rgba(0, 229, 255, 0.3); }
     .card-growth { border-color: var(--green-start); box-shadow: 0 0 20px rgba(8, 210, 140, 0.1); }
     .card-credit { background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), var(--bg-card)); border-color: rgba(0, 229, 255, 0.2); }
+    .plan-card.current { border-color: var(--green-start); box-shadow: 0 0 22px rgba(8, 210, 140, 0.16); }
 
-    .plan-name { font-size: 18px; font-weight: 700; margin: 0 0 8px; color: var(--white); }
-    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
-    .price-amount { font-size: 32px; font-weight: 800; color: var(--white); letter-spacing: -0.03em; }
+    .plan-name { font-size: 13px; font-weight: 700; margin: 0 0 10px; color: var(--slate); letter-spacing: 0.1em; text-transform: uppercase; }
+    .plan-price { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
+    .price-amount { font-size: 34px; font-weight: 800; color: var(--white); letter-spacing: -0.03em; line-height: 1; }
     .price-period { font-size: 14px; color: var(--slate); font-weight: 500; }
-    .plan-desc { font-size: 14px; color: var(--slate); margin: 0 0 20px; line-height: 1.5; }
+    .plan-desc { font-size: 14px; color: var(--slate); margin: 0 0 18px; line-height: 1.55; }
+
+    .included-label {
+      font-size: 12px; font-weight: 700; color: var(--white);
+      margin: 0 0 12px; letter-spacing: 0.02em;
+    }
 
     /* Features */
-    .plan-features { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 11px; }
     .plan-features li {
-      display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--slate); line-height: 1.4;
+      display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--slate); line-height: 1.45;
     }
     .check-icon {
-      width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+      width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
       display: flex; align-items: center; justify-content: center;
       background: rgba(8, 210, 140, 0.15); color: var(--green-start);
     }
@@ -112,32 +120,33 @@
     .btn-plan {
       display: flex; align-items: center; justify-content: center;
       width: 100%; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: all 0.2s ease; border: none; font-family: inherit;
+      cursor: pointer; transition: opacity 0.2s ease, transform 0.15s ease, border-color 0.2s ease, color 0.2s ease;
+      border: none; font-family: inherit;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--green-start), var(--green-end));
       color: #020617;
     }
-    .btn-primary:hover { opacity: 0.9; transform: scale(1.02); }
-    
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
     .btn-outline {
       background: transparent; border: 1px solid var(--border-faint); color: var(--white);
     }
-    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
-
+    .btn-outline:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
     .btn-disabled {
-      background: rgba(8, 210, 140, 0.1); color: var(--green-start); cursor: default;
+      background: rgba(8, 210, 140, 0.1); color: var(--green-start);
+      cursor: default; border: 1px solid rgba(8, 210, 140, 0.35);
     }
+    .btn-plan:disabled { cursor: default; }
+    .btn-plan.is-busy { opacity: 0.65; cursor: progress; }
 
     /* Footer */
     .page-footer {
-      margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border-faint);
+      margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--border-faint);
       text-align: center; font-size: 13px; color: var(--slate);
     }
 
-    /* Skeleton Loading */
-    .is-skeleton { opacity: 0.5; pointer-events: none; }
-    .skel-text { background: #1E293B; height: 14px; border-radius: 4px; margin-bottom: 8px; }
+    /* ✅ Skeleton: opacity ONLY — never block pointer events */
+    .is-skeleton { opacity: 0.45; }
   </style>
 </head>
 <body>
@@ -155,97 +164,113 @@
           <span class="brand-sub">COMPANY RESEARCH</span>
         </div>
       </a>
-      <a href="Settings.html" class="header-link">Pricing</a>
+      <span class="header-link">Pricing</span>
     </header>
 
     <main>
-      <h1 class="page-title">SKYLINE PLANS</h1>
-      <p class="page-sub">Simple pricing. Smarter prospecting. Find and research potential business clients without spending hours searching manually.</p>
+      <p class="eyebrow">SKYLINE PLANS</p>
+      <h1 class="page-title">Simple pricing. Smarter prospecting.</h1>
+      <p class="page-sub">Find and research potential business clients without spending hours searching manually.</p>
+      <p class="page-sub">Choose a plan that matches your agency's prospecting needs.</p>
 
       <span class="section-label">Monthly plans</span>
 
       <!-- FREE TRIAL -->
       <div class="plan-card card-free is-skeleton" id="card-free">
-        <h3 class="plan-name">FREE TRIAL</h3>
+        <h3 class="plan-name">Free Trial</h3>
         <div class="plan-price">
           <span class="price-amount">$0</span>
         </div>
         <p class="plan-desc">Free access to experience Skyline.</p>
+        <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>10 company credits</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>1 Skyline search request</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Company discovery and research</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Access to available company information</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>No payment required</li>
         </ul>
-        <button class="btn-plan btn-outline" data-tier="free">Start free trial</button>
+        <button class="btn-plan btn-outline" type="button" data-tier="free">Start free trial</button>
       </div>
 
       <!-- STARTER -->
       <div class="plan-card is-skeleton" id="card-starter">
-        <h3 class="plan-name">STARTER</h3>
+        <h3 class="plan-name">Starter</h3>
         <div class="plan-price">
           <span class="price-amount">$39</span>
           <span class="price-period">/ month</span>
         </div>
         <p class="plan-desc">For small agencies getting started with prospecting.</p>
+        <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>50 company credits per month</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>5 Skyline search requests per month</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Company profiles and research</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Available public business contact information</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Match explanations</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Search history and saved companies</li>
         </ul>
-        <button class="btn-plan btn-primary" data-tier="starter">Get Starter</button>
+        <button class="btn-plan btn-primary" type="button" data-tier="starter">Get Starter</button>
       </div>
 
       <!-- GROWTH -->
       <div class="plan-card card-growth is-skeleton" id="card-growth">
-        <h3 class="plan-name">GROWTH</h3>
+        <h3 class="plan-name">Growth</h3>
         <div class="plan-price">
           <span class="price-amount">$99</span>
           <span class="price-period">/ month</span>
         </div>
         <p class="plan-desc">For growing agencies that need more prospecting capacity.</p>
+        <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>200 company credits per month</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>20 Skyline search requests per month</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Company profiles and research</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Available public business contact information</li>
-          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Priority research access</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Match explanations</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Search history and saved companies</li>
         </ul>
-        <button class="btn-plan btn-primary" data-tier="growth">Get Growth</button>
+        <button class="btn-plan btn-primary" type="button" data-tier="growth">Get Growth</button>
       </div>
 
       <!-- AGENCY -->
       <div class="plan-card is-skeleton" id="card-agency">
-        <h3 class="plan-name">AGENCY</h3>
+        <h3 class="plan-name">Agency</h3>
         <div class="plan-price">
           <span class="price-amount">$249</span>
           <span class="price-period">/ month</span>
         </div>
         <p class="plan-desc">For established agencies with higher prospecting needs.</p>
+        <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>750 company credits per month</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>75 Skyline search requests per month</li>
-          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Advanced saved companies</li>
-          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Dedicated support</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Company profiles and research</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Available public business contact information</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Match explanations</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Search history and saved companies</li>
         </ul>
-        <button class="btn-plan btn-primary" data-tier="agency">Get Agency</button>
+        <button class="btn-plan btn-primary" type="button" data-tier="agency">Get Agency</button>
       </div>
 
       <span class="section-label">One-time purchase</span>
 
       <!-- AGENCY CREDIT PACK -->
       <div class="plan-card card-credit is-skeleton" id="card-credit">
-        <h3 class="plan-name">AGENCY CREDIT PACK</h3>
+        <h3 class="plan-name">Agency Credit Pack</h3>
         <div class="plan-price">
           <span class="price-amount">$59</span>
         </div>
         <p class="plan-desc">A flexible option for agencies that don't need a monthly subscription.</p>
+        <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>60 company credits</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>One-time payment</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>No monthly subscription</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>No automatic renewal</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Use your purchased credits according to their validity terms</li>
         </ul>
-        <button class="btn-plan btn-outline" data-tier="agencyCredit">Buy credit pack</button>
+        <button class="btn-plan btn-outline" type="button" data-tier="agencyCredit">Buy credit pack</button>
       </div>
 
     </main>
@@ -256,42 +281,103 @@
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      // 1. Handle Button Clicks
-      document.querySelectorAll('.btn-plan').forEach(btn => {
-        btn.addEventListener('click', async function() {
-          const tier = this.dataset.tier;
+  document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    var CARD_MAP = {
+      free:         'card-free',
+      starter:      'card-starter',
+      growth:       'card-growth',
+      agency:       'card-agency',
+      agencycredit: 'card-credit'
+    };
+
+    // ─── Always remove skeletons, no matter what ───
+    function revealCards() {
+      document.querySelectorAll('.plan-card').forEach(function (card) {
+        card.classList.remove('is-skeleton');
+      });
+    }
+
+    // Hard fallback: cards become interactive after 6s even if everything fails
+    var revealed = false;
+    function revealOnce() {
+      if (revealed) return;
+      revealed = true;
+      revealCards();
+    }
+    setTimeout(revealOnce, 6000);
+
+    // ─── Toast on ?payment=success ───
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      if (window.SkylinePaddle && window.SkylinePaddle.showToast) {
+        window.SkylinePaddle.showToast('✅ Payment successful! Your plan is being updated…', 'success');
+      }
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // ─── Wire buttons IMMEDIATELY (do not wait for Paddle) ───
+    document.querySelectorAll('.btn-plan[data-tier]').forEach(function (btn) {
+      btn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        if (btn.disabled || btn.classList.contains('is-busy')) return;
+
+        var tier = btn.dataset.tier;
+        var originalText = btn.textContent;
+
+        btn.classList.add('is-busy');
+        btn.textContent = 'Opening checkout…';
+
+        try {
           if (window.SkylinePaddle && window.SkylinePaddle.openCheckout) {
             await window.SkylinePaddle.openCheckout(tier);
           } else {
-            alert('Checkout is loading, please try again in a moment.');
+            alert('Checkout is still loading. Please try again in a moment.');
           }
-        });
+        } catch (err) {
+          console.error('[Plan] checkout error:', err);
+          alert('Could not open checkout. Please try again.');
+        } finally {
+          btn.classList.remove('is-busy');
+          btn.textContent = originalText;
+        }
       });
+    });
 
-      // 2. Highlight Current Plan & Remove Skeletons
-      async function updateUI() {
-        if (!window.SkylinePaddle || !window.SkylinePaddle.getSubscription) return;
-        
-        const sub = await window.SkylinePaddle.getSubscription();
-        const currentTier = sub?.tier || 'free';
-        
-        // Remove skeletons
-        document.querySelectorAll('.is-skeleton').forEach(el => el.classList.remove('is-skeleton'));
+    // ─── Wait for SkylinePaddle, then mark current plan ───
+    function waitForSkylinePaddle(cb, attemptsLeft) {
+      attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 50;
+      if (window.SkylinePaddle && window.SkylinePaddle.getSubscription) { cb(); return; }
+      if (attemptsLeft <= 0) { revealOnce(); return; }
+      setTimeout(function () { waitForSkylinePaddle(cb, attemptsLeft - 1); }, 100);
+    }
 
-        // Update buttons based on current tier
-        document.querySelectorAll('.btn-plan').forEach(btn => {
-          if (btn.dataset.tier === currentTier) {
+    async function markCurrentPlan() {
+      try {
+        var sub = await window.SkylinePaddle.getSubscription();
+        var tier = String((sub && sub.tier) || 'free').toLowerCase().trim();
+        var cardId = CARD_MAP[tier] || CARD_MAP.free;
+        var card = document.getElementById(cardId);
+
+        if (card) {
+          card.classList.add('current');
+          var btn = card.querySelector('.btn-plan');
+          if (btn) {
             btn.textContent = "You're on this plan";
-            btn.className = "btn-plan btn-disabled";
+            btn.className = 'btn-plan btn-disabled';
             btn.disabled = true;
           }
-        });
+        }
+      } catch (err) {
+        console.warn('[Plan] could not load subscription:', err);
+      } finally {
+        revealOnce();   // ✅ guaranteed reveal
       }
+    }
 
-      // Wait for Paddle script to load
-      setTimeout(updateUI, 1500);
-    });
+    waitForSkylinePaddle(markCurrentPlan);
+  });
   </script>
 </body>
   </html>
