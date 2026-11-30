@@ -11,16 +11,24 @@
     // ══════════════════════════════════════════════════════
     // ⚠️ REPLACE WITH YOUR PRODUCTION TOKEN WHEN LIVE
     const PADDLE_CLIENT_TOKEN = 'test_0fae0416512899df10737baf29d';
-    const PADDLE_ENVIRONMENT = 'sandbox'; 
+    const PADDLE_ENVIRONMENT = 'sandbox';
 
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ✅ UPDATED: 5 Plans with their Paddle Price IDs
+    // ✅ All keys LOWERCASE so tier lookup is case-insensitive
     const PRICE_IDS = {
-        starter:      'pri_01m8np1cmcs2djtmx1xk80aygw',       // $39/mo
-        growth:       'pri_01m8np6mnmx4qxvn29ftxmr0w2',        // $99/mo
-        agency:       'pri_01m8npbp16cevq7p0c945qqybr',        // $249/mo
-        agencyCredit: 'pri_01m8npgmtn9591c6bbw81rbq3y'         // $59 one-time
+        starter:      'pri_01m8np1cmcs2djtmx1xk80aygw',   // $39/mo
+        growth:       'pri_01m8np6mnmx4qxvn29ftxmr0w2',   // $99/mo
+        agency:       'pri_01m8npbp16cevq7p0c945qqybr',   // $249/mo
+        agencycredit: 'pri_01m8npgmtn9591c6bbw81rbq3y'    // $59 one-time
+    };
+
+    // Canonical tier name sent to backend (matches webhook expectations)
+    const TIER_NAMES = {
+        starter:      'starter',
+        growth:       'growth',
+        agency:       'agency',
+        agencycredit: 'agencyCredit'
     };
 
     // ══════════════════════════════════════════════════════
@@ -28,12 +36,17 @@
     // ══════════════════════════════════════════════════════
     let paddleReady = false;
 
-    function waitForPaddle(callback) {
+    function waitForPaddle(callback, attemptsLeft) {
+        attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 60;
         if (typeof window.Paddle !== 'undefined') {
             callback();
-        } else {
-            setTimeout(() => waitForPaddle(callback), 100);
+            return;
         }
+        if (attemptsLeft <= 0) {
+            console.error('❌ [PADDLE] Paddle.js failed to load');
+            return;
+        }
+        setTimeout(function () { waitForPaddle(callback, attemptsLeft - 1); }, 100);
     }
 
     waitForPaddle(function () {
@@ -49,6 +62,9 @@
         }
     });
 
+    // ══════════════════════════════════════════════════════
+    //  FETCH CURRENT USER ID
+    // ══════════════════════════════════════════════════════
     async function getCurrentUserId() {
         try {
             const res = await fetch(`${BACKEND_URL}/api/auth/me`, { credentials: 'include' });
@@ -61,6 +77,25 @@
         }
     }
 
+    // ══════════════════════════════════════════════════════
+    //  FETCH CURRENT SUBSCRIPTION  ✅ RESTORED
+    // ══════════════════════════════════════════════════════
+    async function getSubscription() {
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/subscription/me`, {
+                credentials: 'include'
+            });
+            if (!res.ok) return null;
+            return await res.json();
+        } catch (err) {
+            console.error('❌ [PADDLE] Could not fetch subscription:', err);
+            return null;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  SHOW TOAST
+    // ══════════════════════════════════════════════════════
     function showToast(message, type) {
         type = type || 'info';
         const colors = {
@@ -75,7 +110,7 @@
             position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)',
             padding: '14px 24px', borderRadius: '10px', background: c.bg,
             border: '1px solid ' + c.border, color: c.text, fontFamily: 'Inter, sans-serif',
-            fontSize: '14px', fontWeight: '600', zIndex: '9999', maxWidth: '90%',
+            fontSize: '14px', fontWeight: '600', zIndex: '99999', maxWidth: '90%',
             textAlign: 'center', backdropFilter: 'blur(10px)', boxShadow: '0 8px 32px rgba(0,0,0,0.5)'
         });
         document.body.appendChild(toast);
@@ -86,25 +121,26 @@
     //  OPEN CHECKOUT
     // ══════════════════════════════════════════════════════
     async function openCheckout(tier) {
-        const tierLower = String(tier || '').toLowerCase();
-        
-        // Handle Free Trial directly without Paddle
-        if (tierLower === 'free' || tierLower === 'trial') {
-            showToast('🚀 Starting your free trial...', 'success');
-            // You might want to call a backend endpoint here to activate the trial
+        const key = String(tier || '').toLowerCase().trim();
+
+        // Free plan is the default state — nothing to purchase
+        if (key === 'free' || key === 'trial' || key === 'freetrial') {
+            showToast('You are already on the Free plan.', 'info');
             return;
         }
 
-        if (!PRICE_IDS[tierLower]) {
+        const priceId = PRICE_IDS[key];
+        if (!priceId) {
+            console.error('❌ [PADDLE] No price ID for tier:', tier, '→ normalized:', key);
             showToast('❌ Invalid plan selected', 'error');
             return;
         }
 
         if (!paddleReady) {
             showToast('⏳ Checkout loading… please wait', 'info');
-            await new Promise(r => setTimeout(r, 800));
+            await new Promise(r => setTimeout(r, 1000));
             if (!paddleReady) {
-                showToast('❌ Checkout could not load. Refresh page.', 'error');
+                showToast('❌ Checkout could not load. Please refresh the page.', 'error');
                 return;
             }
         }
@@ -114,24 +150,33 @@
 
         if (!userId) {
             showToast('❌ Please log in to upgrade.', 'error');
-            setTimeout(() => window.location.href = 'Login.html', 2000);
+            setTimeout(() => { window.location.href = 'Login.html'; }, 2000);
             return;
         }
 
+        const canonicalTier = TIER_NAMES[key] || key;
+
         try {
+            console.log(`📦 [PADDLE] Opening checkout — tier: ${canonicalTier}, price: ${priceId}`);
             window.Paddle.Checkout.open({
-                items: [{ priceId: PRICE_IDS[tierLower], quantity: 1 }],
-                customData: { userId: userId, tier: tierLower },
+                items: [{ priceId: priceId, quantity: 1 }],
+                customData: { userId: userId, tier: canonicalTier },
                 settings: {
                     displayMode: 'overlay',
                     theme: 'dark',
                     locale: 'en',
-                    successUrl: `${window.location.origin}/plan.html?payment=success`
+                    successUrl: `${window.location.origin}/Plan.html?payment=success`
                 },
                 eventCallback: function (data) {
+                    console.log('📣 [PADDLE] Event:', data.name);
                     if (data.name === 'checkout.completed') {
                         showToast('✅ Payment successful! Updating plan…', 'success');
-                        setTimeout(() => window.location.href = 'plan.html?payment=success', 2000);
+                        setTimeout(() => {
+                            window.location.href = 'Plan.html?payment=success';
+                        }, 2000);
+                    }
+                    if (data.name === 'checkout.error') {
+                        showToast('❌ Payment error. Please try again.', 'error');
                     }
                 }
             });
@@ -141,6 +186,14 @@
         }
     }
 
-    window.SkylinePaddle = { openCheckout, showToast };
+    // ══════════════════════════════════════════════════════
+    //  EXPOSE GLOBALLY  ✅ getSubscription restored
+    // ══════════════════════════════════════════════════════
+    window.SkylinePaddle = {
+        openCheckout,
+        getSubscription,
+        showToast
+    };
+
     console.log('✅ [PADDLE] paddleCheckout.js loaded');
 })();
