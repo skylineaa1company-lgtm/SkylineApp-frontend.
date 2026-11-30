@@ -9,19 +9,18 @@
     // ══════════════════════════════════════════════════════
     //  CONFIG
     // ══════════════════════════════════════════════════════
+    // ⚠️ REPLACE WITH YOUR PRODUCTION TOKEN WHEN LIVE
     const PADDLE_CLIENT_TOKEN = 'test_0fae0416512899df10737baf29d';
-    const PADDLE_ENVIRONMENT = 'sandbox'; // change to 'production' when live
+    const PADDLE_ENVIRONMENT = 'sandbox'; 
 
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
 
-    // ⭐ Frontend URL — case-sensitive on Vercel
-    const FRONTEND_URL = 'https://skylineapp-frontend.vercel.app';
-    const PLAN_PAGE = FRONTEND_URL + '/Plan.html';   // ⭐ Capital P
-
-    // ─── Price IDs from Paddle ───
+    // ✅ UPDATED: 5 Plans with their Paddle Price IDs
     const PRICE_IDS = {
-        go:  'pri_01m787rnfdamhadtnbya53ce9k',
-        pro: 'pri_01m787mkwps783s3n7xcnec2nd'
+        starter:      'pri_01m8np1cmcs2djtmx1xk80aygw',       // $39/mo
+        growth:       'pri_01m8np6mnmx4qxvn29ftxmr0w2',        // $99/mo
+        agency:       'pri_01m8npbp16cevq7p0c945qqybr',        // $249/mo
+        agencyCredit: 'pri_01m8npgmtn9591c6bbw81rbq3y'         // $59 one-time
     };
 
     // ══════════════════════════════════════════════════════
@@ -42,42 +41,26 @@
             if (PADDLE_ENVIRONMENT === 'sandbox') {
                 window.Paddle.Environment.set('sandbox');
             }
-            window.Paddle.Initialize({
-                token: PADDLE_CLIENT_TOKEN
-            });
+            window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
             paddleReady = true;
-            console.log('✅ [PADDLE] Checkout initialized (sandbox)');
+            console.log('✅ [PADDLE] Checkout initialized');
         } catch (err) {
             console.error('❌ [PADDLE] Init failed:', err);
         }
     });
 
-    // ══════════════════════════════════════════════════════
-    //  FETCH CURRENT USER ID
-    // ══════════════════════════════════════════════════════
     async function getCurrentUserId() {
         try {
-            const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
-                credentials: 'include'
-            });
-            if (!res.ok) {
-                throw new Error(`Auth failed (${res.status})`);
-            }
+            const res = await fetch(`${BACKEND_URL}/api/auth/me`, { credentials: 'include' });
+            if (!res.ok) throw new Error(`Auth failed (${res.status})`);
             const data = await res.json();
-            const userId = data?.user?._id;
-            if (!userId) {
-                throw new Error('No user ID in /api/auth/me response');
-            }
-            return userId;
+            return data?.user?._id || null;
         } catch (err) {
             console.error('❌ [PADDLE] Could not get user ID:', err.message);
             return null;
         }
     }
 
-    // ══════════════════════════════════════════════════════
-    //  SHOW TOAST
-    // ══════════════════════════════════════════════════════
     function showToast(message, type) {
         type = type || 'info';
         const colors = {
@@ -86,27 +69,14 @@
             info:    { bg: 'rgba(0,229,255,0.15)', border: '#00E5FF', text: '#00E5FF' }
         };
         const c = colors[type] || colors.info;
-
         const toast = document.createElement('div');
         toast.textContent = message;
         Object.assign(toast.style, {
-            position: 'fixed',
-            top: '20px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            padding: '14px 24px',
-            borderRadius: '10px',
-            background: c.bg,
-            border: '1px solid ' + c.border,
-            color: c.text,
-            fontFamily: 'Inter, sans-serif',
-            fontSize: '14px',
-            fontWeight: '600',
-            zIndex: '9999',
-            maxWidth: '90%',
-            textAlign: 'center',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.5)'
+            position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)',
+            padding: '14px 24px', borderRadius: '10px', background: c.bg,
+            border: '1px solid ' + c.border, color: c.text, fontFamily: 'Inter, sans-serif',
+            fontSize: '14px', fontWeight: '600', zIndex: '9999', maxWidth: '90%',
+            textAlign: 'center', backdropFilter: 'blur(10px)', boxShadow: '0 8px 32px rgba(0,0,0,0.5)'
         });
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 5000);
@@ -117,6 +87,13 @@
     // ══════════════════════════════════════════════════════
     async function openCheckout(tier) {
         const tierLower = String(tier || '').toLowerCase();
+        
+        // Handle Free Trial directly without Paddle
+        if (tierLower === 'free' || tierLower === 'trial') {
+            showToast('🚀 Starting your free trial...', 'success');
+            // You might want to call a backend endpoint here to activate the trial
+            return;
+        }
 
         if (!PRICE_IDS[tierLower]) {
             showToast('❌ Invalid plan selected', 'error');
@@ -124,93 +101,46 @@
         }
 
         if (!paddleReady) {
-            showToast('⏳ Checkout loading… please wait a moment', 'info');
+            showToast('⏳ Checkout loading… please wait', 'info');
             await new Promise(r => setTimeout(r, 800));
             if (!paddleReady) {
-                showToast('❌ Checkout could not load. Please refresh the page.', 'error');
+                showToast('❌ Checkout could not load. Refresh page.', 'error');
                 return;
             }
         }
 
-        // ─── Get user ID for customData ───
         showToast('⏳ Preparing checkout…', 'info');
         const userId = await getCurrentUserId();
 
         if (!userId) {
-            showToast('❌ Please log in again to upgrade.', 'error');
-            setTimeout(() => {
-                window.location.href = FRONTEND_URL + '/Login.html';   // ⭐ Capital L
-            }, 2000);
+            showToast('❌ Please log in to upgrade.', 'error');
+            setTimeout(() => window.location.href = 'Login.html', 2000);
             return;
         }
 
-        // ─── Open Paddle checkout overlay ───
         try {
-            console.log(`📦 [PADDLE] Opening checkout — tier: ${tierLower}, userId: ${userId}`);
-
             window.Paddle.Checkout.open({
-                items: [
-                    {
-                        priceId: PRICE_IDS[tierLower],
-                        quantity: 1
-                    }
-                ],
-                customData: {
-                    userId: userId,
-                    tier: tierLower
-                },
+                items: [{ priceId: PRICE_IDS[tierLower], quantity: 1 }],
+                customData: { userId: userId, tier: tierLower },
                 settings: {
                     displayMode: 'overlay',
                     theme: 'dark',
                     locale: 'en',
-                    successUrl: PLAN_PAGE + '?payment=success'   // ⭐ Uses Plan.html (capital P)
+                    successUrl: `${window.location.origin}/plan.html?payment=success`
                 },
                 eventCallback: function (data) {
-                    console.log('📣 [PADDLE] Event:', data.name, data);
                     if (data.name === 'checkout.completed') {
-                        showToast('✅ Payment successful! Updating your plan…', 'success');
-                        setTimeout(() => {
-                            window.location.href = PLAN_PAGE + '?payment=success';   // ⭐ Uses Plan.html (capital P)
-                        }, 2000);
-                    }
-                    if (data.name === 'checkout.error') {
-                        showToast('❌ Payment error. Please try again.', 'error');
-                    }
-                    if (data.name === 'checkout.closed') {
-                        console.log('🛒 [PADDLE] Checkout closed by user');
+                        showToast('✅ Payment successful! Updating plan…', 'success');
+                        setTimeout(() => window.location.href = 'plan.html?payment=success', 2000);
                     }
                 }
             });
         } catch (err) {
-            console.error('❌ [PADDLE] Checkout open failed:', err);
-            showToast('❌ Could not open checkout: ' + err.message, 'error');
+            console.error('❌ [PADDLE] Checkout failed:', err);
+            showToast('❌ Could not open checkout', 'error');
         }
     }
 
-    // ══════════════════════════════════════════════════════
-    //  FETCH CURRENT SUBSCRIPTION (for page display)
-    // ══════════════════════════════════════════════════════
-    async function getSubscription() {
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/subscription/me`, {
-                credentials: 'include'
-            });
-            if (!res.ok) return null;
-            return await res.json();
-        } catch (err) {
-            console.error('❌ [PADDLE] Could not fetch subscription:', err);
-            return null;
-        }
-    }
-
-    // ══════════════════════════════════════════════════════
-    //  EXPOSE GLOBALLY
-    // ══════════════════════════════════════════════════════
-    window.SkylinePaddle = {
-        openCheckout,
-        getSubscription,
-        showToast
-    };
-
+    window.SkylinePaddle = { openCheckout, showToast };
     console.log('✅ [PADDLE] paddleCheckout.js loaded');
 })();
