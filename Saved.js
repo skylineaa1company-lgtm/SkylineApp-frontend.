@@ -1,6 +1,5 @@
 /* Saved.js — Saved companies page */
-/* Matches ResultsV2 modal: amber toggles, under-name website line,
-   height-clamped Why it matched, inline Report incorrect information. */
+/* ✅ v2: 24-field contract section in modal, extended report fields */
 
 (() => {
   'use strict';
@@ -11,15 +10,25 @@
 
   /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
   const REPORT_FIELDS = [
-    { value: 'companyName',        label: 'Company name' },
-    { value: 'industry',           label: 'Industry' },
-    { value: 'location',           label: 'Location' },
-    { value: 'officialWebsite',    label: 'Official website' },
-    { value: 'email',              label: 'Email' },
-    { value: 'phoneNumber',        label: 'Phone number' },
-    { value: 'companySize',        label: 'Company size' },
-    { value: 'companyInformation', label: 'Description' },
-    { value: 'other',              label: 'Other' }
+    { value: 'companyName',         label: 'Company name' },
+    { value: 'industry',            label: 'Industry' },
+    { value: 'location',            label: 'Location' },
+    { value: 'officialWebsite',     label: 'Official website' },
+    { value: 'email',               label: 'Email' },
+    { value: 'phoneNumber',         label: 'Phone number' },
+    { value: 'companySize',         label: 'Company size' },
+    { value: 'companyInformation',  label: 'Description' },
+    // ✅ v2 contract fields
+    { value: 'city',                  label: 'City' },
+    { value: 'country',               label: 'Country' },
+    { value: 'employeeCount',         label: 'Employee count' },
+    { value: 'employeeCountRange',    label: 'Employee count range' },
+    { value: 'annualRevenueRange',    label: 'Annual revenue range' },
+    { value: 'decisionMakerName',     label: 'Decision-maker name' },
+    { value: 'decisionMakerTitle',    label: 'Decision-maker title' },
+    { value: 'decisionMakerSeniority',label: 'Decision-maker seniority' },
+    { value: 'decisionMakerLinkedin', label: 'Decision-maker LinkedIn' },
+    { value: 'other',               label: 'Other' }
   ];
 
   const el = {
@@ -52,6 +61,198 @@
       if (!/^https?:$/.test(p.protocol)) return '#';
       return String(u);
     } catch { return '#'; }
+  }
+
+  /* ═══════════════════════════════════════════
+     ✅ v2: 24-FIELD CONTRACT RENDERER
+     ═══════════════════════════════════════════ */
+  const CONTRACT_GROUPS = [
+    {
+      title: 'Company',
+      fields: [
+        ['company_name', 'Company name'],
+        ['company_domain', 'Company domain'],
+        ['official_website', 'Official website'],
+        ['industry', 'Industry'],
+        ['city', 'City'],
+        ['country', 'Country']
+      ]
+    },
+    {
+      title: 'Firmographics',
+      fields: [
+        ['employee_count', 'Employee count'],
+        ['employee_count_range', 'Employee count range'],
+        ['annual_revenue_range', 'Annual revenue range']
+      ]
+    },
+    {
+      title: 'Contact',
+      fields: [
+        ['business_email', 'Business email'],
+        ['email_status', 'Email status'],
+        ['email_confidence_score', 'Email confidence score'],
+        ['email_source_url', 'Email source URL'],
+        ['phone_number', 'Phone number'],
+        ['phone_status', 'Phone status'],
+        ['phone_confidence_score', 'Phone confidence score'],
+        ['phone_source_url', 'Phone source URL']
+      ]
+    },
+    {
+      title: 'Decision-maker',
+      fields: [
+        ['decision_maker_name', 'Decision-maker name'],
+        ['decision_maker_title', 'Decision-maker title'],
+        ['decision_maker_seniority', 'Decision-maker seniority'],
+        ['decision_maker_linkedin', 'Decision-maker LinkedIn']
+      ]
+    },
+    {
+      title: 'Evidence',
+      fields: [
+        ['why_it_matches', 'Why it matches'],
+        ['source_urls', 'Source URLs'],
+        ['last_verified', 'Last verified']
+      ]
+    }
+  ];
+
+  const STATUS_LABELS = {
+    verified: 'Verified',
+    range_only: 'Range',
+    estimated: 'Estimated',
+    generic: 'Generic',
+    not_found: 'Not found',
+    not_publicly_available: 'Not public'
+  };
+
+  function injectContractStyles() {
+    if (document.getElementById('contractStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'contractStyles';
+    style.textContent = `
+      .contract-section { margin-top: 16px; border-top: 1px solid rgba(128,128,128,.2); padding-top: 12px; }
+      .contract-summary { font-size: 13px; opacity: .75; margin-bottom: 10px; }
+      .contract-group { margin-bottom: 14px; }
+      .contract-group-title {
+        font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .06em; opacity: .6; margin-bottom: 6px;
+      }
+      .contract-row .modal-row-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .contract-badge {
+        font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+      }
+      .contract-badge-verified   { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .contract-badge-range_only { background: rgba(0,223,255,.15);  color: #00B8D9; }
+      .contract-badge-estimated  { background: rgba(241,196,15,.15); color: #d4a017; }
+      .contract-badge-generic    { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-not_found,
+      .contract-badge-not_publicly_available { background: rgba(128,128,128,.12); color: #999; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function statusBadge(status) {
+    const s = STATUS_LABELS[status] ? status : 'not_publicly_available';
+    return `<span class="contract-badge contract-badge-${s}">${STATUS_LABELS[s]}</span>`;
+  }
+
+  function renderContractValue(key, field) {
+    const value = field?.value;
+    const isUnavailable =
+      value === null || value === undefined || value === '' ||
+      value === 'Not publicly available';
+
+    if (isUnavailable) {
+      return `<span class="modal-muted">Not publicly available</span>`;
+    }
+
+    if (key === 'official_website' || key === 'email_source_url' ||
+        key === 'phone_source_url' || key === 'decision_maker_linkedin') {
+      const url = String(value);
+      const safe = url.startsWith('http') ? url : `https://${url}`;
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(url)}</a>`;
+    }
+
+    if (key === 'company_domain') {
+      return `<a href="https://${esc(String(value))}" target="_blank" rel="noopener">${esc(String(value))}</a>`;
+    }
+
+    if (key === 'source_urls' && Array.isArray(value)) {
+      return `<ul class="modal-source-list">${value.map(u =>
+        `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`
+      ).join('')}</ul>`;
+    }
+
+    if (key === 'why_it_matches') {
+      const lines = String(value).split(/\r?\n/);
+      const parts = [];
+      const bullets = [];
+      lines.forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        if (line.startsWith('- ')) bullets.push(line.slice(2));
+        else parts.push(`<p class="modal-why-p">${esc(line)}</p>`);
+      });
+      if (bullets.length) {
+        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
+      }
+      return parts.join('');
+    }
+
+    if (key === 'email_confidence_score' || key === 'phone_confidence_score') {
+      return `${Math.round(Number(value) * 100)}%`;
+    }
+
+    if (key === 'last_verified') {
+      try {
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return esc(String(value));
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch { return esc(String(value)); }
+    }
+
+    return esc(String(value));
+  }
+
+  function contractHTML(company) {
+    const contract = company.contract;
+    if (!contract || typeof contract !== 'object') return '';
+
+    injectContractStyles();
+
+    const summary = company.contractSummary;
+    const summaryHtml = summary
+      ? `<div class="contract-summary">${esc(String(summary.verifiedFields))}/${esc(String(summary.totalFields))} fields verified</div>`
+      : '';
+
+    const groups = CONTRACT_GROUPS.map(group => {
+      const rows = group.fields.map(([key, label]) => {
+        const field = contract[key];
+        return `
+          <div class="modal-row contract-row">
+            <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
+            <div class="modal-row-value">${renderContractValue(key, field)}</div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="contract-group">
+          <div class="contract-group-title">${esc(group.title)}</div>
+          ${rows}
+        </div>`;
+    }).join('');
+
+    return `<div class="contract-section">${summaryHtml}${groups}</div>`;
+  }
+
+  /* ✅ v2: contract-aware value reader for report snapshots */
+  function contractVal(company, key) {
+    const v = company?.contract?.[key]?.value;
+    if (v === null || v === undefined || v === 'Not publicly available') return '';
+    return v;
   }
 
   /* ---------- toast ---------- */
@@ -477,7 +678,7 @@
     }, 150);
   }
 
-  /* ---------- remove — SAME fetch shape as the working original ---------- */
+  /* ---------- remove ---------- */
   async function removeCompany(btn, companyId) {
     const original = btn.innerHTML;
     btn.disabled = true;
@@ -562,7 +763,7 @@
     }
   }
 
-  /* ---------- Report incorrect information (inline, inside modal) ---------- */
+  /* ---------- Report incorrect information ---------- */
   function attachReportForm(overlay, company, currentValueMap) {
     const trigger   = overlay.querySelector('[data-report-trigger]');
     const form      = overlay.querySelector('[data-report-form]');
@@ -636,7 +837,7 @@
             companyId: cid,
             companyName: name,
             field,
-            currentValue: String(currentValueMap[field] || ''),
+            currentValue: String(currentValueMap[field] ?? ''),
             correction
           })
         });
@@ -694,7 +895,7 @@
       : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
-    /* Snapshot of what the user sees — sent with the report */
+    /* ✅ v2: snapshot includes the new contract fields */
     const currentValueMap = {
       companyName: name,
       industry,
@@ -704,7 +905,16 @@
       phoneNumber: phone,
       companySize,
       companyInformation: information,
-      other: ''
+      other: '',
+      city: company.city || contractVal(company, 'city'),
+      country: company.country || contractVal(company, 'country'),
+      employeeCount: company.employeeCount ?? contractVal(company, 'employee_count'),
+      employeeCountRange: company.employeeCountRange || contractVal(company, 'employee_count_range'),
+      annualRevenueRange: company.annualRevenueRange || contractVal(company, 'annual_revenue_range'),
+      decisionMakerName: company.decisionMakerName || contractVal(company, 'decision_maker_name'),
+      decisionMakerTitle: company.decisionMakerTitle || contractVal(company, 'decision_maker_title'),
+      decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
+      decisionMakerLinkedin: company.decisionMakerLinkedin || contractVal(company, 'decision_maker_linkedin')
     };
 
     const websiteHtml = website
@@ -713,12 +923,10 @@
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
 
-    /* Second line under the name — only when a website exists */
     const subLineHtml = website
       ? `<div class="company-modal-sub">${esc(website)}</div>`
       : '';
 
-    // Sources HTML with max 3 items + toggle
     let sourcesHtml;
     if (sourceReferences.length) {
       const initial = sourceReferences.slice(0, 3);
@@ -786,6 +994,9 @@
       .map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`)
       .join('');
 
+    /* ✅ v2: full 24-field contract section (empty string for legacy companies) */
+    const contractSection = contractHTML(company);
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
@@ -823,6 +1034,8 @@
             <div class="modal-why" data-modal-why>${whyHtml}</div>
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
+
+          ${contractSection}
 
           <!-- REPORT INCORRECT INFORMATION -->
           <div class="modal-report">
@@ -895,7 +1108,6 @@
     attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
     attachSeeMore('[data-modal-block-why]', '[data-modal-why]', '[data-modal-why-see-more]');
 
-    // Source URLs toggle
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
@@ -961,355 +1173,3 @@
     function getUniqueIndustries() {
       const set = new Set();
       allSavedCompanies.forEach(c => {
-        const v = (c.industry || '').trim();
-        if (v) set.add(v);
-      });
-      return Array.from(set).sort();
-    }
-
-    function getUniqueLocations() {
-      const set = new Set();
-      allSavedCompanies.forEach(c => {
-        const v = (c.location || '').trim();
-        if (v) set.add(v);
-      });
-      return Array.from(set).sort();
-    }
-
-    function getUniqueDates() {
-      const map = new Map();
-      allSavedCompanies.forEach(c => {
-        if (!c.savedAt) return;
-        const d = new Date(c.savedAt);
-        if (isNaN(d.getTime())) return;
-        const iso = d.toISOString().slice(0, 10);
-        map.set(iso, formatDate(c.savedAt));
-      });
-      return Array.from(map.entries())
-        .sort((a, b) => b[0].localeCompare(a[0]))
-        .map(e => e[1])
-        .filter(Boolean);
-    }
-
-    function renderIndustryPills() {
-      const industries = getUniqueIndustries();
-      const container = overlay.querySelector('.filter-section:first-child .filter-pills');
-      if (!container) return;
-
-      const MAX_VISIBLE = 8;
-      const visible = industries.slice(0, MAX_VISIBLE);
-      const hasMore = industries.length > MAX_VISIBLE;
-
-      let html = `<button class="filter-pill ${selectedIndustry === '' ? 'active' : ''}" type="button" data-filter="industry" data-value="">All industries</button>`;
-      visible.forEach(ind => {
-        html += `<button class="filter-pill ${selectedIndustry === ind ? 'active' : ''}" type="button" data-filter="industry" data-value="${esc(ind)}">${esc(ind)}</button>`;
-      });
-      container.innerHTML = html;
-
-      let seeAllBtn = overlay.querySelector('.filter-see-all-btn[data-for="industry"]');
-      if (hasMore) {
-        if (!seeAllBtn) {
-          seeAllBtn = document.createElement('button');
-          seeAllBtn.type = 'button';
-          seeAllBtn.className = 'filter-see-all-btn';
-          seeAllBtn.dataset.for = 'industry';
-          seeAllBtn.addEventListener('click', openIndustryModal);
-          container.parentElement.appendChild(seeAllBtn);
-        }
-        seeAllBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-          See all ${industries.length} industries
-        `;
-      } else if (seeAllBtn) {
-        seeAllBtn.remove();
-      }
-
-      container.querySelectorAll('.filter-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          container.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-          pill.classList.add('active');
-          selectedIndustry = pill.dataset.value || '';
-        });
-      });
-    }
-
-    function updateLocationDropdownLabel() {
-      const btn = document.getElementById('locationDropdown');
-      if (!btn) return;
-      const textEl = btn.querySelector('.filter-dropdown-text');
-      if (textEl) textEl.textContent = selectedLocation || 'All locations';
-    }
-
-    function updateDateDropdownLabel() {
-      const btn = document.getElementById('dateDropdown');
-      if (!btn) return;
-      const textEl = btn.querySelector('.filter-dropdown-text');
-      if (textEl) textEl.textContent = selectedDate || 'Any date';
-    }
-
-    function renderMiniList(listEl, items, selectedValue, onSelect, emptyText) {
-      if (!listEl) return;
-      listEl.innerHTML = '';
-
-      const allRow = document.createElement('button');
-      allRow.type = 'button';
-      allRow.className = 'industry-row' + (selectedValue === '' ? ' active' : '');
-      allRow.innerHTML = `<span>${esc(emptyText)}</span>${selectedValue === '' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-      allRow.addEventListener('click', () => onSelect(''));
-      listEl.appendChild(allRow);
-
-      if (items.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'industry-empty';
-        empty.textContent = 'No results';
-        listEl.appendChild(empty);
-        return;
-      }
-
-      items.forEach(item => {
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'industry-row' + (selectedValue === item ? ' active' : '');
-        row.innerHTML = `<span>${esc(item)}</span>${selectedValue === item ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
-        row.addEventListener('click', () => onSelect(item));
-        listEl.appendChild(row);
-      });
-    }
-
-    function openIndustryModal() {
-      if (industrySearchInput) industrySearchInput.value = '';
-      renderMiniList(
-        industryListEl, getUniqueIndustries(), selectedIndustry,
-        (val) => {
-          selectedIndustry = val;
-          renderIndustryPills();
-          industryModal.hidden = true;
-        },
-        'All industries'
-      );
-      industryModal.hidden = false;
-      setTimeout(() => industrySearchInput?.focus(), 50);
-    }
-
-    function openLocationModal() {
-      if (locationSearchInput) locationSearchInput.value = '';
-      renderMiniList(
-        locationListEl, getUniqueLocations(), selectedLocation,
-        (val) => {
-          selectedLocation = val;
-          updateLocationDropdownLabel();
-          locationModal.hidden = true;
-        },
-        'All locations'
-      );
-      locationModal.hidden = false;
-      setTimeout(() => locationSearchInput?.focus(), 50);
-    }
-
-    function openDateModal() {
-      if (dateSearchInput) dateSearchInput.value = '';
-      renderMiniList(
-        dateListEl, getUniqueDates(), selectedDate,
-        (val) => {
-          selectedDate = val;
-          updateDateDropdownLabel();
-          dateModal.hidden = true;
-        },
-        'Any date'
-      );
-      dateModal.hidden = false;
-      setTimeout(() => dateSearchInput?.focus(), 50);
-    }
-
-    if (industrySearchInput) {
-      industrySearchInput.addEventListener('input', (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        const filtered = getUniqueIndustries().filter(i => i.toLowerCase().includes(q));
-        renderMiniList(industryListEl, filtered, selectedIndustry,
-          (val) => { selectedIndustry = val; renderIndustryPills(); industryModal.hidden = true; },
-          'All industries');
-      });
-    }
-
-    if (locationSearchInput) {
-      locationSearchInput.addEventListener('input', (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        const filtered = getUniqueLocations().filter(l => l.toLowerCase().includes(q));
-        renderMiniList(locationListEl, filtered, selectedLocation,
-          (val) => { selectedLocation = val; updateLocationDropdownLabel(); locationModal.hidden = true; },
-          'All locations');
-      });
-    }
-
-    if (dateSearchInput) {
-      dateSearchInput.addEventListener('input', (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        const filtered = getUniqueDates().filter(d => d.toLowerCase().includes(q));
-        renderMiniList(dateListEl, filtered, selectedDate,
-          (val) => { selectedDate = val; updateDateDropdownLabel(); dateModal.hidden = true; },
-          'Any date');
-      });
-    }
-
-    function openFilter() {
-      renderIndustryPills();
-      updateLocationDropdownLabel();
-      updateDateDropdownLabel();
-      overlay.hidden = false;
-      document.body.style.overflow = 'hidden';
-    }
-    function closeFilter() {
-      overlay.hidden = true;
-      document.body.style.overflow = '';
-    }
-
-    openBtn.addEventListener('click', openFilter);
-    if (closeBtn) closeBtn.addEventListener('click', closeFilter);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeFilter(); });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (industryModal && !industryModal.hidden) industryModal.hidden = true;
-        else if (locationModal && !locationModal.hidden) locationModal.hidden = true;
-        else if (dateModal && !dateModal.hidden) dateModal.hidden = true;
-        else if (!overlay.hidden) closeFilter();
-      }
-    });
-
-    if (industryCloseBtn) industryCloseBtn.addEventListener('click', () => { industryModal.hidden = true; });
-    if (industryModal) industryModal.addEventListener('click', (e) => { if (e.target === industryModal) industryModal.hidden = true; });
-
-    if (locationCloseBtn) locationCloseBtn.addEventListener('click', () => { locationModal.hidden = true; });
-    if (locationModal) locationModal.addEventListener('click', (e) => { if (e.target === locationModal) locationModal.hidden = true; });
-
-    if (dateCloseBtn) dateCloseBtn.addEventListener('click', () => { dateModal.hidden = true; });
-    if (dateModal) dateModal.addEventListener('click', (e) => { if (e.target === dateModal) dateModal.hidden = true; });
-
-    const locationBtn = document.getElementById('locationDropdown');
-    if (locationBtn) locationBtn.addEventListener('click', openLocationModal);
-
-    const dateBtn = document.getElementById('dateDropdown');
-    if (dateBtn) dateBtn.addEventListener('click', openDateModal);
-
-    overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(pill => {
-      pill.addEventListener('click', () => {
-        overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        selectedSize = pill.dataset.value || '';
-      });
-    });
-
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        selectedIndustry = '';
-        selectedSize = '';
-        selectedLocation = '';
-        selectedDate = '';
-        renderIndustryPills();
-        updateLocationDropdownLabel();
-        updateDateDropdownLabel();
-        overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => {
-          p.classList.toggle('active', p.dataset.value === '');
-        });
-      });
-    }
-
-    if (applyBtn) {
-      applyBtn.addEventListener('click', () => {
-        refresh();
-        closeFilter();
-      });
-    }
-
-    window.__savedSyncFilterUI = () => {
-      try {
-        renderIndustryPills();
-        updateLocationDropdownLabel();
-        updateDateDropdownLabel();
-        overlay.querySelectorAll('.filter-pill[data-filter="size"]').forEach(p => {
-          p.classList.toggle('active', (p.dataset.value || '') === selectedSize);
-        });
-      } catch (e) { /* ignore */ }
-    };
-  }
-
-  function syncFilterUI() {
-    if (typeof window.__savedSyncFilterUI === 'function') window.__savedSyncFilterUI();
-  }
-
-  /* ---------- boot ---------- */
-  async function loadSavedCompanies() {
-    if (!el.savedList) {
-      console.error('[Saved] #savedList missing — aborting boot');
-      return;
-    }
-
-    renderSkeleton();
-    showLoadingDots(true);
-
-    let data;
-    try {
-      const res = await fetch(`${API_BASE}/api/leads/saved-companies`, {
-        credentials: 'include',
-        headers: { 'Accept': 'application/json' },
-      });
-
-      if (res.status === 401 || res.status === 403) {
-        const next = encodeURIComponent(location.pathname + location.search);
-        window.location.href = `Login.html?next=${next}`;
-        return;
-      }
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      data = await res.json();
-    } catch (err) {
-      console.warn('[Saved] load error:', err);
-      el.savedList.innerHTML = `
-        <div class="saved-empty">
-          <h3>Could not load saved companies</h3>
-          <p>Please check your connection and try again.</p>
-          <button class="empty-cta" type="button" id="savedRetryBtn">Retry</button>
-        </div>
-      `;
-      const retry = document.getElementById('savedRetryBtn');
-      if (retry) retry.addEventListener('click', () => window.location.reload());
-      if (el.savedCount) el.savedCount.textContent = '0';
-      if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
-      initFilterModal();
-      return;
-    } finally {
-      showLoadingDots(false);
-    }
-
-    allSavedCompanies = Array.isArray(data?.companies) ? data.companies : [];
-    filteredCompanies = [...allSavedCompanies];
-
-    if (el.savedCount) el.savedCount.textContent = allSavedCompanies.length;
-    if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
-
-    if (allSavedCompanies.length === 0) {
-      renderEmpty();
-      initFilterModal();
-      if (el.searchInput) {
-        el.searchInput.addEventListener('input', (e) => handleSearchInput(e.target.value));
-      }
-      return;
-    }
-
-    renderList();
-
-    if (el.searchInput) {
-      el.searchInput.addEventListener('input', (e) => handleSearchInput(e.target.value));
-    }
-
-    initFilterModal();
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    if (booted) return;
-    booted = true;
-    loadSavedCompanies();
-  });
-})();
