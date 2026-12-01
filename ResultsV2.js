@@ -1,4 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
+/* ✅ v2: 24-field contract section in modal, extended report fields */
 /* ✅ Usage pill (top right), 429 limit banner with Upgrade → Plan.html */
 
 (() => {
@@ -7,16 +8,27 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
 
+  /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
   const REPORT_FIELDS = [
-    { value: 'companyName',        label: 'Company name' },
-    { value: 'industry',           label: 'Industry' },
-    { value: 'location',           label: 'Location' },
-    { value: 'officialWebsite',    label: 'Official website' },
-    { value: 'email',              label: 'Email' },
-    { value: 'phoneNumber',        label: 'Phone number' },
-    { value: 'companySize',        label: 'Company size' },
-    { value: 'companyInformation', label: 'Description' },
-    { value: 'other',              label: 'Other' }
+    { value: 'companyName',         label: 'Company name' },
+    { value: 'industry',            label: 'Industry' },
+    { value: 'location',            label: 'Location' },
+    { value: 'officialWebsite',     label: 'Official website' },
+    { value: 'email',               label: 'Email' },
+    { value: 'phoneNumber',         label: 'Phone number' },
+    { value: 'companySize',         label: 'Company size' },
+    { value: 'companyInformation',  label: 'Description' },
+    // ✅ v2 contract fields
+    { value: 'city',                  label: 'City' },
+    { value: 'country',               label: 'Country' },
+    { value: 'employeeCount',         label: 'Employee count' },
+    { value: 'employeeCountRange',    label: 'Employee count range' },
+    { value: 'annualRevenueRange',    label: 'Annual revenue range' },
+    { value: 'decisionMakerName',     label: 'Decision-maker name' },
+    { value: 'decisionMakerTitle',    label: 'Decision-maker title' },
+    { value: 'decisionMakerSeniority',label: 'Decision-maker seniority' },
+    { value: 'decisionMakerLinkedin', label: 'Decision-maker LinkedIn' },
+    { value: 'other',               label: 'Other' }
   ];
 
   const el = {
@@ -30,7 +42,6 @@
     failureBanner:    document.getElementById('failureBanner'),
     failureBannerMessage: document.getElementById('failureBannerMessage'),
     failureCloseBtn:  document.getElementById('failureCloseBtn'),
-    // ✅ usage + limit
     usagePill:        document.getElementById('usagePill'),
     usageCount:       document.getElementById('usageCount'),
     limitBanner:      document.getElementById('limitBanner'),
@@ -63,10 +74,203 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
+  /* ═══════════════════════════════════════════
+     ✅ v2: 24-FIELD CONTRACT RENDERER
+     ═══════════════════════════════════════════ */
+  const CONTRACT_GROUPS = [
+    {
+      title: 'Company',
+      fields: [
+        ['company_name', 'Company name'],
+        ['company_domain', 'Company domain'],
+        ['official_website', 'Official website'],
+        ['industry', 'Industry'],
+        ['city', 'City'],
+        ['country', 'Country']
+      ]
+    },
+    {
+      title: 'Firmographics',
+      fields: [
+        ['employee_count', 'Employee count'],
+        ['employee_count_range', 'Employee count range'],
+        ['annual_revenue_range', 'Annual revenue range']
+      ]
+    },
+    {
+      title: 'Contact',
+      fields: [
+        ['business_email', 'Business email'],
+        ['email_status', 'Email status'],
+        ['email_confidence_score', 'Email confidence score'],
+        ['email_source_url', 'Email source URL'],
+        ['phone_number', 'Phone number'],
+        ['phone_status', 'Phone status'],
+        ['phone_confidence_score', 'Phone confidence score'],
+        ['phone_source_url', 'Phone source URL']
+      ]
+    },
+    {
+      title: 'Decision-maker',
+      fields: [
+        ['decision_maker_name', 'Decision-maker name'],
+        ['decision_maker_title', 'Decision-maker title'],
+        ['decision_maker_seniority', 'Decision-maker seniority'],
+        ['decision_maker_linkedin', 'Decision-maker LinkedIn']
+      ]
+    },
+    {
+      title: 'Evidence',
+      fields: [
+        ['why_it_matches', 'Why it matches'],
+        ['source_urls', 'Source URLs'],
+        ['last_verified', 'Last verified']
+      ]
+    }
+  ];
+
+  const STATUS_LABELS = {
+    verified: 'Verified',
+    range_only: 'Range',
+    estimated: 'Estimated',
+    generic: 'Generic',
+    not_found: 'Not found',
+    not_publicly_available: 'Not public'
+  };
+
+  function injectContractStyles() {
+    if (document.getElementById('contractStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'contractStyles';
+    style.textContent = `
+      .contract-section { margin-top: 16px; border-top: 1px solid rgba(128,128,128,.2); padding-top: 12px; }
+      .contract-summary { font-size: 13px; opacity: .75; margin-bottom: 10px; }
+      .contract-group { margin-bottom: 14px; }
+      .contract-group-title {
+        font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .06em; opacity: .6; margin-bottom: 6px;
+      }
+      .contract-row .modal-row-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .contract-badge {
+        font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+      }
+      .contract-badge-verified   { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .contract-badge-range_only { background: rgba(0,223,255,.15);  color: #00B8D9; }
+      .contract-badge-estimated  { background: rgba(241,196,15,.15); color: #d4a017; }
+      .contract-badge-generic    { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-not_found,
+      .contract-badge-not_publicly_available { background: rgba(128,128,128,.12); color: #999; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function statusBadge(status) {
+    const s = STATUS_LABELS[status] ? status : 'not_publicly_available';
+    return `<span class="contract-badge contract-badge-${s}">${STATUS_LABELS[s]}</span>`;
+  }
+
+  function renderContractValue(key, field) {
+    const value = field?.value;
+    const isUnavailable =
+      value === null || value === undefined || value === '' ||
+      value === 'Not publicly available';
+
+    if (isUnavailable) {
+      return `<span class="modal-muted">Not publicly available</span>`;
+    }
+
+    if (key === 'official_website' || key === 'email_source_url' ||
+        key === 'phone_source_url' || key === 'decision_maker_linkedin') {
+      const url = String(value);
+      const safe = url.startsWith('http') ? url : `https://${url}`;
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(url)}</a>`;
+    }
+
+    if (key === 'company_domain') {
+      return `<a href="https://${esc(String(value))}" target="_blank" rel="noopener">${esc(String(value))}</a>`;
+    }
+
+    if (key === 'source_urls' && Array.isArray(value)) {
+      return `<ul class="modal-source-list">${value.map(u =>
+        `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`
+      ).join('')}</ul>`;
+    }
+
+    if (key === 'why_it_matches') {
+      const lines = String(value).split(/\r?\n/);
+      const parts = [];
+      const bullets = [];
+      lines.forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        if (line.startsWith('- ')) bullets.push(line.slice(2));
+        else parts.push(`<p class="modal-why-p">${esc(line)}</p>`);
+      });
+      if (bullets.length) {
+        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
+      }
+      return parts.join('');
+    }
+
+    if (key === 'email_confidence_score' || key === 'phone_confidence_score') {
+      return `${Math.round(Number(value) * 100)}%`;
+    }
+
+    if (key === 'last_verified') {
+      try {
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return esc(String(value));
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch { return esc(String(value)); }
+    }
+
+    return esc(String(value));
+  }
+
+  function contractHTML(company) {
+    const contract = company.contract;
+    if (!contract || typeof contract !== 'object') return '';
+
+    injectContractStyles();
+
+    const summary = company.contractSummary;
+    const summaryHtml = summary
+      ? `<div class="contract-summary">${esc(String(summary.verifiedFields))}/${esc(String(summary.totalFields))} fields verified</div>`
+      : '';
+
+    const groups = CONTRACT_GROUPS.map(group => {
+      const rows = group.fields.map(([key, label]) => {
+        const field = contract[key];
+        return `
+          <div class="modal-row contract-row">
+            <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
+            <div class="modal-row-value">${renderContractValue(key, field)}</div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="contract-group">
+          <div class="contract-group-title">${esc(group.title)}</div>
+          ${rows}
+        </div>`;
+    }).join('');
+
+    return `<div class="contract-section">${summaryHtml}${groups}</div>`;
+  }
+
+  /* ✅ v2: contract-aware value reader for report snapshots */
+  function contractVal(company, key) {
+    const v = company?.contract?.[key]?.value;
+    if (v === null || v === undefined || v === 'Not publicly available') return '';
+    return v;
+  }
+
   function companyId(c) {
     if (c && c.companyId != null && String(c.companyId).length) return String(c.companyId);
-    const name = (c.companyName || c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const domain = (c.officialWebsite || c.domain || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const name = (c.companyName || c.name || contractVal(c, 'company_name') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const domain = (c.officialWebsite || c.domain || c.companyDomain ||
+      contractVal(c, 'company_domain') || contractVal(c, 'official_website') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     return `${name}-${domain}`;
   }
 
@@ -590,7 +794,7 @@
             companyId: cid,
             companyName: name,
             field,
-            currentValue: String(currentValueMap[field] || ''),
+            currentValue: String(currentValueMap[field] ?? ''),
             correction
           })
         });
@@ -643,10 +847,20 @@
       ? company.sourceReferences.filter(r => r && r.url) : [];
     const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
 
+    /* ✅ v2: snapshot includes the new contract fields */
     const currentValueMap = {
       companyName: name, industry, location, officialWebsite: website,
       email, phoneNumber: phone, companySize,
-      companyInformation: information, other: ''
+      companyInformation: information, other: '',
+      city: company.city || contractVal(company, 'city'),
+      country: company.country || contractVal(company, 'country'),
+      employeeCount: company.employeeCount ?? contractVal(company, 'employee_count'),
+      employeeCountRange: company.employeeCountRange || contractVal(company, 'employee_count_range'),
+      annualRevenueRange: company.annualRevenueRange || contractVal(company, 'annual_revenue_range'),
+      decisionMakerName: company.decisionMakerName || contractVal(company, 'decision_maker_name'),
+      decisionMakerTitle: company.decisionMakerTitle || contractVal(company, 'decision_maker_title'),
+      decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
+      decisionMakerLinkedin: company.decisionMakerLinkedin || contractVal(company, 'decision_maker_linkedin')
     };
 
     const websiteHtml = website
@@ -717,6 +931,9 @@
 
     const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
 
+    /* ✅ v2: full 24-field contract section (empty string for legacy leads) */
+    const contractSection = contractHTML(company);
+
     const html = `
       <div class="company-modal-overlay" id="companyModalOverlay">
         <div class="company-modal-card" role="dialog" aria-modal="true">
@@ -754,6 +971,8 @@
             <div class="modal-why" data-modal-why>${whyHtml}</div>
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
+
+          ${contractSection}
 
           <div class="modal-report">
             <button class="modal-report-trigger" type="button" data-report-trigger>
@@ -880,7 +1099,6 @@
 
     if (handleAuthFailure(response)) throw new Error('auth');
 
-    // ✅ 429 — search limit reached. Show real message + Upgrade button.
     if (response.status === 429) {
       let payload = {};
       try { payload = await response.json(); } catch {}
@@ -924,7 +1142,6 @@
           try {
             const payload = JSON.parse(dataLines.join('\n'));
             if (payload?.jobId) currentJobId = payload.jobId;
-            // ✅ refresh pill from authoritative usage
             if (payload?.usage) renderUsage(payload.usage);
           } catch {}
           return true;
@@ -1045,7 +1262,6 @@
 
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
 
-    // ✅ FIXED: await loadUsage so pill is accurate before any search runs
     await loadUsage();
     await loadSavedIds();
 
@@ -1132,8 +1348,6 @@
 
       if (error && error.message === 'auth') return;
 
-      // ✅ Limit reached — banner already shown. Clear flag so returning
-      //    from Plan.html after upgrading re-runs the search.
       if (error && error.message === 'limit') {
         sessionStorage.removeItem(attemptKey);
         return;
