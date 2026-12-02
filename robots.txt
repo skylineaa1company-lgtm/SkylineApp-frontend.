@@ -1,4 +1,5 @@
+
 User-agent: *
 Allow: /
 
-Sitemap: https://skylinehq.app
+Sitemap: https://www.skylinehq.app/sitemap.xml
