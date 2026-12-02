@@ -1,8 +1,16 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://skylinehq.app</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>1.0</priority>
+    <loc>https://www.skylinehq.app/</loc>
+  </url>
+  <url>
+    <loc>https://www.skylinehq.app/Privacy.html</loc>
+  </url>
+  <url>
+    <loc>https://www.skylinehq.app/Terms.html</loc>
+  </url>
+  <url>
+    <loc>https://www.skylinehq.app/Refund-Policy.html</loc>
   </url>
 </urlset>
