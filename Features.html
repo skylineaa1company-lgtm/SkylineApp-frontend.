@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skyline Features | Business Discovery & Research</title>
+
+    <meta name="description" content="Explore Skyline's business discovery and research features. Discover companies, examine company profiles, review public contact information and evaluate potential business prospects.">
+
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.skylinehq.app/Features.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Skyline Features">
+    <meta property="og:description" content="Discover the tools Skyline provides for business discovery and company research.">
+    <meta property="og:url" content="https://www.skylinehq.app/Features.html">
+    <meta property="og:site_name" content="Skyline">
+
+    <meta name="theme-color" content="#080d1b">
+
+    <style>
+        :root {
+            --background: #080d1b;
+            --surface: #10182b;
+            --surface-light: #15213a;
+            --primary: #ffffff;
+            --secondary: #a5b1c7;
+            --accent: #65a8ff;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--primary);
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1120px, 90%);
+            margin: auto;
+        }
+
+        /* NAVIGATION */
+
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(8,13,27,0.95);
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            font-size: 14px;
+            color: var(--secondary);
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-cta {
+            background: var(--accent);
+            color: #071020;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-weight: 700;
+        }
+
+        /* HERO */
+
+        .hero {
+            padding: 105px 0 95px;
+            text-align: center;
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    rgba(55,119,210,0.2),
+                    transparent 65%
+                );
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 6vw, 65px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 25px auto 0;
+            color: var(--secondary);
+            font-size: 18px;
+        }
+
+        .hero-button {
+            display: inline-block;
+            margin-top: 32px;
+            padding: 14px 25px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #071020;
+            font-weight: 800;
+        }
+
+        /* SECTIONS */
+
+        section {
+            padding: 85px 0;
+        }
+
+        .section-heading {
+            max-width: 750px;
+            margin-bottom: 42px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading p {
+            color: var(--secondary);
+            font-size: 16px;
+        }
+
+        /* FEATURES */
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(101,168,255,0.5);
+        }
+
+        .feature-number {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--secondary);
+            font-size: 15px;
+        }
+
+        /* RESEARCH */
+
+        .research {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .research-content {
+            max-width: 850px;
+        }
+
+        .research-content p {
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .research-list {
+            list-style: none;
+            margin-top: 25px;
+        }
+
+        .research-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--secondary);
+        }
+
+        .research-list li strong {
+            color: white;
+        }
+
+        /* PROCESS */
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .step {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 27px;
+        }
+
+        .step span {
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .step h3 {
+            margin: 15px 0 10px;
+            font-size: 19px;
+        }
+
+        .step p {
+            color: var(--secondary);
+            font-size: 14px;
+        }
+
+        /* ACCURACY */
+
+        .accuracy-box {
+            padding: 35px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 850px;
+        }
+
+        .accuracy-box h2 {
+            font-size: 27px;
+            margin-bottom: 15px;
+        }
+
+        .accuracy-box p {
+            color: var(--secondary);
+            margin-bottom: 14px;
+        }
+
+        /* CTA */
+
+        .cta {
+            text-align: center;
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    rgba(55,119,210,0.18),
+                    transparent 70%
+                );
+        }
+
+        .cta h2 {
+            font-size: clamp(30px, 5vw, 45px);
+            line-height: 1.2;
+            margin-bottom: 17px;
+        }
+
+        .cta p {
+            max-width: 650px;
+            margin: 0 auto 30px;
+            color: var(--secondary);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 14px 25px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #071020;
+            font-weight: 800;
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding: 55px 0 25px;
+            border-top: 1px solid var(--border);
+            background: #060a14;
+        }
+
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+            padding-bottom: 35px;
+        }
+
+        .footer-brand {
+            max-width: 350px;
+        }
+
+        .footer-brand p {
+            color: var(--secondary);
+            margin-top: 13px;
+            font-size: 14px;
+        }
+
+        .footer-links h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--secondary);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+            color: var(--secondary);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 750px) {
+            .navbar {
+                min-height: 68px;
+            }
+
+            .nav-links {
+                gap: 12px;
+                font-size: 12px;
+            }
+
+            .nav-cta {
+                padding: 8px 11px;
+            }
+
+            .hero {
+                padding: 75px 0 65px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            section {
+                padding: 65px 0;
+            }
+
+            .features-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-top {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .logo {
+                font-size: 22px;
+            }
+
+            .nav-links {
+                gap: 9px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+
+        <a href="index.html" class="logo">
+            SKYLINE<span>.</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="About.html">About</a>
+            <a href="Features.html">Features</a>
+            <a href="Login.html">Login</a>
+            <a href="signup.html" class="nav-cta">Get Started</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="container">
+
+            <span class="eyebrow">Skyline Features</span>
+
+            <h1>
+                Everything starts with
+                <span>better business discovery.</span>
+            </h1>
+
+            <p>
+                Discover businesses, explore company information
+                and research potential prospects through one
+                AI-powered business discovery platform.
+            </p>
+
+            <a href="signup.html" class="hero-button">
+                Explore Skyline
+            </a>
+
+        </div>
+    </section>
+
+    <!-- MAIN FEATURES -->
+
+    <section>
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="eyebrow">Platform Capabilities</span>
+
+                <h2>
+                    Tools designed for business discovery and research.
+                </h2>
+
+                <p>
+                    Skyline brings important parts of prospect research
+                    into one organized experience for marketing
+                    and advertising agencies.
+                </p>
+
+            </div>
+
+            <div class="features-grid">
+
+                <article class="feature-card">
+
+                    <div class="feature-number">01 — DISCOVERY</div>
+
+                    <h3>AI-Powered Business Discovery</h3>
+
+                    <p>
+                        Discover businesses based on selected search
+                        criteria and explore companies that may be
+                        relevant to your agency's target market.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">02 — COMPANY PROFILES</div>
+
+                    <h3>Detailed Company Research</h3>
+
+                    <p>
+                        Explore available company information in
+                        organized profiles, making it easier to
+                        understand the businesses you discover.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">03 — INDUSTRY</div>
+
+                    <h3>Industry Information</h3>
+
+                    <p>
+                        Review available industry information to
+                        understand the type of business you are
+                        researching.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">04 — LOCATION</div>
+
+                    <h3>Business Location Research</h3>
+
+                    <p>
+                        Explore available location details to help
+                        identify businesses within your selected
+                        geographic market.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">05 — CONTACT INFORMATION</div>
+
+                    <h3>Public Business Contact Details</h3>
+
+                    <p>
+                        Review business contact information such as
+                        publicly available email addresses, phone
+                        numbers and official websites when found.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">06 — PROSPECT EVALUATION</div>
+
+                    <h3>Why a Business Matches</h3>
+
+                    <p>
+                        Understand why a discovered company may match
+                        your search criteria and evaluate whether it
+                        is worth further consideration.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">07 — SOURCES</div>
+
+                    <h3>Research Source References</h3>
+
+                    <p>
+                        Review available source references associated
+                        with company information to help you investigate
+                        the businesses further.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="feature-number">08 — ORGANIZATION</div>
+
+                    <h3>Search History and Records</h3>
+
+                    <p>
+                        Review your previous searches and use the
+                        available record-management features to
+                        keep your research organized.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- COMPANY RESEARCH -->
+
+    <section class="research">
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="eyebrow">Company Intelligence</span>
+
+                <h2>
+                    More context behind every discovered business.
+                </h2>
+
+                <p>
+                    Finding a company name is only the beginning.
+                    Understanding the company is what makes
+                    research more useful.
+                </p>
+
+            </div>
+
+            <div class="research-content">
+
+                <p>
+                    Skyline is designed to organize available company
+                    information into profiles that help agencies
+                    evaluate potential prospects.
+                </p>
+
+                <p>
+                    Depending on the information available for a
+                    particular business, a company profile may include:
+                </p>
+
+                <ul class="research-list">
+
+                    <li>
+                        <strong>Company name:</strong>
+                        The identified business.
+                    </li>
+
+                    <li>
+                        <strong>Official website:</strong>
+                        The company's website when identified.
+                    </li>
+
+                    <li>
+                        <strong>Company description:</strong>
+                        Available information about the business.
+                    </li>
+
+                    <li>
+                        <strong>Industry:</strong>
+                        The business category supported by available evidence.
+                    </li>
+
+                    <li>
+                        <strong>Location:</strong>
+                        Available city and country information.
+                    </li>
+
+                    <li>
+                        <strong>Contact details:</strong>
+                        Public business contact information when found.
+                    </li>
+
+                    <li>
+                        <strong>Company size:</strong>
+                        Available company-size information, where confirmed.
+                    </li>
+
+                    <li>
+                        <strong>Match explanation:</strong>
+                        Context explaining why the company may fit the search.
+                    </li>
+
+                    <li>
+                        <strong>Source references:</strong>
+                        Available sources for further investigation.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section>
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="eyebrow">How It Works</span>
+
+                <h2>
+                    A more organized research process.
+                </h2>
+
+                <p>
+                    Use Skyline to move from a search request
+                    to a clearer understanding of potential prospects.
+                </p>
+
+            </div>
+
+            <div class="steps">
+
+                <article class="step">
+
+                    <span>STEP 01</span>
+
+                    <h3>Define your search</h3>
+
+                    <p>
+                        Choose the criteria that describe the
+                        types of businesses you want to discover.
+                    </p>
+
+                </article>
+
+                <article class="step">
+
+                    <span>STEP 02</span>
+
+                    <h3>Discover companies</h3>
+
+                    <p>
+                        Let Skyline's discovery process identify
+                        businesses that may match your criteria.
+                    </p>
+
+                </article>
+
+                <article class="step">
+
+                    <span>STEP 03</span>
+
+                    <h3>Research and evaluate</h3>
+
+                    <p>
+                        Review available company profiles and
+                        decide which prospects deserve further attention.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INFORMATION QUALITY -->
+
+    <section class="research">
+        <div class="container">
+
+            <div class="accuracy-box">
+
+                <span class="eyebrow">Information Quality</span>
+
+                <h2>
+                    Research should be useful, not misleading.
+                </h2>
+
+                <p>
+                    Company information can vary in availability
+                    and completeness. Some businesses may have
+                    more publicly accessible information than others.
+                </p>
+
+                <p>
+                    Skyline is designed to help users examine
+                    available company information and supporting
+                    references. Information that cannot be confirmed
+                    should not be treated as verified.
+                </p>
+
+                <p>
+                    Users should review relevant sources and
+                    independently evaluate important business
+                    information before making decisions.
+                </p>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CTA -->
+
+    <section class="cta">
+        <div class="container">
+
+            <span class="eyebrow">Get Started</span>
+
+            <h2>
+                Discover your next business opportunities.
+            </h2>
+
+            <p>
+                Start exploring businesses and researching
+                potential clients with Skyline.
+            </p>
+
+            <a href="signup.html" class="cta-button">
+                Create Your Account
+            </a>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="container">
+
+        <div class="footer-top">
+
+            <div class="footer-brand">
+
+                <a href="index.html" class="logo">
+                    SKYLINE<span>.</span>
+                </a>
+
+                <p>
+                    AI-powered business discovery and research
+                    for marketing and advertising agencies.
+                </p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Company</h3>
+
+                <a href="index.html">Home</a>
+                <a href="About.html">About Skyline</a>
+                <a href="Features.html">Features</a>
+                <a href="Contact.html">Contact</a>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Legal</h3>
+
+                <a href="Privacy.html">Privacy Policy</a>
+                <a href="Terms.html">Terms & Conditions</a>
+                <a href="Refund-Policy.html">Refund Policy</a>
+
+            </div>
+
+            <div class="footer-links">
+
+                <h3>Account</h3>
+
+                <a href="Login.html">Login</a>
+                <a href="signup.html">Get Started</a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <span>
+                © <span id="year"></span> Skyline. All rights reserved.
+            </span>
+
+            <span>
+                Business Discovery & Research
+            </span>
+
+        </div>
+
+    </div>
+</footer>
+
+<script>
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>
