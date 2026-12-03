@@ -1,5 +1,5 @@
 /* Saved.js — Saved companies page */
-/* ✅ v2: 24-field contract section in modal, extended report fields */
+/* v5.1: service lines, key clients, proof-tier DM link, outreach angle, optional metadata */
 
 (() => {
   'use strict';
@@ -8,27 +8,26 @@
   const PAGE_SIZE = 10;
   const AVATAR_PALETTE_SIZE = 41;
 
-  /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
   const REPORT_FIELDS = [
-    { value: 'companyName',         label: 'Company name' },
-    { value: 'industry',            label: 'Industry' },
-    { value: 'location',            label: 'Location' },
-    { value: 'officialWebsite',     label: 'Official website' },
-    { value: 'email',               label: 'Email' },
-    { value: 'phoneNumber',         label: 'Phone number' },
-    { value: 'companySize',         label: 'Company size' },
-    { value: 'companyInformation',  label: 'Description' },
-    // ✅ v4.1 contract fields
-    { value: 'city',                  label: 'City' },
-    { value: 'country',               label: 'Country' },
-    { value: 'employeeCountEstimate', label: 'Est. employees' },
-    { value: 'employeeCountRange',    label: 'Team size range' },
-    { value: 'growthSignal',          label: 'Growth signal' },
-    { value: 'decisionMakerName',     label: 'Decision-maker name' },
-    { value: 'decisionMakerTitle',    label: 'Decision-maker title' },
-    { value: 'decisionMakerSeniority',label: 'Decision-maker seniority' },
-    { value: 'decisionMakerLinkedin', label: 'Decision-maker LinkedIn' },
-    { value: 'other',               label: 'Other' }
+    { value: 'companyName',            label: 'Company name' },
+    { value: 'industry',               label: 'Industry' },
+    { value: 'location',               label: 'Location' },
+    { value: 'officialWebsite',        label: 'Official website' },
+    { value: 'email',                  label: 'Email' },
+    { value: 'phoneNumber',            label: 'Phone number' },
+    { value: 'companyInformation',     label: 'Description' },
+    { value: 'city',                   label: 'City' },
+    { value: 'country',                label: 'Country' },
+    { value: 'serviceLines',           label: 'Service lines' },
+    { value: 'keyClients',             label: 'Key clients' },
+    { value: 'growthSignal',           label: 'Growth signal' },
+    { value: 'decisionMakerName',      label: 'Decision-maker name' },
+    { value: 'decisionMakerTitle',     label: 'Decision-maker title' },
+    { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
+    { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
+    { value: 'outreachAngle',          label: 'Outreach angle' },
+    { value: 'employeeCountRange',     label: 'Team size (metadata)' },
+    { value: 'other',                  label: 'Other' }
   ];
 
   const el = {
@@ -53,7 +52,6 @@
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
 
-  /* ---------- URL safety ---------- */
   function safeUrl(u) {
     if (!u) return '#';
     try {
@@ -63,9 +61,7 @@
     } catch { return '#'; }
   }
 
-  /* ═══════════════════════════════════════════
-     ✅ v4.1: CONTRACT RENDERER
-     ═══════════════════════════════════════════ */
+  /* ═══════════ v5.1 CONTRACT RENDERER ═══════════ */
   const CONTRACT_GROUPS = [
     {
       title: 'Company',
@@ -79,10 +75,10 @@
       ]
     },
     {
-      title: 'Firmographics',
+      title: 'Offering & Clients',
       fields: [
-        ['employee_count_range', 'Team size range'],
-        ['employee_count_estimate', 'Est. employees'],
+        ['service_lines', 'Service lines'],
+        ['key_clients', 'Key clients'],
         ['growth_signal', 'Growth signal']
       ]
     },
@@ -105,7 +101,8 @@
         ['decision_maker_name', 'Name'],
         ['decision_maker_title', 'Title'],
         ['decision_maker_seniority', 'Seniority'],
-        ['decision_maker_linkedin', 'LinkedIn']
+        ['decision_maker_profile_url', 'Profile'],
+        ['decision_maker_proof_tier', 'Proof tier']
       ]
     },
     {
@@ -131,6 +128,17 @@
     generic: 'Generic'
   };
 
+  const GROWTH_SIGNAL_ICONS = { hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝' };
+  const GROWTH_SIGNAL_LABELS = { hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client' };
+  const PROOF_TIER_LABELS = { linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline' };
+  const CLIENT_KIND_LABELS = { client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press' };
+  const FIELD_FRIENDLY = {
+    service_lines: 'service lines', key_clients: 'key clients', growth_signal: 'growth signal',
+    decision_maker_name: 'DM name', decision_maker_title: 'DM title',
+    decision_maker_profile_url: 'DM profile', employee_count_range: 'team size',
+    decision_maker_linkedin: 'DM LinkedIn'
+  };
+
   function injectContractStyles() {
     if (document.getElementById('contractStyles')) return;
     const style = document.createElement('style');
@@ -138,53 +146,56 @@
     style.textContent = `
       .contract-section { margin-top: 16px; border-top: 1px solid rgba(128,128,128,.2); padding-top: 12px; }
       .contract-summary { font-size: 13px; opacity: .75; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .density-badge {
-        font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
-      }
-      .density-badge-dense   { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .density-badge-medium  { background: rgba(0,223,255,.15); color: #00B8D9; }
-      .density-badge-thin    { background: rgba(230,126,34,.15); color: #e67e22; }
+      .density-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; display: inline-block; }
+      .density-badge-dense  { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .density-badge-medium { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .density-badge-thin   { background: rgba(230,126,34,.15); color: #e67e22; }
       .contract-group { margin-bottom: 14px; }
-      .contract-group-title {
-        font-size: 12px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: .06em; opacity: .6; margin-bottom: 6px;
-      }
+      .contract-group-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin-bottom: 6px; }
       .contract-row .modal-row-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .contract-badge {
-        font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
-      }
-      .contract-badge-verified,
-      .contract-badge-named_verified { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .contract-badge-range_only,
-      .contract-badge-derived        { background: rgba(0,223,255,.15);  color: #00B8D9; }
-      .contract-badge-role_based     { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-estimated      { background: rgba(241,196,15,.15); color: #d4a017; }
-      .contract-badge-generic        { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-not_found,
-      .contract-badge-not_publicly_available,
-      .contract-badge-not_available_in_market { background: rgba(128,128,128,.12); color: #999; }
-      .growth-signal-card {
-        background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15);
-        border-radius: 8px; padding: 10px 12px; margin-top: 4px;
-      }
-      .growth-signal-type {
-        font-size: 11px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: .04em; margin-bottom: 4px;
-      }
-      .growth-signal-type-hiring     { color: #2ecc71; }
-      .growth-signal-type-funding    { color: #7c3aed; }
-      .growth-signal-type-expansion  { color: #2563eb; }
-      .growth-signal-type-launch     { color: #ea580c; }
+      .contract-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+      .contract-badge-verified, .contract-badge-named_verified { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .contract-badge-range_only, .contract-badge-derived { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .contract-badge-role_based { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-estimated { background: rgba(241,196,15,.15); color: #d4a017; }
+      .contract-badge-generic { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-not_found, .contract-badge-not_publicly_available, .contract-badge-not_available_in_market { background: rgba(128,128,128,.12); color: #999; }
+      .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+      .service-chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.18); white-space: nowrap; }
+      .client-list { display: flex; flex-direction: column; gap: 4px; }
+      .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+      .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); color: #999; text-transform: uppercase; letter-spacing: .03em; }
+      .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
+      .growth-signal-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+      .growth-signal-type-hiring { color: #2ecc71; }
+      .growth-signal-type-funding { color: #7c3aed; }
+      .growth-signal-type-expansion { color: #2563eb; }
+      .growth-signal-type-launch { color: #ea580c; }
       .growth-signal-type-client_win { color: #0891b2; }
       .growth-signal-summary { font-size: 13px; line-height: 1.4; }
       .growth-signal-date { font-size: 11px; opacity: .6; margin-top: 4px; }
       .growth-signal-quote { font-size: 12px; opacity: .7; font-style: italic; margin-top: 4px; }
-      .relaxed-fields-note {
-        font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px;
-        background: rgba(128,128,128,.08); border-radius: 6px;
-      }
+      .proof-tier-badge { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 6px; }
+      .proof-tier-linkedin { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .proof-tier-company_team_page { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .proof-tier-third_party { background: rgba(230,126,34,.15); color: #e67e22; }
+      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+      .angle-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+      .angle-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2ecc71; }
+      .angle-copy-btn { font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(46,204,113,.3); background: transparent; color: #2ecc71; cursor: pointer; }
+      .angle-copy-btn:hover { background: rgba(46,204,113,.1); }
+      .angle-text { font-size: 14px; line-height: 1.5; }
+      .angle-cites { font-size: 10px; opacity: .55; margin-top: 6px; }
+      .meta-section { margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(128,128,128,.2); }
+      .meta-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin-bottom: 6px; }
+      .relaxed-fields-note { font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px; background: rgba(128,128,128,.08); border-radius: 6px; }
+      .saved-service-line { font-size: 11px; opacity: .7; margin-top: 4px; display: block; }
+      .saved-angle-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-left: 6px; }
+      .filter-option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+      .filter-option:hover { background: rgba(128,128,128,.08); }
+      .filter-option.is-selected { background: rgba(0,223,255,.1); }
+      .filter-option-count { margin-left: auto; font-size: 11px; opacity: .5; }
+      .filter-modal-empty { padding: 20px; text-align: center; opacity: .6; font-size: 13px; }
     `;
     document.head.appendChild(style);
   }
@@ -194,40 +205,50 @@
     return `<span class="contract-badge contract-badge-${s}">${STATUS_LABELS[s]}</span>`;
   }
 
+  function renderGrowthSignalHTML(value) {
+    if (!value || typeof value !== 'object') return '';
+    const icon = GROWTH_SIGNAL_ICONS[value.signal_type] || '📈';
+    const label = GROWTH_SIGNAL_LABELS[value.signal_type] || value.signal_type || 'Signal';
+    let html = `<div class="growth-signal-card"><div class="growth-signal-type growth-signal-type-${value.signal_type || 'unknown'}">${icon} ${esc(label)}</div>`;
+    if (value.summary) html += `<div class="growth-signal-summary">${esc(value.summary)}</div>`;
+    if (value.evidence_quote) html += `<div class="growth-signal-quote">"${esc(value.evidence_quote)}"</div>`;
+    if (value.signal_date) html += `<div class="growth-signal-date">${esc(value.signal_date)}</div>`;
+    return html + `</div>`;
+  }
+
+  function renderServiceLines(arr) {
+    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
+    return `<div class="chip-list">${arr.map(s => `<span class="service-chip">${esc(s)}</span>`).join('')}</div>`;
+  }
+
+  function renderKeyClients(arr) {
+    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
+    return `<div class="client-list">${arr.map(c => {
+      const nm = typeof c === 'object' ? c.name : c;
+      const kind = typeof c === 'object' ? (c.kind || 'client') : 'client';
+      return `<div class="client-item"><span>${esc(nm)}</span><span class="client-kind">${esc(CLIENT_KIND_LABELS[kind] || kind)}</span></div>`;
+    }).join('')}</div>`;
+  }
+
   function renderContractValue(key, field) {
     const value = field?.value;
     const status = field?.status;
-    const isUnavailable =
-      value === null || value === undefined || value === '' ||
-      value === 'Not publicly available';
 
-    if (status === 'not_available_in_market') {
-      return `<span class="modal-muted">Not available in this market</span>`;
-    }
+    if (status === 'not_available_in_market') return `<span class="modal-muted">Not available in this market</span>`;
+    if (value === null || value === undefined || value === '') return `<span class="modal-muted">Not found</span>`;
 
-    if (isUnavailable) {
-      return `<span class="modal-muted">Not found</span>`;
-    }
+    if (key === 'service_lines') return renderServiceLines(value);
+    if (key === 'key_clients') return renderKeyClients(value);
+    if (key === 'growth_signal' && typeof value === 'object') return renderGrowthSignalHTML(value);
 
-    // Growth signal: render as structured card
-    if (key === 'growth_signal' && typeof value === 'object' && value !== null) {
-      const typeLabels = { hiring: '👥 Hiring', funding: '💰 Funded', expansion: '🏢 Expanding', launch: '🚀 Launched', client_win: '🤝 New Client' };
-      const typeLabel = typeLabels[value.signal_type] || value.signal_type || 'Signal';
-      const typeClass = `growth-signal-type-${value.signal_type || 'unknown'}`;
-      let html = `<div class="growth-signal-card">`;
-      html += `<div class="growth-signal-type ${typeClass}">${esc(typeLabel)}</div>`;
-      if (value.summary) html += `<div class="growth-signal-summary">${esc(value.summary)}</div>`;
-      if (value.evidence_quote) html += `<div class="growth-signal-quote">"${esc(value.evidence_quote)}"</div>`;
-      if (value.signal_date) html += `<div class="growth-signal-date">${esc(value.signal_date)}</div>`;
-      html += `</div>`;
-      return html;
+    if (key === 'decision_maker_proof_tier') {
+      return `<span class="proof-tier-badge proof-tier-${esc(value)}">${esc(PROOF_TIER_LABELS[value] || value)}</span>`;
     }
 
     if (key === 'official_website' || key === 'email_source_url' ||
-        key === 'phone_source_url' || key === 'decision_maker_linkedin') {
+        key === 'phone_source_url' || key === 'decision_maker_profile_url') {
       const url = String(value);
-      const safe = url.startsWith('http') ? url : `https://${url}`;
-      return `<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(url)}</a>`;
+      return `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(url)}</a>`;
     }
 
     if (key === 'company_domain') {
@@ -235,24 +256,18 @@
     }
 
     if (key === 'source_urls' && Array.isArray(value)) {
-      return `<ul class="modal-source-list">${value.map(u =>
-        `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`
-      ).join('')}</ul>`;
+      return `<ul class="modal-source-list">${value.map(u => `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
     }
 
     if (key === 'why_it_matches') {
-      const lines = String(value).split(/\r?\n/);
-      const parts = [];
-      const bullets = [];
-      lines.forEach(raw => {
+      const parts = []; const bullets = [];
+      String(value).split(/\r?\n/).forEach(raw => {
         const line = raw.trim();
         if (!line) return;
         if (line.startsWith('- ')) bullets.push(line.slice(2));
         else parts.push(`<p class="modal-why-p">${esc(line)}</p>`);
       });
-      if (bullets.length) {
-        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
-      }
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
       return parts.join('');
     }
 
@@ -276,6 +291,26 @@
     return esc(String(value));
   }
 
+  function optionalMetadataHTML(company) {
+    const meta = company.optionalMetadata || company.contract?.optional_metadata || {};
+    const gv = k => meta?.[k]?.value ?? null;
+    const rows = [];
+
+    const range = company.employeeCountRange || gv('employee_count_range');
+    const founded = company.foundedYear || gv('founded_year');
+    const linkedin = company.decisionMakerLinkedin || gv('decision_maker_linkedin');
+
+    if (range) rows.push(['Team size', esc(String(range))]);
+    if (founded) rows.push(['Founded', esc(String(founded))]);
+    if (linkedin) rows.push(['LinkedIn', `<a href="${esc(safeUrl(linkedin))}" target="_blank" rel="noopener">${esc(linkedin)}</a>`]);
+
+    if (!rows.length) return '';
+    return `<div class="meta-section">
+      <div class="meta-section-title">Additional info (not required)</div>
+      ${rows.map(([l, v]) => `<div class="modal-row"><div class="modal-row-label">${esc(l)}</div><div class="modal-row-value">${v}</div></div>`).join('')}
+    </div>`;
+  }
+
   function contractHTML(company) {
     const contract = company.contract;
     if (!contract || typeof contract !== 'object') return '';
@@ -288,44 +323,89 @@
 
     let summaryHtml = '';
     if (summary) {
-      const tierBadge = densityTier
-        ? `<span class="density-badge density-badge-${densityTier.tier || densityTier}">${esc(densityTier.label || densityTier)}</span>`
-        : '';
-      summaryHtml = `<div class="contract-summary">${tierBadge}<span>${esc(String(summary.sourced_filled || summary.verifiedFields || 0))}/${esc(String(summary.sourced_total || 11))} sourced · ${esc(String(summary.derived_filled || 0))}/${esc(String(summary.derived_total || 13))} derived</span></div>`;
+      let tierLabel = '', tierClass = '';
+      if (typeof densityTier === 'object' && densityTier !== null) {
+        tierLabel = densityTier.label || densityTier.tier || '';
+        tierClass = densityTier.tier || '';
+      } else if (typeof densityTier === 'string') {
+        tierLabel = densityTier.charAt(0).toUpperCase() + densityTier.slice(1);
+        tierClass = densityTier;
+      }
+      const tierBadge = tierClass ? `<span class="density-badge density-badge-${esc(tierClass)}">${esc(tierLabel)}</span>` : '';
+      const sf = summary.sourced_filled ?? summary.verifiedFields ?? 0;
+      const st = summary.sourced_total ?? 12;
+      const df = summary.derived_filled ?? 0;
+      const dt = summary.derived_total ?? 13;
+      summaryHtml = `<div class="contract-summary">${tierBadge}<span>${sf}/${st} sourced · ${df}/${dt} derived</span></div>`;
     }
 
     const groups = CONTRACT_GROUPS.map(group => {
       const rows = group.fields.map(([key, label]) => {
         const field = contract[key];
-        return `
-          <div class="modal-row contract-row">
-            <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
-            <div class="modal-row-value">${renderContractValue(key, field)}</div>
-          </div>`;
-      }).join('');
-
-      return `
-        <div class="contract-group">
-          <div class="contract-group-title">${esc(group.title)}</div>
-          ${rows}
+        return `<div class="modal-row contract-row">
+          <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
+          <div class="modal-row-value">${renderContractValue(key, field)}</div>
         </div>`;
+      }).join('');
+      return `<div class="contract-group"><div class="contract-group-title">${esc(group.title)}</div>${rows}</div>`;
     }).join('');
 
     let relaxedNote = '';
     if (relaxedFields.length > 0) {
-      const labels = { employee_count_range: 'team size range', decision_maker_linkedin: 'DM LinkedIn', growth_signal: 'growth signal', decision_maker_title: 'DM title' };
-      const names = relaxedFields.map(f => labels[f] || f).join(', ');
-      relaxedNote = `<div class="relaxed-fields-note">Fields not required for this market: ${esc(names)}</div>`;
+      const names = relaxedFields.map(f => FIELD_FRIENDLY[f] || f).join(', ');
+      relaxedNote = `<div class="relaxed-fields-note">Not required for this market: ${esc(names)}</div>`;
     }
 
-    return `<div class="contract-section">${summaryHtml}${groups}${relaxedNote}</div>`;
+    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${relaxedNote}</div>`;
   }
 
-  /* ✅ v4.1: contract-aware value reader for report snapshots */
   function contractVal(company, key) {
     const v = company?.contract?.[key]?.value;
-    if (v === null || v === undefined || v === 'Not publicly available') return '';
+    if (v === null || v === undefined) return '';
     return v;
+  }
+
+  /* v5.1: unified display reader — flat fields, contract, or metadata */
+  function getDisplayValues(c) {
+    const contract = c?.contract;
+    const cv = k => contract?.[k]?.value ?? null;
+    const cs = k => contract?.[k]?.status ?? null;
+    const meta = c?.optionalMetadata || contract?.optional_metadata || {};
+    const mv = k => meta?.[k]?.value ?? null;
+
+    const name = c.companyName || c.name || cv('company_name') || 'Unknown company';
+    const industry = c.industry || cv('industry') || '';
+    const city = c.city || cv('city') || '';
+    const country = c.country || cv('country') || '';
+    const location = c.location || (city && country ? `${city}, ${country}` : city || country || '');
+    const website = c.officialWebsite || c.domain || cv('official_website') || cv('company_domain') || '';
+    const email = c.email || cv('business_email') || '';
+    const phone = c.phoneNumber || c.phone || cv('phone_number') || '';
+    const emailStatus = c.emailStatus || cs('business_email') || '';
+    const dmName = c.decisionMakerName || cv('decision_maker_name') || '';
+    const dmTitle = c.decisionMakerTitle || cv('decision_maker_title') || '';
+    const dmProfileUrl = c.decisionMakerProfileUrl || cv('decision_maker_profile_url') || '';
+    const proofTier = c.decisionMakerProofTier || cv('decision_maker_proof_tier') || '';
+    const teamRange = c.employeeCountRange || mv('employee_count_range') || c.companySize || c.size || '';
+
+    let serviceLines = c.serviceLines || cv('service_lines') || [];
+    if (typeof serviceLines === 'string') serviceLines = serviceLines.split(/[,;|]/).map(s => s.trim()).filter(Boolean);
+    if (!Array.isArray(serviceLines)) serviceLines = [];
+
+    let keyClients = c.keyClients || cv('key_clients') || [];
+    if (!Array.isArray(keyClients)) keyClients = [];
+
+    let growthSignal = c.growthSignal || cv('growth_signal') || null;
+    if (typeof growthSignal === 'string') { try { growthSignal = JSON.parse(growthSignal); } catch { growthSignal = null; } }
+
+    const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
+    const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
+
+    return {
+      name, industry, location, city, country, website, email, phone, emailStatus,
+      teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
+      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites
+    };
   }
 
   /* ---------- toast ---------- */
@@ -363,8 +443,7 @@
       h ^= s.charCodeAt(i);
       h = Math.imul(h, 16777619) >>> 0;
     }
-    const idx = (h % AVATAR_PALETTE_SIZE) + 1;
-    return `avatar-g${idx}`;
+    return `avatar-g${(h % AVATAR_PALETTE_SIZE) + 1}`;
   }
 
   function formatDate(dateStr) {
@@ -373,13 +452,11 @@
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    } catch (e) {
-      return dateStr;
-    }
+    } catch { return dateStr; }
   }
 
   function getCompanySizeLabel(sizeStr) {
-    if (!sizeStr) return 'Startup (not confirmed)';
+    if (!sizeStr) return 'Not specified';
     const str = String(sizeStr).toLowerCase();
     const cleaned = str.replace(/[,\s]/g, '');
 
@@ -410,7 +487,7 @@
     if (str.includes('enterprise')) return 'Enterprise';
     if (str.includes('startup')) return 'Startup';
 
-    return 'Startup (not confirmed)';
+    return 'Not specified';
   }
 
   function getInfo(c) {
@@ -551,47 +628,41 @@
 
   /* ---------- card ---------- */
   function savedCardHTML(c) {
-    const name      = c.companyName || c.name || 'Unknown company';
-    const industry  = c.industry || '';
-    const location  = c.location || '';
-    const desc      = c.companyInformation || c.description || 'No description available.';
+    injectContractStyles();
+    const d = getDisplayValues(c);
+    const desc = c.companyInformation || c.description || 'No description available.';
     const savedDate = formatDate(c.savedAt);
-    const teamSize  = getCompanySizeLabel(c.companySize || c.size || '');
-    const gradCls   = avatarGradientClass(name);
-    const companyId = c.companyId;
+    const teamSize = getCompanySizeLabel(d.teamRange);
+    const gradCls = avatarGradientClass(d.name);
+    const cid = c.companyId;
+
+    const serviceLine = d.serviceLines.length
+      ? `<span class="saved-service-line">${esc(d.serviceLines.slice(0, 4).join(' · '))}${d.serviceLines.length > 4 ? ' +' + (d.serviceLines.length - 4) : ''}</span>`
+      : '';
+    const angleHint = d.outreachAngle ? `<span class="saved-angle-hint">✦ Angle</span>` : '';
 
     return `
-      <article class="saved-card" data-company-id="${esc(companyId)}">
+      <article class="saved-card" data-company-id="${esc(cid)}">
         <div class="card-left">
           <div class="card-head">
-            <div class="card-avatar ${gradCls}">
-              <span>${esc(initials(name))}</span>
-            </div>
+            <div class="card-avatar ${gradCls}"><span>${esc(initials(d.name))}</span></div>
             <div class="card-headtext">
-              <h3 class="card-name">${esc(name)}</h3>
+              <h3 class="card-name">${esc(d.name)}${angleHint}</h3>
               <div class="card-meta">
-                ${industry ? `<span class="meta-item">${barChartIcon()}<span>${esc(industry)}</span></span>` : ''}
-                ${location ? `<span class="meta-item">${pinIcon()}<span>${esc(location)}</span></span>` : ''}
+                ${d.industry ? `<span class="meta-item">${barChartIcon()}<span>${esc(d.industry)}</span></span>` : ''}
+                ${d.location ? `<span class="meta-item">${pinIcon()}<span>${esc(d.location)}</span></span>` : ''}
               </div>
             </div>
           </div>
           <p class="card-desc">${esc(desc)}</p>
+          ${serviceLine}
           ${savedDate ? `<div class="card-date">${calendarIcon()}<span>Saved ${esc(savedDate)}</span></div>` : ''}
         </div>
-
         <div class="card-right">
-          <button class="bookmark-badge" type="button" aria-label="Saved">
-            ${bookmarkIcon(true)}
-          </button>
+          <button class="bookmark-badge" type="button" aria-label="Saved">${bookmarkIcon(true)}</button>
           <div class="team-status">${peopleIcon()}<span>${esc(teamSize)}</span></div>
-          <button class="card-cta" type="button" data-action="view">
-            <span>View details</span>
-            ${chevronIcon()}
-          </button>
-          <button class="card-remove" type="button" data-action="remove">
-            ${trashIcon()}
-            <span>Remove</span>
-          </button>
+          <button class="card-cta" type="button" data-action="view"><span>View details</span>${chevronIcon()}</button>
+          <button class="card-remove" type="button" data-action="remove">${trashIcon()}<span>Remove</span></button>
         </div>
       </article>
     `;
@@ -616,9 +687,7 @@
         <div id="pagination-counter" class="pagination-counter"></div>
         <button id="load-more-btn" class="load-more-bar" type="button">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="16"/>
-            <line x1="8" y1="12" x2="16" y2="12"/>
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
           Show more
         </button>
@@ -655,7 +724,6 @@
     const btn = document.getElementById('load-more-btn');
     const counter = document.getElementById('pagination-counter');
     if (!container || !btn || !counter) return;
-
     if (btn.disabled) return;
     btn.disabled = true;
 
@@ -664,12 +732,10 @@
     const renderBatch = () => {
       const nextBatch = filteredCompanies.slice(visibleCount, visibleCount + PAGE_SIZE);
       visibleCount += nextBatch.length;
-
-      const html = nextBatch.map(savedCardHTML).join('');
-      container.insertAdjacentHTML('beforeend', html);
+      container.insertAdjacentHTML('beforeend', nextBatch.map(savedCardHTML).join(''));
 
       const total = filteredCompanies.length;
-      const anyFilter = !!(currentSearch || selectedIndustry || selectedSize || selectedLocation || selectedDate);
+      const anyFilter = hasAnyFilter();
 
       if (visibleCount >= total) {
         counter.textContent = anyFilter
@@ -683,9 +749,7 @@
         btn.disabled = false;
         btn.innerHTML = `
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00DFFF" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="16"/>
-            <line x1="8" y1="12" x2="16" y2="12"/>
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
           Show more
         `;
@@ -700,30 +764,18 @@
     }
   }
 
-  function handleLoadMore() {
-    loadNextBatch();
-  }
+  function handleLoadMore() { loadNextBatch(); }
 
   /* ---------- filter composition ---------- */
   function computeFiltered() {
     let r = allSavedCompanies.slice();
     const q = currentSearch.trim().toLowerCase();
 
-    if (q) {
-      r = r.filter(c => (c.companyName || c.name || '').toLowerCase().includes(q));
-    }
-    if (selectedIndustry) {
-      r = r.filter(c => (c.industry || '').toLowerCase() === selectedIndustry.toLowerCase());
-    }
-    if (selectedLocation) {
-      r = r.filter(c => (c.location || '').toLowerCase() === selectedLocation.toLowerCase());
-    }
-    if (selectedSize) {
-      r = r.filter(c => getCompanySizeLabel(c.companySize || c.size || '').toLowerCase() === selectedSize.toLowerCase());
-    }
-    if (selectedDate) {
-      r = r.filter(c => formatDate(c.savedAt) === selectedDate);
-    }
+    if (q) r = r.filter(c => getDisplayValues(c).name.toLowerCase().includes(q));
+    if (selectedIndustry) r = r.filter(c => getDisplayValues(c).industry.toLowerCase() === selectedIndustry.toLowerCase());
+    if (selectedLocation) r = r.filter(c => getDisplayValues(c).location.toLowerCase() === selectedLocation.toLowerCase());
+    if (selectedSize) r = r.filter(c => getCompanySizeLabel(getDisplayValues(c).teamRange).toLowerCase() === selectedSize.toLowerCase());
+    if (selectedDate) r = r.filter(c => formatDate(c.savedAt) === selectedDate);
     return r;
   }
 
@@ -733,11 +785,8 @@
 
   function refresh() {
     filteredCompanies = computeFiltered();
-
     if (el.savedCount) el.savedCount.textContent = filteredCompanies.length;
-    if (el.savedCountLabel) {
-      el.savedCountLabel.textContent = hasAnyFilter() ? 'matches' : 'saved companies';
-    }
+    if (el.savedCountLabel) el.savedCountLabel.textContent = hasAnyFilter() ? 'matches' : 'saved companies';
     renderList();
   }
 
@@ -772,12 +821,7 @@
       if (!res.ok) {
         let detail = '';
         try { detail = await res.text(); } catch {}
-        console.error('[Saved] remove failed:', {
-          status: res.status,
-          url: res.url,
-          companyId,
-          body: detail,
-        });
+        console.error('[Saved] remove failed:', { status: res.status, url: res.url, companyId, body: detail });
 
         if (res.status === 404) {
           showToast('Company not found on server. Refreshing…');
@@ -853,8 +897,7 @@
     const name = company.companyName || company.name || 'Unknown Company';
 
     function syncSubmitState() {
-      const ok = !!select.value && textarea.value.trim().length > 0;
-      submitBtn.disabled = !ok;
+      submitBtn.disabled = !(select.value && textarea.value.trim().length > 0);
     }
 
     function openForm() {
@@ -950,49 +993,53 @@
     });
   }
 
-  /* ---------- Modal — matches ResultsV2 exactly ---------- */
+  /* ---------- Modal ---------- */
   function openModal(company) {
-    const name = company.companyName || company.name || 'Unknown Company';
+    injectContractStyles();
+    const d = getDisplayValues(company);
+    const name = d.name;
     const information = getInfo(company);
     const summary = getSummary(company);
-    const industry = company.industry || '';
-    const location = company.location || '';
-    const website = company.officialWebsite || company.domain || '';
-    const email = company.email || '';
-    const phone = company.phoneNumber || '';
-    const companySize = company.companySize || company.size || '';
-    const whyMatched = company.whyMatched || '';
-    const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
+    const industry = d.industry;
+    const location = d.location;
+    const website = d.website;
+    const email = d.email;
+    const phone = d.phone;
+    const whyMatched = company.whyMatched || contractVal(company, 'why_it_matches') || '';
     const sourceReferences = Array.isArray(company.sourceReferences)
-      ? company.sourceReferences.filter(reference => reference && reference.url)
-      : [];
-    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : [];
+      ? company.sourceReferences.filter(r => r && r.url) : [];
+    const cvSources = contractVal(company, 'source_urls');
+    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls
+      : (Array.isArray(cvSources) ? cvSources : []);
 
-    /* ✅ v4.1: snapshot includes the new contract fields */
     const currentValueMap = {
-      companyName: name, industry, location, officialWebsite: website,
-      email, phoneNumber: phone, companySize,
-      companyInformation: information, other: '',
-      city: company.city || contractVal(company, 'city'),
-      country: company.country || contractVal(company, 'country'),
-      employeeCountEstimate: company.employeeCountEstimate ?? contractVal(company, 'employee_count_estimate'),
-      employeeCountRange: company.employeeCountRange || contractVal(company, 'employee_count_range'),
-      growthSignal: company.growthSignal || contractVal(company, 'growth_signal'),
-      decisionMakerName: company.decisionMakerName || contractVal(company, 'decision_maker_name'),
-      decisionMakerTitle: company.decisionMakerTitle || contractVal(company, 'decision_maker_title'),
+      companyName: name,
+      industry,
+      location,
+      officialWebsite: website,
+      email,
+      phoneNumber: phone,
+      companyInformation: information,
+      other: '',
+      city: d.city,
+      country: d.country,
+      serviceLines: d.serviceLines.join(', '),
+      keyClients: d.keyClients.map(c => typeof c === 'object' ? c.name : c).join(', '),
+      growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
+      decisionMakerName: d.dmName,
+      decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
-      decisionMakerLinkedin: company.decisionMakerLinkedin || contractVal(company, 'decision_maker_linkedin')
+      decisionMakerProfileUrl: d.dmProfileUrl,
+      outreachAngle: d.outreachAngle,
+      employeeCountRange: d.teamRange
     };
 
     const websiteHtml = website
-      ? `<a href="${esc(website.startsWith('http') ? website : `https://${website}`)}" target="_blank" rel="noopener">${esc(website)}</a>`
+      ? `<a href="${esc(safeUrl(website))}" target="_blank" rel="noopener">${esc(website)}</a>`
       : `<span class="modal-muted">Not found</span>`;
     const emailHtml = email ? esc(email) : `<span class="modal-muted">Not found</span>`;
     const phoneHtml = phone ? esc(phone) : `<span class="modal-muted">Not found</span>`;
-
-    const subLineHtml = website
-      ? `<div class="company-modal-sub">${esc(website)}</div>`
-      : '';
+    const subLineHtml = website ? `<div class="company-modal-sub">${esc(website)}</div>` : '';
 
     let sourcesHtml;
     if (sourceReferences.length) {
@@ -1001,9 +1048,8 @@
       sourcesHtml = `<ul class="modal-source-refs">${initial.map(ref => {
         const label = ref.label ? esc(ref.label) : 'Source';
         const url = esc(ref.url);
-        return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
+        return `<li><div class="source-ref-label">${label}</div><a href="${esc(safeUrl(ref.url))}" target="_blank" rel="noopener">${url}</a></li>`;
       }).join('')}</ul>`;
-
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -1011,14 +1057,12 @@
               + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
             </button>
           </div>
-          <ul class="modal-source-refs hidden-sources" style="display: none;"></ul>
-        `;
+          <ul class="modal-source-refs hidden-sources" style="display: none;"></ul>`;
       }
     } else if (sourceUrls.length) {
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
-      sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
-
+      sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
       if (remaining > 0) {
         sourcesHtml += `
           <div class="source-toggle-wrapper">
@@ -1026,42 +1070,53 @@
               + Show ${remaining} more source${remaining !== 1 ? 's' : ''}
             </button>
           </div>
-          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>
-        `;
+          <ul class="modal-source-list hidden-sources" style="display: none;"></ul>`;
       }
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
-    const confidenceHtml = confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== ''
-      ? esc(String(confidenceScore))
-      : `<span class="modal-muted">Not found</span>`;
-
     let whyHtml;
-    if (!whyMatched || !whyMatched.trim()) {
+    if (!whyMatched || !String(whyMatched).trim()) {
       whyHtml = `<span class="modal-muted">Not found</span>`;
     } else {
-      const lines = whyMatched.split(/\r?\n/);
       const paragraphs = [];
       const bullets = [];
-      lines.forEach(rawLine => {
+      String(whyMatched).split(/\r?\n/).forEach(rawLine => {
         const line = rawLine.trim();
         if (!line) return;
         if (line.startsWith('- ')) bullets.push(line.slice(2).trim());
         else if (line === '-') return;
         else paragraphs.push(line);
       });
-      const parts = [];
-      paragraphs.forEach(paragraph => parts.push(`<p class="modal-why-p">${esc(paragraph)}</p>`));
-      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul>`);
+      const parts = paragraphs.map(p => `<p class="modal-why-p">${esc(p)}</p>`);
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
       whyHtml = parts.join('');
     }
 
-    const fieldOptions = REPORT_FIELDS
-      .map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`)
-      .join('');
+    const angleHtml = d.outreachAngle ? `
+      <div class="angle-block">
+        <div class="angle-head">
+          <span class="angle-label">✦ Outreach angle</span>
+          <button class="angle-copy-btn" type="button" data-angle-copy>Copy</button>
+        </div>
+        <div class="angle-text" data-angle-text>${esc(d.outreachAngle)}</div>
+        ${Array.isArray(d.outreachCites) && d.outreachCites.length
+          ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => FIELD_FRIENDLY[f] || f).join(', '))}</div>`
+          : ''}
+      </div>` : '';
 
-    /* ✅ v4.1: full contract section (empty string for legacy companies) */
+    const servicesRow = d.serviceLines.length
+      ? `<div class="modal-row"><div class="modal-row-label">Services</div><div class="modal-row-value">${renderServiceLines(d.serviceLines)}</div></div>` : '';
+
+    const clientsRow = d.keyClients.length
+      ? `<div class="modal-row"><div class="modal-row-label">Key clients</div><div class="modal-row-value">${renderKeyClients(d.keyClients)}</div></div>` : '';
+
+    const dmRow = d.dmName
+      ? `<div class="modal-row"><div class="modal-row-label">Decision-maker</div><div class="modal-row-value">${esc(d.dmName)}${d.dmTitle ? ' — ' + esc(d.dmTitle) : ''}${d.dmProfileUrl ? ` <a href="${esc(safeUrl(d.dmProfileUrl))}" target="_blank" rel="noopener">profile</a>` : ''}${d.proofTier ? `<span class="proof-tier-badge proof-tier-${esc(d.proofTier)}">${esc(PROOF_TIER_LABELS[d.proofTier] || d.proofTier)}</span>` : ''}</div></div>`
+      : '';
+
+    const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
     const contractSection = contractHTML(company);
 
     const html = `
@@ -1075,9 +1130,16 @@
               ${subLineHtml}
             </div>
           </div>
+
+          ${angleHtml}
+
           <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${industry ? esc(industry) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${location ? esc(location) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
+
+          ${servicesRow}
+          ${clientsRow}
+          ${dmRow}
 
           <div class="modal-block" data-modal-block>
             <div class="modal-block-label">Information</div>
@@ -1094,7 +1156,6 @@
           <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
 
           <div class="modal-block" data-modal-block-why>
             <div class="modal-block-label">Why it matched</div>
@@ -1104,7 +1165,6 @@
 
           ${contractSection}
 
-          <!-- REPORT INCORRECT INFORMATION -->
           <div class="modal-report">
             <button class="modal-report-trigger" type="button" data-report-trigger>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1116,18 +1176,14 @@
 
             <div class="modal-report-form" data-report-form hidden>
               <div class="modal-report-title">Report incorrect information</div>
-
               <label class="modal-report-label">Which field is incorrect?</label>
               <select class="modal-report-select" data-report-field>
                 <option value="">Select a field</option>
                 ${fieldOptions}
               </select>
-
               <label class="modal-report-label">What should it be?</label>
               <textarea class="modal-report-textarea" data-report-text rows="3" maxlength="500" placeholder="What is the correct information?"></textarea>
-
               <div class="modal-report-error" data-report-error hidden></div>
-
               <div class="modal-report-actions">
                 <button class="modal-report-cancel" type="button" data-report-cancel>Cancel</button>
                 <button class="modal-report-submit" type="button" data-report-submit disabled>Submit report</button>
@@ -1152,19 +1208,26 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
+    const copyBtn = overlay.querySelector('[data-angle-copy]');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = overlay.querySelector('[data-angle-text]')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        } catch { showToast('Could not copy. Select the text manually.'); }
+      });
+    }
+
     function attachSeeMore(blockSelector, textSelector, btnSelector) {
       const block = overlay.querySelector(blockSelector);
       const textEl = overlay.querySelector(textSelector);
       const btn = overlay.querySelector(btnSelector);
-
       if (!block || !textEl || !btn) return;
-
       requestAnimationFrame(() => {
-        if (textEl.scrollHeight > textEl.clientHeight + 2) {
-          btn.hidden = false;
-        }
+        if (textEl.scrollHeight > textEl.clientHeight + 2) btn.hidden = false;
       });
-
       btn.addEventListener('click', () => {
         const isExpanded = block.classList.toggle('is-expanded');
         btn.textContent = isExpanded ? 'See less' : 'See more';
@@ -1194,10 +1257,9 @@
             if (isRefs) {
               const label = item.label ? esc(item.label) : 'Source';
               const url = esc(item.url);
-              return `<li><div class="source-ref-label">${label}</div><a href="${url}" target="_blank" rel="noopener">${url}</a></li>`;
-            } else {
-              return `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`;
+              return `<li><div class="source-ref-label">${label}</div><a href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener">${url}</a></li>`;
             }
+            return `<li><a href="${esc(safeUrl(item))}" target="_blank" rel="noopener">${esc(item)}</a></li>`;
           }).join('');
           hiddenList.style.display = isRefs ? 'flex' : 'block';
           toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
@@ -1212,7 +1274,96 @@
     attachReportForm(overlay, company, currentValueMap);
   }
 
-  /* ---------- Filter Modal ---------- */
+  /* ═══════════ Filter modal ═══════════ */
+  function getUniqueIndustries() {
+    const map = new Map();
+    allSavedCompanies.forEach(c => {
+      const v = getDisplayValues(c).industry;
+      if (!v) return;
+      const key = v.trim();
+      map.set(key, (map.get(key) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  function getUniqueLocations() {
+    const map = new Map();
+    allSavedCompanies.forEach(c => {
+      const v = getDisplayValues(c).location;
+      if (!v) return;
+      const key = v.trim();
+      map.set(key, (map.get(key) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  function getUniqueSizes() {
+    const map = new Map();
+    allSavedCompanies.forEach(c => {
+      const label = getCompanySizeLabel(getDisplayValues(c).teamRange);
+      map.set(label, (map.get(label) || 0) + 1);
+    });
+    const order = ['Micro', 'Small', 'Medium', 'Large', 'Enterprise', 'Startup', 'Not specified'];
+    return Array.from(map.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+  }
+
+  function getUniqueDates() {
+    const map = new Map();
+    allSavedCompanies.forEach(c => {
+      const label = formatDate(c.savedAt);
+      if (!label) return;
+      map.set(label, (map.get(label) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => new Date(b.label) - new Date(a.label));
+  }
+
+  function renderFilterOptions(listEl, items, selectedValue, onPick, searchTerm = '') {
+    if (!listEl) return;
+    const q = String(searchTerm || '').trim().toLowerCase();
+    const shown = q ? items.filter(i => i.label.toLowerCase().includes(q)) : items;
+
+    if (!shown.length) {
+      listEl.innerHTML = `<div class="filter-modal-empty">No options available.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = shown.map(i => `
+      <div class="filter-option${i.label === selectedValue ? ' is-selected' : ''}" data-value="${esc(i.label)}">
+        <span>${esc(i.label)}</span>
+        <span class="filter-option-count">${i.count}</span>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.filter-option').forEach(node => {
+      node.addEventListener('click', () => {
+        const val = node.dataset.value;
+        onPick(val === selectedValue ? '' : val);
+      });
+    });
+  }
+
+  function syncFilterUI() {
+    const btn = document.getElementById('filterBtn');
+    if (btn) btn.classList.toggle('has-filters', !!(selectedIndustry || selectedSize || selectedLocation || selectedDate));
+
+    const setLabel = (id, value, fallback) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value || fallback;
+    };
+    setLabel('industryFilterValue', selectedIndustry, 'All industries');
+    setLabel('sizeFilterValue', selectedSize, 'All sizes');
+    setLabel('locationFilterValue', selectedLocation, 'All locations');
+    setLabel('dateFilterValue', selectedDate, 'Any date');
+  }
+
   function initFilterModal() {
     const overlay = document.getElementById('filterModal');
     const openBtn = document.getElementById('filterBtn');
@@ -1237,6 +1388,153 @@
 
     if (!overlay || !openBtn) return;
 
-    function getUniqueIndustries() {
-      const set = new Set();
-      allSavedCompanies.forEach(c => {
+    // Draft state so Cancel discards changes.
+    let draft = { industry: '', size: '', location: '', date: '' };
+
+    function openMain() {
+      draft = {
+        industry: selectedIndustry,
+        size: selectedSize,
+        location: selectedLocation,
+        date: selectedDate
+      };
+      syncDraftLabels();
+      overlay.hidden = false;
+    }
+    function closeMain() { overlay.hidden = true; }
+
+    function syncDraftLabels() {
+      const set = (id, value, fallback) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value || fallback;
+      };
+      set('industryFilterValue', draft.industry, 'All industries');
+      set('sizeFilterValue', draft.size, 'All sizes');
+      set('locationFilterValue', draft.location, 'All locations');
+      set('dateFilterValue', draft.date, 'Any date');
+    }
+
+    function openSub(modal, listEl, items, key, searchInput) {
+      if (!modal) return;
+      const paint = (term) => renderFilterOptions(listEl, items, draft[key], (val) => {
+        draft[key] = val;
+        syncDraftLabels();
+        modal.hidden = true;
+      }, term);
+      paint('');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.oninput = () => paint(searchInput.value);
+      }
+      modal.hidden = false;
+    }
+
+    openBtn.addEventListener('click', openMain);
+    if (closeBtn) closeBtn.addEventListener('click', closeMain);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeMain(); });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        draft = { industry: '', size: '', location: '', date: '' };
+        syncDraftLabels();
+      });
+    }
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        selectedIndustry = draft.industry;
+        selectedSize = draft.size;
+        selectedLocation = draft.location;
+        selectedDate = draft.date;
+        closeMain();
+        syncFilterUI();
+        refresh();
+      });
+    }
+
+    const industryRow = document.getElementById('industryFilterRow');
+    if (industryRow) industryRow.addEventListener('click', () => openSub(industryModal, industryListEl, getUniqueIndustries(), 'industry', industrySearchInput));
+    if (industryCloseBtn) industryCloseBtn.addEventListener('click', () => { industryModal.hidden = true; });
+    if (industryModal) industryModal.addEventListener('click', e => { if (e.target === industryModal) industryModal.hidden = true; });
+
+    const locationRow = document.getElementById('locationFilterRow');
+    if (locationRow) locationRow.addEventListener('click', () => openSub(locationModal, locationListEl, getUniqueLocations(), 'location', locationSearchInput));
+    if (locationCloseBtn) locationCloseBtn.addEventListener('click', () => { locationModal.hidden = true; });
+    if (locationModal) locationModal.addEventListener('click', e => { if (e.target === locationModal) locationModal.hidden = true; });
+
+    const dateRow = document.getElementById('dateFilterRow');
+    if (dateRow) dateRow.addEventListener('click', () => openSub(dateModal, dateListEl, getUniqueDates(), 'date', dateSearchInput));
+    if (dateCloseBtn) dateCloseBtn.addEventListener('click', () => { dateModal.hidden = true; });
+    if (dateModal) dateModal.addEventListener('click', e => { if (e.target === dateModal) dateModal.hidden = true; });
+
+    const sizeRow = document.getElementById('sizeFilterRow');
+    if (sizeRow) {
+      sizeRow.addEventListener('click', () => {
+        const sizes = getUniqueSizes();
+        const idx = sizes.findIndex(s => s.label === draft.size);
+        draft.size = sizes.length ? sizes[(idx + 1) % sizes.length].label : '';
+        if (idx === sizes.length - 1) draft.size = '';
+        syncDraftLabels();
+      });
+    }
+
+    syncFilterUI();
+  }
+
+  /* ---------- boot ---------- */
+  async function loadSavedCompanies() {
+    const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
+
+    if (res.status === 401 || res.status === 403) {
+      const next = encodeURIComponent(location.pathname + location.search);
+      window.location.href = `Login.html?next=${next}`;
+      throw new Error('auth');
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    return Array.isArray(data?.companies) ? data.companies : [];
+  }
+
+  async function boot() {
+    if (booted) return;
+    booted = true;
+
+    injectContractStyles();
+    renderSkeleton();
+    showLoadingDots(true);
+
+    if (el.searchInput) {
+      el.searchInput.addEventListener('input', e => handleSearchInput(e.target.value));
+    }
+
+    try {
+      allSavedCompanies = await loadSavedCompanies();
+    } catch (err) {
+      if (err && err.message === 'auth') return;
+      console.error('[Saved] load failed:', err);
+      showLoadingDots(false);
+      if (el.savedList) {
+        el.savedList.innerHTML = `
+          <div class="saved-empty">
+            ${searchIcon()}
+            <h3>Could not load saved companies</h3>
+            <p>Please check your connection and try again.</p>
+            <button class="empty-cta" type="button" id="savedRetryBtn">Retry</button>
+          </div>`;
+        const retry = document.getElementById('savedRetryBtn');
+        if (retry) retry.addEventListener('click', () => { booted = false; boot(); });
+      }
+      if (el.savedCount) el.savedCount.textContent = '0';
+      if (el.savedCountLabel) el.savedCountLabel.textContent = 'saved companies';
+      return;
+    }
+
+    showLoadingDots(false);
+    initFilterModal();
+    refresh();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
