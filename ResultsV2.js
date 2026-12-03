@@ -1,6 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* ✅ v4.2: Density-aware contract, growth signals, email type badges */
-/* ✅ Usage pill (top right), 429 limit banner with Upgrade → Plan.html */
+/* v5.1: service lines, key clients, proof-tier DM link, outreach angle, optional metadata */
 
 (() => {
   'use strict';
@@ -8,26 +7,26 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
 
-  /* Must match CorrectionReport.REPORTABLE_FIELDS on the backend exactly */
   const REPORT_FIELDS = [
-    { value: 'companyName',         label: 'Company name' },
-    { value: 'industry',            label: 'Industry' },
-    { value: 'location',            label: 'Location' },
-    { value: 'officialWebsite',     label: 'Official website' },
-    { value: 'email',               label: 'Email' },
-    { value: 'phoneNumber',         label: 'Phone number' },
-    { value: 'companySize',         label: 'Company size' },
-    { value: 'companyInformation',  label: 'Description' },
-    { value: 'city',                  label: 'City' },
-    { value: 'country',               label: 'Country' },
-    { value: 'employeeCountEstimate', label: 'Est. employees' },
-    { value: 'employeeCountRange',    label: 'Team size range' },
-    { value: 'growthSignal',          label: 'Growth signal' },
-    { value: 'decisionMakerName',     label: 'Decision-maker name' },
-    { value: 'decisionMakerTitle',    label: 'Decision-maker title' },
-    { value: 'decisionMakerSeniority',label: 'Decision-maker seniority' },
-    { value: 'decisionMakerLinkedin', label: 'Decision-maker LinkedIn' },
-    { value: 'other',               label: 'Other' }
+    { value: 'companyName',            label: 'Company name' },
+    { value: 'industry',               label: 'Industry' },
+    { value: 'location',               label: 'Location' },
+    { value: 'officialWebsite',        label: 'Official website' },
+    { value: 'email',                  label: 'Email' },
+    { value: 'phoneNumber',            label: 'Phone number' },
+    { value: 'companyInformation',     label: 'Description' },
+    { value: 'city',                   label: 'City' },
+    { value: 'country',                label: 'Country' },
+    { value: 'serviceLines',           label: 'Service lines' },
+    { value: 'keyClients',             label: 'Key clients' },
+    { value: 'growthSignal',           label: 'Growth signal' },
+    { value: 'decisionMakerName',      label: 'Decision-maker name' },
+    { value: 'decisionMakerTitle',     label: 'Decision-maker title' },
+    { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
+    { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
+    { value: 'outreachAngle',          label: 'Outreach angle' },
+    { value: 'employeeCountRange',     label: 'Team size (metadata)' },
+    { value: 'other',                  label: 'Other' }
   ];
 
   const el = {
@@ -62,7 +61,6 @@
   const savedIds = new Set();
   let currentJobId = null;
 
-  /* ─────── Helpers ─────── */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const initials = n => String(n || '?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
   const gradClass = (name) => {
@@ -72,9 +70,7 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
-  /* ═══════════════════════════════════════════
-     ✅ v4.2: CONTRACT RENDERER
-     ═══════════════════════════════════════════ */
+  /* ═══════════ v5.1 CONTRACT RENDERER ═══════════ */
   const CONTRACT_GROUPS = [
     {
       title: 'Company',
@@ -88,10 +84,10 @@
       ]
     },
     {
-      title: 'Firmographics',
+      title: 'Offering & Clients',
       fields: [
-        ['employee_count_range', 'Team size range'],
-        ['employee_count_estimate', 'Est. employees'],
+        ['service_lines', 'Service lines'],
+        ['key_clients', 'Key clients'],
         ['growth_signal', 'Growth signal']
       ]
     },
@@ -114,7 +110,8 @@
         ['decision_maker_name', 'Name'],
         ['decision_maker_title', 'Title'],
         ['decision_maker_seniority', 'Seniority'],
-        ['decision_maker_linkedin', 'LinkedIn']
+        ['decision_maker_profile_url', 'Profile'],
+        ['decision_maker_proof_tier', 'Proof tier']
       ]
     },
     {
@@ -143,9 +140,26 @@
   const GROWTH_SIGNAL_ICONS = {
     hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝'
   };
-
   const GROWTH_SIGNAL_LABELS = {
     hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client'
+  };
+  const PROOF_TIER_LABELS = {
+    linkedin: 'LinkedIn profile',
+    company_team_page: 'Company team page',
+    third_party: 'Press / speaker / byline'
+  };
+  const CLIENT_KIND_LABELS = {
+    client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
+  };
+  const FIELD_FRIENDLY = {
+    service_lines: 'service lines',
+    key_clients: 'key clients',
+    growth_signal: 'growth signal',
+    decision_maker_name: 'DM name',
+    decision_maker_title: 'DM title',
+    decision_maker_profile_url: 'DM profile',
+    employee_count_range: 'team size',
+    decision_maker_linkedin: 'DM LinkedIn'
   };
 
   function injectContractStyles() {
@@ -155,68 +169,56 @@
     style.textContent = `
       .contract-section { margin-top: 16px; border-top: 1px solid rgba(128,128,128,.2); padding-top: 12px; }
       .contract-summary { font-size: 13px; opacity: .75; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .density-badge {
-        font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; display: inline-block;
-      }
-      .density-badge-dense   { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .density-badge-medium  { background: rgba(0,223,255,.15); color: #00B8D9; }
-      .density-badge-thin    { background: rgba(230,126,34,.15); color: #e67e22; }
+      .density-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; display: inline-block; }
+      .density-badge-dense  { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .density-badge-medium { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .density-badge-thin   { background: rgba(230,126,34,.15); color: #e67e22; }
       .contract-group { margin-bottom: 14px; }
-      .contract-group-title {
-        font-size: 12px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: .06em; opacity: .6; margin-bottom: 6px;
-      }
+      .contract-group-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin-bottom: 6px; }
       .contract-row .modal-row-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .contract-badge {
-        font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
-      }
-      .contract-badge-verified,
-      .contract-badge-named_verified { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .contract-badge-range_only,
-      .contract-badge-derived        { background: rgba(0,223,255,.15);  color: #00B8D9; }
-      .contract-badge-role_based     { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-estimated      { background: rgba(241,196,15,.15); color: #d4a017; }
-      .contract-badge-generic        { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-not_found,
-      .contract-badge-not_publicly_available,
-      .contract-badge-not_available_in_market { background: rgba(128,128,128,.12); color: #999; }
-      .growth-signal-card {
-        background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15);
-        border-radius: 8px; padding: 10px 12px; margin-top: 4px;
-      }
-      .growth-signal-type {
-        font-size: 11px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: .04em; margin-bottom: 4px;
-      }
-      .growth-signal-type-hiring     { color: #2ecc71; }
-      .growth-signal-type-funding    { color: #7c3aed; }
-      .growth-signal-type-expansion  { color: #2563eb; }
-      .growth-signal-type-launch     { color: #ea580c; }
+      .contract-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+      .contract-badge-verified, .contract-badge-named_verified { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .contract-badge-range_only, .contract-badge-derived { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .contract-badge-role_based { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-estimated { background: rgba(241,196,15,.15); color: #d4a017; }
+      .contract-badge-generic { background: rgba(230,126,34,.15); color: #e67e22; }
+      .contract-badge-not_found, .contract-badge-not_publicly_available, .contract-badge-not_available_in_market { background: rgba(128,128,128,.12); color: #999; }
+      .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+      .service-chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.18); white-space: nowrap; }
+      .client-list { display: flex; flex-direction: column; gap: 4px; }
+      .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+      .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); color: #999; text-transform: uppercase; letter-spacing: .03em; }
+      .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
+      .growth-signal-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+      .growth-signal-type-hiring { color: #2ecc71; }
+      .growth-signal-type-funding { color: #7c3aed; }
+      .growth-signal-type-expansion { color: #2563eb; }
+      .growth-signal-type-launch { color: #ea580c; }
       .growth-signal-type-client_win { color: #0891b2; }
       .growth-signal-summary { font-size: 13px; line-height: 1.4; }
       .growth-signal-date { font-size: 11px; opacity: .6; margin-top: 4px; }
       .growth-signal-quote { font-size: 12px; opacity: .7; font-style: italic; margin-top: 4px; }
-      .relaxed-fields-note {
-        font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px;
-        background: rgba(128,128,128,.08); border-radius: 6px;
-      }
-      .card-density-badge {
-        font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; margin-left: 6px; vertical-align: middle;
-      }
-      .card-growth-pill {
-        display: inline-flex; align-items: center; gap: 3px;
-        font-size: 11px; padding: 2px 7px; border-radius: 999px;
-        background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.12); margin-top: 4px;
-      }
-      .email-type-badge {
-        font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 999px;
-        text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; vertical-align: middle;
-      }
+      .proof-tier-badge { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 6px; }
+      .proof-tier-linkedin { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .proof-tier-company_team_page { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .proof-tier-third_party { background: rgba(230,126,34,.15); color: #e67e22; }
+      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+      .angle-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+      .angle-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2ecc71; }
+      .angle-copy-btn { font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(46,204,113,.3); background: transparent; color: #2ecc71; cursor: pointer; }
+      .angle-copy-btn:hover { background: rgba(46,204,113,.1); }
+      .angle-text { font-size: 14px; line-height: 1.5; }
+      .angle-cites { font-size: 10px; opacity: .55; margin-top: 6px; }
+      .meta-section { margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(128,128,128,.2); }
+      .meta-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin-bottom: 6px; }
+      .relaxed-fields-note { font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px; background: rgba(128,128,128,.08); border-radius: 6px; }
+      .card-density-badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; margin-left: 6px; vertical-align: middle; }
+      .card-growth-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.12); margin-top: 4px; }
+      .card-service-line { font-size: 11px; opacity: .7; margin-top: 3px; display: block; }
+      .card-angle-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-top: 4px; margin-left: 5px; }
+      .email-type-badge { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; vertical-align: middle; }
       .email-type-named { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .email-type-role  { background: rgba(230,126,34,.15); color: #e67e22; }
+      .email-type-role { background: rgba(230,126,34,.15); color: #e67e22; }
     `;
     document.head.appendChild(style);
   }
@@ -231,33 +233,46 @@
     const icon = GROWTH_SIGNAL_ICONS[value.signal_type] || '📈';
     const label = GROWTH_SIGNAL_LABELS[value.signal_type] || value.signal_type || 'Signal';
     const typeClass = `growth-signal-type-${value.signal_type || 'unknown'}`;
-    let html = `<div class="growth-signal-card">`;
-    html += `<div class="growth-signal-type ${typeClass}">${icon} ${esc(label)}</div>`;
+    let html = `<div class="growth-signal-card"><div class="growth-signal-type ${typeClass}">${icon} ${esc(label)}</div>`;
     if (value.summary) html += `<div class="growth-signal-summary">${esc(value.summary)}</div>`;
     if (value.evidence_quote) html += `<div class="growth-signal-quote">"${esc(value.evidence_quote)}"</div>`;
     if (value.signal_date) html += `<div class="growth-signal-date">${esc(value.signal_date)}</div>`;
-    html += `</div>`;
-    return html;
+    return html + `</div>`;
+  }
+
+  function renderServiceLines(arr) {
+    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
+    return `<div class="chip-list">${arr.map(s => `<span class="service-chip">${esc(s)}</span>`).join('')}</div>`;
+  }
+
+  function renderKeyClients(arr) {
+    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
+    return `<div class="client-list">${arr.map(c => {
+      const name = typeof c === 'object' ? c.name : c;
+      const kind = typeof c === 'object' ? (c.kind || 'client') : 'client';
+      const kindLabel = CLIENT_KIND_LABELS[kind] || kind;
+      return `<div class="client-item"><span>${esc(name)}</span><span class="client-kind">${esc(kindLabel)}</span></div>`;
+    }).join('')}</div>`;
   }
 
   function renderContractValue(key, field) {
     const value = field?.value;
     const status = field?.status;
 
-    if (status === 'not_available_in_market') {
-      return `<span class="modal-muted">Not available in this market</span>`;
-    }
+    if (status === 'not_available_in_market') return `<span class="modal-muted">Not available in this market</span>`;
+    if (value === null || value === undefined || value === '') return `<span class="modal-muted">Not found</span>`;
 
-    if (value === null || value === undefined || value === '' || value === 'Not publicly available') {
-      return `<span class="modal-muted">Not found</span>`;
-    }
+    if (key === 'service_lines') return renderServiceLines(value);
+    if (key === 'key_clients') return renderKeyClients(value);
+    if (key === 'growth_signal' && typeof value === 'object') return renderGrowthSignalHTML(value);
 
-    if (key === 'growth_signal' && typeof value === 'object') {
-      return renderGrowthSignalHTML(value);
+    if (key === 'decision_maker_proof_tier') {
+      const label = PROOF_TIER_LABELS[value] || value;
+      return `<span class="proof-tier-badge proof-tier-${esc(value)}">${esc(label)}</span>`;
     }
 
     if (key === 'official_website' || key === 'email_source_url' ||
-        key === 'phone_source_url' || key === 'decision_maker_linkedin') {
+        key === 'phone_source_url' || key === 'decision_maker_profile_url') {
       const url = String(value);
       const safe = url.startsWith('http') ? url : `https://${url}`;
       return `<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(url)}</a>`;
@@ -268,24 +283,19 @@
     }
 
     if (key === 'source_urls' && Array.isArray(value)) {
-      return `<ul class="modal-source-list">${value.map(u =>
-        `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`
-      ).join('')}</ul>`;
+      return `<ul class="modal-source-list">${value.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
     }
 
     if (key === 'why_it_matches') {
       const lines = String(value).split(/\r?\n/);
-      const parts = [];
-      const bullets = [];
+      const parts = []; const bullets = [];
       lines.forEach(raw => {
         const line = raw.trim();
         if (!line) return;
         if (line.startsWith('- ')) bullets.push(line.slice(2));
         else parts.push(`<p class="modal-why-p">${esc(line)}</p>`);
       });
-      if (bullets.length) {
-        parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
-      }
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
       return parts.join('');
     }
 
@@ -309,6 +319,29 @@
     return esc(String(value));
   }
 
+  function optionalMetadataHTML(company) {
+    const meta = company.optionalMetadata || company.contract?.optional_metadata || {};
+    const rows = [];
+    const gv = k => meta?.[k]?.value ?? null;
+
+    const range = company.employeeCountRange || gv('employee_count_range');
+    const founded = company.foundedYear || gv('founded_year');
+    const linkedin = company.decisionMakerLinkedin || gv('decision_maker_linkedin');
+
+    if (range) rows.push(['Team size', esc(String(range))]);
+    if (founded) rows.push(['Founded', esc(String(founded))]);
+    if (linkedin) {
+      const u = String(linkedin);
+      rows.push(['LinkedIn', `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`]);
+    }
+
+    if (!rows.length) return '';
+    return `<div class="meta-section">
+      <div class="meta-section-title">Additional info (not required)</div>
+      ${rows.map(([l, v]) => `<div class="modal-row"><div class="modal-row-label">${esc(l)}</div><div class="modal-row-value">${v}</div></div>`).join('')}
+    </div>`;
+  }
+
   function contractHTML(company) {
     const contract = company.contract;
     if (!contract || typeof contract !== 'object') return '';
@@ -321,69 +354,54 @@
 
     let summaryHtml = '';
     if (summary) {
-      let tierLabel = '';
-      let tierClass = '';
+      let tierLabel = '', tierClass = '';
       if (typeof densityTier === 'object' && densityTier !== null) {
         tierLabel = densityTier.label || densityTier.tier || '';
         tierClass = densityTier.tier || '';
       } else if (typeof densityTier === 'string') {
-        tierLabel = densityTier;
+        tierLabel = densityTier.charAt(0).toUpperCase() + densityTier.slice(1);
         tierClass = densityTier;
       }
-      const tierBadge = tierLabel
-        ? `<span class="density-badge density-badge-${tierClass}">${esc(tierLabel)}</span>`
-        : '';
-      const sourcedFilled = summary.sourced_filled ?? summary.verifiedFields ?? 0;
-      const sourcedTotal = summary.sourced_total ?? 11;
-      const derivedFilled = summary.derived_filled ?? 0;
-      const derivedTotal = summary.derived_total ?? 13;
-      summaryHtml = `<div class="contract-summary">${tierBadge}<span>${sourcedFilled}/${sourcedTotal} sourced · ${derivedFilled}/${derivedTotal} derived</span></div>`;
+      const tierBadge = tierClass ? `<span class="density-badge density-badge-${esc(tierClass)}">${esc(tierLabel)}</span>` : '';
+      const sf = summary.sourced_filled ?? summary.verifiedFields ?? 0;
+      const st = summary.sourced_total ?? 12;
+      const df = summary.derived_filled ?? 0;
+      const dt = summary.derived_total ?? 13;
+      summaryHtml = `<div class="contract-summary">${tierBadge}<span>${sf}/${st} sourced · ${df}/${dt} derived</span></div>`;
     }
 
     const groups = CONTRACT_GROUPS.map(group => {
       const rows = group.fields.map(([key, label]) => {
         const field = contract[key];
-        return `
-          <div class="modal-row contract-row">
-            <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
-            <div class="modal-row-value">${renderContractValue(key, field)}</div>
-          </div>`;
-      }).join('');
-
-      return `
-        <div class="contract-group">
-          <div class="contract-group-title">${esc(group.title)}</div>
-          ${rows}
+        return `<div class="modal-row contract-row">
+          <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
+          <div class="modal-row-value">${renderContractValue(key, field)}</div>
         </div>`;
+      }).join('');
+      return `<div class="contract-group"><div class="contract-group-title">${esc(group.title)}</div>${rows}</div>`;
     }).join('');
 
     let relaxedNote = '';
     if (relaxedFields.length > 0) {
-      const labels = {
-        employee_count_range: 'team size range',
-        decision_maker_linkedin: 'DM LinkedIn',
-        growth_signal: 'growth signal',
-        decision_maker_title: 'DM title',
-        decision_maker_name: 'DM name'
-      };
-      const names = relaxedFields.map(f => labels[f] || f).join(', ');
-      relaxedNote = `<div class="relaxed-fields-note">Fields not required for this market: ${esc(names)}</div>`;
+      const names = relaxedFields.map(f => FIELD_FRIENDLY[f] || f).join(', ');
+      relaxedNote = `<div class="relaxed-fields-note">Not required for this market: ${esc(names)}</div>`;
     }
 
-    return `<div class="contract-section">${summaryHtml}${groups}${relaxedNote}</div>`;
+    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${relaxedNote}</div>`;
   }
 
   function contractVal(company, key) {
     const v = company?.contract?.[key]?.value;
-    if (v === null || v === undefined || v === 'Not publicly available') return '';
+    if (v === null || v === undefined) return '';
     return v;
   }
 
-  /* ─────── v4.2: Extract display values from contract or flat fields ─────── */
   function getDisplayValues(c) {
     const contract = c?.contract;
-    const cv = (key) => contract?.[key]?.value ?? null;
-    const cs = (key) => contract?.[key]?.status ?? null;
+    const cv = k => contract?.[k]?.value ?? null;
+    const cs = k => contract?.[k]?.status ?? null;
+    const meta = c?.optionalMetadata || contract?.optional_metadata || {};
+    const mv = k => meta?.[k]?.value ?? null;
 
     const name = c.companyName || c.name || cv('company_name') || 'Unknown Company';
     const industry = c.industry || cv('industry') || '';
@@ -392,25 +410,37 @@
     const location = c.location || (city && country ? `${city}, ${country}` : city || country || '');
     const website = c.officialWebsite || c.domain || cv('official_website') || cv('company_domain') || '';
     const email = c.email || cv('business_email') || '';
-    const phone = c.phoneNumber || cv('phone_number') || '';
+    const phone = c.phoneNumber || c.phone || cv('phone_number') || '';
     const emailStatus = c.emailStatus || cs('business_email') || '';
-    const teamRange = c.employeeCountRange || cv('employee_count_range') || c.companySize || '';
     const dmName = c.decisionMakerName || cv('decision_maker_name') || '';
     const dmTitle = c.decisionMakerTitle || cv('decision_maker_title') || '';
+    const dmProfileUrl = c.decisionMakerProfileUrl || cv('decision_maker_profile_url') || '';
+    const proofTier = c.decisionMakerProofTier || cv('decision_maker_proof_tier') || '';
+    const teamRange = c.employeeCountRange || mv('employee_count_range') || c.companySize || '';
 
-    // Growth signal
+    let serviceLines = c.serviceLines || cv('service_lines') || [];
+    if (typeof serviceLines === 'string') serviceLines = serviceLines.split(/[,;|]/).map(s => s.trim()).filter(Boolean);
+    if (!Array.isArray(serviceLines)) serviceLines = [];
+
+    let keyClients = c.keyClients || cv('key_clients') || [];
+    if (!Array.isArray(keyClients)) keyClients = [];
+
     let growthSignal = c.growthSignal || cv('growth_signal') || null;
-    if (typeof growthSignal === 'string') {
-      try { growthSignal = JSON.parse(growthSignal); } catch { growthSignal = null; }
-    }
+    if (typeof growthSignal === 'string') { try { growthSignal = JSON.parse(growthSignal); } catch { growthSignal = null; } }
 
-    // Density tier
+    const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
+    const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
+
     let densityTier = c.densityTier || c.density_tier || null;
     if (typeof densityTier === 'string') {
-      densityTier = { tier: densityTier, label: densityTier.charAt(0).toUpperCase() + densityTier.slice(1) + ' Market' };
+      densityTier = { tier: densityTier, label: densityTier.charAt(0).toUpperCase() + densityTier.slice(1) };
     }
 
-    return { name, industry, location, city, country, website, email, phone, emailStatus, teamRange, dmName, dmTitle, growthSignal, densityTier };
+    return {
+      name, industry, location, city, country, website, email, phone, emailStatus,
+      teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
+      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites, densityTier
+    };
   }
 
   function companyId(c) {
@@ -422,11 +452,9 @@
   }
 
   function getInfo(c) {
-    return c.companyDescription || c.companyInformation || c.description || contractVal(c, 'description') || 'No description.';
+    return c.companyDescription || c.companyInformation || c.description || 'No description.';
   }
-  function getSummary(c) {
-    return c.companySummary || 'No summary.';
-  }
+  function getSummary(c) { return c.companySummary || 'No summary.'; }
 
   function handleAuthFailure(response) {
     if (response.status === 401 || response.status === 403) {
@@ -442,40 +470,25 @@
     if (!host) {
       host = document.createElement('div');
       host.id = 'resultsToastHost';
-      host.style.cssText =
-        'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;' +
-        'display:flex;flex-direction:column;gap:8px;pointer-events:none;';
+      host.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;';
       document.body.appendChild(host);
     }
     const t = document.createElement('div');
     t.textContent = message;
-    t.style.cssText =
-      'pointer-events:auto;padding:10px 16px;border-radius:8px;font-size:14px;' +
-      'color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;' +
-      (type === 'error' ? 'background:#c0392b;' : 'background:#2ecc71;');
+    t.style.cssText = 'pointer-events:auto;padding:10px 16px;border-radius:8px;font-size:14px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;' + (type === 'error' ? 'background:#c0392b;' : 'background:#2ecc71;');
     host.appendChild(t);
     requestAnimationFrame(() => { t.style.opacity = '1'; });
-    setTimeout(() => {
-      t.style.opacity = '0';
-      setTimeout(() => t.remove(), 250);
-    }, 3200);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 250); }, 3200);
   }
 
-  /* ═══════════════════════════════════════════
-     USAGE PILL
-     ═══════════════════════════════════════════ */
   function renderUsage(usage) {
     if (!el.usagePill || !el.usageCount || !usage) return;
     const limit = Number(usage.searchLimit || 0);
-    const used  = Number(usage.searchesUsed || 0);
+    const used = Number(usage.searchesUsed || 0);
     const bonus = Number(usage.bonusSearches || 0);
     const monthlyLeft = Math.max(0, limit - used);
     const totalLeft = monthlyLeft + bonus;
-
-    el.usageCount.textContent = bonus > 0
-      ? `${monthlyLeft}/${limit} +${bonus}`
-      : `${monthlyLeft}/${limit}`;
-
+    el.usageCount.textContent = bonus > 0 ? `${monthlyLeft}/${limit} +${bonus}` : `${monthlyLeft}/${limit}`;
     el.usagePill.classList.remove('is-low', 'is-empty');
     if (totalLeft === 0) el.usagePill.classList.add('is-empty');
     else if (totalLeft <= Math.max(1, Math.ceil(limit * 0.2))) el.usagePill.classList.add('is-low');
@@ -492,9 +505,6 @@
     } catch (err) { console.warn('[loadUsage]', err); }
   }
 
-  /* ═══════════════════════════════════════════
-     LIMIT BANNER
-     ═══════════════════════════════════════════ */
   function showLimitBanner(payload) {
     if (!el.limitBanner) return;
     if (el.limitBannerMessage) el.limitBannerMessage.textContent = payload?.message || 'You have reached your search limit.';
@@ -513,10 +523,7 @@
   function hideFailureBanner() { if (el.failureBanner) el.failureBanner.hidden = true; }
   if (el.failureCloseBtn) el.failureCloseBtn.addEventListener('click', hideFailureBanner);
 
-  /* ─────── Thinking stages ─────── */
-  const THINKING_STAGES = [
-    { duration: 10000 }, { duration: 12000 }, { duration: 20000 }, { duration: 10000 }, { duration: Infinity }
-  ];
+  const THINKING_STAGES = [{ duration: 10000 }, { duration: 12000 }, { duration: 20000 }, { duration: 10000 }, { duration: Infinity }];
   let stageTimers = [];
 
   function setStageState(idx, state) {
@@ -526,31 +533,28 @@
     node.classList.add(`is-${state}`);
   }
   function resetStages() {
-    stageTimers.forEach(timer => clearTimeout(timer));
-    stageTimers = [];
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
     if (el.thinkingStill) el.thinkingStill.hidden = true;
     for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
   }
   function beginStages() {
     resetStages();
-    let cumulativeTime = 0;
+    let cumulative = 0;
     THINKING_STAGES.forEach((stage, index) => {
-      const startAt = cumulativeTime;
       const timer = setTimeout(() => {
         for (let p = 0; p < index; p++) setStageState(p, 'complete');
         setStageState(index, 'active');
         if (index === THINKING_STAGES.length - 1) {
-          const stillTimer = setTimeout(() => { if (el.thinkingStill) el.thinkingStill.hidden = false; }, 12000);
-          stageTimers.push(stillTimer);
+          const still = setTimeout(() => { if (el.thinkingStill) el.thinkingStill.hidden = false; }, 12000);
+          stageTimers.push(still);
         }
-      }, startAt);
+      }, cumulative);
       stageTimers.push(timer);
-      if (stage.duration !== Infinity) cumulativeTime += stage.duration;
+      if (stage.duration !== Infinity) cumulative += stage.duration;
     });
   }
   function endStages() {
-    stageTimers.forEach(timer => clearTimeout(timer));
-    stageTimers = [];
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
     for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
     setTimeout(() => {
       if (el.thinkingCard) el.thinkingCard.hidden = true;
@@ -558,46 +562,42 @@
     }, 400);
   }
   function stopThinkingImmediately() {
-    stageTimers.forEach(timer => clearTimeout(timer));
-    stageTimers = [];
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
     if (el.thinkingCard) el.thinkingCard.hidden = true;
     if (el.thinkingStill) el.thinkingStill.hidden = true;
   }
 
-  /* ─────── Card HTML (v4.2) ─────── */
   function cardHTML(company, isNew) {
     injectContractStyles();
     const d = getDisplayValues(company);
     const cid = companyId(company);
     const isSaved = savedIds.has(cid);
 
-    // Email type badge
     let emailBadge = '';
     if (d.email) {
       if (d.emailStatus === 'named_verified') emailBadge = '<span class="email-type-badge email-type-named">Named</span>';
       else if (d.emailStatus === 'role_based') emailBadge = '<span class="email-type-badge email-type-role">Role</span>';
     }
 
-    // Density badge
     let densityBadge = '';
-    if (d.densityTier) {
-      const tier = d.densityTier.tier || '';
-      const label = d.densityTier.label || '';
-      if (tier && label) densityBadge = `<span class="card-density-badge density-badge-${tier}">${esc(label)}</span>`;
+    if (d.densityTier?.tier) {
+      densityBadge = `<span class="card-density-badge density-badge-${esc(d.densityTier.tier)}">${esc(d.densityTier.label || d.densityTier.tier)}</span>`;
     }
 
-    // Growth signal pill
     let growthPill = '';
-    if (d.growthSignal && typeof d.growthSignal === 'object' && d.growthSignal.signal_type) {
+    if (d.growthSignal?.signal_type) {
       const icon = GROWTH_SIGNAL_ICONS[d.growthSignal.signal_type] || '📈';
       const label = GROWTH_SIGNAL_LABELS[d.growthSignal.signal_type] || d.growthSignal.signal_type;
       growthPill = `<span class="card-growth-pill">${icon} ${esc(label)}</span>`;
     }
 
-    // DM line
-    const dmLine = d.dmName
-      ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>`
+    const angleHint = d.outreachAngle ? `<span class="card-angle-hint">✦ Angle ready</span>` : '';
+
+    const serviceLine = d.serviceLines.length
+      ? `<span class="card-service-line">${esc(d.serviceLines.slice(0, 4).join(' · '))}${d.serviceLines.length > 4 ? ' +' + (d.serviceLines.length - 4) : ''}</span>`
       : '';
+
+    const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
@@ -606,9 +606,7 @@
           <div class="company-head">
             <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}</h3>
             <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
-              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-              </svg>
+              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               <span>${isSaved ? 'Saved' : 'Save'}</span>
             </button>
           </div>
@@ -618,27 +616,19 @@
             ${d.teamRange ? `<span class="meta">${esc(d.teamRange)}</span>` : ''}
             ${dmLine}
           </div>
+          ${serviceLine}
           ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}</span>` : ''}
-          ${growthPill}
+          ${growthPill}${angleHint}
         </div>
       </div>
       <div class="company-action-bar">
         <button class="action-btn view-details-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="9" y1="13" x2="15" y2="13"/>
-            <line x1="9" y1="17" x2="15" y2="17"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
           View details
         </button>
         <span class="action-divider" aria-hidden="true"></span>
         <button class="action-btn open-result-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Open results
         </button>
       </div>
@@ -650,10 +640,8 @@
     return `<div class="recent-skeleton">${row}${row}${row}</div>`;
   }
 
-  /* ─────── Unified rendering ─────── */
   function recomputeRenderedIds() {
-    const out = [];
-    const seen = new Set();
+    const out = []; const seen = new Set();
     freshCompaniesData.forEach(c => { const id = companyId(c); if (!seen.has(id) && cache[id]) { seen.add(id); out.push(id); } });
     for (const id in cache) { if (!seen.has(id)) { seen.add(id); out.push(id); } }
     renderedIds = out;
@@ -664,8 +652,7 @@
     recomputeRenderedIds();
     if (renderedIds.length === 0) {
       el.recentList.innerHTML = `<div class="recent-empty"><span>No companies yet. Start a search to see results.</span></div>`;
-      updatePagination();
-      return;
+      updatePagination(); return;
     }
     el.recentList.innerHTML = renderedIds.map(id => cardHTML(cache[id], freshCompanyIds.has(id))).join('');
     bindCardButtons(el.recentList);
@@ -675,10 +662,10 @@
   function insertFreshCompanies(companies) {
     if (!Array.isArray(companies) || companies.length === 0) return;
     if (el.recentList) {
-      const skeleton = el.recentList.querySelector('.recent-skeleton');
-      if (skeleton) el.recentList.innerHTML = '';
-      const empty = el.recentList.querySelector('.recent-empty');
-      if (empty) empty.remove();
+      const sk = el.recentList.querySelector('.recent-skeleton');
+      if (sk) el.recentList.innerHTML = '';
+      const em = el.recentList.querySelector('.recent-empty');
+      if (em) em.remove();
     }
     let inserted = 0;
     companies.forEach(c => {
@@ -694,7 +681,6 @@
     updatePagination();
   }
 
-  /* ─────── History pagination ─────── */
   async function fetchPageB(page) {
     const url = `${API_BASE}/api/leads/history-paginated?page=${page}&pageSize=${PAGE_SIZE}`;
     const response = await fetch(url, { credentials: 'include' });
@@ -705,10 +691,10 @@
 
   function appendHistory(companies) {
     if (el.recentList) {
-      const skeleton = el.recentList.querySelector('.recent-skeleton');
-      if (skeleton) el.recentList.innerHTML = '';
-      const empty = el.recentList.querySelector('.recent-empty');
-      if (empty) empty.remove();
+      const sk = el.recentList.querySelector('.recent-skeleton');
+      if (sk) el.recentList.innerHTML = '';
+      const em = el.recentList.querySelector('.recent-empty');
+      if (em) em.remove();
     }
     if (!Array.isArray(companies) || companies.length === 0) {
       if (el.recentList && el.recentList.children.length === 0) {
@@ -719,8 +705,7 @@
     const newOnes = [];
     companies.forEach(c => { const id = companyId(c); if (!id) return; if (!cache[id]) cache[id] = c; if (!renderedIds.includes(id)) newOnes.push(cache[id]); });
     if (newOnes.length === 0) return;
-    const html = newOnes.map(c => cardHTML(c, freshCompanyIds.has(companyId(c)))).join('');
-    el.recentList.insertAdjacentHTML('beforeend', html);
+    el.recentList.insertAdjacentHTML('beforeend', newOnes.map(c => cardHTML(c, freshCompanyIds.has(companyId(c)))).join(''));
     newOnes.forEach(c => renderedIds.push(companyId(c)));
     bindCardButtons(el.recentList);
     updatePagination();
@@ -728,9 +713,7 @@
 
   async function loadFirstPageB() {
     const data = await fetchPageB(1);
-    currentPageB = 1;
-    totalB = data.total || 0;
-    hasMoreB = Boolean(data.hasMore);
+    currentPageB = 1; totalB = data.total || 0; hasMoreB = Boolean(data.hasMore);
     if (el.recentList) el.recentList.innerHTML = '';
     appendHistory(Array.isArray(data.companies) ? data.companies : []);
     updatePagination();
@@ -742,11 +725,9 @@
     loadingB = true;
     if (el.loadMoreBtn) el.loadMoreBtn.disabled = true;
     try {
-      const nextPage = currentPageB + 1;
-      const data = await fetchPageB(nextPage);
-      currentPageB = nextPage;
-      totalB = data.total ?? totalB;
-      hasMoreB = Boolean(data.hasMore);
+      const next = currentPageB + 1;
+      const data = await fetchPageB(next);
+      currentPageB = next; totalB = data.total ?? totalB; hasMoreB = Boolean(data.hasMore);
       appendHistory(Array.isArray(data.companies) ? data.companies : []);
     } catch (error) {
       console.error('[loadMoreB]', error);
@@ -765,7 +746,6 @@
     el.paginationCounter.innerHTML = `Showing <strong>${shown}</strong> of <strong>${totalB}</strong>`;
   }
 
-  /* ─────── Save toggle ─────── */
   async function toggleSave(company) {
     const cid = companyId(company);
     const currentlySaved = savedIds.has(cid);
@@ -801,15 +781,13 @@
     });
   }
 
-  /* ─────── Bind card buttons ─────── */
   function bindCardButtons(container) {
     if (!container || container.dataset.delegated === 'true') return;
     container.dataset.delegated = 'true';
     container.addEventListener('click', event => {
       const card = event.target.closest('.company');
       if (!card || !container.contains(card)) return;
-      const cid = card.dataset.cid;
-      const company = cache[cid];
+      const company = cache[card.dataset.cid];
       if (event.target.closest('.view-details-btn')) { if (company) openModal(company); else showToast('Company details unavailable.'); return; }
       if (event.target.closest('.open-result-btn')) { window.location.href = 'Home.html'; return; }
       const saveBtn = event.target.closest('[data-save-btn]');
@@ -817,7 +795,6 @@
     });
   }
 
-  /* ─────── Report form ─────── */
   function attachReportForm(overlay, company, currentValueMap) {
     const trigger = overlay.querySelector('[data-report-trigger]');
     const form = overlay.querySelector('[data-report-form]');
@@ -832,15 +809,19 @@
     const cid = companyId(company);
     const name = company.companyName || company.name || 'Unknown Company';
 
-    function syncSubmitState() { submitBtn.disabled = !(select.value && textarea.value.trim().length > 0); }
-    function openForm() { trigger.hidden = true; doneEl.hidden = true; errorEl.hidden = true; errorEl.textContent = ''; form.hidden = false; select.value = ''; textarea.value = ''; syncSubmitState(); requestAnimationFrame(() => { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); textarea.focus(); }); }
-    function closeForm() { form.hidden = true; errorEl.hidden = true; errorEl.textContent = ''; trigger.hidden = false; }
-    function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
+    function sync() { submitBtn.disabled = !(select.value && textarea.value.trim().length > 0); }
+    function open() {
+      trigger.hidden = true; doneEl.hidden = true; errorEl.hidden = true; errorEl.textContent = '';
+      form.hidden = false; select.value = ''; textarea.value = ''; sync();
+      requestAnimationFrame(() => { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); textarea.focus(); });
+    }
+    function close() { form.hidden = true; errorEl.hidden = true; errorEl.textContent = ''; trigger.hidden = false; }
+    function err(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
 
-    trigger.addEventListener('click', openForm);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeForm);
-    select.addEventListener('change', syncSubmitState);
-    textarea.addEventListener('input', syncSubmitState);
+    trigger.addEventListener('click', open);
+    if (cancelBtn) cancelBtn.addEventListener('click', close);
+    select.addEventListener('change', sync);
+    textarea.addEventListener('input', sync);
 
     submitBtn.addEventListener('click', async () => {
       if (submitBtn.disabled) return;
@@ -848,7 +829,7 @@
       const correction = textarea.value.trim();
       if (!field || !correction) return;
       submitBtn.disabled = true;
-      const originalLabel = submitBtn.textContent;
+      const original = submitBtn.textContent;
       submitBtn.textContent = 'Submitting…';
       errorEl.hidden = true;
       try {
@@ -857,37 +838,36 @@
           body: JSON.stringify({ companyId: cid, companyName: name, field, currentValue: String(currentValueMap[field] ?? ''), correction })
         });
         if (handleAuthFailure(res)) return;
-        let payload = {};
-        try { payload = await res.json(); } catch {}
-        if (!res.ok) { showError(payload?.error || 'Could not submit.'); submitBtn.textContent = originalLabel; syncSubmitState(); return; }
-        form.hidden = true; doneEl.hidden = false; submitBtn.textContent = originalLabel;
+        let payload = {}; try { payload = await res.json(); } catch {}
+        if (!res.ok) { err(payload?.error || 'Could not submit.'); submitBtn.textContent = original; sync(); return; }
+        form.hidden = true; doneEl.hidden = false; submitBtn.textContent = original;
         setTimeout(() => { if (!document.body.contains(overlay)) return; doneEl.hidden = true; trigger.hidden = false; }, 4000);
-      } catch (err) { console.error('[reportCorrection]', err); showError('Could not submit.'); submitBtn.textContent = originalLabel; syncSubmitState(); }
+      } catch (e) { console.error('[reportCorrection]', e); err('Could not submit.'); submitBtn.textContent = original; sync(); }
     });
   }
 
-  /* ─────── Modal (v4.2) ─────── */
   function openModal(company) {
     injectContractStyles();
     const d = getDisplayValues(company);
     const information = getInfo(company);
     const summary = getSummary(company);
     const whyMatched = company.whyMatched || contractVal(company, 'why_it_matches') || '';
-    const confidenceScore = company.confidenceScore ?? company.qualityScore ?? company.icpFitScore ?? null;
     const sourceReferences = Array.isArray(company.sourceReferences) ? company.sourceReferences.filter(r => r && r.url) : [];
-    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : (Array.isArray(contractVal(company, 'source_urls')) ? contractVal(company, 'source_urls') : []);
+    const cvSources = contractVal(company, 'source_urls');
+    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : (Array.isArray(cvSources) ? cvSources : []);
 
     const currentValueMap = {
       companyName: d.name, industry: d.industry, location: d.location, officialWebsite: d.website,
-      email: d.email, phoneNumber: d.phone, companySize: d.teamRange,
-      companyInformation: information, other: '',
+      email: d.email, phoneNumber: d.phone, companyInformation: information, other: '',
       city: d.city, country: d.country,
-      employeeCountEstimate: company.employeeCountEstimate ?? contractVal(company, 'employee_count_estimate'),
-      employeeCountRange: d.teamRange,
-      growthSignal: d.growthSignal,
+      serviceLines: d.serviceLines.join(', '),
+      keyClients: d.keyClients.map(c => typeof c === 'object' ? c.name : c).join(', '),
+      growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
       decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
-      decisionMakerLinkedin: company.decisionMakerLinkedin || contractVal(company, 'decision_maker_linkedin')
+      decisionMakerProfileUrl: d.dmProfileUrl,
+      outreachAngle: d.outreachAngle,
+      employeeCountRange: d.teamRange
     };
 
     const websiteHtml = d.website ? `<a href="${esc(d.website.startsWith('http') ? d.website : `https://${d.website}`)}" target="_blank" rel="noopener">${esc(d.website)}</a>` : `<span class="modal-muted">Not found</span>`;
@@ -900,33 +880,50 @@
       const initial = sourceReferences.slice(0, 3);
       const remaining = sourceReferences.length - 3;
       sourcesHtml = `<ul class="modal-source-refs">${initial.map(ref => `<li><div class="source-ref-label">${esc(ref.label || 'Source')}</div><a href="${esc(ref.url)}" target="_blank" rel="noopener">${esc(ref.url)}</a></li>`).join('')}</ul>`;
-      if (remaining > 0) {
-        sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceReferences.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-refs hidden-sources" style="display: none;"></ul>`;
-      }
+      if (remaining > 0) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceReferences.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-refs hidden-sources" style="display:none;"></ul>`;
     } else if (sourceUrls.length) {
       const initial = sourceUrls.slice(0, 3);
       const remaining = sourceUrls.length - 3;
-      sourcesHtml = `<ul class="modal-source-list">${initial.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></li>`).join('')}</ul>`;
-      if (remaining > 0) {
-        sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display: none;"></ul>`;
-      }
+      sourcesHtml = `<ul class="modal-source-list">${initial.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+      if (remaining > 0) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display:none;"></ul>`;
     } else {
       sourcesHtml = `<span class="modal-muted">Not found</span>`;
     }
 
-    const confidenceHtml = confidenceScore !== null && confidenceScore !== undefined && confidenceScore !== '' ? esc(String(confidenceScore)) : `<span class="modal-muted">Not found</span>`;
-
     let whyHtml;
-    if (!whyMatched || !whyMatched.trim()) {
+    if (!whyMatched || !String(whyMatched).trim()) {
       whyHtml = `<span class="modal-muted">Not found</span>`;
     } else {
-      const lines = whyMatched.split(/\r?\n/);
       const paragraphs = []; const bullets = [];
-      lines.forEach(rawLine => { const line = rawLine.trim(); if (!line) return; if (line.startsWith('- ')) bullets.push(line.slice(2).trim()); else paragraphs.push(line); });
+      String(whyMatched).split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        if (line.startsWith('- ')) bullets.push(line.slice(2).trim());
+        else paragraphs.push(line);
+      });
       const parts = paragraphs.map(p => `<p class="modal-why-p">${esc(p)}</p>`);
       if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
       whyHtml = parts.join('');
     }
+
+    let angleHtml = '';
+    if (d.outreachAngle) {
+      const cites = Array.isArray(d.outreachCites) && d.outreachCites.length
+        ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => FIELD_FRIENDLY[f] || f).join(', '))}</div>`
+        : '';
+      angleHtml = `<div class="angle-block">
+        <div class="angle-head">
+          <span class="angle-label">✦ Outreach angle</span>
+          <button class="angle-copy-btn" type="button" data-angle-copy>Copy</button>
+        </div>
+        <div class="angle-text" data-angle-text>${esc(d.outreachAngle)}</div>
+        ${cites}
+      </div>`;
+    }
+
+    const dmRow = d.dmName
+      ? `<div class="modal-row"><div class="modal-row-label">Decision-maker</div><div class="modal-row-value">${esc(d.dmName)}${d.dmTitle ? ' — ' + esc(d.dmTitle) : ''}${d.dmProfileUrl ? ` <a href="${esc(d.dmProfileUrl)}" target="_blank" rel="noopener">profile</a>` : ''}${d.proofTier ? `<span class="proof-tier-badge proof-tier-${esc(d.proofTier)}">${esc(PROOF_TIER_LABELS[d.proofTier] || d.proofTier)}</span>` : ''}</div></div>`
+      : '';
 
     const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
     const contractSection = contractHTML(company);
@@ -937,20 +934,20 @@
           <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
           <div class="company-modal-head">
             <div class="company-modal-avatar ${gradClass(d.name)}">${esc(initials(d.name))}</div>
-            <div class="company-modal-headtext">
-              <h2>${esc(d.name)}</h2>
-              ${subLineHtml}
-            </div>
+            <div class="company-modal-headtext"><h2>${esc(d.name)}</h2>${subLineHtml}</div>
           </div>
+          ${angleHtml}
           <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${d.industry ? esc(d.industry) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${d.location ? esc(d.location) : '<span class="modal-muted">Not found</span>'}</div></div>
           <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
+          ${d.serviceLines.length ? `<div class="modal-row"><div class="modal-row-label">Services</div><div class="modal-row-value">${renderServiceLines(d.serviceLines)}</div></div>` : ''}
+          ${d.keyClients.length ? `<div class="modal-row"><div class="modal-row-label">Key clients</div><div class="modal-row-value">${renderKeyClients(d.keyClients)}</div></div>` : ''}
+          ${dmRow}
           <div class="modal-block" data-modal-block><div class="modal-block-label">Information</div><p class="modal-info" data-modal-info>${esc(information)}</p><button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button></div>
           <div class="modal-block" data-modal-block-summary><div class="modal-block-label">Summary</div><p class="modal-summary" data-modal-summary>${esc(summary)}</p><button class="see-more-btn" type="button" data-modal-summary-see-more hidden>See more</button></div>
           <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
           <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Confidence score</div><div class="modal-row-value">${confidenceHtml}</div></div>
           <div class="modal-block" data-modal-block-why><div class="modal-block-label">Why it matched</div><div class="modal-why" data-modal-why>${whyHtml}</div><button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button></div>
           ${contractSection}
           <div class="modal-report">
@@ -978,8 +975,22 @@
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const closeModal = () => overlay.remove();
-    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
+
+    const copyBtn = overlay.querySelector('[data-angle-copy]');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = overlay.querySelector('[data-angle-text]')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        } catch {
+          showToast('Could not copy. Select the text manually.');
+        }
+      });
+    }
 
     function attachSeeMore(blockSel, textSel, btnSel) {
       const block = overlay.querySelector(blockSel);
@@ -987,7 +998,10 @@
       const btn = overlay.querySelector(btnSel);
       if (!block || !textEl || !btn) return;
       requestAnimationFrame(() => { if (textEl.scrollHeight > textEl.clientHeight + 2) btn.hidden = false; });
-      btn.addEventListener('click', () => { const isExpanded = block.classList.toggle('is-expanded'); btn.textContent = isExpanded ? 'See less' : 'See more'; });
+      btn.addEventListener('click', () => {
+        const expanded = block.classList.toggle('is-expanded');
+        btn.textContent = expanded ? 'See less' : 'See more';
+      });
     }
     attachSeeMore('[data-modal-block]', '[data-modal-info]', '[data-modal-see-more]');
     attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
@@ -1003,7 +1017,9 @@
         const count = toggleBtn.dataset.count;
         if (isHidden) {
           const isRefs = hiddenList.classList.contains('modal-source-refs');
-          hiddenList.innerHTML = urls.map(item => isRefs ? `<li><div class="source-ref-label">${esc(item.label || 'Source')}</div><a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.url)}</a></li>` : `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`).join('');
+          hiddenList.innerHTML = urls.map(item => isRefs
+            ? `<li><div class="source-ref-label">${esc(item.label || 'Source')}</div><a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.url)}</a></li>`
+            : `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`).join('');
           hiddenList.style.display = isRefs ? 'flex' : 'block';
           toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
         } else {
@@ -1012,10 +1028,10 @@
         }
       });
     }
+
     attachReportForm(overlay, company, currentValueMap);
   }
 
-  /* ─────── Load saved IDs ─────── */
   async function loadSavedIds() {
     try {
       const response = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
@@ -1024,11 +1040,10 @@
       const data = await response.json();
       const companies = Array.isArray(data?.companies) ? data.companies : [];
       savedIds.clear();
-      companies.forEach(company => { const id = company.companyId != null ? String(company.companyId) : companyId(company); if (id) savedIds.add(id); });
+      companies.forEach(c => { const id = c.companyId != null ? String(c.companyId) : companyId(c); if (id) savedIds.add(id); });
     } catch (error) { console.warn('[loadSavedIds]', error); }
   }
 
-  /* ─────── Fresh search stream ─────── */
   async function runStream(searchQuery) {
     const response = await fetch(`${API_BASE}/api/search/stream`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, credentials: 'include',
@@ -1050,19 +1065,28 @@
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      let boundaryIndex;
-      while ((boundaryIndex = buffer.indexOf('\n\n')) !== -1) {
-        const frame = buffer.slice(0, boundaryIndex);
-        buffer = buffer.slice(boundaryIndex + 2);
+      let idx;
+      while ((idx = buffer.indexOf('\n\n')) !== -1) {
+        const frame = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
         let eventName = 'message';
         const dataLines = [];
-        frame.split('\n').forEach(line => { if (line.startsWith('event:')) eventName = line.slice(6).trim(); else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim()); });
-        if (eventName === 'job_started' || eventName === 'started') { try { const payload = JSON.parse(dataLines.join('\n')); if (payload?.jobId) currentJobId = payload.jobId; } catch {} }
-        if (eventName === 'research_completed') { try { const payload = JSON.parse(dataLines.join('\n')); if (payload?.jobId) currentJobId = payload.jobId; if (payload?.usage) renderUsage(payload.usage); } catch {} return true; }
+        frame.split('\n').forEach(line => {
+          if (line.startsWith('event:')) eventName = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+        });
+        if (eventName === 'job_started' || eventName === 'started') {
+          try { const p = JSON.parse(dataLines.join('\n')); if (p?.jobId) currentJobId = p.jobId; } catch {}
+        }
+        if (eventName === 'research_completed') {
+          try { const p = JSON.parse(dataLines.join('\n')); if (p?.jobId) currentJobId = p.jobId; if (p?.usage) renderUsage(p.usage); } catch {}
+          return true;
+        }
         if (eventName === 'error' || eventName === 'failed') {
           let message = 'Research failed. To start a new research, please return to the Home page.';
-          try { const payload = JSON.parse(dataLines.join('\n')); message = payload?.message ? `${payload.message} To start a new research, please return to the Home page.` : message; } catch {}
-          showFailureBanner(message); return false;
+          try { const p = JSON.parse(dataLines.join('\n')); message = p?.message ? `${p.message} To start a new research, please return to the Home page.` : message; } catch {}
+          showFailureBanner(message);
+          return false;
         }
       }
     }
@@ -1077,7 +1101,6 @@
     return response.json();
   }
 
-  /* ─────── Feedback Modal ─────── */
   let feedbackRating = 0;
   function showFeedbackModal(jobId) {
     const existing = document.getElementById('feedbackModalOverlay');
@@ -1088,14 +1111,23 @@
     const overlay = document.getElementById('feedbackModalOverlay');
     const cancelBtn = overlay.querySelector('.feedback-cancel-btn');
     const sendBtn = document.getElementById('feedbackSendBtn');
-    const starsContainer = document.getElementById('feedbackStars');
+    const stars = document.getElementById('feedbackStars');
     cancelBtn.addEventListener('click', () => overlay.remove());
-    starsContainer.addEventListener('click', (e) => { const starEl = e.target.closest('[data-star]'); if (!starEl) return; feedbackRating = parseInt(starEl.dataset.star, 10); starsContainer.querySelectorAll('svg').forEach(svg => svg.classList.toggle('is-active', parseInt(svg.dataset.star, 10) <= feedbackRating)); sendBtn.disabled = false; });
+    stars.addEventListener('click', e => {
+      const starEl = e.target.closest('[data-star]');
+      if (!starEl) return;
+      feedbackRating = parseInt(starEl.dataset.star, 10);
+      stars.querySelectorAll('svg').forEach(svg => svg.classList.toggle('is-active', parseInt(svg.dataset.star, 10) <= feedbackRating));
+      sendBtn.disabled = false;
+    });
     sendBtn.addEventListener('click', async () => {
       const comment = document.getElementById('feedbackComment')?.value?.trim() || '';
       sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
       try {
-        const response = await fetch(`${API_BASE}/api/leads/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ jobId: currentJobId, rating: feedbackRating, comment }) });
+        const response = await fetch(`${API_BASE}/api/leads/feedback`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({ jobId: currentJobId, rating: feedbackRating, comment })
+        });
         if (handleAuthFailure(response)) return;
         if (!response.ok) throw new Error('Failed to send');
         showToast('Thanks for your feedback.', 'success');
@@ -1104,11 +1136,12 @@
     });
   }
 
-  /* ─────── Boot ─────── */
   async function boot() {
     const params = new URLSearchParams(location.search);
     query = (params.get('q') || '').trim() || null;
-    freshCompanyIds.clear(); freshCompaniesData.length = 0; renderedIds = []; Object.keys(cache).forEach(k => delete cache[k]); currentJobId = null;
+    freshCompanyIds.clear(); freshCompaniesData.length = 0; renderedIds = [];
+    Object.keys(cache).forEach(k => delete cache[k]);
+    currentJobId = null;
     if (el.recentList) el.recentList.innerHTML = skeletonHTML();
     await loadUsage(); await loadSavedIds();
 
@@ -1126,7 +1159,12 @@
     }
 
     if (!hasCachedResults) {
-      try { await loadFirstPageB(); } catch (error) { console.warn('[B]', error); if (!(error && error.message === 'auth')) el.recentList.innerHTML = `<div class="recent-empty"><span>Could not load companies. Please try again.</span></div>`; return; }
+      try { await loadFirstPageB(); }
+      catch (error) {
+        console.warn('[B]', error);
+        if (!(error && error.message === 'auth')) el.recentList.innerHTML = `<div class="recent-empty"><span>Could not load companies. Please try again.</span></div>`;
+        return;
+      }
     } else { renderAll(); }
 
     if (!query) return;
@@ -1138,8 +1176,8 @@
     beginStages();
 
     try {
-      const searchCompleted = await runStream(query);
-      if (searchCompleted) {
+      const completed = await runStream(query);
+      if (completed) {
         sessionStorage.removeItem(attemptKey);
         try {
           const data = await fetchFreshResults();
@@ -1149,7 +1187,10 @@
           endStages();
           if (companies.length > 0) setTimeout(() => showFeedbackModal(currentJobId || 'unknown-job'), 1200);
           else showFailureBanner('No companies found for this query. To start a new research, please return to the Home page.');
-        } catch (error) { console.warn('[fresh]', error); endStages(); if (!(error && error.message === 'auth')) showFailureBanner('Could not load results. To start a new research, please return to the Home page.'); }
+        } catch (error) {
+          console.warn('[fresh]', error); endStages();
+          if (!(error && error.message === 'auth')) showFailureBanner('Could not load results. To start a new research, please return to the Home page.');
+        }
       }
     } catch (error) {
       console.error(error); stopThinkingImmediately();
