@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.1: service lines, key clients, proof-tier DM link, outreach angle, optional metadata */
+/* v5.2: 26 contract fields + 20 enrichment fields + optional metadata */
 
 (() => {
   'use strict';
@@ -26,6 +26,9 @@
     { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
     { value: 'outreachAngle',          label: 'Outreach angle' },
     { value: 'employeeCountRange',     label: 'Team size (metadata)' },
+    { value: 'metaDescription',        label: 'Meta description' },
+    { value: 'twitterHandle',          label: 'Twitter handle' },
+    { value: 'language',               label: 'Language' },
     { value: 'other',                  label: 'Other' }
   ];
 
@@ -70,7 +73,7 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
-  /* ═══════════ v5.1 CONTRACT RENDERER ═══════════ */
+  /* ═══════════ v5.2 CONTRACT RENDERER ═══════════ */
   const CONTRACT_GROUPS = [
     {
       title: 'Company',
@@ -125,40 +128,20 @@
   ];
 
   const STATUS_LABELS = {
-    verified: 'Verified',
-    named_verified: 'Named',
-    role_based: 'Role-based',
-    range_only: 'Range',
-    derived: 'Derived',
-    not_found: 'Not found',
-    not_available_in_market: 'N/A (market)',
-    not_publicly_available: 'Not public',
-    estimated: 'Estimated',
-    generic: 'Generic'
+    verified: 'Verified', named_verified: 'Named', role_based: 'Role-based',
+    range_only: 'Range', derived: 'Derived', not_found: 'Not found',
+    not_available_in_market: 'N/A (market)', not_publicly_available: 'Not public',
+    estimated: 'Estimated', generic: 'Generic'
   };
 
-  const GROWTH_SIGNAL_ICONS = {
-    hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝'
-  };
-  const GROWTH_SIGNAL_LABELS = {
-    hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client'
-  };
-  const PROOF_TIER_LABELS = {
-    linkedin: 'LinkedIn profile',
-    company_team_page: 'Company team page',
-    third_party: 'Press / speaker / byline'
-  };
-  const CLIENT_KIND_LABELS = {
-    client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
-  };
+  const GROWTH_SIGNAL_ICONS = { hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝' };
+  const GROWTH_SIGNAL_LABELS = { hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client' };
+  const PROOF_TIER_LABELS = { linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline' };
+  const CLIENT_KIND_LABELS = { client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press' };
   const FIELD_FRIENDLY = {
-    service_lines: 'service lines',
-    key_clients: 'key clients',
-    growth_signal: 'growth signal',
-    decision_maker_name: 'DM name',
-    decision_maker_title: 'DM title',
-    decision_maker_profile_url: 'DM profile',
-    employee_count_range: 'team size',
+    service_lines: 'service lines', key_clients: 'key clients', growth_signal: 'growth signal',
+    decision_maker_name: 'DM name', decision_maker_title: 'DM title',
+    decision_maker_profile_url: 'DM profile', employee_count_range: 'team size',
     decision_maker_linkedin: 'DM LinkedIn'
   };
 
@@ -216,9 +199,33 @@
       .card-growth-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.12); margin-top: 4px; }
       .card-service-line { font-size: 11px; opacity: .7; margin-top: 3px; display: block; }
       .card-angle-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-top: 4px; margin-left: 5px; }
+      .card-quality-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+      .card-quality-high { background: #2ecc71; }
+      .card-quality-mid { background: #f39c12; }
+      .card-quality-low { background: #e74c3c; }
       .email-type-badge { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; vertical-align: middle; }
       .email-type-named { background: rgba(46,204,113,.15); color: #2ecc71; }
       .email-type-role { background: rgba(230,126,34,.15); color: #e67e22; }
+      .enrichment-section { margin-top: 14px; border-top: 1px solid rgba(128,128,128,.15); padding-top: 10px; }
+      .enrichment-toggle { font-size: 12px; font-weight: 600; cursor: pointer; opacity: .7; display: flex; align-items: center; gap: 6px; user-select: none; padding: 4px 0; }
+      .enrichment-toggle:hover { opacity: 1; }
+      .enrichment-toggle svg { transition: transform .2s; }
+      .enrichment-toggle.is-open svg { transform: rotate(180deg); }
+      .enrichment-body { display: none; margin-top: 8px; }
+      .enrichment-body.is-open { display: block; }
+      .enrichment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+      .enrichment-item { font-size: 12px; line-height: 1.4; }
+      .enrichment-item-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .5; margin-bottom: 1px; }
+      .enrichment-item-value { word-break: break-word; }
+      .enrichment-item-value a { color: inherit; text-decoration: underline; text-decoration-color: rgba(128,128,128,.3); }
+      .enrichment-item-value a:hover { text-decoration-color: currentColor; }
+      .enrichment-stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+      .enrichment-stat { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(128,128,128,.08); }
+      .enrichment-stat strong { font-weight: 700; }
+      .enrichment-evidence-list { font-size: 12px; line-height: 1.5; padding-left: 16px; margin: 4px 0; }
+      .enrichment-evidence-list li { margin-bottom: 2px; }
+      .twitter-link { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; opacity: .8; margin-left: 6px; }
+      .twitter-link:hover { opacity: 1; }
     `;
     document.head.appendChild(style);
   }
@@ -250,8 +257,7 @@
     return `<div class="client-list">${arr.map(c => {
       const name = typeof c === 'object' ? c.name : c;
       const kind = typeof c === 'object' ? (c.kind || 'client') : 'client';
-      const kindLabel = CLIENT_KIND_LABELS[kind] || kind;
-      return `<div class="client-item"><span>${esc(name)}</span><span class="client-kind">${esc(kindLabel)}</span></div>`;
+      return `<div class="client-item"><span>${esc(name)}</span><span class="client-kind">${esc(CLIENT_KIND_LABELS[kind] || kind)}</span></div>`;
     }).join('')}</div>`;
   }
 
@@ -267,8 +273,7 @@
     if (key === 'growth_signal' && typeof value === 'object') return renderGrowthSignalHTML(value);
 
     if (key === 'decision_maker_proof_tier') {
-      const label = PROOF_TIER_LABELS[value] || value;
-      return `<span class="proof-tier-badge proof-tier-${esc(value)}">${esc(label)}</span>`;
+      return `<span class="proof-tier-badge proof-tier-${esc(value)}">${esc(PROOF_TIER_LABELS[value] || value)}</span>`;
     }
 
     if (key === 'official_website' || key === 'email_source_url' ||
@@ -287,9 +292,8 @@
     }
 
     if (key === 'why_it_matches') {
-      const lines = String(value).split(/\r?\n/);
       const parts = []; const bullets = [];
-      lines.forEach(raw => {
+      String(value).split(/\r?\n/).forEach(raw => {
         const line = raw.trim();
         if (!line) return;
         if (line.startsWith('- ')) bullets.push(line.slice(2));
@@ -330,15 +334,123 @@
 
     if (range) rows.push(['Team size', esc(String(range))]);
     if (founded) rows.push(['Founded', esc(String(founded))]);
-    if (linkedin) {
-      const u = String(linkedin);
-      rows.push(['LinkedIn', `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`]);
-    }
+    if (linkedin) rows.push(['LinkedIn', `<a href="${esc(linkedin)}" target="_blank" rel="noopener">${esc(linkedin)}</a>`]);
 
     if (!rows.length) return '';
     return `<div class="meta-section">
       <div class="meta-section-title">Additional info (not required)</div>
       ${rows.map(([l, v]) => `<div class="modal-row"><div class="modal-row-label">${esc(l)}</div><div class="modal-row-value">${v}</div></div>`).join('')}
+    </div>`;
+  }
+
+  /* ═══════════ ENRICHMENT SECTION (20 fields) ═══════════ */
+  function enrichmentHTML(company) {
+    const enr = company.enrichment || company.contract?.enrichment || {};
+    const gv = k => enr?.[k]?.value ?? null;
+
+    // Head-tag enrichment
+    const metaDesc = company.metaDescription || gv('meta_description');
+    const ogTitle = company.ogTitle || gv('og_title');
+    const ogDesc = company.ogDescription || gv('og_description');
+    const twitter = company.twitterHandle || gv('twitter_handle');
+    const favicon = company.faviconUrl || gv('favicon_url');
+    const canonical = company.canonicalUrl || gv('canonical_url');
+    const lang = company.language || gv('language');
+    const themeColor = company.themeColor || gv('theme_color');
+
+    // Findings-based enrichment
+    const desc = company.companyDescription || gv('company_description');
+    const bizType = company.businessType || gv('business_type');
+    const evidence = company.icpMatchEvidence || gv('icp_match_evidence');
+    const suppSources = company.supportingSources || gv('supporting_sources');
+    const resStatus = company.researchStatus || gv('research_status');
+    const matchedQuery = company.searchQueryMatched || gv('search_query_matched');
+
+    // Derived enrichment
+    const emailDomType = company.emailDomainType || gv('email_domain_type');
+    const hasPhone = company.hasPhone ?? gv('has_phone');
+    const hasDm = company.hasDecisionMaker ?? gv('has_decision_maker');
+    const slCount = company.serviceLineCount ?? gv('service_line_count');
+    const kcCount = company.keyClientCount ?? gv('key_client_count');
+    const completeness = company.dataCompletenessPct ?? gv('data_completeness_pct');
+
+    // Check if any enrichment data exists
+    const hasAny = metaDesc || ogTitle || ogDesc || twitter || favicon || canonical || lang || themeColor
+      || desc || bizType || (Array.isArray(evidence) && evidence.length) || matchedQuery
+      || emailDomType || completeness > 0;
+
+    if (!hasAny) return '';
+
+    // Stats row
+    const stats = [];
+    if (typeof completeness === 'number' && completeness > 0) {
+      stats.push(`<span class="enrichment-stat"><strong>${completeness}%</strong> complete</span>`);
+    }
+    if (typeof slCount === 'number' && slCount > 0) {
+      stats.push(`<span class="enrichment-stat"><strong>${slCount}</strong> services</span>`);
+    }
+    if (typeof kcCount === 'number' && kcCount > 0) {
+      stats.push(`<span class="enrichment-stat"><strong>${kcCount}</strong> clients</span>`);
+    }
+    if (emailDomType) {
+      stats.push(`<span class="enrichment-stat">Email: <strong>${esc(emailDomType.replace(/_/g, ' '))}</strong></span>`);
+    }
+    if (hasPhone === true) stats.push(`<span class="enrichment-stat">✓ Phone</span>`);
+    if (hasDm === true) stats.push(`<span class="enrichment-stat">✓ DM</span>`);
+    if (lang) stats.push(`<span class="enrichment-stat">Lang: <strong>${esc(lang)}</strong></span>`);
+    if (bizType) stats.push(`<span class="enrichment-stat">Type: <strong>${esc(bizType.replace(/_/g, ' '))}</strong></span>`);
+    if (resStatus) stats.push(`<span class="enrichment-stat">Status: <strong>${esc(resStatus)}</strong></span>`);
+
+    const statsRow = stats.length ? `<div class="enrichment-stat-row">${stats.join('')}</div>` : '';
+
+    // Grid items
+    const items = [];
+    if (metaDesc) items.push(['Meta description', esc(metaDesc)]);
+    if (ogTitle && ogTitle !== metaDesc) items.push(['OG title', esc(ogTitle)]);
+    if (ogDesc && ogDesc !== metaDesc) items.push(['OG description', esc(ogDesc)]);
+    if (twitter) items.push(['Twitter', `<a href="https://twitter.com/${esc(twitter.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(twitter.replace(/^@/, ''))}</a>`]);
+    if (canonical) items.push(['Canonical URL', `<a href="${esc(canonical)}" target="_blank" rel="noopener">${esc(canonical)}</a>`]);
+    if (favicon) items.push(['Favicon', `<img src="${esc(favicon)}" width="16" height="16" style="vertical-align:middle;border-radius:2px;" onerror="this.style.display='none'"> <span style="font-size:11px;opacity:.6;">${esc(favicon)}</span>`]);
+    if (themeColor) items.push(['Theme color', `<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${esc(themeColor)};vertical-align:middle;margin-right:4px;border:1px solid rgba(128,128,128,.2);"></span>${esc(themeColor)}`]);
+    if (matchedQuery) items.push(['Found via query', `<span style="font-size:11px;font-family:monospace;opacity:.8;">${esc(matchedQuery)}</span>`]);
+
+    // Evidence list
+    let evidenceHtml = '';
+    if (Array.isArray(evidence) && evidence.length) {
+      evidenceHtml = `<div class="enrichment-item" style="grid-column:1/-1;">
+        <div class="enrichment-item-label">ICP match evidence</div>
+        <ul class="enrichment-evidence-list">${evidence.slice(0, 5).map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    // Supporting sources count
+    let suppHtml = '';
+    if (Array.isArray(suppSources) && suppSources.length) {
+      suppHtml = `<div class="enrichment-item">
+        <div class="enrichment-item-label">Supporting sources</div>
+        <div class="enrichment-item-value">${suppSources.length} URLs captured</div>
+      </div>`;
+    }
+
+    const gridItems = items.map(([label, val]) =>
+      `<div class="enrichment-item"><div class="enrichment-item-label">${label}</div><div class="enrichment-item-value">${val}</div></div>`
+    ).join('');
+
+    const chevronSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+    return `<div class="enrichment-section">
+      <div class="enrichment-toggle" data-enrichment-toggle>
+        ${chevronSvg}
+        <span>Enrichment data (${items.length + (evidence ? 1 : 0) + (suppHtml ? 1 : 0)} fields)</span>
+      </div>
+      <div class="enrichment-body" data-enrichment-body>
+        ${statsRow}
+        <div class="enrichment-grid">
+          ${gridItems}
+          ${evidenceHtml}
+          ${suppHtml}
+        </div>
+      </div>
     </div>`;
   }
 
@@ -387,7 +499,7 @@
       relaxedNote = `<div class="relaxed-fields-note">Not required for this market: ${esc(names)}</div>`;
     }
 
-    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${relaxedNote}</div>`;
+    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${enrichmentHTML(company)}${relaxedNote}</div>`;
   }
 
   function contractVal(company, key) {
@@ -402,6 +514,8 @@
     const cs = k => contract?.[k]?.status ?? null;
     const meta = c?.optionalMetadata || contract?.optional_metadata || {};
     const mv = k => meta?.[k]?.value ?? null;
+    const enr = c?.enrichment || contract?.enrichment || {};
+    const ev = k => enr?.[k]?.value ?? null;
 
     const name = c.companyName || c.name || cv('company_name') || 'Unknown Company';
     const industry = c.industry || cv('industry') || '';
@@ -431,6 +545,10 @@
     const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
     const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
 
+    // Enrichment values
+    const twitterHandle = c.twitterHandle || ev('twitter_handle') || '';
+    const dataCompletenessPct = c.dataCompletenessPct ?? ev('data_completeness_pct') ?? 0;
+
     let densityTier = c.densityTier || c.density_tier || null;
     if (typeof densityTier === 'string') {
       densityTier = { tier: densityTier, label: densityTier.charAt(0).toUpperCase() + densityTier.slice(1) };
@@ -439,7 +557,8 @@
     return {
       name, industry, location, city, country, website, email, phone, emailStatus,
       teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
-      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites, densityTier
+      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites,
+      densityTier, twitterHandle, dataCompletenessPct
     };
   }
 
@@ -599,12 +718,24 @@
 
     const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
+    // Quality dot based on data completeness
+    let qualityDot = '';
+    if (d.dataCompletenessPct > 0) {
+      const qClass = d.dataCompletenessPct >= 80 ? 'card-quality-high' : d.dataCompletenessPct >= 50 ? 'card-quality-mid' : 'card-quality-low';
+      qualityDot = `<span class="card-quality-dot ${qClass}" title="${d.dataCompletenessPct}% data completeness"></span>`;
+    }
+
+    // Twitter handle on card
+    const twitterLine = d.twitterHandle
+      ? `<a class="twitter-link" href="https://twitter.com/${esc(d.twitterHandle.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(d.twitterHandle.replace(/^@/, ''))}</a>`
+      : '';
+
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(d.name)}">${esc(initials(d.name))}</div>
         <div class="company-body">
           <div class="company-head">
-            <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}</h3>
+            <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}${qualityDot}</h3>
             <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
               <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               <span>${isSaved ? 'Saved' : 'Save'}</span>
@@ -617,7 +748,7 @@
             ${dmLine}
           </div>
           ${serviceLine}
-          ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}</span>` : ''}
+          ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}${twitterLine}</span>` : ''}
           ${growthPill}${angleHint}
         </div>
       </div>
@@ -867,7 +998,10 @@
       decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
       decisionMakerProfileUrl: d.dmProfileUrl,
       outreachAngle: d.outreachAngle,
-      employeeCountRange: d.teamRange
+      employeeCountRange: d.teamRange,
+      metaDescription: company.metaDescription || contractVal(company, 'meta_description') || '',
+      twitterHandle: d.twitterHandle,
+      language: company.language || contractVal(company, 'language') || ''
     };
 
     const websiteHtml = d.website ? `<a href="${esc(d.website.startsWith('http') ? d.website : `https://${d.website}`)}" target="_blank" rel="noopener">${esc(d.website)}</a>` : `<span class="modal-muted">Not found</span>`;
@@ -978,6 +1112,7 @@
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
 
+    // Copy angle button
     const copyBtn = overlay.querySelector('[data-angle-copy]');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
@@ -986,9 +1121,17 @@
           await navigator.clipboard.writeText(text);
           copyBtn.textContent = 'Copied';
           setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
-        } catch {
-          showToast('Could not copy. Select the text manually.');
-        }
+        } catch { showToast('Could not copy. Select the text manually.'); }
+      });
+    }
+
+    // Enrichment toggle
+    const enrToggle = overlay.querySelector('[data-enrichment-toggle]');
+    const enrBody = overlay.querySelector('[data-enrichment-body]');
+    if (enrToggle && enrBody) {
+      enrToggle.addEventListener('click', () => {
+        enrToggle.classList.toggle('is-open');
+        enrBody.classList.toggle('is-open');
       });
     }
 
