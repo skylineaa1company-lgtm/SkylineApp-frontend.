@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.6: 29-field accordion modal (5 categories) · enrichment hidden, not removed · SVG only */
+/* v5.7: flat modal (no accordion) · 29 fields · grouped sections always visible · SVG only */
 
 (() => {
   'use strict';
@@ -12,13 +12,9 @@
     `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${paths}</svg>`;
 
   const ICONS = {
-    building:   s => svg('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>', s),
     handshake:  s => svg('<path d="M11 17l2 2a1 1 0 0 0 1.4 0l3.6-3.6"/><path d="M18 13l2-2-6-6-2 2"/><path d="M6 11l-2 2 6 6 2-2"/><path d="M12 7L9.5 4.5a1 1 0 0 0-1.4 0L4 8.6"/>', s),
-    user:       s => svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', s),
-    phone:      s => svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>', s),
-    pen:        s => svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>', s),
-    chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s),
     chevron:    s => svg('<polyline points="6 9 12 15 18 9"/>', s),
+    chevronUp:  s => svg('<polyline points="18 15 12 9 6 15"/>', s),
     users:      s => svg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', s),
     dollar:     s => svg('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', s),
     expand:     s => svg('<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>', s),
@@ -31,7 +27,8 @@
     flag:       s => svg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>', s),
     check:      s => svg('<polyline points="20 6 9 17 4 12"/>', s),
     copy:       s => svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', s),
-    close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s)
+    close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s),
+    chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s)
   };
 
   const GROWTH_ICON = {
@@ -41,6 +38,9 @@
   const GROWTH_LABEL = {
     hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding',
     launch: 'Launched', client_win: 'New Client'
+  };
+  const PROOF_TIER_LABELS = {
+    linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline'
   };
   const CLIENT_KIND_LABELS = {
     client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
@@ -123,41 +123,29 @@
     const style = document.createElement('style');
     style.id = 'contractStyles';
     style.textContent = `
-      .company-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(3px); animation: skFadeIn .18s ease-out; }
-      .company-modal-card { background: var(--sk-modal-bg, #fff); color: var(--sk-modal-fg, #1a1a1a); border-radius: 16px; width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); position: relative; animation: skSlideUp .28s cubic-bezier(.16,1,.3,1); }
-      @media (prefers-color-scheme: dark) { .company-modal-card { --sk-modal-bg: #1c1c1e; --sk-modal-fg: #ececec; } }
+      .modal-muted { opacity: .4; font-style: italic; font-size: 12px; }
 
-      .company-modal-close { position: absolute; top: 14px; right: 14px; background: transparent; border: none; cursor: pointer; opacity: .55; transition: opacity .2s; z-index: 10; padding: 4px; display: flex; color: inherit; }
-      .company-modal-close:hover { opacity: 1; }
+      .modal-row { display: grid; grid-template-columns: 160px 1fr; gap: 14px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid rgba(128,128,128,.07); }
+      .modal-row:last-child { border-bottom: none; }
+      .modal-row-label { font-weight: 600; opacity: .6; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .modal-row-value { word-break: break-word; line-height: 1.55; }
+      .modal-row-value a { color: #00B8D9; text-decoration: none; }
+      .modal-row-value a:hover { text-decoration: underline; }
+      @media (max-width: 560px) { .modal-row { grid-template-columns: 1fr; gap: 3px; } }
 
-      .company-modal-head { padding: 22px 28px 16px; border-bottom: 1px solid rgba(128,128,128,.14); display: flex; gap: 14px; align-items: center; }
-      .company-modal-avatar { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; color: #fff; flex-shrink: 0; }
-      .company-modal-headtext h2 { margin: 0; font-size: 19px; line-height: 1.25; }
-      .company-modal-sub { font-size: 12px; opacity: .6; margin-top: 3px; word-break: break-all; }
+      .modal-block { padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,.07); }
+      .modal-block-label { font-weight: 600; opacity: .6; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+      .modal-info, .modal-summary, .modal-why { font-size: 13px; line-height: 1.6; margin: 0; max-height: 4.8em; overflow: hidden; }
+      .modal-block.is-expanded .modal-info,
+      .modal-block.is-expanded .modal-summary,
+      .modal-block.is-expanded .modal-why { max-height: none; }
+      .modal-why-p { margin: 0 0 6px; }
+      .modal-why-list { margin: 4px 0 0; padding-left: 18px; }
+      .modal-why-list li { margin-bottom: 3px; }
+      .see-more-btn { background: transparent; border: none; color: #00B8D9; cursor: pointer; font-size: 12px; padding: 4px 0 0; }
 
-      .accordion-container { padding: 4px 24px 20px; }
-      .acc-section { border-bottom: 1px solid rgba(128,128,128,.12); }
-      .acc-section:last-child { border-bottom: none; }
-      .acc-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; user-select: none; }
-      .acc-header:hover .acc-title { opacity: 1; }
-      .acc-title-group { display: flex; align-items: center; gap: 10px; }
-      .acc-icon { display: flex; align-items: center; opacity: .65; }
-      .acc-title { font-size: 14px; font-weight: 700; letter-spacing: -.01em; opacity: .88; transition: opacity .15s; }
-      .acc-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(128,128,128,.12); opacity: .75; font-weight: 600; font-variant-numeric: tabular-nums; }
-      .acc-chevron { display: flex; transition: transform .28s cubic-bezier(.16,1,.3,1); opacity: .45; }
-      .acc-section.is-open .acc-chevron { transform: rotate(180deg); opacity: .9; }
-      .acc-body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s cubic-bezier(.16,1,.3,1), opacity .25s; }
-      .acc-section.is-open .acc-body { max-height: 3000px; opacity: 1; padding-bottom: 14px; }
-
-      .field-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 7px 0; font-size: 13px; border-bottom: 1px dashed rgba(128,128,128,.07); }
-      .field-row:last-child { border-bottom: none; }
-      .field-label { font-weight: 600; opacity: .62; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; padding-top: 3px; }
-      .field-value { word-break: break-word; line-height: 1.55; }
-      .field-value a { color: #00B8D9; text-decoration: none; }
-      .field-value a:hover { text-decoration: underline; }
-      .field-missing { opacity: .32; font-style: italic; font-size: 12px; }
-      .field-row.is-empty .field-label { opacity: .35; }
-      @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; gap: 2px; } }
+      .modal-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(128,128,128,.16); }
+      .modal-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; opacity: .5; margin-bottom: 8px; }
 
       .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; vertical-align: middle; white-space: nowrap; }
       .badge-green  { background: rgba(46,204,113,.15); color: #2ecc71; }
@@ -166,35 +154,41 @@
       .badge-gray   { background: rgba(128,128,128,.12); color: #999; }
 
       .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
-      .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.16); }
+      .service-chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.18); white-space: nowrap; }
       .client-list { display: flex; flex-direction: column; gap: 4px; }
       .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
       .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); opacity: .7; text-transform: uppercase; letter-spacing: .03em; }
 
-      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+      .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; }
+      .growth-signal-type { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; color: #00B8D9; }
+      .growth-signal-summary { font-size: 13px; line-height: 1.45; }
+      .growth-signal-quote { font-size: 12px; opacity: .65; font-style: italic; margin-top: 4px; }
+      .growth-signal-date { font-size: 11px; opacity: .5; margin-top: 4px; }
+
+      .proof-tier-badge { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 6px; }
+      .proof-tier-linkedin { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .proof-tier-company_team_page { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .proof-tier-third_party { background: rgba(230,126,34,.15); color: #e67e22; }
+
+      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
       .angle-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-      .angle-label { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2ecc71; }
-      .angle-copy-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(46,204,113,.3); background: transparent; color: #2ecc71; cursor: pointer; }
+      .angle-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2ecc71; }
+      .angle-copy-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(46,204,113,.3); background: transparent; color: #2ecc71; cursor: pointer; }
       .angle-copy-btn:hover { background: rgba(46,204,113,.1); }
-      .angle-text { font-size: 13.5px; line-height: 1.55; }
-      .angle-cites { font-size: 10px; opacity: .5; margin-top: 6px; }
+      .angle-text { font-size: 14px; line-height: 1.5; }
+      .angle-cites { font-size: 10px; opacity: .55; margin-top: 6px; }
 
-      .source-url-list { list-style: none; padding: 0; margin: 0; font-size: 11.5px; }
-      .source-url-list li { margin-bottom: 3px; word-break: break-all; }
+      .modal-source-list, .modal-source-refs { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+      .modal-source-list li, .modal-source-refs li { margin-bottom: 4px; word-break: break-all; }
+      .source-ref-label { font-size: 10px; opacity: .5; text-transform: uppercase; letter-spacing: .04em; }
+      .source-toggle-wrapper { margin-top: 6px; }
+      .source-toggle-btn { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; color: #00B8D9; cursor: pointer; font-size: 12px; padding: 0; }
 
-      .modal-report { padding: 14px 24px 22px; border-top: 1px solid rgba(128,128,128,.12); }
-      .modal-report-trigger { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; cursor: pointer; font-size: 12px; opacity: .6; color: inherit; padding: 0; }
-      .modal-report-trigger:hover { opacity: 1; }
-      .modal-report-form { margin-top: 12px; }
-      .modal-report-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-      .modal-report-label { display: block; font-size: 11px; opacity: .65; margin: 8px 0 4px; }
-      .modal-report-select, .modal-report-textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,.25); background: transparent; color: inherit; font-size: 13px; font-family: inherit; }
-      .modal-report-actions { display: flex; gap: 8px; margin-top: 10px; }
-      .modal-report-cancel, .modal-report-submit { padding: 7px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid rgba(128,128,128,.25); background: transparent; color: inherit; }
-      .modal-report-submit { background: #00B8D9; border-color: #00B8D9; color: #fff; }
-      .modal-report-submit:disabled { opacity: .4; cursor: not-allowed; }
-      .modal-report-error { color: #e74c3c; font-size: 12px; margin-top: 8px; }
-      .modal-report-done { display: flex; align-items: center; gap: 6px; color: #2ecc71; font-size: 12px; margin-top: 12px; }
+      .meta-section { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(128,128,128,.2); }
+      .meta-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin-bottom: 6px; }
+
+      .company-modal-close { display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer; opacity: .55; color: inherit; padding: 4px; }
+      .company-modal-close:hover { opacity: 1; }
 
       .card-density-badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 6px; vertical-align: middle; }
       .density-badge-dense  { background: rgba(46,204,113,.15); color: #2ecc71; }
@@ -218,14 +212,11 @@
       .diag-blocking-list li, .diag-suggestions-list li { margin-bottom: 2px; }
       .diag-blocking-list strong { color: #e67e22; }
       .diag-footer { margin-top: 12px; font-size: 11px; opacity: .45; }
-
-      @keyframes skFadeIn { from { opacity: 0 } to { opacity: 1 } }
-      @keyframes skSlideUp { from { transform: translateY(16px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
     `;
     document.head.appendChild(style);
   }
 
-  /* ═══════════ DATA READER — 29 core fields only ═══════════ */
+  /* ═══════════ DATA READER — 29 core fields ═══════════ */
   function getDisplayValues(c) {
     const contract = c?.contract;
     const cv = k => contract?.[k]?.value ?? null;
@@ -290,160 +281,75 @@
     };
   }
 
-  /* ═══════════ FIELD ROW — always renders ═══════════ */
-  function isMissing(v) {
-    return v === null || v === undefined || v === '' ||
-           (Array.isArray(v) && v.length === 0);
+  /* ═══════════ RENDER HELPERS ═══════════ */
+  const missing = () => '<span class="modal-muted">Not found</span>';
+  const isMissing = v => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
+
+  function linkOrMissing(u) {
+    if (isMissing(u)) return missing();
+    return `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(String(u))}</a>`;
   }
 
-  function renderFieldRow(label, value, type = 'text') {
-    let displayVal;
-
-    if (isMissing(value)) {
-      displayVal = '<span class="field-missing">Not found</span>';
-    } else if (type === 'url') {
-      const u = String(value);
-      displayVal = `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(u)}</a>`;
-    } else if (type === 'services' && Array.isArray(value)) {
-      displayVal = `<div class="chip-list">${value.map(v => `<span class="chip">${esc(String(v))}</span>`).join('')}</div>`;
-    } else if (type === 'clients' && Array.isArray(value)) {
-      displayVal = `<div class="client-list">${value.map(cl => {
-        const nm = typeof cl === 'object' ? cl.name : cl;
-        const kind = typeof cl === 'object' ? (cl.kind || 'client') : 'client';
-        return `<div class="client-item"><span>${esc(nm)}</span><span class="client-kind">${esc(CLIENT_KIND_LABELS[kind] || kind)}</span></div>`;
-      }).join('')}</div>`;
-    } else if (type === 'list' && Array.isArray(value)) {
-      displayVal = `<ul class="source-url-list">${value.map(u =>
-        `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(String(u))}</a></li>`).join('')}</ul>`;
-    } else if (type === 'badge') {
-      const colors = { verified:'green', named_verified:'green', role_based:'orange', derived:'blue',
-                       linkedin:'green', company_team_page:'blue', third_party:'orange',
-                       range_only:'blue', not_found:'gray', not_available_in_market:'gray' };
-      const labels = { named_verified:'Named & verified', role_based:'Role-based',
-                       linkedin:'LinkedIn profile', company_team_page:'Company team page',
-                       third_party:'Press / byline', not_available_in_market:'N/A (market)' };
-      displayVal = `<span class="badge badge-${colors[value] || 'gray'}">${esc(labels[value] || String(value))}</span>`;
-    } else if (type === 'percent') {
-      displayVal = `${Math.round(Number(value) * 100)}%`;
-    } else if (type === 'date') {
-      const dt = new Date(value);
-      displayVal = isNaN(dt.getTime()) ? esc(String(value))
-        : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-    } else if (type === 'growth') {
-      const g = value;
-      const iconFn = GROWTH_ICON[g.signal_type] || ICONS.trend;
-      const lbl = GROWTH_LABEL[g.signal_type] || g.signal_type || 'Signal';
-      displayVal = `<span class="badge badge-blue">${iconFn(11)} ${esc(lbl)}</span>` +
-        (g.summary ? `<div style="margin-top:5px;font-size:12.5px;line-height:1.5;">${esc(g.summary)}</div>` : '') +
-        (g.evidence_quote ? `<div style="margin-top:4px;font-size:11.5px;opacity:.6;font-style:italic;">"${esc(g.evidence_quote)}"</div>` : '') +
-        (g.signal_date ? `<div style="margin-top:3px;font-size:11px;opacity:.5;">${esc(g.signal_date)}</div>` : '');
-    } else {
-      displayVal = esc(String(value));
-    }
-
-    return `<div class="field-row${isMissing(value) ? ' is-empty' : ''}">
-      <div class="field-label">${esc(label)}</div>
-      <div class="field-value">${displayVal}</div>
-    </div>`;
+  function badgeHTML(value) {
+    if (isMissing(value)) return missing();
+    const colors = { verified:'green', named_verified:'green', role_based:'orange', derived:'blue',
+                     linkedin:'green', company_team_page:'blue', third_party:'orange',
+                     range_only:'blue', not_found:'gray', not_available_in_market:'gray' };
+    const labels = { named_verified:'Named & verified', role_based:'Role-based',
+                     linkedin:'LinkedIn profile', company_team_page:'Company team page',
+                     third_party:'Press / byline', not_available_in_market:'N/A (market)' };
+    return `<span class="badge badge-${colors[value] || 'gray'}">${esc(labels[value] || String(value))}</span>`;
   }
 
-  function countFilled(rows) {
-    return rows.filter(([, v]) => !isMissing(v)).length;
+  function percentHTML(v) {
+    if (v === null || v === undefined || v === '') return missing();
+    return `${Math.round(Number(v) * 100)}%`;
   }
 
-  function renderAccordionSection(id, title, iconFn, isOpenDefault, contentHtml, filled, total) {
-    return `
-      <div class="acc-section ${isOpenDefault ? 'is-open' : ''}" data-acc="${esc(id)}">
-        <div class="acc-header" data-acc-toggle="${esc(id)}">
-          <div class="acc-title-group">
-            <span class="acc-icon">${iconFn(17)}</span>
-            <span class="acc-title">${esc(title)}</span>
-            <span class="acc-badge">${filled}/${total}</span>
-          </div>
-          <span class="acc-chevron">${ICONS.chevron(18)}</span>
-        </div>
-        <div class="acc-body">${contentHtml}</div>
-      </div>`;
+  function dateHTML(v) {
+    if (isMissing(v)) return missing();
+    const dt = new Date(v);
+    return isNaN(dt.getTime()) ? esc(String(v))
+      : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
   }
 
-  /* ═══════════ MODAL — 5 categories, 29 fields ═══════════ */
+  function renderServiceLines(arr) {
+    if (!Array.isArray(arr) || !arr.length) return missing();
+    return `<div class="chip-list">${arr.map(s => `<span class="service-chip">${esc(s)}</span>`).join('')}</div>`;
+  }
+
+  function renderKeyClients(arr) {
+    if (!Array.isArray(arr) || !arr.length) return missing();
+    return `<div class="client-list">${arr.map(cl => {
+      const nm = typeof cl === 'object' ? cl.name : cl;
+      const kind = typeof cl === 'object' ? (cl.kind || 'client') : 'client';
+      return `<div class="client-item"><span>${esc(nm)}</span><span class="client-kind">${esc(CLIENT_KIND_LABELS[kind] || kind)}</span></div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderGrowthSignal(g) {
+    if (!g || typeof g !== 'object') return missing();
+    const iconFn = GROWTH_ICON[g.signal_type] || ICONS.trend;
+    const lbl = GROWTH_LABEL[g.signal_type] || g.signal_type || 'Signal';
+    let html = `<div class="growth-signal-card"><div class="growth-signal-type">${iconFn(12)} ${esc(lbl)}</div>`;
+    if (g.summary) html += `<div class="growth-signal-summary">${esc(g.summary)}</div>`;
+    if (g.evidence_quote) html += `<div class="growth-signal-quote">"${esc(g.evidence_quote)}"</div>`;
+    if (g.signal_date) html += `<div class="growth-signal-date">${esc(g.signal_date)}</div>`;
+    return html + '</div>';
+  }
+
+  function row(label, valueHtml) {
+    return `<div class="modal-row"><div class="modal-row-label">${esc(label)}</div><div class="modal-row-value">${valueHtml}</div></div>`;
+  }
+
+  function section(title, rowsHtml) {
+    return `<div class="modal-section"><div class="modal-section-title">${esc(title)}</div>${rowsHtml}</div>`;
+  }
+
+  /* ═══════════ MODAL — flat, everything visible ═══════════ */
   function openModal(company) {
     injectContractStyles();
     const d = getDisplayValues(company);
-
-    // 1. Identity & Firmographics (6)
-    const cat1 = [
-      ['Company name', d.name,     'text'],
-      ['Industry',     d.industry, 'text'],
-      ['City',         d.city,     'text'],
-      ['Country',      d.country,  'text'],
-      ['Website',      d.website,  'url'],
-      ['Domain',       d.domain,   'text']
-    ];
-
-    // 2. Offering & Social Proof (5)
-    const cat2 = [
-      ['Service lines', d.serviceLines, 'services'],
-      ['Key clients',   d.keyClients,   'clients'],
-      ['Growth signal', d.growthSignal, 'growth'],
-      ['Team size',     d.teamRange,    'text'],
-      ['Founded year',  d.foundedYear,  'text']
-    ];
-
-    // 3. Decision-Maker Intel (6)
-    const cat3 = [
-      ['Name',            d.dmName,       'text'],
-      ['Title',           d.dmTitle,      'text'],
-      ['Seniority',       d.dmSeniority ? String(d.dmSeniority).replace(/_/g, ' ') : '', 'text'],
-      ['Profile URL',     d.dmProfileUrl, 'url'],
-      ['Proof tier',      d.proofTier,    'badge'],
-      ['LinkedIn direct', d.dmLinkedin,   'url']
-    ];
-
-    // 4. Contact Channels (8)
-    const cat4 = [
-      ['Email',            d.email,           'text'],
-      ['Email type',       d.emailStatus,     'badge'],
-      ['Email confidence', d.emailConfidence, 'percent'],
-      ['Email source',     d.emailSourceUrl,  'url'],
-      ['Phone',            d.phone,           'text'],
-      ['Phone status',     d.phoneStatus,     'badge'],
-      ['Phone confidence', d.phoneConfidence, 'percent'],
-      ['Phone source',     d.phoneSourceUrl,  'url']
-    ];
-
-    // 5. Outreach & Evidence (4)
-    const cat5 = [
-      ['Outreach angle', d.outreachAngle, 'text'],
-      ['Why it matches', d.whyMatched,    'text'],
-      ['Source URLs',    d.sourceUrls,    'list'],
-      ['Last verified',  d.lastVerified,  'date']
-    ];
-
-    const build = rows => rows.map(([l, v, t]) => renderFieldRow(l, v, t)).join('');
-
-    const sections = [
-      ['identity', 'Identity & Firmographics', ICONS.building,  true, cat1],
-      ['offering', 'Offering & Social Proof',  ICONS.handshake, true, cat2],
-      ['dm',       'Decision-Maker Intel',     ICONS.user,      true, cat3],
-      ['contact',  'Contact Channels',         ICONS.phone,     true, cat4],
-      ['outreach', 'Outreach & Evidence',      ICONS.pen,       true, cat5]
-    ];
-
-    const accordionHtml = sections.map(([id, title, iconFn, open, rows]) =>
-      renderAccordionSection(id, title, iconFn, open, build(rows), countFilled(rows), rows.length)
-    ).join('');
-
-    const angleBlock = d.outreachAngle ? `
-      <div class="angle-block" style="margin:16px 24px 0;">
-        <div class="angle-head">
-          <span class="angle-label">${ICONS.sparkle(12)} Outreach angle</span>
-          <button class="angle-copy-btn" type="button" data-angle-copy>${ICONS.copy(11)} Copy</button>
-        </div>
-        <div class="angle-text" data-angle-text>${esc(d.outreachAngle)}</div>
-        ${Array.isArray(d.outreachCites) && d.outreachCites.length
-          ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => String(f).replace(/_/g,' ')).join(', '))}</div>` : ''}
-      </div>` : '';
 
     const currentValueMap = {
       companyName: d.name, industry: d.industry, location: d.location, officialWebsite: d.website,
@@ -456,6 +362,65 @@
       decisionMakerSeniority: d.dmSeniority, decisionMakerProfileUrl: d.dmProfileUrl,
       outreachAngle: d.outreachAngle, employeeCountRange: d.teamRange
     };
+
+    // ── Outreach angle (top, prominent) ──
+    const angleHtml = d.outreachAngle ? `
+      <div class="angle-block">
+        <div class="angle-head">
+          <span class="angle-label">${ICONS.sparkle(12)} Outreach angle</span>
+          <button class="angle-copy-btn" type="button" data-angle-copy>${ICONS.copy(11)} Copy</button>
+        </div>
+        <div class="angle-text" data-angle-text>${esc(d.outreachAngle)}</div>
+        ${Array.isArray(d.outreachCites) && d.outreachCites.length
+          ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => String(f).replace(/_/g,' ')).join(', '))}</div>` : ''}
+      </div>` : '';
+
+    // ── Sources with show-more ──
+    const refs = Array.isArray(company.sourceReferences) ? company.sourceReferences.filter(r => r && r.url) : [];
+    let sourcesHtml;
+    if (refs.length) {
+      const initial = refs.slice(0, 3), rest = refs.slice(3);
+      sourcesHtml = `<ul class="modal-source-refs">${initial.map(r =>
+        `<li><div class="source-ref-label">${esc(r.label || 'Source')}</div><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.url)}</a></li>`).join('')}</ul>`;
+      if (rest.length) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(rest))}" data-count="${rest.length}">+ Show ${rest.length} more source${rest.length !== 1 ? 's' : ''}</button></div><ul class="modal-source-refs hidden-sources" style="display:none;"></ul>`;
+    } else if (d.sourceUrls.length) {
+      const initial = d.sourceUrls.slice(0, 3), rest = d.sourceUrls.slice(3);
+      sourcesHtml = `<ul class="modal-source-list">${initial.map(u =>
+        `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+      if (rest.length) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(rest))}" data-count="${rest.length}">+ Show ${rest.length} more source${rest.length !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display:none;"></ul>`;
+    } else {
+      sourcesHtml = missing();
+    }
+
+    // ── Why it matched ──
+    let whyHtml;
+    if (isMissing(d.whyMatched)) {
+      whyHtml = missing();
+    } else {
+      const paras = [], bullets = [];
+      String(d.whyMatched).split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        if (line.startsWith('- ')) bullets.push(line.slice(2).trim());
+        else paras.push(line);
+      });
+      const parts = paras.map(p => `<p class="modal-why-p">${esc(p)}</p>`);
+      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
+      whyHtml = parts.join('');
+    }
+
+    // ── Decision-maker composite row ──
+    const dmComposite = d.dmName
+      ? `${esc(d.dmName)}${d.dmTitle ? ' — ' + esc(d.dmTitle) : ''}${d.dmProfileUrl ? ` <a href="${esc(safeUrl(d.dmProfileUrl))}" target="_blank" rel="noopener">profile</a>` : ''}${d.proofTier ? `<span class="proof-tier-badge proof-tier-${esc(d.proofTier)}">${esc(PROOF_TIER_LABELS[d.proofTier] || d.proofTier)}</span>` : ''}`
+      : missing();
+
+    // ── Optional metadata ──
+    const metaRows = [];
+    if (d.teamRange) metaRows.push(row('Team size', esc(String(d.teamRange))));
+    if (d.foundedYear) metaRows.push(row('Founded', esc(String(d.foundedYear))));
+    if (d.dmLinkedin) metaRows.push(row('LinkedIn', linkOrMissing(d.dmLinkedin)));
+    const metaHtml = metaRows.length
+      ? `<div class="meta-section"><div class="meta-section-title">Additional info (not required)</div>${metaRows.join('')}</div>` : '';
 
     const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
 
@@ -470,8 +435,50 @@
               ${d.website ? `<div class="company-modal-sub">${esc(d.website)}</div>` : ''}
             </div>
           </div>
-          ${angleBlock}
-          <div class="accordion-container">${accordionHtml}</div>
+
+          ${angleHtml}
+
+          ${row('Industry', d.industry ? esc(d.industry) : missing())}
+          ${row('Location', d.location ? esc(d.location) : missing())}
+          ${row('Official website', linkOrMissing(d.website))}
+          ${row('Domain', d.domain ? esc(d.domain) : missing())}
+          ${row('Services', renderServiceLines(d.serviceLines))}
+          ${row('Key clients', renderKeyClients(d.keyClients))}
+          ${row('Growth signal', renderGrowthSignal(d.growthSignal))}
+          ${row('Decision-maker', dmComposite)}
+
+          <div class="modal-block" data-modal-block-why>
+            <div class="modal-block-label">Why it matched</div>
+            <div class="modal-why" data-modal-why>${whyHtml}</div>
+            <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
+          </div>
+
+          ${section('Contact', [
+            row('Email', d.email ? esc(d.email) : missing()),
+            row('Email type', badgeHTML(d.emailStatus)),
+            row('Email confidence', percentHTML(d.emailConfidence)),
+            row('Email source', linkOrMissing(d.emailSourceUrl)),
+            row('Phone', d.phone ? esc(d.phone) : missing()),
+            row('Phone status', badgeHTML(d.phoneStatus)),
+            row('Phone confidence', percentHTML(d.phoneConfidence)),
+            row('Phone source', linkOrMissing(d.phoneSourceUrl))
+          ].join(''))}
+
+          ${section('Decision-maker detail', [
+            row('Name', d.dmName ? esc(d.dmName) : missing()),
+            row('Title', d.dmTitle ? esc(d.dmTitle) : missing()),
+            row('Seniority', d.dmSeniority ? esc(String(d.dmSeniority).replace(/_/g,' ')) : missing()),
+            row('Profile URL', linkOrMissing(d.dmProfileUrl)),
+            row('Proof tier', badgeHTML(d.proofTier))
+          ].join(''))}
+
+          ${section('Evidence', [
+            row('Source references', sourcesHtml),
+            row('Last verified', dateHTML(d.lastVerified))
+          ].join(''))}
+
+          ${metaHtml}
+
           <div class="modal-report">
             <button class="modal-report-trigger" type="button" data-report-trigger>
               ${ICONS.flag(13)} Report incorrect information
@@ -498,15 +505,8 @@
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('companyModalOverlay');
     const closeModal = () => overlay.remove();
-
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
     overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
-
-    overlay.querySelectorAll('[data-acc-toggle]').forEach(header => {
-      header.addEventListener('click', () => {
-        header.closest('.acc-section')?.classList.toggle('is-open');
-      });
-    });
 
     const copyBtn = overlay.querySelector('[data-angle-copy]');
     if (copyBtn) {
@@ -517,6 +517,43 @@
           copyBtn.innerHTML = `${ICONS.check(11)} Copied`;
           setTimeout(() => { copyBtn.innerHTML = `${ICONS.copy(11)} Copy`; }, 1800);
         } catch { showToast('Could not copy. Select the text manually.'); }
+      });
+    }
+
+    // See-more on Why it matched
+    (function () {
+      const block = overlay.querySelector('[data-modal-block-why]');
+      const textEl = overlay.querySelector('[data-modal-why]');
+      const btn = overlay.querySelector('[data-modal-why-see-more]');
+      if (!block || !textEl || !btn) return;
+      requestAnimationFrame(() => { if (textEl.scrollHeight > textEl.clientHeight + 2) btn.hidden = false; });
+      btn.addEventListener('click', () => {
+        const expanded = block.classList.toggle('is-expanded');
+        btn.textContent = expanded ? 'See less' : 'See more';
+      });
+    })();
+
+    // Source show-more
+    const toggleBtn = overlay.querySelector('.source-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const hiddenList = overlay.querySelector('.hidden-sources');
+        if (!hiddenList) return;
+        const isHidden = hiddenList.style.display === 'none';
+        let urls = [];
+        try { urls = JSON.parse(toggleBtn.dataset.urls || '[]'); if (!Array.isArray(urls)) urls = []; } catch { urls = []; }
+        const count = toggleBtn.dataset.count;
+        if (isHidden) {
+          const isRefs = hiddenList.classList.contains('modal-source-refs');
+          hiddenList.innerHTML = urls.map(item => isRefs
+            ? `<li><div class="source-ref-label">${esc(item.label || 'Source')}</div><a href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener">${esc(item.url)}</a></li>`
+            : `<li><a href="${esc(safeUrl(item))}" target="_blank" rel="noopener">${esc(item)}</a></li>`).join('');
+          hiddenList.style.display = 'block';
+          toggleBtn.innerHTML = `${ICONS.chevronUp(13)} Show fewer sources`;
+        } else {
+          hiddenList.style.display = 'none'; hiddenList.innerHTML = '';
+          toggleBtn.innerHTML = `+ Show ${count} more source${count !== '1' ? 's' : ''}`;
+        }
       });
     }
 
@@ -777,8 +814,8 @@
 
   /* ═══════════ LIST RENDERING ═══════════ */
   function skeletonHTML() {
-    const row = `<div class="skeleton-row"><div class="sk-icon"></div><div class="sk-body"><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-sm"></div></div><div class="sk-button"></div></div>`;
-    return `<div class="recent-skeleton">${row}${row}${row}</div>`;
+    const rowSk = `<div class="skeleton-row"><div class="sk-icon"></div><div class="sk-body"><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-sm"></div></div><div class="sk-button"></div></div>`;
+    return `<div class="recent-skeleton">${rowSk}${rowSk}${rowSk}</div>`;
   }
 
   function recomputeRenderedIds() {
