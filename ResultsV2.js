@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.5: 7-category accordion modal · all fields always render · SVG icons only */
+/* v5.6: 29-field accordion modal (5 categories) · enrichment hidden, not removed · SVG only */
 
 (() => {
   'use strict';
@@ -7,7 +7,7 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
 
-  /* ═══════════ SVG ICON LIBRARY (no emoji anywhere) ═══════════ */
+  /* ═══════════ SVG ICON LIBRARY ═══════════ */
   const svg = (paths, size = 16, extra = '') =>
     `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${paths}</svg>`;
 
@@ -17,7 +17,6 @@
     user:       s => svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', s),
     phone:      s => svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>', s),
     pen:        s => svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>', s),
-    settings:   s => svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', s),
     chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s),
     chevron:    s => svg('<polyline points="6 9 12 15 18 9"/>', s),
     users:      s => svg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', s),
@@ -32,11 +31,7 @@
     flag:       s => svg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>', s),
     check:      s => svg('<polyline points="20 6 9 17 4 12"/>', s),
     copy:       s => svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', s),
-    close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s),
-    twitter:    s => svg('<path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>', s),
-    pin:        s => svg('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', s),
-    mail:       s => svg('<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>', s),
-    info:       s => svg('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>', s)
+    close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s)
   };
 
   const GROWTH_ICON = {
@@ -46,9 +41,6 @@
   const GROWTH_LABEL = {
     hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding',
     launch: 'Launched', client_win: 'New Client'
-  };
-  const PROOF_TIER_LABELS = {
-    linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline'
   };
   const CLIENT_KIND_LABELS = {
     client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
@@ -61,7 +53,6 @@
     { value: 'officialWebsite',        label: 'Official website' },
     { value: 'email',                  label: 'Email' },
     { value: 'phoneNumber',            label: 'Phone number' },
-    { value: 'companyInformation',     label: 'Description' },
     { value: 'city',                   label: 'City' },
     { value: 'country',                label: 'Country' },
     { value: 'serviceLines',           label: 'Service lines' },
@@ -72,10 +63,7 @@
     { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
     { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
     { value: 'outreachAngle',          label: 'Outreach angle' },
-    { value: 'employeeCountRange',     label: 'Team size (metadata)' },
-    { value: 'metaDescription',        label: 'Meta description' },
-    { value: 'twitterHandle',          label: 'Twitter handle' },
-    { value: 'language',               label: 'Language' },
+    { value: 'employeeCountRange',     label: 'Team size' },
     { value: 'other',                  label: 'Other' }
   ];
 
@@ -193,7 +181,6 @@
 
       .source-url-list { list-style: none; padding: 0; margin: 0; font-size: 11.5px; }
       .source-url-list li { margin-bottom: 3px; word-break: break-all; }
-      .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 5px; border: 1px solid rgba(128,128,128,.25); }
 
       .modal-report { padding: 14px 24px 22px; border-top: 1px solid rgba(128,128,128,.12); }
       .modal-report-trigger { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; cursor: pointer; font-size: 12px; opacity: .6; color: inherit; padding: 0; }
@@ -216,15 +203,9 @@
       .card-growth-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.12); margin-top: 4px; }
       .card-service-line { font-size: 11px; opacity: .7; margin-top: 3px; display: block; }
       .card-angle-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-top: 4px; margin-left: 5px; }
-      .card-quality-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
-      .card-quality-high { background: #2ecc71; }
-      .card-quality-mid  { background: #f39c12; }
-      .card-quality-low  { background: #e74c3c; }
       .email-type-badge { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; vertical-align: middle; }
       .email-type-named { background: rgba(46,204,113,.15); color: #2ecc71; }
       .email-type-role  { background: rgba(230,126,34,.15); color: #e67e22; }
-      .twitter-link { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; opacity: .8; margin-left: 6px; text-decoration: none; color: inherit; }
-      .twitter-link:hover { opacity: 1; }
 
       .partial-delivery-diag { margin: 16px 0; padding: 16px 18px; border-radius: 12px; background: rgba(0,223,255,.04); border: 1px solid rgba(0,223,255,.12); }
       .diag-header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
@@ -244,7 +225,7 @@
     document.head.appendChild(style);
   }
 
-  /* ═══════════ DATA READER — pulls every field ═══════════ */
+  /* ═══════════ DATA READER — 29 core fields only ═══════════ */
   function getDisplayValues(c) {
     const contract = c?.contract;
     const cv = k => contract?.[k]?.value ?? null;
@@ -252,8 +233,6 @@
     const gsrc = k => contract?.[k]?.source_url ?? null;
     const meta = c?.optionalMetadata || contract?.optional_metadata || {};
     const mv = k => meta?.[k]?.value ?? null;
-    const enr = c?.enrichment || contract?.enrichment || {};
-    const ev = k => enr?.[k]?.value ?? null;
 
     const name = c.companyName || c.name || cv('company_name') || 'Unknown Company';
     const industry = c.industry || cv('industry') || '';
@@ -307,32 +286,11 @@
       phoneSourceUrl: c.phoneSourceUrl || gsrc('phone_number') || cv('phone_source_url') || '',
       phoneStatus: c.phoneStatus || cs('phone_number') || '',
       foundedYear: c.foundedYear || mv('founded_year') || '',
-      dmLinkedin: c.decisionMakerLinkedin || mv('decision_maker_linkedin') || '',
-      // enrichment
-      metaDesc: c.metaDescription || ev('meta_description') || '',
-      ogTitle: c.ogTitle || ev('og_title') || '',
-      ogDesc: c.ogDescription || ev('og_description') || '',
-      twitterHandle: c.twitterHandle || ev('twitter_handle') || '',
-      favicon: c.faviconUrl || ev('favicon_url') || '',
-      canonical: c.canonicalUrl || ev('canonical_url') || '',
-      lang: c.language || ev('language') || '',
-      themeColor: c.themeColor || ev('theme_color') || '',
-      desc: c.companyDescription || ev('company_description') || '',
-      businessType: c.businessType || ev('business_type') || '',
-      evidence: c.icpMatchEvidence || ev('icp_match_evidence') || [],
-      suppSources: c.supportingSources || ev('supporting_sources') || [],
-      resStatus: c.researchStatus || ev('research_status') || '',
-      matchedQuery: c.searchQueryMatched || ev('search_query_matched') || '',
-      emailDomType: c.emailDomainType || ev('email_domain_type') || '',
-      hasPhone: c.hasPhone ?? ev('has_phone') ?? null,
-      hasDm: c.hasDecisionMaker ?? ev('has_decision_maker') ?? null,
-      slCount: c.serviceLineCount ?? ev('service_line_count') ?? null,
-      kcCount: c.keyClientCount ?? ev('key_client_count') ?? null,
-      dataCompletenessPct: c.dataCompletenessPct ?? ev('data_completeness_pct') ?? null
+      dmLinkedin: c.decisionMakerLinkedin || mv('decision_maker_linkedin') || ''
     };
   }
 
-  /* ═══════════ FIELD ROW — ALWAYS renders, never drops ═══════════ */
+  /* ═══════════ FIELD ROW — always renders ═══════════ */
   function isMissing(v) {
     return v === null || v === undefined || v === '' ||
            (Array.isArray(v) && v.length === 0);
@@ -367,21 +325,10 @@
       displayVal = `<span class="badge badge-${colors[value] || 'gray'}">${esc(labels[value] || String(value))}</span>`;
     } else if (type === 'percent') {
       displayVal = `${Math.round(Number(value) * 100)}%`;
-    } else if (type === 'number') {
-      displayVal = String(Number(value));
-    } else if (type === 'bool') {
-      displayVal = value
-        ? `<span class="badge badge-green">${ICONS.check(10)} Yes</span>`
-        : '<span class="badge badge-gray">No</span>';
     } else if (type === 'date') {
       const dt = new Date(value);
       displayVal = isNaN(dt.getTime()) ? esc(String(value))
         : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-    } else if (type === 'color') {
-      displayVal = `<span class="swatch" style="background:${esc(String(value))}"></span>${esc(String(value))}`;
-    } else if (type === 'twitter') {
-      const h = String(value).replace(/^@/, '');
-      displayVal = `<a href="https://twitter.com/${esc(h)}" target="_blank" rel="noopener">@${esc(h)}</a>`;
     } else if (type === 'growth') {
       const g = value;
       const iconFn = GROWTH_ICON[g.signal_type] || ICONS.trend;
@@ -419,32 +366,31 @@
       </div>`;
   }
 
-  /* ═══════════ MODAL — 7 categories, every field listed ═══════════ */
+  /* ═══════════ MODAL — 5 categories, 29 fields ═══════════ */
   function openModal(company) {
     injectContractStyles();
     const d = getDisplayValues(company);
 
+    // 1. Identity & Firmographics (6)
     const cat1 = [
-      ['Company name',  d.name,         'text'],
-      ['Industry',      d.industry,     'text'],
-      ['City',          d.city,         'text'],
-      ['Country',       d.country,      'text'],
-      ['Website',       d.website,      'url'],
-      ['Domain',        d.domain,       'text'],
-      ['Business type', d.businessType ? String(d.businessType).replace(/_/g, ' ') : '', 'text']
+      ['Company name', d.name,     'text'],
+      ['Industry',     d.industry, 'text'],
+      ['City',         d.city,     'text'],
+      ['Country',      d.country,  'text'],
+      ['Website',      d.website,  'url'],
+      ['Domain',       d.domain,   'text']
     ];
 
+    // 2. Offering & Social Proof (5)
     const cat2 = [
-      ['Service lines',  d.serviceLines, 'services'],
-      ['Key clients',    d.keyClients,   'clients'],
-      ['Growth signal',  d.growthSignal, 'growth'],
-      ['Service count',  d.slCount,      'number'],
-      ['Client count',   d.kcCount,      'number'],
-      ['Team size',      d.teamRange,    'text'],
-      ['Founded year',   d.foundedYear,  'text'],
-      ['ICP evidence',   Array.isArray(d.evidence) ? d.evidence.join('; ') : d.evidence, 'text']
+      ['Service lines', d.serviceLines, 'services'],
+      ['Key clients',   d.keyClients,   'clients'],
+      ['Growth signal', d.growthSignal, 'growth'],
+      ['Team size',     d.teamRange,    'text'],
+      ['Founded year',  d.foundedYear,  'text']
     ];
 
+    // 3. Decision-Maker Intel (6)
     const cat3 = [
       ['Name',            d.dmName,       'text'],
       ['Title',           d.dmTitle,      'text'],
@@ -454,6 +400,7 @@
       ['LinkedIn direct', d.dmLinkedin,   'url']
     ];
 
+    // 4. Contact Channels (8)
     const cat4 = [
       ['Email',            d.email,           'text'],
       ['Email type',       d.emailStatus,     'badge'],
@@ -465,45 +412,22 @@
       ['Phone source',     d.phoneSourceUrl,  'url']
     ];
 
+    // 5. Outreach & Evidence (4)
     const cat5 = [
-      ['Outreach angle',   d.outreachAngle, 'text'],
-      ['Why it matches',   d.whyMatched,    'text'],
-      ['Meta description', d.metaDesc,      'text'],
-      ['OG title',         d.ogTitle,       'text']
-    ];
-
-    const cat6 = [
-      ['Twitter handle',      d.twitterHandle, 'twitter'],
-      ['Language',            d.lang,          'text'],
-      ['Brand color',         d.themeColor,    'color'],
-      ['Favicon URL',         d.favicon,       'url'],
-      ['Canonical URL',       d.canonical,     'url'],
-      ['Company description', d.desc,          'text'],
-      ['OG description',      d.ogDesc,        'text'],
-      ['Supporting sources',  Array.isArray(d.suppSources) ? d.suppSources.length : null, 'number'],
-      ['Query matched',       d.matchedQuery,  'text'],
-      ['Email domain type',   d.emailDomType ? String(d.emailDomType).replace(/_/g, ' ') : '', 'text']
-    ];
-
-    const cat7 = [
-      ['Last verified',      d.lastVerified,        'date'],
-      ['Source URLs',        d.sourceUrls,          'list'],
-      ['Data completeness',  d.dataCompletenessPct, 'number'],
-      ['Has phone',          d.hasPhone,            'bool'],
-      ['Has decision-maker', d.hasDm,               'bool'],
-      ['Research status',    d.resStatus,           'text']
+      ['Outreach angle', d.outreachAngle, 'text'],
+      ['Why it matches', d.whyMatched,    'text'],
+      ['Source URLs',    d.sourceUrls,    'list'],
+      ['Last verified',  d.lastVerified,  'date']
     ];
 
     const build = rows => rows.map(([l, v, t]) => renderFieldRow(l, v, t)).join('');
 
     const sections = [
-      ['identity', 'Identity & Firmographics',  ICONS.building,  true,  cat1],
-      ['offering', 'Offering & Social Proof',   ICONS.handshake, true,  cat2],
-      ['dm',       'Decision-Maker Intel',      ICONS.user,      true,  cat3],
-      ['contact',  'Contact Channels',          ICONS.phone,     true,  cat4],
-      ['outreach', 'Outreach Assets',           ICONS.pen,       true,  cat5],
-      ['tech',     'Technical & Brand Signals', ICONS.settings,  false, cat6],
-      ['health',   'System Health & Status',    ICONS.chart,     false, cat7]
+      ['identity', 'Identity & Firmographics', ICONS.building,  true, cat1],
+      ['offering', 'Offering & Social Proof',  ICONS.handshake, true, cat2],
+      ['dm',       'Decision-Maker Intel',     ICONS.user,      true, cat3],
+      ['contact',  'Contact Channels',         ICONS.phone,     true, cat4],
+      ['outreach', 'Outreach & Evidence',      ICONS.pen,       true, cat5]
     ];
 
     const accordionHtml = sections.map(([id, title, iconFn, open, rows]) =>
@@ -523,15 +447,14 @@
 
     const currentValueMap = {
       companyName: d.name, industry: d.industry, location: d.location, officialWebsite: d.website,
-      email: d.email, phoneNumber: d.phone, companyInformation: d.desc, other: '',
+      email: d.email, phoneNumber: d.phone, other: '',
       city: d.city, country: d.country,
       serviceLines: d.serviceLines.join(', '),
       keyClients: d.keyClients.map(x => typeof x === 'object' ? x.name : x).join(', '),
       growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
       decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: d.dmSeniority, decisionMakerProfileUrl: d.dmProfileUrl,
-      outreachAngle: d.outreachAngle, employeeCountRange: d.teamRange,
-      metaDescription: d.metaDesc, twitterHandle: d.twitterHandle, language: d.lang
+      outreachAngle: d.outreachAngle, employeeCountRange: d.teamRange
     };
 
     const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
@@ -606,13 +529,11 @@
 
     const delivered = meta.companiesDelivered ?? meta.companies_delivered ?? 0;
     const requested = meta.companiesRequested ?? meta.companies_requested ?? 10;
-    const status = meta.deliveryStatus || meta.delivery_status || '';
     const tier = meta.densityTier || meta.density_tier || '';
     const ledger = meta.rejectionLedger || meta.rejection_ledger || [];
     const credits = meta.creditsUsed || meta.credits_used || 0;
 
     if (delivered >= requested) return '';
-    if (status === 'completed' && delivered >= requested) return '';
 
     const fieldCounts = {};
     ledger.forEach(r => (r.blocking_fields || []).forEach(f => {
@@ -699,21 +620,12 @@
 
     const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
-    let qualityDot = '';
-    if (typeof d.dataCompletenessPct === 'number' && d.dataCompletenessPct > 0) {
-      const q = d.dataCompletenessPct >= 80 ? 'high' : d.dataCompletenessPct >= 50 ? 'mid' : 'low';
-      qualityDot = `<span class="card-quality-dot card-quality-${q}" title="${d.dataCompletenessPct}% data completeness"></span>`;
-    }
-
-    const twitterLine = d.twitterHandle
-      ? `<a class="twitter-link" href="https://twitter.com/${esc(d.twitterHandle.replace(/^@/,''))}" target="_blank" rel="noopener">${ICONS.twitter(11)}@${esc(d.twitterHandle.replace(/^@/,''))}</a>` : '';
-
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(d.name)}">${esc(initials(d.name))}</div>
         <div class="company-body">
           <div class="company-head">
-            <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}${qualityDot}</h3>
+            <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}</h3>
             <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
               ${ICONS.bookmark(16, isSaved)}
               <span>${isSaved ? 'Saved' : 'Save'}</span>
@@ -726,7 +638,7 @@
             ${dmLine}
           </div>
           ${serviceLine}
-          ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}${twitterLine}</span>` : ''}
+          ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}</span>` : ''}
           ${growthPill}${angleHint}
         </div>
       </div>
