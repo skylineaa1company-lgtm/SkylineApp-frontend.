@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.3: Credit-based usage display (1 Credit = 1 Company) */
+/* v5.4: Category-Based Accordion Modal (7 Categories, 49 Fields) + Credits */
 
 (() => {
   'use strict';
@@ -73,160 +73,98 @@
     return `avatar-g${(h % 41) + 1}`;
   };
 
-  /* ═══════════ v5.2 CONTRACT RENDERER ═══════════ */
-  const CONTRACT_GROUPS = [
-    {
-      title: 'Company',
-      fields: [
-        ['company_name', 'Company name'],
-        ['company_domain', 'Domain'],
-        ['official_website', 'Website'],
-        ['industry', 'Industry'],
-        ['city', 'City'],
-        ['country', 'Country']
-      ]
-    },
-    {
-      title: 'Offering & Clients',
-      fields: [
-        ['service_lines', 'Service lines'],
-        ['key_clients', 'Key clients'],
-        ['growth_signal', 'Growth signal']
-      ]
-    },
-    {
-      title: 'Contact',
-      fields: [
-        ['business_email', 'Email'],
-        ['email_status', 'Email type'],
-        ['email_confidence_score', 'Email confidence'],
-        ['email_source_url', 'Email source'],
-        ['phone_number', 'Phone'],
-        ['phone_status', 'Phone status'],
-        ['phone_confidence_score', 'Phone confidence'],
-        ['phone_source_url', 'Phone source']
-      ]
-    },
-    {
-      title: 'Decision-maker',
-      fields: [
-        ['decision_maker_name', 'Name'],
-        ['decision_maker_title', 'Title'],
-        ['decision_maker_seniority', 'Seniority'],
-        ['decision_maker_profile_url', 'Profile'],
-        ['decision_maker_proof_tier', 'Proof tier']
-      ]
-    },
-    {
-      title: 'Evidence',
-      fields: [
-        ['why_it_matches', 'Why it matches'],
-        ['source_urls', 'Sources'],
-        ['last_verified', 'Last verified']
-      ]
-    }
-  ];
-
-  const STATUS_LABELS = {
-    verified: 'Verified', named_verified: 'Named', role_based: 'Role-based',
-    range_only: 'Range', derived: 'Derived', not_found: 'Not found',
-    not_available_in_market: 'N/A (market)', not_publicly_available: 'Not public',
-    estimated: 'Estimated', generic: 'Generic'
-  };
-
-  const GROWTH_SIGNAL_ICONS = { hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝' };
-  const GROWTH_SIGNAL_LABELS = { hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client' };
-  const PROOF_TIER_LABELS = { linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline' };
-  const CLIENT_KIND_LABELS = { client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press' };
-  const FIELD_FRIENDLY = {
-    service_lines: 'service lines', key_clients: 'key clients', growth_signal: 'growth signal',
-    decision_maker_name: 'DM name', decision_maker_title: 'DM title',
-    decision_maker_profile_url: 'DM profile', employee_count_range: 'team size',
-    decision_maker_linkedin: 'DM LinkedIn'
-  };
-
+  /* ═══════════ STYLES FOR ACCORDION MODAL ═══════════ */
   function injectContractStyles() {
     if (document.getElementById('contractStyles')) return;
     const style = document.createElement('style');
     style.id = 'contractStyles';
     style.textContent = `
-      .contract-section { margin-top: 16px; border-top: 1px solid rgba(128,128,128,.2); padding-top: 12px; }
-      .contract-summary { font-size: 13px; opacity: .75; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .density-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; display: inline-block; }
-      .density-badge-dense  { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .density-badge-medium { background: rgba(0,223,255,.15); color: #00B8D9; }
-      .density-badge-thin   { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-group { margin-bottom: 14px; }
-      .contract-group-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin-bottom: 6px; }
-      .contract-row .modal-row-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .contract-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-      .contract-badge-verified, .contract-badge-named_verified { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .contract-badge-range_only, .contract-badge-derived { background: rgba(0,223,255,.15); color: #00B8D9; }
-      .contract-badge-role_based { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-estimated { background: rgba(241,196,15,.15); color: #d4a017; }
-      .contract-badge-generic { background: rgba(230,126,34,.15); color: #e67e22; }
-      .contract-badge-not_found, .contract-badge-not_publicly_available, .contract-badge-not_available_in_market { background: rgba(128,128,128,.12); color: #999; }
-      .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
-      .service-chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.18); white-space: nowrap; }
-      .client-list { display: flex; flex-direction: column; gap: 4px; }
-      .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-      .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); color: #999; text-transform: uppercase; letter-spacing: .03em; }
-      .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
-      .growth-signal-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-      .growth-signal-type-hiring { color: #2ecc71; }
-      .growth-signal-type-funding { color: #7c3aed; }
-      .growth-signal-type-expansion { color: #2563eb; }
-      .growth-signal-type-launch { color: #ea580c; }
-      .growth-signal-type-client_win { color: #0891b2; }
-      .growth-signal-summary { font-size: 13px; line-height: 1.4; }
-      .growth-signal-date { font-size: 11px; opacity: .6; margin-top: 4px; }
-      .growth-signal-quote { font-size: 12px; opacity: .7; font-style: italic; margin-top: 4px; }
-      .proof-tier-badge { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 6px; }
-      .proof-tier-linkedin { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .proof-tier-company_team_page { background: rgba(0,223,255,.15); color: #00B8D9; }
-      .proof-tier-third_party { background: rgba(230,126,34,.15); color: #e67e22; }
-      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
-      .angle-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-      .angle-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2ecc71; }
-      .angle-copy-btn { font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(46,204,113,.3); background: transparent; color: #2ecc71; cursor: pointer; }
-      .angle-copy-btn:hover { background: rgba(46,204,113,.1); }
-      .angle-text { font-size: 14px; line-height: 1.5; }
-      .angle-cites { font-size: 10px; opacity: .55; margin-top: 6px; }
-      .meta-section { margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(128,128,128,.2); }
-      .meta-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin-bottom: 6px; }
-      .relaxed-fields-note { font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px; background: rgba(128,128,128,.08); border-radius: 6px; }
-      .card-density-badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; margin-left: 6px; vertical-align: middle; }
-      .card-growth-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.12); margin-top: 4px; }
-      .card-service-line { font-size: 11px; opacity: .7; margin-top: 3px; display: block; }
-      .card-angle-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-top: 4px; margin-left: 5px; }
-      .card-quality-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
-      .card-quality-high { background: #2ecc71; }
-      .card-quality-mid { background: #f39c12; }
-      .card-quality-low { background: #e74c3c; }
-      .email-type-badge { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; vertical-align: middle; }
-      .email-type-named { background: rgba(46,204,113,.15); color: #2ecc71; }
-      .email-type-role { background: rgba(230,126,34,.15); color: #e67e22; }
-      .enrichment-section { margin-top: 14px; border-top: 1px solid rgba(128,128,128,.15); padding-top: 10px; }
-      .enrichment-toggle { font-size: 12px; font-weight: 600; cursor: pointer; opacity: .7; display: flex; align-items: center; gap: 6px; user-select: none; padding: 4px 0; }
-      .enrichment-toggle:hover { opacity: 1; }
-      .enrichment-toggle svg { transition: transform .2s; }
-      .enrichment-toggle.is-open svg { transform: rotate(180deg); }
-      .enrichment-body { display: none; margin-top: 8px; }
-      .enrichment-body.is-open { display: block; }
-      .enrichment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-      .enrichment-item { font-size: 12px; line-height: 1.4; }
-      .enrichment-item-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .5; margin-bottom: 1px; }
-      .enrichment-item-value { word-break: break-word; }
-      .enrichment-item-value a { color: inherit; text-decoration: underline; text-decoration-color: rgba(128,128,128,.3); }
-      .enrichment-item-value a:hover { text-decoration-color: currentColor; }
-      .enrichment-stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-      .enrichment-stat { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(128,128,128,.08); }
-      .enrichment-stat strong { font-weight: 700; }
-      .enrichment-evidence-list { font-size: 12px; line-height: 1.5; padding-left: 16px; margin: 4px 0; }
-      .enrichment-evidence-list li { margin-bottom: 2px; }
-      .twitter-link { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; opacity: .8; margin-left: 6px; }
-      .twitter-link:hover { opacity: 1; }
+      /* Base Modal Styles */
+      .company-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); animation: fadeIn .2s ease-out; }
+      .company-modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); position: relative; animation: slideUp .3s cubic-bezier(.16,1,.3,1); }
+      @media (prefers-color-scheme: dark) { .company-modal-card { background: #1e1e1e; color: #eee; } }
       
+      .company-modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; font-size: 24px; cursor: pointer; opacity: .6; transition: opacity .2s; z-index: 10; }
+      .company-modal-close:hover { opacity: 1; }
+      
+      .company-modal-head { padding: 24px 32px 16px; border-bottom: 1px solid rgba(128,128,128,.1); display: flex; gap: 16px; align-items: center; }
+      .company-modal-avatar { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: white; flex-shrink: 0; }
+      .company-modal-headtext h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+      .company-modal-sub { font-size: 13px; opacity: .6; margin-top: 2px; }
+
+      /* Accordion Container */
+      .accordion-container { padding: 0 24px 24px; }
+      
+      /* Individual Section */
+      .acc-section { border-bottom: 1px solid rgba(128,128,128,.1); }
+      .acc-section:last-child { border-bottom: none; }
+      
+      .acc-header { 
+        display: flex; 
+        align-items: center; 
+        justify-content: space-between; 
+        padding: 16px 0; 
+        cursor: pointer; 
+        user-select: none;
+        transition: background .2s;
+      }
+      .acc-header:hover { background: rgba(0,223,255,.03); margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 8px; }
+      
+      .acc-title-group { display: flex; align-items: center; gap: 10px; }
+      .acc-icon { font-size: 18px; width: 24px; text-align: center; }
+      .acc-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+      .acc-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(128,128,128,.1); color: #666; font-weight: 600; }
+      
+      .acc-chevron { transition: transform .3s cubic-bezier(.16,1,.3,1); opacity: .5; }
+      .acc-section.is-open .acc-chevron { transform: rotate(180deg); opacity: 1; }
+      
+      .acc-body { 
+        max-height: 0; 
+        overflow: hidden; 
+        transition: max-height .4s cubic-bezier(.16,1,.3,1), opacity .3s; 
+        opacity: 0;
+      }
+      .acc-section.is-open .acc-body { 
+        max-height: 2000px; /* Large enough to fit content */
+        opacity: 1; 
+        padding-bottom: 16px;
+      }
+
+      /* Field Rows inside Body */
+      .field-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 8px 0; font-size: 13px; border-bottom: 1px dashed rgba(128,128,128,.05); }
+      .field-row:last-child { border-bottom: none; }
+      .field-label { font-weight: 600; opacity: .7; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; padding-top: 2px; }
+      .field-value { word-break: break-word; line-height: 1.5; }
+      .field-value a { color: #00B8D9; text-decoration: none; }
+      .field-value a:hover { text-decoration: underline; }
+      
+      /* Badges & Chips */
+      .badge { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-right: 4px; vertical-align: middle; }
+      .badge-green { background: rgba(46,204,113,.15); color: #2ecc71; }
+      .badge-blue { background: rgba(0,223,255,.15); color: #00B8D9; }
+      .badge-orange { background: rgba(230,126,34,.15); color: #e67e22; }
+      .badge-gray { background: rgba(128,128,128,.1); color: #888; }
+      
+      .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .chip { font-size: 11px; padding: 4px 8px; border-radius: 6px; background: rgba(0,223,255,.08); border: 1px solid rgba(0,223,255,.15); color: #00B8D9; }
+      
+      /* Special Blocks */
+      .angle-block { background: rgba(46,204,113,.06); border: 1px solid rgba(46,204,113,.2); border-radius: 8px; padding: 12px; margin-top: 8px; }
+      .angle-text { font-size: 14px; line-height: 1.5; font-style: italic; color: #2ecc71; }
+      
+      .source-url-list { list-style: none; padding: 0; margin: 4px 0 0; font-size: 11px; opacity: .6; }
+      .source-url-list li { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      
+      /* Responsive Grid for Enrichment */
+      .enrich-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+      .enrich-item { background: rgba(128,128,128,.03); padding: 8px; border-radius: 6px; }
+      .enrich-label { font-size: 10px; text-transform: uppercase; opacity: .5; margin-bottom: 2px; display: block; }
+      .enrich-val { font-size: 12px; word-break: break-all; }
+
+      /* Animations */
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
       /* Partial Delivery Diagnostics Styles */
       .partial-delivery-diag { margin: 16px 0; padding: 16px 18px; border-radius: 12px; background: rgba(0,223,255,.04); border: 1px solid rgba(0,223,255,.12); }
       .diag-header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
@@ -243,228 +181,259 @@
     document.head.appendChild(style);
   }
 
-  function statusBadge(status) {
-    const s = STATUS_LABELS[status] ? status : 'not_found';
-    return `<span class="contract-badge contract-badge-${s}">${STATUS_LABELS[s]}</span>`;
+  /* ═══════════ DATA HELPERS ═══════════ */
+  
+  function getDisplayValues(c) {
+    const contract = c?.contract;
+    const cv = k => contract?.[k]?.value ?? null;
+    const cs = k => contract?.[k]?.status ?? null;
+    const meta = c?.optionalMetadata || contract?.optional_metadata || {};
+    const mv = k => meta?.[k]?.value ?? null;
+    const enr = c?.enrichment || contract?.enrichment || {};
+    const ev = k => enr?.[k]?.value ?? null;
+
+    const name = c.companyName || c.name || cv('company_name') || 'Unknown Company';
+    const industry = c.industry || cv('industry') || '';
+    const city = c.city || cv('city') || '';
+    const country = c.country || cv('country') || '';
+    const location = c.location || (city && country ? `${city}, ${country}` : city || country || '');
+    const website = c.officialWebsite || c.domain || cv('official_website') || cv('company_domain') || '';
+    const email = c.email || cv('business_email') || '';
+    const phone = c.phoneNumber || c.phone || cv('phone_number') || '';
+    const emailStatus = c.emailStatus || cs('business_email') || '';
+    const dmName = c.decisionMakerName || cv('decision_maker_name') || '';
+    const dmTitle = c.decisionMakerTitle || cv('decision_maker_title') || '';
+    const dmProfileUrl = c.decisionMakerProfileUrl || cv('decision_maker_profile_url') || '';
+    const proofTier = c.decisionMakerProofTier || cv('decision_maker_proof_tier') || '';
+    const teamRange = c.employeeCountRange || mv('employee_count_range') || c.companySize || '';
+
+    let serviceLines = c.serviceLines || cv('service_lines') || [];
+    if (typeof serviceLines === 'string') serviceLines = serviceLines.split(/[,;|]/).map(s => s.trim()).filter(Boolean);
+    if (!Array.isArray(serviceLines)) serviceLines = [];
+
+    let keyClients = c.keyClients || cv('key_clients') || [];
+    if (!Array.isArray(keyClients)) keyClients = [];
+
+    let growthSignal = c.growthSignal || cv('growth_signal') || null;
+    if (typeof growthSignal === 'string') { try { growthSignal = JSON.parse(growthSignal); } catch { growthSignal = null; } }
+
+    const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
+    const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
+
+    // Enrichment pass-through
+    const twitterHandle = c.twitterHandle || ev('twitter_handle') || '';
+    const dataCompletenessPct = c.dataCompletenessPct ?? ev('data_completeness_pct') ?? 0;
+    const businessType = c.businessType || ev('business_type') || null;
+    const metaDesc = c.metaDescription || ev('meta_description') || '';
+    const ogTitle = c.ogTitle || ev('og_title') || '';
+    const lang = c.language || ev('language') || '';
+    const themeColor = c.themeColor || ev('theme_color') || '';
+    const favicon = c.faviconUrl || ev('favicon_url') || '';
+    const canonical = c.canonicalUrl || ev('canonical_url') || '';
+    const desc = c.companyDescription || ev('company_description') || '';
+    const evidence = c.icpMatchEvidence || ev('icp_match_evidence') || [];
+    const suppSources = c.supportingSources || ev('supporting_sources') || [];
+    const resStatus = c.researchStatus || ev('research_status') || '';
+    const matchedQuery = c.searchQueryMatched || ev('search_query_matched') || '';
+    const emailDomType = c.emailDomainType || ev('email_domain_type') || '';
+    const hasPhone = c.hasPhone ?? ev('has_phone') ?? false;
+    const hasDm = c.hasDecisionMaker ?? ev('has_decision_maker') ?? false;
+    const slCount = c.serviceLineCount ?? ev('service_line_count') ?? 0;
+    const kcCount = c.keyClientCount ?? ev('key_client_count') ?? 0;
+    const foundedYear = c.foundedYear || mv('founded_year') || '';
+    const dmLinkedin = c.decisionMakerLinkedin || mv('decision_maker_linkedin') || '';
+    const lastVerified = c.lastVerified || cv('last_verified') || '';
+    const sourceUrls = c.sourceUrls || cv('source_urls') || [];
+    const whyMatched = c.whyMatched || cv('why_it_matches') || '';
+    const emailConfidence = c.emailConfidenceScore || cv('email_confidence_score') || 0;
+    const phoneConfidence = c.phoneConfidenceScore || cv('phone_confidence_score') || 0;
+    const emailSourceUrl = c.emailSourceUrl || gsrc(contract?.business_email) || cv('email_source_url') || '';
+    const phoneSourceUrl = c.phoneSourceUrl || gsrc(contract?.phone_number) || cv('phone_source_url') || '';
+    const phoneStatus = c.phoneStatus || cs('phone_number') || '';
+    const densityTier = c.densityTier || c.density_tier || null;
+
+    return {
+      name, industry, location, city, country, website, email, phone, emailStatus,
+      teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
+      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites,
+      twitterHandle, dataCompletenessPct, businessType, metaDesc, ogTitle, lang, themeColor, favicon, canonical, desc, evidence, suppSources, resStatus, matchedQuery, emailDomType, hasPhone, hasDm, slCount, kcCount, foundedYear, dmLinkedin, lastVerified, sourceUrls, whyMatched, emailConfidence, phoneConfidence, emailSourceUrl, phoneSourceUrl, phoneStatus, densityTier
+    };
   }
 
-  function renderGrowthSignalHTML(value) {
-    if (!value || typeof value !== 'object') return '';
-    const icon = GROWTH_SIGNAL_ICONS[value.signal_type] || '📈';
-    const label = GROWTH_SIGNAL_LABELS[value.signal_type] || value.signal_type || 'Signal';
-    const typeClass = `growth-signal-type-${value.signal_type || 'unknown'}`;
-    let html = `<div class="growth-signal-card"><div class="growth-signal-type ${typeClass}">${icon} ${esc(label)}</div>`;
-    if (value.summary) html += `<div class="growth-signal-summary">${esc(value.summary)}</div>`;
-    if (value.evidence_quote) html += `<div class="growth-signal-quote">"${esc(value.evidence_quote)}"</div>`;
-    if (value.signal_date) html += `<div class="growth-signal-date">${esc(value.signal_date)}</div>`;
-    return html + `</div>`;
+  function gsrc(field) { return field?.source_url ?? null; }
+
+  /* ═══════════ RENDER HELPERS ═══════════ */
+
+  function renderFieldRow(label, value, type = 'text') {
+    if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return '';
+    
+    let displayVal = '';
+    if (type === 'url' && value.startsWith('http')) {
+      displayVal = `<a href="${esc(value)}" target="_blank" rel="noopener">${esc(value.replace(/^https?:\/\//, '').substring(0, 40))}...</a>`;
+    } else if (type === 'chips' && Array.isArray(value)) {
+      displayVal = `<div class="chip-list">${value.map(v => `<span class="chip">${esc(String(v))}</span>`).join('')}</div>`;
+    } else if (type === 'list' && Array.isArray(value)) {
+      displayVal = `<ul class="source-url-list">${value.map(u => `<li>${esc(String(u))}</li>`).join('')}</ul>`;
+    } else if (type === 'badge') {
+      const colors = { verified: 'green', named_verified: 'green', role_based: 'orange', derived: 'blue', not_found: 'gray' };
+      const color = colors[value] || 'gray';
+      displayVal = `<span class="badge badge-${color}">${esc(value)}</span>`;
+    } else if (type === 'percent') {
+      displayVal = `${Math.round(Number(value) * 100)}%`;
+    } else if (type === 'bool') {
+      displayVal = value ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>';
+    } else {
+      displayVal = esc(String(value));
+    }
+
+    return `<div class="field-row"><div class="field-label">${esc(label)}</div><div class="field-value">${displayVal}</div></div>`;
   }
 
-  function renderServiceLines(arr) {
-    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
-    return `<div class="chip-list">${arr.map(s => `<span class="service-chip">${esc(s)}</span>`).join('')}</div>`;
-  }
-
-  function renderKeyClients(arr) {
-    if (!Array.isArray(arr) || !arr.length) return '<span class="modal-muted">Not found</span>';
-    return `<div class="client-list">${arr.map(c => {
-      const name = typeof c === 'object' ? c.name : c;
-      const kind = typeof c === 'object' ? (c.kind || 'client') : 'client';
-      return `<div class="client-item"><span>${esc(name)}</span><span class="client-kind">${esc(CLIENT_KIND_LABELS[kind] || kind)}</span></div>`;
-    }).join('')}</div>`;
-  }
-
-  function renderContractValue(key, field) {
-    const value = field?.value;
-    const status = field?.status;
-
-    if (status === 'not_available_in_market') return `<span class="modal-muted">Not available in this market</span>`;
-    if (value === null || value === undefined || value === '') return `<span class="modal-muted">Not found</span>`;
-
-    if (key === 'service_lines') return renderServiceLines(value);
-    if (key === 'key_clients') return renderKeyClients(value);
-    if (key === 'growth_signal' && typeof value === 'object') return renderGrowthSignalHTML(value);
-
-    if (key === 'decision_maker_proof_tier') {
-      return `<span class="proof-tier-badge proof-tier-${esc(value)}">${esc(PROOF_TIER_LABELS[value] || value)}</span>`;
-    }
-
-    if (key === 'official_website' || key === 'email_source_url' ||
-        key === 'phone_source_url' || key === 'decision_maker_profile_url') {
-      const url = String(value);
-      const safe = url.startsWith('http') ? url : `https://${url}`;
-      return `<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(url)}</a>`;
-    }
-
-    if (key === 'company_domain') {
-      return `<a href="https://${esc(String(value))}" target="_blank" rel="noopener">${esc(String(value))}</a>`;
-    }
-
-    if (key === 'source_urls' && Array.isArray(value)) {
-      return `<ul class="modal-source-list">${value.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
-    }
-
-    if (key === 'why_it_matches') {
-      const parts = []; const bullets = [];
-      String(value).split(/\r?\n/).forEach(raw => {
-        const line = raw.trim();
-        if (!line) return;
-        if (line.startsWith('- ')) bullets.push(line.slice(2));
-        else parts.push(`<p class="modal-why-p">${esc(line)}</p>`);
-      });
-      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
-      return parts.join('');
-    }
-
-    if (key === 'email_confidence_score' || key === 'phone_confidence_score') {
-      return `${Math.round(Number(value) * 100)}%`;
-    }
-
-    if (key === 'last_verified') {
-      try {
-        const d = new Date(value);
-        if (isNaN(d.getTime())) return esc(String(value));
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      } catch { return esc(String(value)); }
-    }
-
-    if (key === 'email_status') {
-      const labels = { named_verified: 'Named & Verified', role_based: 'Role-based', verified: 'Verified', not_found: 'Not found' };
-      return esc(labels[value] || String(value));
-    }
-
-    return esc(String(value));
-  }
-
-  function optionalMetadataHTML(company) {
-    const meta = company.optionalMetadata || company.contract?.optional_metadata || {};
-    const rows = [];
-    const gv = k => meta?.[k]?.value ?? null;
-
-    const range = company.employeeCountRange || gv('employee_count_range');
-    const founded = company.foundedYear || gv('founded_year');
-    const linkedin = company.decisionMakerLinkedin || gv('decision_maker_linkedin');
-
-    if (range) rows.push(['Team size', esc(String(range))]);
-    if (founded) rows.push(['Founded', esc(String(founded))]);
-    if (linkedin) rows.push(['LinkedIn', `<a href="${esc(linkedin)}" target="_blank" rel="noopener">${esc(linkedin)}</a>`]);
-
-    if (!rows.length) return '';
-    return `<div class="meta-section">
-      <div class="meta-section-title">Additional info (not required)</div>
-      ${rows.map(([l, v]) => `<div class="modal-row"><div class="modal-row-label">${esc(l)}</div><div class="modal-row-value">${v}</div></div>`).join('')}
-    </div>`;
-  }
-
-  /* ═══════════ ENRICHMENT SECTION (20 fields) ═══════════ */
-  function enrichmentHTML(company) {
-    const enr = company.enrichment || company.contract?.enrichment || {};
-    const gv = k => enr?.[k]?.value ?? null;
-
-    // Head-tag enrichment
-    const metaDesc = company.metaDescription || gv('meta_description');
-    const ogTitle = company.ogTitle || gv('og_title');
-    const ogDesc = company.ogDescription || gv('og_description');
-    const twitter = company.twitterHandle || gv('twitter_handle');
-    const favicon = company.faviconUrl || gv('favicon_url');
-    const canonical = company.canonicalUrl || gv('canonical_url');
-    const lang = company.language || gv('language');
-    const themeColor = company.themeColor || gv('theme_color');
-
-    // Findings-based enrichment
-    const desc = company.companyDescription || gv('company_description');
-    const bizType = company.businessType || gv('business_type');
-    const evidence = company.icpMatchEvidence || gv('icp_match_evidence');
-    const suppSources = company.supportingSources || gv('supporting_sources');
-    const resStatus = company.researchStatus || gv('research_status');
-    const matchedQuery = company.searchQueryMatched || gv('search_query_matched');
-
-    // Derived enrichment
-    const emailDomType = company.emailDomainType || gv('email_domain_type');
-    const hasPhone = company.hasPhone ?? gv('has_phone');
-    const hasDm = company.hasDecisionMaker ?? gv('has_decision_maker');
-    const slCount = company.serviceLineCount ?? gv('service_line_count');
-    const kcCount = company.keyClientCount ?? gv('key_client_count');
-    const completeness = company.dataCompletenessPct ?? gv('data_completeness_pct');
-
-    // Check if any enrichment data exists
-    const hasAny = metaDesc || ogTitle || ogDesc || twitter || favicon || canonical || lang || themeColor
-      || desc || bizType || (Array.isArray(evidence) && evidence.length) || matchedQuery
-      || emailDomType || completeness > 0;
-
-    if (!hasAny) return '';
-
-    // Stats row
-    const stats = [];
-    if (typeof completeness === 'number' && completeness > 0) {
-      stats.push(`<span class="enrichment-stat"><strong>${completeness}%</strong> complete</span>`);
-    }
-    if (typeof slCount === 'number' && slCount > 0) {
-      stats.push(`<span class="enrichment-stat"><strong>${slCount}</strong> services</span>`);
-    }
-    if (typeof kcCount === 'number' && kcCount > 0) {
-      stats.push(`<span class="enrichment-stat"><strong>${kcCount}</strong> clients</span>`);
-    }
-    if (emailDomType) {
-      stats.push(`<span class="enrichment-stat">Email: <strong>${esc(emailDomType.replace(/_/g, ' '))}</strong></span>`);
-    }
-    if (hasPhone === true) stats.push(`<span class="enrichment-stat">✓ Phone</span>`);
-    if (hasDm === true) stats.push(`<span class="enrichment-stat">✓ DM</span>`);
-    if (lang) stats.push(`<span class="enrichment-stat">Lang: <strong>${esc(lang)}</strong></span>`);
-    if (bizType) stats.push(`<span class="enrichment-stat">Type: <strong>${esc(bizType.replace(/_/g, ' '))}</strong></span>`);
-    if (resStatus) stats.push(`<span class="enrichment-stat">Status: <strong>${esc(resStatus)}</strong></span>`);
-
-    const statsRow = stats.length ? `<div class="enrichment-stat-row">${stats.join('')}</div>` : '';
-
-    // Grid items
-    const items = [];
-    if (metaDesc) items.push(['Meta description', esc(metaDesc)]);
-    if (ogTitle && ogTitle !== metaDesc) items.push(['OG title', esc(ogTitle)]);
-    if (ogDesc && ogDesc !== metaDesc) items.push(['OG description', esc(ogDesc)]);
-    if (twitter) items.push(['Twitter', `<a href="https://twitter.com/${esc(twitter.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(twitter.replace(/^@/, ''))}</a>`]);
-    if (canonical) items.push(['Canonical URL', `<a href="${esc(canonical)}" target="_blank" rel="noopener">${esc(canonical)}</a>`]);
-    if (favicon) items.push(['Favicon', `<img src="${esc(favicon)}" width="16" height="16" style="vertical-align:middle;border-radius:2px;" onerror="this.style.display='none'"> <span style="font-size:11px;opacity:.6;">${esc(favicon)}</span>`]);
-    if (themeColor) items.push(['Theme color', `<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${esc(themeColor)};vertical-align:middle;margin-right:4px;border:1px solid rgba(128,128,128,.2);"></span>${esc(themeColor)}`]);
-    if (matchedQuery) items.push(['Found via query', `<span style="font-size:11px;font-family:monospace;opacity:.8;">${esc(matchedQuery)}</span>`]);
-
-    // Evidence list
-    let evidenceHtml = '';
-    if (Array.isArray(evidence) && evidence.length) {
-      evidenceHtml = `<div class="enrichment-item" style="grid-column:1/-1;">
-        <div class="enrichment-item-label">ICP match evidence</div>
-        <ul class="enrichment-evidence-list">${evidence.slice(0, 5).map(e => `<li>${esc(e)}</li>`).join('')}</ul>
-      </div>`;
-    }
-
-    // Supporting sources count
-    let suppHtml = '';
-    if (Array.isArray(suppSources) && suppSources.length) {
-      suppHtml = `<div class="enrichment-item">
-        <div class="enrichment-item-label">Supporting sources</div>
-        <div class="enrichment-item-value">${suppSources.length} URLs captured</div>
-      </div>`;
-    }
-
-    const gridItems = items.map(([label, val]) =>
-      `<div class="enrichment-item"><div class="enrichment-item-label">${label}</div><div class="enrichment-item-value">${val}</div></div>`
-    ).join('');
-
-    const chevronSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
-
-    return `<div class="enrichment-section">
-      <div class="enrichment-toggle" data-enrichment-toggle>
-        ${chevronSvg}
-        <span>Enrichment data (${items.length + (evidence ? 1 : 0) + (suppHtml ? 1 : 0)} fields)</span>
-      </div>
-      <div class="enrichment-body" data-enrichment-body>
-        ${statsRow}
-        <div class="enrichment-grid">
-          ${gridItems}
-          ${evidenceHtml}
-          ${suppHtml}
+  function renderAccordionSection(id, title, icon, isOpenDefault, contentHtml, fieldCount) {
+    const openClass = isOpenDefault ? 'is-open' : '';
+    return `
+      <div class="acc-section ${openClass}" id="acc-${id}">
+        <div class="acc-header" onclick="window.toggleAcc('${id}')">
+          <div class="acc-title-group">
+            <span class="acc-icon">${icon}</span>
+            <span class="acc-title">${esc(title)}</span>
+            <span class="acc-badge">${fieldCount} fields</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body">
+          ${contentHtml}
         </div>
       </div>
-    </div>`;
+    `;
+  }
+
+  window.toggleAcc = function(id) {
+    const section = document.getElementById(`acc-${id}`);
+    if (section) section.classList.toggle('is-open');
+  };
+
+  /* ═══════════ MAIN MODAL BUILDER ═══════════ */
+  function openModal(company) {
+    injectContractStyles();
+    const d = getDisplayValues(company);
+    
+    // Build Content for Each Category
+    
+    // 1. Identity & Firmographics (7 Fields)
+    const cat1Content = [
+      renderFieldRow('Company Name', d.name),
+      renderFieldRow('Industry', d.industry),
+      renderFieldRow('Location', d.location),
+      renderFieldRow('Website', d.website, 'url'),
+      renderFieldRow('Domain', d.website?.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]),
+      renderFieldRow('Business Type', d.businessType),
+      renderFieldRow('Founded Year', d.foundedYear)
+    ].join('');
+
+    // 2. Offering & Social Proof (8 Fields)
+    const cat2Content = [
+      renderFieldRow('Services', d.serviceLines, 'chips'),
+      renderFieldRow('Key Clients', d.keyClients.map(c => typeof c === 'object' ? c.name : c), 'chips'),
+      renderFieldRow('Growth Signal', d.growthSignal ? `${d.growthSignal.signal_type}: ${d.growthSignal.summary}` : ''),
+      renderFieldRow('Service Count', d.slCount),
+      renderFieldRow('Client Count', d.kcCount),
+      renderFieldRow('Team Size', d.teamRange),
+      renderFieldRow('ICP Evidence', Array.isArray(d.evidence) ? d.evidence.join('; ') : d.evidence)
+    ].join('');
+
+    // 3. Decision-Maker Intel (6 Fields)
+    const cat3Content = [
+      renderFieldRow('DM Name', d.dmName),
+      renderFieldRow('DM Title', d.dmTitle),
+      renderFieldRow('Seniority', d.proofTier ? 'High Confidence' : 'Standard'), 
+      renderFieldRow('Profile URL', d.dmProfileUrl, 'url'),
+      renderFieldRow('Proof Tier', d.proofTier, 'badge'),
+      renderFieldRow('LinkedIn Direct', d.dmLinkedin, 'url')
+    ].join('');
+
+    // 4. Contact Channels (8 Fields)
+    const cat4Content = [
+      renderFieldRow('Email', d.email),
+      renderFieldRow('Email Status', d.emailStatus, 'badge'),
+      renderFieldRow('Email Confidence', d.emailConfidence, 'percent'),
+      renderFieldRow('Email Source', d.emailSourceUrl, 'url'),
+      renderFieldRow('Phone', d.phone),
+      renderFieldRow('Phone Status', d.phoneStatus, 'badge'),
+      renderFieldRow('Phone Confidence', d.phoneConfidence, 'percent'),
+      renderFieldRow('Phone Source', d.phoneSourceUrl, 'url')
+    ].join('');
+
+    // 5. Outreach Assets (4 Fields)
+    const cat5Content = `
+      <div class="angle-block">
+        <div class="field-label" style="margin-bottom:4px;">Outreach Angle</div>
+        <div class="angle-text">${esc(d.outreachAngle || 'Not generated')}</div>
+      </div>
+      ${renderFieldRow('Why It Matches', d.whyMatched)}
+      ${renderFieldRow('Meta Description', d.metaDesc)}
+      ${renderFieldRow('OG Title', d.ogTitle)}
+    `;
+
+    // 6. Technical & Brand Signals (10 Fields)
+    const cat6Items = [
+      { l: 'Twitter Handle', v: d.twitterHandle },
+      { l: 'Language', v: d.lang },
+      { l: 'Brand Color', v: d.themeColor ? `<span style="display:inline-block;width:10px;height:10px;background:${esc(d.themeColor)};border-radius:2px;margin-right:4px;"></span>${esc(d.themeColor)}` : '' },
+      { l: 'Favicon', v: d.favicon ? `<img src="${esc(d.favicon)}" width="16" height="16" style="vertical-align:middle;">` : '' },
+      { l: 'Canonical URL', v: d.canonical },
+      { l: 'Company Desc', v: d.desc },
+      { l: 'Supporting Srcs', v: d.suppSources.length },
+      { l: 'Research Status', v: d.resStatus },
+      { l: 'Query Matched', v: d.matchedQuery },
+      { l: 'Email Domain Type', v: d.emailDomType }
+    ];
+    const cat6Content = `<div class="enrich-grid">${cat6Items.map(item => item.v ? `<div class="enrich-item"><span class="enrich-label">${item.l}</span><span class="enrich-val">${item.v}</span></div>` : '').join('')}</div>`;
+
+    // 7. System Health & Status (6 Fields)
+    const cat7Content = [
+      renderFieldRow('Last Verified', d.lastVerified),
+      renderFieldRow('Source URLs', d.sourceUrls, 'list'),
+      renderFieldRow('Completeness', d.dataCompletenessPct, 'percent'),
+      renderFieldRow('Has Phone?', d.hasPhone, 'bool'),
+      renderFieldRow('Has DM?', d.hasDm, 'bool'),
+      renderFieldRow('Density Tier', d.densityTier || 'N/A')
+    ].join('');
+
+    // Assemble Full HTML
+    const html = `
+      <div class="company-modal-overlay" id="companyModalOverlay">
+        <div class="company-modal-card">
+          <button class="company-modal-close" onclick="document.getElementById('companyModalOverlay').remove()">×</button>
+          
+          <!-- Header -->
+          <div class="company-modal-head">
+            <div class="company-modal-avatar ${gradClass(d.name)}">${esc(initials(d.name))}</div>
+            <div class="company-modal-headtext">
+              <h2>${esc(d.name)}</h2>
+              <div class="company-modal-sub">${esc(d.website || '')}</div>
+            </div>
+          </div>
+
+          <!-- Accordion Body -->
+          <div class="accordion-container">
+            ${renderAccordionSection('identity', 'Identity & Firmographics', '🏢', true, cat1Content, 7)}
+            ${renderAccordionSection('offering', 'Offering & Social Proof', '🤝', true, cat2Content, 8)}
+            ${renderAccordionSection('dm', 'Decision-Maker Intel', '👤', true, cat3Content, 6)}
+            ${renderAccordionSection('contact', 'Contact Channels', '📞', true, cat4Content, 8)}
+            ${renderAccordionSection('outreach', 'Outreach Assets', '✍️', true, cat5Content, 4)}
+            ${renderAccordionSection('tech', 'Technical & Brand Signals', '⚙️', false, cat6Content, 10)}
+            ${renderAccordionSection('health', 'System Health & Status', '📊', false, cat7Content, 6)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+    
+    // Close on outside click
+    const overlay = document.getElementById('companyModalOverlay');
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
   }
 
   /* ═══════════ PARTIAL DELIVERY DIAGNOSTICS ═══════════ */
@@ -478,11 +447,9 @@
     const ledger = meta.rejectionLedger || meta.rejection_ledger || [];
     const credits = meta.creditsUsed || meta.credits_used || 0;
 
-    // Only show for partial or low-count deliveries
     if (status === 'completed' && delivered >= requested) return '';
     if (delivered >= requested) return '';
 
-    // Tally blocking fields across all rejections
     const fieldCounts = {};
     ledger.forEach(r => {
       const fields = r.blocking_fields || [];
@@ -510,7 +477,6 @@
     const tierLabel = typeof tier === 'object' ? (tier.label || tier.tier || '') : String(tier || '');
     const tierNote = tierLabel ? `This is classified as a <strong>${esc(tierLabel)} market</strong>. ` : '';
 
-    // Build blocking fields section
     let blockingHtml = '';
     if (topBlocking.length > 0) {
       blockingHtml = `<div class="diag-blocking">
@@ -524,7 +490,6 @@
       </div>`;
     }
 
-    // Build suggestions based on what's missing
     const suggestions = [];
     if (fieldCounts.decision_maker_profile_url || fieldCounts.decision_maker_name) {
       suggestions.push('Many companies in this market don\'t publish team pages or leadership info publicly.');
@@ -566,126 +531,55 @@
     </div>`;
   }
 
-  function contractHTML(company) {
-    const contract = company.contract;
-    if (!contract || typeof contract !== 'object') return '';
-
-    injectContractStyles();
-
-    const summary = company.contractSummary || company.contract_summary;
-    const densityTier = company.densityTier || company.density_tier;
-    const relaxedFields = company.relaxedFields || company.relaxed_fields || [];
-
-    let summaryHtml = '';
-    if (summary) {
-      let tierLabel = '', tierClass = '';
-      if (typeof densityTier === 'object' && densityTier !== null) {
-        tierLabel = densityTier.label || densityTier.tier || '';
-        tierClass = densityTier.tier || '';
-      } else if (typeof densityTier === 'string') {
-        tierLabel = densityTier.charAt(0).toUpperCase() + densityTier.slice(1);
-        tierClass = densityTier;
-      }
-      const tierBadge = tierClass ? `<span class="density-badge density-badge-${esc(tierClass)}">${esc(tierLabel)}</span>` : '';
-      const sf = summary.sourced_filled ?? summary.verifiedFields ?? 0;
-      const st = summary.sourced_total ?? 12;
-      const df = summary.derived_filled ?? 0;
-      const dt = summary.derived_total ?? 13;
-      summaryHtml = `<div class="contract-summary">${tierBadge}<span>${sf}/${st} sourced · ${df}/${dt} derived</span></div>`;
-    }
-
-    const groups = CONTRACT_GROUPS.map(group => {
-      const rows = group.fields.map(([key, label]) => {
-        const field = contract[key];
-        return `<div class="modal-row contract-row">
-          <div class="modal-row-label">${esc(label)} ${statusBadge(field?.status)}</div>
-          <div class="modal-row-value">${renderContractValue(key, field)}</div>
-        </div>`;
-      }).join('');
-      return `<div class="contract-group"><div class="contract-group-title">${esc(group.title)}</div>${rows}</div>`;
-    }).join('');
-
-    let relaxedNote = '';
-    if (relaxedFields.length > 0) {
-      const names = relaxedFields.map(f => FIELD_FRIENDLY[f] || f).join(', ');
-      relaxedNote = `<div class="relaxed-fields-note">Not required for this market: ${esc(names)}</div>`;
-    }
-
-    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${enrichmentHTML(company)}${relaxedNote}</div>`;
+  /* ═══════════ CREDIT-BASED USAGE DISPLAY ═══════════ */
+  function renderUsage(usage) {
+    if (!el.usagePill || !el.usageCount || !usage) return;
+    
+    const limit = Number(usage.creditLimit || 0);
+    const used = Number(usage.creditsUsed || 0);
+    const bonus = Number(usage.bonusCredits || 0);
+    
+    const monthlyLeft = Math.max(0, limit - used);
+    const totalLeft = monthlyLeft + bonus;
+    
+    el.usageCount.textContent = bonus > 0 
+      ? `${monthlyLeft}/${limit} credits +${bonus} bonus` 
+      : `${monthlyLeft}/${limit} credits`;
+      
+    el.usagePill.classList.remove('is-low', 'is-empty');
+    if (totalLeft === 0) el.usagePill.classList.add('is-empty');
+    else if (totalLeft <= Math.max(1, Math.ceil(limit * 0.2))) el.usagePill.classList.add('is-low');
+    
+    el.usagePill.hidden = false;
   }
 
-  function contractVal(company, key) {
-    const v = company?.contract?.[key]?.value;
-    if (v === null || v === undefined) return '';
-    return v;
+  async function loadUsage() {
+    try {
+      const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
+      if (handleAuthFailure(res)) return;
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.ok && data.usage) renderUsage(data.usage);
+    } catch (err) { console.warn('[loadUsage]', err); }
   }
 
-  function getDisplayValues(c) {
-    const contract = c?.contract;
-    const cv = k => contract?.[k]?.value ?? null;
-    const cs = k => contract?.[k]?.status ?? null;
-    const meta = c?.optionalMetadata || contract?.optional_metadata || {};
-    const mv = k => meta?.[k]?.value ?? null;
-    const enr = c?.enrichment || contract?.enrichment || {};
-    const ev = k => enr?.[k]?.value ?? null;
-
-    const name = c.companyName || c.name || cv('company_name') || 'Unknown Company';
-    const industry = c.industry || cv('industry') || '';
-    const city = c.city || cv('city') || '';
-    const country = c.country || cv('country') || '';
-    const location = c.location || (city && country ? `${city}, ${country}` : city || country || '');
-    const website = c.officialWebsite || c.domain || cv('official_website') || cv('company_domain') || '';
-    const email = c.email || cv('business_email') || '';
-    const phone = c.phoneNumber || c.phone || cv('phone_number') || '';
-    const emailStatus = c.emailStatus || cs('business_email') || '';
-    const dmName = c.decisionMakerName || cv('decision_maker_name') || '';
-    const dmTitle = c.decisionMakerTitle || cv('decision_maker_title') || '';
-    const dmProfileUrl = c.decisionMakerProfileUrl || cv('decision_maker_profile_url') || '';
-    const proofTier = c.decisionMakerProofTier || cv('decision_maker_proof_tier') || '';
-    const teamRange = c.employeeCountRange || mv('employee_count_range') || c.companySize || '';
-
-    let serviceLines = c.serviceLines || cv('service_lines') || [];
-    if (typeof serviceLines === 'string') serviceLines = serviceLines.split(/[,;|]/).map(s => s.trim()).filter(Boolean);
-    if (!Array.isArray(serviceLines)) serviceLines = [];
-
-    let keyClients = c.keyClients || cv('key_clients') || [];
-    if (!Array.isArray(keyClients)) keyClients = [];
-
-    let growthSignal = c.growthSignal || cv('growth_signal') || null;
-    if (typeof growthSignal === 'string') { try { growthSignal = JSON.parse(growthSignal); } catch { growthSignal = null; } }
-
-    const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
-    const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
-
-    // Enrichment values
-    const twitterHandle = c.twitterHandle || ev('twitter_handle') || '';
-    const dataCompletenessPct = c.dataCompletenessPct ?? ev('data_completeness_pct') ?? 0;
-
-    let densityTier = c.densityTier || c.density_tier || null;
-    if (typeof densityTier === 'string') {
-      densityTier = { tier: densityTier, label: densityTier.charAt(0).toUpperCase() + densityTier.slice(1) };
-    }
-
-    return {
-      name, industry, location, city, country, website, email, phone, emailStatus,
-      teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
-      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites,
-      densityTier, twitterHandle, dataCompletenessPct
-    };
+  function showLimitBanner(payload) {
+    if (!el.limitBanner) return;
+    if (el.limitBannerMessage) el.limitBannerMessage.textContent = payload?.message || 'You have reached your credit limit.';
+    if (el.limitUpgradeBtn) el.limitUpgradeBtn.href = payload?.upgradeUrl || 'Plan.html';
+    hideFailureBanner();
+    el.limitBanner.hidden = false;
   }
+  function hideLimitBanner() { if (el.limitBanner) el.limitBanner.hidden = true; }
+  if (el.limitCloseBtn) el.limitCloseBtn.addEventListener('click', hideLimitBanner);
 
-  function companyId(c) {
-    if (c && c.companyId != null && String(c.companyId).length) return String(c.companyId);
-    const d = getDisplayValues(c);
-    const namePart = (d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const domainPart = (d.website || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    return `${namePart}-${domainPart}`;
+  function showFailureBanner(message) {
+    if (!el.failureBanner) return;
+    if (el.failureBannerMessage) el.failureBannerMessage.textContent = message || 'Something went wrong. To start a new research, please return to the Home page.';
+    el.failureBanner.hidden = false;
   }
-
-  function getInfo(c) {
-    return c.companyDescription || c.companyInformation || c.description || 'No description.';
-  }
-  function getSummary(c) { return c.companySummary || 'No summary.'; }
+  function hideFailureBanner() { if (el.failureBanner) el.failureBanner.hidden = true; }
+  if (el.failureCloseBtn) el.failureCloseBtn.addEventListener('click', hideFailureBanner);
 
   function handleAuthFailure(response) {
     if (response.status === 401 || response.status === 403) {
@@ -712,103 +606,7 @@
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 250); }, 3200);
   }
 
-  /* ═══════════ CREDIT-BASED USAGE DISPLAY ═══════════ */
-  function renderUsage(usage) {
-    if (!el.usagePill || !el.usageCount || !usage) return;
-    
-    // New Backend Shape: creditLimit, creditsUsed, bonusCredits
-    const limit = Number(usage.creditLimit || 0);
-    const used = Number(usage.creditsUsed || 0);
-    const bonus = Number(usage.bonusCredits || 0);
-    
-    const monthlyLeft = Math.max(0, limit - used);
-    const totalLeft = monthlyLeft + bonus;
-    
-    // Display: "X/Y credits +Z bonus"
-    el.usageCount.textContent = bonus > 0 
-      ? `${monthlyLeft}/${limit} credits +${bonus} bonus` 
-      : `${monthlyLeft}/${limit} credits`;
-      
-    el.usagePill.classList.remove('is-low', 'is-empty');
-    if (totalLeft === 0) el.usagePill.classList.add('is-empty');
-    else if (totalLeft <= Math.max(1, Math.ceil(limit * 0.2))) el.usagePill.classList.add('is-low');
-    
-    el.usagePill.hidden = false;
-  }
-
-  async function loadUsage() {
-    try {
-      const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
-      if (handleAuthFailure(res)) return;
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data?.ok && data.usage) renderUsage(data.usage);
-    } catch (err) { console.warn('[loadUsage]', err); }
-  }
-
-  function showLimitBanner(payload) {
-    if (!el.limitBanner) return;
-    // Payload from backend now contains credit-specific messages
-    if (el.limitBannerMessage) el.limitBannerMessage.textContent = payload?.message || 'You have reached your credit limit.';
-    if (el.limitUpgradeBtn) el.limitUpgradeBtn.href = payload?.upgradeUrl || 'Plan.html';
-    hideFailureBanner();
-    el.limitBanner.hidden = false;
-  }
-  function hideLimitBanner() { if (el.limitBanner) el.limitBanner.hidden = true; }
-  if (el.limitCloseBtn) el.limitCloseBtn.addEventListener('click', hideLimitBanner);
-
-  function showFailureBanner(message) {
-    if (!el.failureBanner) return;
-    if (el.failureBannerMessage) el.failureBannerMessage.textContent = message || 'Something went wrong. To start a new research, please return to the Home page.';
-    el.failureBanner.hidden = false;
-  }
-  function hideFailureBanner() { if (el.failureBanner) el.failureBanner.hidden = true; }
-  if (el.failureCloseBtn) el.failureCloseBtn.addEventListener('click', hideFailureBanner);
-
-  const THINKING_STAGES = [{ duration: 10000 }, { duration: 12000 }, { duration: 20000 }, { duration: 10000 }, { duration: Infinity }];
-  let stageTimers = [];
-
-  function setStageState(idx, state) {
-    const node = el.thinkingStages?.querySelector(`[data-stage="${idx + 1}"]`);
-    if (!node) return;
-    node.classList.remove('is-pending', 'is-active', 'is-complete');
-    node.classList.add(`is-${state}`);
-  }
-  function resetStages() {
-    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
-    if (el.thinkingStill) el.thinkingStill.hidden = true;
-    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
-  }
-  function beginStages() {
-    resetStages();
-    let cumulative = 0;
-    THINKING_STAGES.forEach((stage, index) => {
-      const timer = setTimeout(() => {
-        for (let p = 0; p < index; p++) setStageState(p, 'complete');
-        setStageState(index, 'active');
-        if (index === THINKING_STAGES.length - 1) {
-          const still = setTimeout(() => { if (el.thinkingStill) el.thinkingStill.hidden = false; }, 12000);
-          stageTimers.push(still);
-        }
-      }, cumulative);
-      stageTimers.push(timer);
-      if (stage.duration !== Infinity) cumulative += stage.duration;
-    });
-  }
-  function endStages() {
-    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
-    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
-    setTimeout(() => {
-      if (el.thinkingCard) el.thinkingCard.hidden = true;
-      if (el.thinkingStill) el.thinkingStill.hidden = true;
-    }, 400);
-  }
-  function stopThinkingImmediately() {
-    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
-    if (el.thinkingCard) el.thinkingCard.hidden = true;
-    if (el.thinkingStill) el.thinkingStill.hidden = true;
-  }
-
+  /* ═══════════ CARD RENDERER (LIST VIEW) ═══════════ */
   function cardHTML(company, isNew) {
     injectContractStyles();
     const d = getDisplayValues(company);
@@ -817,78 +615,72 @@
 
     let emailBadge = '';
     if (d.email) {
-      if (d.emailStatus === 'named_verified') emailBadge = '<span class="email-type-badge email-type-named">Named</span>';
-      else if (d.emailStatus === 'role_based') emailBadge = '<span class="email-type-badge email-type-role">Role</span>';
+      if (d.emailStatus === 'named_verified') emailBadge = '<span class="badge badge-green">Named</span>';
+      else if (d.emailStatus === 'role_based') emailBadge = '<span class="badge badge-orange">Role</span>';
     }
 
     let densityBadge = '';
     if (d.densityTier?.tier) {
-      densityBadge = `<span class="card-density-badge density-badge-${esc(d.densityTier.tier)}">${esc(d.densityTier.label || d.densityTier.tier)}</span>`;
+      const cls = d.densityTier.tier === 'dense' ? 'badge-green' : d.densityTier.tier === 'medium' ? 'badge-blue' : 'badge-orange';
+      densityBadge = `<span class="badge ${cls}">${esc(d.densityTier.label || d.densityTier.tier)}</span>`;
     }
 
     let growthPill = '';
     if (d.growthSignal?.signal_type) {
-      const icon = GROWTH_SIGNAL_ICONS[d.growthSignal.signal_type] || '📈';
-      const label = GROWTH_SIGNAL_LABELS[d.growthSignal.signal_type] || d.growthSignal.signal_type;
-      growthPill = `<span class="card-growth-pill">${icon} ${esc(label)}</span>`;
+      const icons = { hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝' };
+      const labels = { hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client' };
+      growthPill = `<span class="chip">${icons[d.growthSignal.signal_type]} ${labels[d.growthSignal.signal_type]}</span>`;
     }
 
-    const angleHint = d.outreachAngle ? `<span class="card-angle-hint">✦ Angle ready</span>` : '';
+    const angleHint = d.outreachAngle ? `<span class="badge badge-green">✦ Angle ready</span>` : '';
 
     const serviceLine = d.serviceLines.length
-      ? `<span class="card-service-line">${esc(d.serviceLines.slice(0, 4).join(' · '))}${d.serviceLines.length > 4 ? ' +' + (d.serviceLines.length - 4) : ''}</span>`
+      ? `<span style="font-size:11px;opacity:.7;display:block;margin-top:4px;">${esc(d.serviceLines.slice(0, 3).join(' · '))}${d.serviceLines.length > 3 ? ' +' + (d.serviceLines.length - 3) : ''}</span>`
       : '';
 
-    const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
+    const dmLine = d.dmName ? `<span style="font-size:12px;opacity:.8;display:block;margin-top:2px;">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
-    // Quality dot based on data completeness
     let qualityDot = '';
     if (d.dataCompletenessPct > 0) {
-      const qClass = d.dataCompletenessPct >= 80 ? 'card-quality-high' : d.dataCompletenessPct >= 50 ? 'card-quality-mid' : 'card-quality-low';
-      qualityDot = `<span class="card-quality-dot ${qClass}" title="${d.dataCompletenessPct}% data completeness"></span>`;
+      const qClass = d.dataCompletenessPct >= 80 ? 'badge-green' : d.dataCompletenessPct >= 50 ? 'badge-orange' : 'badge-gray';
+      qualityDot = `<span class="badge ${qClass}" title="${d.dataCompletenessPct}% complete">${d.dataCompletenessPct}%</span>`;
     }
 
-    // Twitter handle on card
-    const twitterLine = d.twitterHandle
-      ? `<a class="twitter-link" href="https://twitter.com/${esc(d.twitterHandle.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(d.twitterHandle.replace(/^@/, ''))}</a>`
-      : '';
-
-    return `<article class="company" data-cid="${esc(cid)}">
-      <div class="company-main">
-        <div class="company-logo ${gradClass(d.name)}">${esc(initials(d.name))}</div>
-        <div class="company-body">
-          <div class="company-head">
-            <h3 class="company-name">${esc(d.name)}${isNew ? '<span class="new-badge">NEW</span>' : ''}${densityBadge}${qualityDot}</h3>
-            <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}">
-              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              <span>${isSaved ? 'Saved' : 'Save'}</span>
+    return `<article class="company" data-cid="${esc(cid)}" style="padding:16px; border:1px solid rgba(128,128,128,.1); border-radius:12px; margin-bottom:12px; background:#fff; transition:box-shadow .2s;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div class="company-logo ${gradClass(d.name)}" style="width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; flex-shrink:0;">${esc(initials(d.name))}</div>
+        <div style="flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:16px; font-weight:700;">${esc(d.name)} ${isNew ? '<span class="badge badge-blue">NEW</span>' : ''} ${densityBadge} ${qualityDot}</h3>
+            <button class="save-btn${isSaved ? ' is-saved' : ''}" type="button" data-save-btn data-cid="${esc(cid)}" style="background:none; border:none; cursor:pointer; color:#666;">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             </button>
           </div>
-          <div class="company-meta">
-            ${d.industry ? `<span class="meta">${esc(d.industry)}</span>` : ''}
-            ${d.location ? `<span class="meta">${esc(d.location)}</span>` : ''}
-            ${d.teamRange ? `<span class="meta">${esc(d.teamRange)}</span>` : ''}
-            ${dmLine}
-          </div>
+          <div style="font-size:13px; opacity:.7; margin-top:4px;">${esc(d.industry)} · ${esc(d.location)}</div>
+          ${dmLine}
           ${serviceLine}
-          ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}${twitterLine}</span>` : ''}
-          ${growthPill}${angleHint}
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            ${d.email ? `<span style="font-size:12px; background:rgba(0,223,255,.1); padding:2px 6px; border-radius:4px;">${esc(d.email)} ${emailBadge}</span>` : ''}
+            ${growthPill}
+            ${angleHint}
+          </div>
         </div>
       </div>
-      <div class="company-action-bar">
-        <button class="action-btn view-details-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-          View details
-        </button>
-        <span class="action-divider" aria-hidden="true"></span>
-        <button class="action-btn open-result-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Open results
-        </button>
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="action-btn view-details-btn" type="button" style="flex:1; padding:8px; background:transparent; border:1px solid rgba(128,128,128,.2); border-radius:6px; cursor:pointer; font-size:13px;">View Details</button>
       </div>
     </article>`;
   }
 
+  function companyId(c) {
+    if (c && c.companyId != null && String(c.companyId).length) return String(c.companyId);
+    const d = getDisplayValues(c);
+    const namePart = (d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const domainPart = (d.website || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `${namePart}-${domainPart}`;
+  }
+
+  /* ═══════════ LIST MANAGEMENT LOGIC ═══════════ */
   function skeletonHTML() {
     const row = `<div class="skeleton-row"><div class="sk-icon"></div><div class="sk-body"><div class="sk-line sk-line-lg"></div><div class="sk-line sk-line-sm"></div></div><div class="sk-button"></div></div>`;
     return `<div class="recent-skeleton">${row}${row}${row}</div>`;
@@ -1030,8 +822,6 @@
       button.classList.toggle('is-saved', isSaved);
       const icon = button.querySelector('svg');
       if (icon) icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
-      const label = button.querySelector('span');
-      if (label) label.textContent = isSaved ? 'Saved' : 'Save';
     });
   }
 
@@ -1043,258 +833,9 @@
       if (!card || !container.contains(card)) return;
       const company = cache[card.dataset.cid];
       if (event.target.closest('.view-details-btn')) { if (company) openModal(company); else showToast('Company details unavailable.'); return; }
-      if (event.target.closest('.open-result-btn')) { window.location.href = 'Home.html'; return; }
       const saveBtn = event.target.closest('[data-save-btn]');
       if (saveBtn) { event.stopPropagation(); if (company) toggleSave(company); return; }
     });
-  }
-
-  function attachReportForm(overlay, company, currentValueMap) {
-    const trigger = overlay.querySelector('[data-report-trigger]');
-    const form = overlay.querySelector('[data-report-form]');
-    const select = overlay.querySelector('[data-report-field]');
-    const textarea = overlay.querySelector('[data-report-text]');
-    const submitBtn = overlay.querySelector('[data-report-submit]');
-    const cancelBtn = overlay.querySelector('[data-report-cancel]');
-    const errorEl = overlay.querySelector('[data-report-error]');
-    const doneEl = overlay.querySelector('[data-report-done]');
-    if (!trigger || !form || !select || !textarea || !submitBtn) return;
-
-    const cid = companyId(company);
-    const name = company.companyName || company.name || 'Unknown Company';
-
-    function sync() { submitBtn.disabled = !(select.value && textarea.value.trim().length > 0); }
-    function open() {
-      trigger.hidden = true; doneEl.hidden = true; errorEl.hidden = true; errorEl.textContent = '';
-      form.hidden = false; select.value = ''; textarea.value = ''; sync();
-      requestAnimationFrame(() => { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); textarea.focus(); });
-    }
-    function close() { form.hidden = true; errorEl.hidden = true; errorEl.textContent = ''; trigger.hidden = false; }
-    function err(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
-
-    trigger.addEventListener('click', open);
-    if (cancelBtn) cancelBtn.addEventListener('click', close);
-    select.addEventListener('change', sync);
-    textarea.addEventListener('input', sync);
-
-    submitBtn.addEventListener('click', async () => {
-      if (submitBtn.disabled) return;
-      const field = select.value;
-      const correction = textarea.value.trim();
-      if (!field || !correction) return;
-      submitBtn.disabled = true;
-      const original = submitBtn.textContent;
-      submitBtn.textContent = 'Submitting…';
-      errorEl.hidden = true;
-      try {
-        const res = await fetch(`${API_BASE}/api/leads/report-correction`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-          body: JSON.stringify({ companyId: cid, companyName: name, field, currentValue: String(currentValueMap[field] ?? ''), correction })
-        });
-        if (handleAuthFailure(res)) return;
-        let payload = {}; try { payload = await res.json(); } catch {}
-        if (!res.ok) { err(payload?.error || 'Could not submit.'); submitBtn.textContent = original; sync(); return; }
-        form.hidden = true; doneEl.hidden = false; submitBtn.textContent = original;
-        setTimeout(() => { if (!document.body.contains(overlay)) return; doneEl.hidden = true; trigger.hidden = false; }, 4000);
-      } catch (e) { console.error('[reportCorrection]', e); err('Could not submit.'); submitBtn.textContent = original; sync(); }
-    });
-  }
-
-  function openModal(company) {
-    injectContractStyles();
-    const d = getDisplayValues(company);
-    const information = getInfo(company);
-    const summary = getSummary(company);
-    const whyMatched = company.whyMatched || contractVal(company, 'why_it_matches') || '';
-    const sourceReferences = Array.isArray(company.sourceReferences) ? company.sourceReferences.filter(r => r && r.url) : [];
-    const cvSources = contractVal(company, 'source_urls');
-    const sourceUrls = Array.isArray(company.sourceUrls) ? company.sourceUrls : (Array.isArray(cvSources) ? cvSources : []);
-
-    const currentValueMap = {
-      companyName: d.name, industry: d.industry, location: d.location, officialWebsite: d.website,
-      email: d.email, phoneNumber: d.phone, companyInformation: information, other: '',
-      city: d.city, country: d.country,
-      serviceLines: d.serviceLines.join(', '),
-      keyClients: d.keyClients.map(c => typeof c === 'object' ? c.name : c).join(', '),
-      growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
-      decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
-      decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
-      decisionMakerProfileUrl: d.dmProfileUrl,
-      outreachAngle: d.outreachAngle,
-      employeeCountRange: d.teamRange,
-      metaDescription: company.metaDescription || contractVal(company, 'meta_description') || '',
-      twitterHandle: d.twitterHandle,
-      language: company.language || contractVal(company, 'language') || ''
-    };
-
-    const websiteHtml = d.website ? `<a href="${esc(d.website.startsWith('http') ? d.website : `https://${d.website}`)}" target="_blank" rel="noopener">${esc(d.website)}</a>` : `<span class="modal-muted">Not found</span>`;
-    const emailHtml = d.email ? esc(d.email) : `<span class="modal-muted">Not found</span>`;
-    const phoneHtml = d.phone ? esc(d.phone) : `<span class="modal-muted">Not found</span>`;
-    const subLineHtml = d.website ? `<div class="company-modal-sub">${esc(d.website)}</div>` : '';
-
-    let sourcesHtml;
-    if (sourceReferences.length) {
-      const initial = sourceReferences.slice(0, 3);
-      const remaining = sourceReferences.length - 3;
-      sourcesHtml = `<ul class="modal-source-refs">${initial.map(ref => `<li><div class="source-ref-label">${esc(ref.label || 'Source')}</div><a href="${esc(ref.url)}" target="_blank" rel="noopener">${esc(ref.url)}</a></li>`).join('')}</ul>`;
-      if (remaining > 0) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceReferences.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-refs hidden-sources" style="display:none;"></ul>`;
-    } else if (sourceUrls.length) {
-      const initial = sourceUrls.slice(0, 3);
-      const remaining = sourceUrls.length - 3;
-      sourcesHtml = `<ul class="modal-source-list">${initial.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
-      if (remaining > 0) sourcesHtml += `<div class="source-toggle-wrapper"><button class="source-toggle-btn" type="button" data-urls="${esc(JSON.stringify(sourceUrls.slice(3)))}" data-count="${remaining}">+ Show ${remaining} more source${remaining !== 1 ? 's' : ''}</button></div><ul class="modal-source-list hidden-sources" style="display:none;"></ul>`;
-    } else {
-      sourcesHtml = `<span class="modal-muted">Not found</span>`;
-    }
-
-    let whyHtml;
-    if (!whyMatched || !String(whyMatched).trim()) {
-      whyHtml = `<span class="modal-muted">Not found</span>`;
-    } else {
-      const paragraphs = []; const bullets = [];
-      String(whyMatched).split(/\r?\n/).forEach(raw => {
-        const line = raw.trim();
-        if (!line) return;
-        if (line.startsWith('- ')) bullets.push(line.slice(2).trim());
-        else paragraphs.push(line);
-      });
-      const parts = paragraphs.map(p => `<p class="modal-why-p">${esc(p)}</p>`);
-      if (bullets.length) parts.push(`<ul class="modal-why-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`);
-      whyHtml = parts.join('');
-    }
-
-    let angleHtml = '';
-    if (d.outreachAngle) {
-      const cites = Array.isArray(d.outreachCites) && d.outreachCites.length
-        ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => FIELD_FRIENDLY[f] || f).join(', '))}</div>`
-        : '';
-      angleHtml = `<div class="angle-block">
-        <div class="angle-head">
-          <span class="angle-label">✦ Outreach angle</span>
-          <button class="angle-copy-btn" type="button" data-angle-copy>Copy</button>
-        </div>
-        <div class="angle-text" data-angle-text>${esc(d.outreachAngle)}</div>
-        ${cites}
-      </div>`;
-    }
-
-    const dmRow = d.dmName
-      ? `<div class="modal-row"><div class="modal-row-label">Decision-maker</div><div class="modal-row-value">${esc(d.dmName)}${d.dmTitle ? ' — ' + esc(d.dmTitle) : ''}${d.dmProfileUrl ? ` <a href="${esc(d.dmProfileUrl)}" target="_blank" rel="noopener">profile</a>` : ''}${d.proofTier ? `<span class="proof-tier-badge proof-tier-${esc(d.proofTier)}">${esc(PROOF_TIER_LABELS[d.proofTier] || d.proofTier)}</span>` : ''}</div></div>`
-      : '';
-
-    const fieldOptions = REPORT_FIELDS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('');
-    const contractSection = contractHTML(company);
-
-    const html = `
-      <div class="company-modal-overlay" id="companyModalOverlay">
-        <div class="company-modal-card" role="dialog" aria-modal="true">
-          <button class="company-modal-close" type="button" aria-label="Close">&times;</button>
-          <div class="company-modal-head">
-            <div class="company-modal-avatar ${gradClass(d.name)}">${esc(initials(d.name))}</div>
-            <div class="company-modal-headtext"><h2>${esc(d.name)}</h2>${subLineHtml}</div>
-          </div>
-          ${angleHtml}
-          <div class="modal-row"><div class="modal-row-label">Industry</div><div class="modal-row-value">${d.industry ? esc(d.industry) : '<span class="modal-muted">Not found</span>'}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Location</div><div class="modal-row-value">${d.location ? esc(d.location) : '<span class="modal-muted">Not found</span>'}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Official website</div><div class="modal-row-value">${websiteHtml}</div></div>
-          ${d.serviceLines.length ? `<div class="modal-row"><div class="modal-row-label">Services</div><div class="modal-row-value">${renderServiceLines(d.serviceLines)}</div></div>` : ''}
-          ${d.keyClients.length ? `<div class="modal-row"><div class="modal-row-label">Key clients</div><div class="modal-row-value">${renderKeyClients(d.keyClients)}</div></div>` : ''}
-          ${dmRow}
-          <div class="modal-block" data-modal-block><div class="modal-block-label">Information</div><p class="modal-info" data-modal-info>${esc(information)}</p><button class="see-more-btn" type="button" data-modal-see-more hidden>See more</button></div>
-          <div class="modal-block" data-modal-block-summary><div class="modal-block-label">Summary</div><p class="modal-summary" data-modal-summary>${esc(summary)}</p><button class="see-more-btn" type="button" data-modal-summary-see-more hidden>See more</button></div>
-          <div class="modal-row"><div class="modal-row-label">Email</div><div class="modal-row-value">${emailHtml}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Phone number</div><div class="modal-row-value">${phoneHtml}</div></div>
-          <div class="modal-row"><div class="modal-row-label">Source references</div><div class="modal-row-value">${sourcesHtml}</div></div>
-          <div class="modal-block" data-modal-block-why><div class="modal-block-label">Why it matched</div><div class="modal-why" data-modal-why>${whyHtml}</div><button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button></div>
-          ${contractSection}
-          <div class="modal-report">
-            <button class="modal-report-trigger" type="button" data-report-trigger>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-              Report incorrect information
-            </button>
-            <div class="modal-report-form" data-report-form hidden>
-              <div class="modal-report-title">Report incorrect information</div>
-              <label class="modal-report-label">Which field is incorrect?</label>
-              <select class="modal-report-select" data-report-field><option value="">Select a field</option>${fieldOptions}</select>
-              <label class="modal-report-label">What should it be?</label>
-              <textarea class="modal-report-textarea" data-report-text rows="3" maxlength="500" placeholder="What is the correct information?"></textarea>
-              <div class="modal-report-error" data-report-error hidden></div>
-              <div class="modal-report-actions"><button class="modal-report-cancel" type="button" data-report-cancel>Cancel</button><button class="modal-report-submit" type="button" data-report-submit disabled>Submit report</button></div>
-            </div>
-            <div class="modal-report-done" data-report-done hidden>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Thank you. Your correction has been submitted and will be reviewed.
-            </div>
-          </div>
-        </div>
-      </div>`;
-
-    document.body.insertAdjacentHTML('beforeend', html);
-    const overlay = document.getElementById('companyModalOverlay');
-    const closeModal = () => overlay.remove();
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    overlay.querySelector('.company-modal-close').addEventListener('click', closeModal);
-
-    const copyBtn = overlay.querySelector('[data-angle-copy]');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        const text = overlay.querySelector('[data-angle-text]')?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(text);
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
-        } catch { showToast('Could not copy. Select the text manually.'); }
-      });
-    }
-
-    // Enrichment toggle
-    const enrToggle = overlay.querySelector('[data-enrichment-toggle]');
-    const enrBody = overlay.querySelector('[data-enrichment-body]');
-    if (enrToggle && enrBody) {
-      enrToggle.addEventListener('click', () => {
-        enrToggle.classList.toggle('is-open');
-        enrBody.classList.toggle('is-open');
-      });
-    }
-
-    function attachSeeMore(blockSel, textSel, btnSel) {
-      const block = overlay.querySelector(blockSel);
-      const textEl = overlay.querySelector(textSel);
-      const btn = overlay.querySelector(btnSel);
-      if (!block || !textEl || !btn) return;
-      requestAnimationFrame(() => { if (textEl.scrollHeight > textEl.clientHeight + 2) btn.hidden = false; });
-      btn.addEventListener('click', () => {
-        const expanded = block.classList.toggle('is-expanded');
-        btn.textContent = expanded ? 'See less' : 'See more';
-      });
-    }
-    attachSeeMore('[data-modal-block]', '[data-modal-info]', '[data-modal-see-more]');
-    attachSeeMore('[data-modal-block-summary]', '[data-modal-summary]', '[data-modal-summary-see-more]');
-    attachSeeMore('[data-modal-block-why]', '[data-modal-why]', '[data-modal-why-see-more]');
-
-    const toggleBtn = overlay.querySelector('.source-toggle-btn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const hiddenList = overlay.querySelector('.hidden-sources');
-        if (!hiddenList) return;
-        const isHidden = hiddenList.style.display === 'none';
-        let urls = []; try { urls = JSON.parse(toggleBtn.dataset.urls || '[]'); if (!Array.isArray(urls)) urls = []; } catch { urls = []; }
-        const count = toggleBtn.dataset.count;
-        if (isHidden) {
-          const isRefs = hiddenList.classList.contains('modal-source-refs');
-          hiddenList.innerHTML = urls.map(item => isRefs
-            ? `<li><div class="source-ref-label">${esc(item.label || 'Source')}</div><a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.url)}</a></li>`
-            : `<li><a href="${esc(item)}" target="_blank" rel="noopener">${esc(item)}</a></li>`).join('');
-          hiddenList.style.display = isRefs ? 'flex' : 'block';
-          toggleBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Show fewer sources`;
-        } else {
-          hiddenList.style.display = 'none'; hiddenList.innerHTML = '';
-          toggleBtn.innerHTML = `+ Show ${count} more source${count !== '1' ? 's' : ''}`;
-        }
-      });
-    }
-
-    attachReportForm(overlay, company, currentValueMap);
   }
 
   async function loadSavedIds() {
@@ -1470,7 +1011,6 @@
           endStages();
           if (companies.length > 0) setTimeout(() => showFeedbackModal(currentJobId || 'unknown-job'), 1200);
           else {
-            // Zero results — still show diagnostics if we have ledger data
             const zeroMeta = {
               companiesDelivered: 0,
               companiesRequested: 10,
@@ -1497,6 +1037,50 @@
       if (error && error.message === 'limit') { sessionStorage.removeItem(attemptKey); return; }
       showFailureBanner('Network error. To start a new research, please return to the Home page.');
     }
+  }
+
+  const THINKING_STAGES = [{ duration: 10000 }, { duration: 12000 }, { duration: 20000 }, { duration: 10000 }, { duration: Infinity }];
+  let stageTimers = [];
+
+  function setStageState(idx, state) {
+    const node = el.thinkingStages?.querySelector(`[data-stage="${idx + 1}"]`);
+    if (!node) return;
+    node.classList.remove('is-pending', 'is-active', 'is-complete');
+    node.classList.add(`is-${state}`);
+  }
+  function resetStages() {
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
+    if (el.thinkingStill) el.thinkingStill.hidden = true;
+    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'pending');
+  }
+  function beginStages() {
+    resetStages();
+    let cumulative = 0;
+    THINKING_STAGES.forEach((stage, index) => {
+      const timer = setTimeout(() => {
+        for (let p = 0; p < index; p++) setStageState(p, 'complete');
+        setStageState(index, 'active');
+        if (index === THINKING_STAGES.length - 1) {
+          const still = setTimeout(() => { if (el.thinkingStill) el.thinkingStill.hidden = false; }, 12000);
+          stageTimers.push(still);
+        }
+      }, cumulative);
+      stageTimers.push(timer);
+      if (stage.duration !== Infinity) cumulative += stage.duration;
+    });
+  }
+  function endStages() {
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
+    for (let i = 0; i < THINKING_STAGES.length; i++) setStageState(i, 'complete');
+    setTimeout(() => {
+      if (el.thinkingCard) el.thinkingCard.hidden = true;
+      if (el.thinkingStill) el.thinkingStill.hidden = true;
+    }, 400);
+  }
+  function stopThinkingImmediately() {
+    stageTimers.forEach(t => clearTimeout(t)); stageTimers = [];
+    if (el.thinkingCard) el.thinkingCard.hidden = true;
+    if (el.thinkingStill) el.thinkingStill.hidden = true;
   }
 
   if (el.loadMoreBtn) el.loadMoreBtn.addEventListener('click', loadMoreB);
