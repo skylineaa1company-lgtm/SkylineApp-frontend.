@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030918">
-  <meta name="description" content="Explore Skyline AI pricing for business discovery and company research. Compare plans for marketing and advertising agencies.">
+  <meta name="description" content="Explore Skyline AI pricing for business research and company profiles. Compare plans for marketing and advertising agencies.">
   <link rel="canonical" href="https://www.skylinehq.app/Pricing.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Skyline AI Pricing | Business Discovery & Company Research">
-  <meta property="og:description" content="Compare Skyline AI plans for discovering and researching potential business clients.">
+  <meta property="og:title" content="Skyline AI Pricing | Business Research & Company Profiles">
+  <meta property="og:description" content="Compare Skyline AI plans for researching companies and preparing outreach-ready company profiles.">
   <meta property="og:url" content="https://www.skylinehq.app/Pricing.html">
-  <title>Skyline AI Pricing | Business Discovery & Company Research</title>
+  <title>Skyline AI Pricing | Business Research & Company Profiles</title>
   <style>
     :root {
       color-scheme: dark;
@@ -23,8 +23,10 @@
       --blue: #60a5fa;
       --green: #34d399;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       background: radial-gradient(circle at 50% 0%, #10244a 0, var(--bg) 42rem);
@@ -32,57 +34,307 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
     }
+
     a { color: inherit; text-decoration: none; }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
-    header { border-bottom: 1px solid var(--line); background: rgba(3,9,24,.82); }
-    nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { font-size: 1.18rem; font-weight: 800; letter-spacing: -.04em; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 40px));
+      margin: auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(3, 9, 24, .82);
+    }
+
+    nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
     .brand span { color: var(--blue); }
-    .navlinks { display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: .92rem; }
-    .navlinks a:hover, footer a:hover { color: var(--text); }
-    .button { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #0ea5e9); color: white; font-weight: 700; border: 1px solid rgba(147,197,253,.25); }
-    .button.secondary { background: transparent; border: 1px solid var(--line); color: var(--text); }
-    .hero { text-align: center; padding: 76px 0 42px; }
-    .eyebrow { color: var(--green); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-    h1 { margin: 12px 0; font-size: clamp(2.2rem, 5vw, 3.7rem); line-height: 1.08; letter-spacing: -.055em; }
-    .hero p { max-width: 680px; margin: 16px auto 0; color: var(--muted); font-size: 1.08rem; }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 22px 0 34px; align-items: stretch; }
-    .plan { position: relative; display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, rgba(13,27,51,.96), rgba(7,16,32,.96)); min-width: 0; }
-    .plan.featured { border-color: rgba(96,165,250,.7); box-shadow: 0 0 0 1px rgba(96,165,250,.16), 0 18px 55px rgba(37,99,235,.12); }
-    .tag { display: inline-block; align-self: flex-start; padding: 4px 9px; border-radius: 999px; background: rgba(96,165,250,.12); color: #93c5fd; font-size: .72rem; font-weight: 800; }
-    h2 { margin: 13px 0 4px; font-size: 1.25rem; }
-    .desc { min-height: 48px; margin: 0; color: var(--muted); font-size: .88rem; }
-    .price { margin: 19px 0 2px; font-size: 2.15rem; line-height: 1.15; font-weight: 850; letter-spacing: -.05em; }
-    .period { color: var(--muted); font-size: .83rem; }
-    .credits { margin: 17px 0 4px; padding: 12px; border-radius: 10px; background: rgba(148,163,184,.07); font-weight: 750; font-size: .92rem; }
-    ul { margin: 16px 0 22px; padding: 0; list-style: none; color: #d5deeb; font-size: .87rem; }
-    li { margin: 9px 0; padding-left: 21px; position: relative; }
-    li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 900; }
-    .plan .button { margin-top: auto; width: 100%; }
-    .note { color: var(--muted); font-size: .82rem; max-width: 850px; margin: 0 auto; text-align: center; }
-    .pack { max-width: 720px; margin: 34px auto 70px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: rgba(10,20,40,.88); display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
+
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .navlinks a:hover,
+    footer a:hover { color: var(--text); }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: white;
+      font-weight: 700;
+      border: 1px solid rgba(147, 197, 253, .25);
+    }
+
+    .button.secondary {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 76px 0 42px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 12px 0;
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      line-height: 1.08;
+      letter-spacing: -.055em;
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 16px auto 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 22px 0 34px;
+      align-items: stretch;
+    }
+
+    .plan {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(13, 27, 51, .96), rgba(7, 16, 32, .96));
+      min-width: 0;
+    }
+
+    .plan.featured {
+      border-color: rgba(96, 165, 250, .7);
+      box-shadow:
+        0 0 0 1px rgba(96, 165, 250, .16),
+        0 18px 55px rgba(37, 99, 235, .12);
+    }
+
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, .12);
+      color: #93c5fd;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 13px 0 4px;
+      font-size: 1.25rem;
+    }
+
+    .desc {
+      min-height: 48px;
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .price {
+      margin: 19px 0 2px;
+      font-size: 2.15rem;
+      line-height: 1.15;
+      font-weight: 850;
+      letter-spacing: -.05em;
+    }
+
+    .period {
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .credits {
+      margin: 17px 0 4px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, .07);
+      font-weight: 750;
+      font-size: .92rem;
+    }
+
+    ul {
+      margin: 16px 0 22px;
+      padding: 0;
+      list-style: none;
+      color: #d5deeb;
+      font-size: .87rem;
+    }
+
+    li {
+      margin: 9px 0;
+      padding-left: 21px;
+      position: relative;
+    }
+
+    li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .plan .button {
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .82rem;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pack {
+      max-width: 720px;
+      margin: 34px auto 70px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(10, 20, 40, .88);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
     .pack h2 { margin: 0 0 5px; }
-    .pack p { color: var(--muted); margin: 0; font-size: .9rem; }
-    .pack-price { font-size: 1.9rem; font-weight: 850; white-space: nowrap; }
-    .faq { max-width: 800px; margin: 0 auto 76px; }
-    .faq h2 { text-align: center; font-size: 1.7rem; margin-bottom: 20px; }
-    details { padding: 17px 0; border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; font-weight: 700; }
-    details p { color: var(--muted); margin: 10px 0 0; font-size: .92rem; }
-    footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted); font-size: .85rem; }
-    .foot { display: flex; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
-    .footlinks { display: flex; gap: 18px; flex-wrap: wrap; }
-    @media (max-width: 950px) { .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+    .pack p {
+      color: var(--muted);
+      margin: 0;
+      font-size: .9rem;
+    }
+
+    .pack-price {
+      font-size: 1.9rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .faq {
+      max-width: 800px;
+      margin: 0 auto 76px;
+    }
+
+    .faq h2 {
+      text-align: center;
+      font-size: 1.7rem;
+      margin-bottom: 20px;
+    }
+
+    details {
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    details p {
+      color: var(--muted);
+      margin: 10px 0 0;
+      font-size: .92rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 0;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .footlinks {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 950px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 600px) {
-      .wrap { width: min(100% - 28px, 520px); }
+      .wrap {
+        width: min(100% - 28px, 520px);
+      }
+
       nav { min-height: 68px; }
-      .navlinks { gap: 12px; font-size: .82rem; }
+
+      .navlinks {
+        gap: 12px;
+        font-size: .82rem;
+      }
+
       .navlinks .hide-mobile { display: none; }
+
       .hero { padding: 58px 0 26px; }
-      .grid { grid-template-columns: 1fr; gap: 13px; }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
       .plan { padding: 22px; }
       .desc { min-height: 0; }
-      .pack { grid-template-columns: 1fr; margin: 28px auto 56px; padding: 22px; }
+
+      .pack {
+        grid-template-columns: 1fr;
+        margin: 28px auto 56px;
+        padding: 22px;
+      }
+
       .pack-price { font-size: 1.7rem; }
     }
   </style>
@@ -105,22 +357,27 @@
     <section class="hero wrap">
       <div class="eyebrow">Straightforward plans</div>
       <h1>Choose the right plan for your research.</h1>
-      <p>Discover potential business clients, explore company profiles and review publicly available business information with AI-assisted research.</p>
+      <p>
+        Research companies that may match your ideal customer profile,
+        review publicly available business information, and prepare
+        outreach-ready company profiles with AI-assisted research.
+      </p>
     </section>
 
     <section class="wrap" aria-label="Subscription plans">
       <div class="grid">
         <article class="plan">
-          <span class="tag">Try Skyline</span>
-          <h2>Free Trial</h2>
-          <p class="desc">Explore Skyline's business discovery and company research workflow.</p>
+          <span class="tag">Get started</span>
+          <h2>Free</h2>
+          <p class="desc">Explore Skyline’s business-research and company-profile workflow.</p>
           <div class="price">$0</div>
-          <div class="period">Free trial</div>
+          <div class="period">Free plan</div>
           <div class="credits">10 company credits</div>
           <ul>
-            <li>1 Skyline request</li>
-            <li>Explore company profiles</li>
+            <li>1 company research request</li>
+            <li>Up to 10 company profiles per request</li>
             <li>Review available public business information</li>
+            <li>Source links where available</li>
           </ul>
           <a class="button secondary" href="signup.html">Get started</a>
         </article>
@@ -128,12 +385,13 @@
         <article class="plan">
           <span class="tag">For individuals</span>
           <h2>Starter</h2>
-          <p class="desc">For users beginning a consistent business research workflow.</p>
+          <p class="desc">For users beginning a consistent business-research workflow.</p>
           <div class="price">$39</div>
           <div class="period">per month</div>
           <div class="credits">50 company credits</div>
           <ul>
-            <li>5 Skyline requests</li>
+            <li>5 company research requests</li>
+            <li>Up to 10 company profiles per request</li>
             <li>Company discovery and profiles</li>
             <li>Public business information and sources</li>
             <li>Saved research and history</li>
@@ -149,7 +407,8 @@
           <div class="period">per month</div>
           <div class="credits">200 company credits</div>
           <ul>
-            <li>20 Skyline requests</li>
+            <li>20 company research requests</li>
+            <li>Up to 10 company profiles per request</li>
             <li>Company discovery and profiles</li>
             <li>Public business information and sources</li>
             <li>Saved research and history</li>
@@ -160,12 +419,13 @@
         <article class="plan">
           <span class="tag">For agencies</span>
           <h2>Agency</h2>
-          <p class="desc">For agencies with higher-volume company research needs.</p>
+          <p class="desc">For agencies with higher-volume company-research needs.</p>
           <div class="price">$249</div>
           <div class="period">per month</div>
           <div class="credits">750 company credits</div>
           <ul>
-            <li>75 Skyline requests</li>
+            <li>75 company research requests</li>
+            <li>Up to 10 company profiles per request</li>
             <li>Company discovery and profiles</li>
             <li>Public business information and sources</li>
             <li>Saved research and history</li>
@@ -173,15 +433,28 @@
           <a class="button" href="signup.html">Choose Agency</a>
         </article>
       </div>
-      <p class="note">A request can return up to 10 company profiles. Company credits are deducted only for successfully delivered company profiles. Information availability varies by business and public sources.</p>
+
+      <p class="note">
+        1 company credit = 1 successfully delivered company-research profile.
+        A company research request may return up to 10 company profiles.
+        Company credits are deducted only for successfully delivered company profiles.
+        Information availability varies by business and public sources.
+        Skyline does not send unsolicited emails, SMS messages, calls, or other
+        communications on behalf of customers. Customers are responsible for ensuring
+        that their own outreach complies with applicable laws.
+      </p>
     </section>
 
     <section class="wrap">
       <article class="pack">
         <div>
           <span class="tag">One-time purchase</span>
-          <h2>Agency Credit Pack</h2>
-          <p>Additional company credits for eligible customers. Credits are valid for 90 days. This pack is not available to customers already on a monthly plan.</p>
+          <h2>Company Credit Pack</h2>
+          <p>
+            Additional company credits for eligible customers.
+            Credits are valid for 90 days from purchase.
+            This pack is not available to customers already on a monthly plan.
+          </p>
           <div class="credits">60 company credits</div>
         </div>
         <div>
@@ -194,21 +467,54 @@
 
     <section class="faq wrap">
       <h2>Pricing questions</h2>
+
+      <details>
+        <summary>What is a company credit?</summary>
+        <p>
+          One company credit represents one successfully delivered company-research profile.
+          A company research request may return up to 10 company profiles.
+        </p>
+      </details>
+
       <details>
         <summary>When are company credits deducted?</summary>
-        <p>Credits are deducted only for company profiles successfully delivered.</p>
+        <p>
+          Credits are deducted only for company profiles successfully delivered.
+          A failed or incomplete research request does not automatically consume a credit.
+        </p>
       </details>
+
       <details>
-        <summary>How many companies can a request return?</summary>
-        <p>A request can return up to 10 company profiles. The number successfully delivered may vary.</p>
+        <summary>How many companies can one request return?</summary>
+        <p>
+          A company research request can return up to 10 company profiles.
+          The number successfully delivered may vary.
+        </p>
       </details>
+
       <details>
         <summary>Are all company details always available?</summary>
-        <p>No. Skyline relies on publicly available information. Some details may be unavailable or cannot be confirmed from reliable sources.</p>
+        <p>
+          No. Skyline relies on publicly available information.
+          Some details may be unavailable or cannot be confirmed from reliable sources.
+        </p>
       </details>
+
       <details>
-        <summary>How long are Agency Credit Pack credits valid?</summary>
-        <p>Agency Credit Pack credits are valid for 90 days from purchase, subject to the applicable plan terms.</p>
+        <summary>Does Skyline send outreach for customers?</summary>
+        <p>
+          No. Skyline does not send unsolicited emails, SMS messages, calls, or other
+          communications on behalf of customers. Customers are responsible for their own
+          outreach and compliance with applicable laws.
+        </p>
+      </details>
+
+      <details>
+        <summary>How long are Company Credit Pack credits valid?</summary>
+        <p>
+          Company Credit Pack credits are valid for 90 days from purchase,
+          subject to the applicable plan terms.
+        </p>
       </details>
     </section>
   </main>
@@ -220,9 +526,10 @@
         <a href="Privacy.html">Privacy Policy</a>
         <a href="Terms.html">Terms of Service</a>
         <a href="Refund-Policy.html">Refund Policy</a>
+        <a href="Data-Compliance.html">Data & Compliance Policy</a>
         <a href="Contact.html">Contact</a>
       </div>
     </div>
   </footer>
 </body>
-</html>
+  </html>
