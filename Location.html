@@ -8,20 +8,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ============ RESET & BASE ============ */
     :root {
-      --bg-main:      #030914;
-      --bg-card:      #071527;
-      --cyan:         #00E5FF;
-      --cyan-teal:    #00B4D8;
-      --white:        #FFFFFF;
-      --muted:        #94A3B8;
-      --danger:       #EF4444;
+      --bg-main: #030914;
+      --bg-card: #071527;
+      --cyan: #00E5FF;
+      --cyan-teal: #00B4D8;
+      --white: #FFFFFF;
+      --muted: #94A3B8;
+      --danger: #EF4444;
 
       --border-faint: #0E2A47;
-      --nav-h:        88px;
-      --content-max:  720px;
-      --radius:       12px;
+      --nav-h: 88px;
+      --content-max: 720px;
+      --radius: 12px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -38,11 +37,11 @@
       min-height: 100%;
       overflow-x: hidden;
     }
+
     body {
       padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
     }
 
-    /* ============ BACKGROUND ============ */
     .bg-sphere-top-right {
       position: fixed;
       top: -20%;
@@ -57,6 +56,7 @@
       pointer-events: none;
       z-index: -1;
     }
+
     .bg-sphere-bottom-left {
       position: fixed;
       bottom: -20%;
@@ -71,6 +71,7 @@
       pointer-events: none;
       z-index: -1;
     }
+
     .bg-grid {
       position: fixed;
       bottom: 0;
@@ -85,10 +86,9 @@
       pointer-events: none;
       z-index: -1;
       -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
-              mask-image: linear-gradient(to top, black 0%, transparent 80%);
+      mask-image: linear-gradient(to top, black 0%, transparent 80%);
     }
 
-    /* ============ SHELL ============ */
     .shell {
       width: 100%;
       max-width: var(--content-max);
@@ -98,8 +98,8 @@
       z-index: 1;
     }
 
-    /* ============ HEADER ============ */
     .site-header { padding: 30px 0 8px; }
+
     .brand {
       display: inline-flex;
       align-items: center;
@@ -107,15 +107,23 @@
       text-decoration: none;
       color: inherit;
     }
+
     .brand-logo { display: inline-flex; }
     .skyline-s-logo { width: 66px; height: 62px; display: block; }
-    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
     .brand-name {
       font-size: clamp(20px, 4vw, 28px);
       font-weight: 800;
       letter-spacing: -0.015em;
       color: var(--white);
     }
+
     .brand-sub {
       margin-top: 6px;
       font-size: 11px;
@@ -125,11 +133,11 @@
       text-transform: uppercase;
     }
 
-    /* ============ PAGE HEADING ============ */
     .page-head {
       margin-top: 30px;
       margin-bottom: 30px;
     }
+
     .eyebrow {
       display: block;
       font-size: 11px;
@@ -139,6 +147,7 @@
       text-transform: uppercase;
       margin-bottom: 8px;
     }
+
     .page-title {
       font-size: clamp(28px, 5vw, 40px);
       font-weight: 800;
@@ -146,13 +155,13 @@
       margin: 0 0 8px;
       color: var(--white);
     }
+
     .page-desc {
       font-size: 15px;
       color: var(--muted);
       margin: 0;
     }
 
-    /* ============ BACK BUTTON ============ */
     .back-btn {
       display: inline-flex;
       align-items: center;
@@ -170,14 +179,15 @@
       transition: all 0.2s ease;
       margin-bottom: 20px;
     }
+
     .back-btn:hover {
       background: rgba(0, 229, 255, 0.06);
       border-color: var(--cyan);
       color: var(--cyan);
     }
+
     .back-btn svg { width: 14px; height: 14px; }
 
-    /* ============ CARD ============ */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-faint);
@@ -200,13 +210,18 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .field-label svg { width: 14px; height: 14px; color: var(--cyan); flex-shrink: 0; }
-    .field-required { color: var(--danger); font-size: 13px; margin-left: 2px; }
-    .field-hint {
-      font-size: 12px;
-      color: var(--muted);
-      opacity: 0.7;
-      margin-top: 6px;
+
+    .field-label svg {
+      width: 14px;
+      height: 14px;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .field-required {
+      color: var(--danger);
+      font-size: 13px;
+      margin-left: 2px;
     }
 
     .field-input {
@@ -221,21 +236,28 @@
       outline: none;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
+
     .field-input:focus {
       border-color: var(--cyan);
       background: rgba(2, 17, 36, 0.9);
       box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
     }
-    .field-input.is-error { border-color: var(--danger); }
+
+    .field-input.is-error {
+      border-color: var(--danger);
+    }
+
     .field-error {
       font-size: 12px;
       color: var(--danger);
       margin-top: 6px;
       display: none;
     }
-    .field-error.visible { display: block; }
 
-    /* ============ SUBMIT BUTTON ============ */
+    .field-error.visible {
+      display: block;
+    }
+
     .submit-btn {
       display: flex;
       align-items: center;
@@ -253,13 +275,17 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
+
     .submit-btn:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25);
     }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* ============ TOAST ============ */
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .toast {
       position: fixed;
       top: 20px;
@@ -281,13 +307,26 @@
       align-items: center;
       gap: 8px;
     }
-    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.is-error { border-color: var(--danger); box-shadow: 0 8px 32px rgba(239, 68, 68, 0.2); }
-    .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.is-error {
+      border-color: var(--danger);
+      box-shadow: 0 8px 32px rgba(239, 68, 68, 0.2);
+    }
+
+    .toast svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
     .toast.is-success svg { color: var(--cyan); }
     .toast.is-error svg { color: var(--danger); }
 
-    /* ============ FOOTER ============ */
     .site-footer {
       display: flex;
       align-items: center;
@@ -297,14 +336,15 @@
       font-size: 13px;
       color: var(--muted);
     }
+
     .site-footer .dot {
-      width: 4px; height: 4px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
       background: var(--muted);
       opacity: 0.5;
     }
 
-    /* ============ RESPONSIVE ============ */
     @media (max-width: 640px) {
       .site-header { padding: 22px 0 6px; }
       .skyline-s-logo { width: 48px; height: 46px; }
@@ -330,7 +370,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-name">Skyline AI</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
+          <span class="brand-sub">BUSINESS RESEARCH</span>
         </span>
       </a>
     </header>
@@ -347,13 +387,12 @@
       <section class="page-head">
         <span class="eyebrow">PREFERENCES</span>
         <h1 class="page-title">Business location</h1>
-        <p class="page-desc">Set your default location for company searches.</p>
+        <p class="page-desc">Set your default location for company-research requests.</p>
       </section>
 
       <form id="locationForm" novalidate>
         <div class="card">
 
-          <!-- City -->
           <div class="field-group">
             <label class="field-label" for="cityInput">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -366,7 +405,6 @@
             <div class="field-error" id="cityError">City is required</div>
           </div>
 
-          <!-- State -->
           <div class="field-group">
             <label class="field-label" for="stateInput">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -379,7 +417,6 @@
             <input type="text" id="stateInput" class="field-input" placeholder="e.g. Illinois" maxlength="100" autocomplete="address-level1" />
           </div>
 
-          <!-- Country -->
           <div class="field-group">
             <label class="field-label" for="countryInput">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -409,7 +446,7 @@
     <footer class="site-footer">
       <span>Skyline AI</span>
       <span class="dot" aria-hidden="true"></span>
-      <span>Company Research</span>
+      <span>Business Research &amp; Market Intelligence</span>
     </footer>
 
   </div>
@@ -421,7 +458,6 @@
     <span id="toastText">Saved</span>
   </div>
 
-  <!-- Skyline S Logo Renderer -->
   <script>
   document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('skylineLogo');
@@ -460,6 +496,7 @@
       ctx.save();
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
+
       function buildPath(points) {
         const p = new Path2D();
         p.moveTo(points[0][0], points[0][1]);
@@ -467,6 +504,7 @@
         p.closePath();
         return p;
       }
+
       ctx.fillStyle = DATA.navy;
       for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
       ctx.fillStyle = DATA.blue;
@@ -475,11 +513,13 @@
     }
 
     renderLogo();
+
     let resizeTimeout;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(renderLogo, 50);
     });
+
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(() => {
         clearTimeout(resizeTimeout);
@@ -490,7 +530,6 @@
   });
   </script>
 
-  <!-- Location logic -->
   <script>
   (function () {
     'use strict';
@@ -507,7 +546,6 @@
 
     let original = { city: '', state: '', country: '' };
 
-    /* ---------- Toast ---------- */
     let toastTimer;
     function showToast(message, isError = false) {
       clearTimeout(toastTimer);
@@ -518,7 +556,6 @@
       toastTimer = setTimeout(() => toast.classList.remove('visible'), 3000);
     }
 
-    /* ---------- Load current location ---------- */
     async function loadLocation() {
       try {
         const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
@@ -531,21 +568,21 @@
         original = {
           city: loc.city || '',
           state: loc.state || '',
-          country: loc.country || '',
+          country: loc.country || ''
         };
         updateSaveBtn();
       } catch (err) {
         console.warn('[Location] load error:', err);
       }
     }
+
     loadLocation();
 
-    /* ---------- Enable Save button only when a change has been made ---------- */
     function currentValues() {
       return {
         city: cityInput.value.trim(),
         state: stateInput.value.trim(),
-        country: countryInput.value.trim(),
+        country: countryInput.value.trim()
       };
     }
 
@@ -569,10 +606,10 @@
       }
       updateSaveBtn();
     });
+
     stateInput.addEventListener('input', updateSaveBtn);
     countryInput.addEventListener('input', updateSaveBtn);
 
-    /* ---------- Submit ---------- */
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -594,7 +631,7 @@
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ city: c.city, state: c.state, country: c.country }),
+          body: JSON.stringify({ city: c.city, state: c.state, country: c.country })
         });
 
         const data = await res.json().catch(() => ({}));
