@@ -8,21 +8,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ============ RESET & BASE ============ */
     :root {
-      --bg-main:      #030914;
-      --bg-card:      #071527;
-      --cyan:         #00E5FF;
-      --cyan-teal:    #00B4D8;
-      --green:        #00EAC0;
-      --white:        #FFFFFF;
-      --muted:        #94A3B8;
-      --muted-dark:   #64748B;
+      --bg-main: #030914;
+      --bg-card: #071527;
+      --cyan: #00E5FF;
+      --cyan-teal: #00B4D8;
+      --green: #00EAC0;
+      --white: #FFFFFF;
+      --muted: #94A3B8;
+      --muted-dark: #64748B;
 
       --border-faint: #0E2A47;
-      --nav-h:        88px;
-      --content-max:  720px;
-      --radius:       12px;
+      --nav-h: 88px;
+      --content-max: 720px;
+      --radius: 12px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,11 +38,11 @@
       min-height: 100%;
       overflow-x: hidden;
     }
+
     body {
       padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
     }
 
-    /* ============ BACKGROUND ============ */
     .bg-sphere-top-right {
       position: fixed;
       top: -20%;
@@ -58,6 +57,7 @@
       pointer-events: none;
       z-index: -1;
     }
+
     .bg-sphere-bottom-left {
       position: fixed;
       bottom: -20%;
@@ -72,6 +72,7 @@
       pointer-events: none;
       z-index: -1;
     }
+
     .bg-grid {
       position: fixed;
       bottom: 0;
@@ -86,10 +87,9 @@
       pointer-events: none;
       z-index: -1;
       -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
-              mask-image: linear-gradient(to top, black 0%, transparent 80%);
+      mask-image: linear-gradient(to top, black 0%, transparent 80%);
     }
 
-    /* ============ SHELL ============ */
     .shell {
       width: 100%;
       max-width: var(--content-max);
@@ -99,8 +99,8 @@
       z-index: 1;
     }
 
-    /* ============ HEADER ============ */
     .site-header { padding: 30px 0 8px; }
+
     .brand {
       display: inline-flex;
       align-items: center;
@@ -108,15 +108,23 @@
       text-decoration: none;
       color: inherit;
     }
+
     .brand-logo { display: inline-flex; }
     .skyline-s-logo { width: 66px; height: 62px; display: block; }
-    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
     .brand-name {
       font-size: clamp(20px, 4vw, 28px);
       font-weight: 800;
       letter-spacing: -0.015em;
       color: var(--white);
     }
+
     .brand-sub {
       margin-top: 6px;
       font-size: 11px;
@@ -126,7 +134,6 @@
       text-transform: uppercase;
     }
 
-    /* ============ BACK BUTTON ============ */
     .back-btn {
       display: inline-flex;
       align-items: center;
@@ -145,18 +152,20 @@
       margin-top: 20px;
       margin-bottom: 20px;
     }
+
     .back-btn:hover {
       background: rgba(0, 229, 255, 0.06);
       border-color: var(--cyan);
       color: var(--cyan);
     }
+
     .back-btn svg { width: 14px; height: 14px; }
 
-    /* ============ PAGE HEADING ============ */
     .page-head {
       margin-top: 0;
       margin-bottom: 20px;
     }
+
     .eyebrow {
       display: block;
       font-size: 11px;
@@ -166,6 +175,7 @@
       text-transform: uppercase;
       margin-bottom: 8px;
     }
+
     .page-title {
       font-size: clamp(28px, 5vw, 40px);
       font-weight: 800;
@@ -173,17 +183,18 @@
       margin: 0 0 8px;
       color: var(--white);
     }
+
     .page-desc {
       font-size: 15px;
       color: var(--muted);
       margin: 0 0 20px;
     }
 
-    /* ============ SEARCH ============ */
     .search-wrap {
       position: relative;
       margin-bottom: 26px;
     }
+
     .search-wrap svg {
       position: absolute;
       left: 14px;
@@ -194,6 +205,7 @@
       color: var(--muted);
       pointer-events: none;
     }
+
     .search-input {
       width: 100%;
       background: var(--bg-card);
@@ -206,15 +218,16 @@
       outline: none;
       transition: border-color 0.2s ease;
     }
+
     .search-input:focus {
       border-color: var(--cyan);
     }
+
     .search-input::placeholder {
       color: var(--muted);
       opacity: 0.7;
     }
 
-    /* ============ SECTION HEADINGS ============ */
     .section-title {
       font-size: 16px;
       font-weight: 700;
@@ -222,13 +235,13 @@
       margin: 0 0 12px;
     }
 
-    /* ============ CATEGORIES ============ */
     .categories {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
       margin-bottom: 30px;
     }
+
     .category-card {
       background: var(--bg-card);
       border: 1px solid var(--border-faint);
@@ -237,27 +250,30 @@
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
+
     .category-card:hover {
       border-color: var(--cyan);
       background: rgba(0, 229, 255, 0.04);
     }
+
     .category-card.is-active {
       border-color: var(--cyan);
       background: rgba(0, 229, 255, 0.08);
     }
+
     .category-title {
       font-size: 14px;
       font-weight: 700;
       color: var(--white);
       margin-bottom: 4px;
     }
+
     .category-desc {
       font-size: 12.5px;
       color: var(--muted);
       line-height: 1.45;
     }
 
-    /* All Topics card spans the full width on multi-column layouts */
     .category-card.all-topics {
       grid-column: 1 / -1;
       display: flex;
@@ -265,6 +281,7 @@
       gap: 14px;
       padding: 16px;
     }
+
     .category-card.all-topics .all-icon {
       width: 40px;
       height: 40px;
@@ -276,24 +293,27 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     .category-card.all-topics .all-icon svg {
       width: 20px;
       height: 20px;
     }
+
     .category-card.all-topics .all-body {
       flex: 1;
       min-width: 0;
     }
+
     .category-card.all-topics .category-title { margin-bottom: 2px; }
     .category-card.all-topics .category-desc { margin: 0; }
 
-    /* ============ FAQ ACCORDION ============ */
     .faq-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 30px;
     }
+
     .faq-item {
       background: var(--bg-card);
       border: 1px solid var(--border-faint);
@@ -301,9 +321,11 @@
       overflow: hidden;
       transition: border-color 0.15s ease;
     }
+
     .faq-item[open] {
       border-color: var(--cyan);
     }
+
     .faq-item summary {
       list-style: none;
       display: flex;
@@ -316,14 +338,18 @@
       color: var(--white);
       transition: background 0.15s ease;
     }
+
     .faq-item summary::-webkit-details-marker { display: none; }
+
     .faq-item summary:hover {
       background: rgba(0, 229, 255, 0.04);
     }
+
     .faq-q {
       flex: 1;
       min-width: 0;
     }
+
     .faq-chevron {
       flex-shrink: 0;
       width: 18px;
@@ -331,9 +357,11 @@
       color: var(--cyan);
       transition: transform 0.2s ease;
     }
+
     .faq-item[open] .faq-chevron {
       transform: rotate(180deg);
     }
+
     .faq-answer {
       padding: 14px 18px 16px;
       color: var(--muted);
@@ -341,24 +369,31 @@
       line-height: 1.6;
       border-top: 1px solid var(--border-faint);
     }
-    .faq-answer p { margin: 0 0 10px; }
+
+    .faq-answer p {
+      margin: 0 0 10px;
+    }
+
     .faq-answer p:last-child { margin-bottom: 0; }
+
     .faq-answer ul {
       margin: 0 0 10px;
       padding-left: 20px;
     }
+
     .faq-answer li {
       margin-bottom: 4px;
     }
+
     .faq-answer a {
       color: var(--cyan);
       text-decoration: none;
     }
+
     .faq-answer a:hover {
       text-decoration: underline;
     }
 
-    /* Empty state */
     .search-empty {
       padding: 28px 20px;
       text-align: center;
@@ -368,7 +403,6 @@
       border-radius: var(--radius);
     }
 
-    /* ============ STILL NEED HELP ============ */
     .help-card {
       background: var(--bg-card);
       border: 1px solid var(--border-faint);
@@ -376,18 +410,21 @@
       padding: 22px;
       margin-bottom: 24px;
     }
+
     .help-title {
       font-size: 18px;
       font-weight: 700;
       color: var(--white);
       margin: 0 0 8px;
     }
+
     .help-desc {
       font-size: 13.5px;
       color: var(--muted);
       margin: 0 0 16px;
       line-height: 1.55;
     }
+
     .btn-contact {
       display: inline-flex;
       align-items: center;
@@ -406,31 +443,35 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
     .btn-contact:hover {
       transform: translateY(-1px);
       box-shadow: 0 8px 22px rgba(0, 234, 192, 0.28);
     }
+
     .btn-contact svg {
       width: 16px;
       height: 16px;
       flex-shrink: 0;
     }
+
     .support-email {
       display: block;
       margin-top: 14px;
       font-size: 13px;
       color: var(--muted);
     }
+
     .support-email a {
       color: var(--cyan);
       text-decoration: none;
       word-break: break-all;
     }
+
     .support-email a:hover {
       text-decoration: underline;
     }
 
-    /* ============ FOOTER ============ */
     .site-footer {
       padding: 20px 0 32px;
       text-align: center;
@@ -438,26 +479,31 @@
       color: var(--muted);
       border-top: 1px solid var(--border-faint);
     }
+
     .site-footer .footer-line {
       display: block;
       margin-bottom: 6px;
     }
+
     .site-footer a {
       color: var(--muted);
       text-decoration: none;
     }
+
     .site-footer a:hover {
       color: var(--cyan);
     }
+
     .site-footer .sep {
       color: var(--muted-dark);
       margin: 0 6px;
     }
 
-    /* ============ BOTTOM NAV ============ */
     .bottom-nav {
       position: fixed;
-      left: 0; right: 0; bottom: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
       display: grid;
@@ -470,15 +516,18 @@
       z-index: 100;
       border-radius: 20px 20px 0 0;
     }
+
     @media (min-width: 900px) {
       .bottom-nav {
-        left: 50%; right: auto;
+        left: 50%;
+        right: auto;
         transform: translateX(-50%);
         width: min(620px, 88%);
         border: 1px solid rgba(8, 200, 245, 0.45);
         border-bottom: 0;
       }
     }
+
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -492,19 +541,24 @@
       font-weight: 500;
       position: relative;
     }
+
     .nav-item svg {
       width: 24px;
       height: 24px;
       color: var(--muted);
       transition: color 0.18s ease;
     }
+
     .nav-item:hover svg,
     .nav-item:hover { color: var(--cyan); }
+
     .nav-item.active { color: var(--cyan); }
+
     .nav-item.active svg {
       color: var(--cyan);
       filter: drop-shadow(0 0 8px rgba(8, 200, 245, 0.55));
     }
+
     .nav-item .active-bar {
       position: absolute;
       bottom: 4px;
@@ -517,7 +571,6 @@
       box-shadow: 0 0 10px rgba(8, 200, 245, 0.7);
     }
 
-    /* ============ RESPONSIVE ============ */
     @media (max-width: 640px) {
       .site-header { padding: 22px 0 6px; }
       .skyline-s-logo { width: 48px; height: 46px; }
@@ -550,14 +603,13 @@
         </span>
         <span class="brand-text">
           <span class="brand-name">Skyline AI</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
+          <span class="brand-sub">BUSINESS RESEARCH</span>
         </span>
       </a>
     </header>
 
     <main class="content">
 
-      <!-- ============ BACK BUTTON ============ -->
       <a href="Settings.html" class="back-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="15 18 9 12 15 6"/>
@@ -568,7 +620,7 @@
       <section class="page-head">
         <span class="eyebrow">Support</span>
         <h1 class="page-title">Help &amp; Support</h1>
-        <p class="page-desc">Find answers about using Skyline AI and company research.</p>
+        <p class="page-desc">Find answers about using Skyline AI for company research and market intelligence.</p>
       </section>
 
       <div class="search-wrap">
@@ -586,12 +638,10 @@
         />
       </div>
 
-      <!-- ============ CATEGORIES ============ -->
       <section>
         <h2 class="section-title">Browse by topic</h2>
         <div class="categories" id="categories">
 
-          <!-- All topics -->
           <div class="category-card all-topics" data-keywords="">
             <span class="all-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -607,34 +657,39 @@
             </div>
           </div>
 
-          <div class="category-card" data-keywords="getting started account create search results understand">
+          <div class="category-card" data-keywords="getting started account create research results understand">
             <div class="category-title">Getting started</div>
-            <div class="category-desc">Learn how to create an account, search for companies, and understand your results.</div>
+            <div class="category-desc">Learn how to create an account, research companies, and understand your results.</div>
           </div>
-          <div class="category-card" data-keywords="company research find verify organize skyline">
+
+          <div class="category-card" data-keywords="company research organise sources market intelligence skyline">
             <div class="category-title">Company research</div>
-            <div class="category-desc">Learn how Skyline finds, researches, verifies, and organizes company information.</div>
+            <div class="category-desc">Learn how Skyline researches companies, organises available information, and provides source references.</div>
           </div>
+
           <div class="category-card" data-keywords="saved companies save remove search filter">
             <div class="category-title">Saved companies</div>
             <div class="category-desc">Learn how to save, remove, search, and filter companies.</div>
           </div>
+
           <div class="category-card" data-keywords="account security profile password deletion delete">
             <div class="category-title">Account and security</div>
             <div class="category-desc">Manage your profile, password, account security, and account deletion.</div>
           </div>
+
           <div class="category-card" data-keywords="plans usage limits plan saved searches capacity">
             <div class="category-title">Plans and usage</div>
-            <div class="category-desc">Understand search limits, saved-company limits, and available plans.</div>
+            <div class="category-desc">Understand research limits, saved-company limits, and available plans.</div>
           </div>
+
           <div class="category-card" data-keywords="sources verification report incorrect source links verified">
             <div class="category-title">Sources and verification</div>
             <div class="category-desc">Learn how Skyline uses source links and how to report incorrect information.</div>
           </div>
+
         </div>
       </section>
 
-      <!-- ============ FAQ ============ -->
       <section>
         <h2 class="section-title">Frequently asked questions</h2>
         <div class="faq-list" id="faqList">
@@ -645,47 +700,47 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Skyline AI is a company-research platform that helps users discover and understand relevant companies. It provides company information such as descriptions, industries, locations, company-size information, websites, public business details when available, and source links for further review.</p>
+              <p>Skyline AI is a business-research and market-intelligence platform that helps users research companies relevant to their market. It provides company information such as descriptions, industries, locations, company-size information, websites, publicly available business information when available, and source links for further review.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span class="faq-q">How do I search for companies?</span>
+              <span class="faq-q">How do I research companies?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
               <p>Go to the Home page and describe the type of company you want to research. Include useful details such as industry, location, company size, or business type.</p>
               <p>Example: “Marketing agencies in Lagos serving small businesses.”</p>
-              <p>Then select “Find companies” to begin the research process.</p>
+              <p>Then select “Research companies” to begin the research process.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span class="faq-q">What happens after I press Find companies?</span>
+              <span class="faq-q">What happens after I press Research companies?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Skyline processes your request, searches for relevant company information, reviews available sources, organizes the results, and displays the completed research on the Results page.</p>
+              <p>Skyline processes your request, searches for relevant publicly available company information, reviews available sources, organises the results, and displays the completed research on the Results page.</p>
               <p>The research stages may include:</p>
               <ul>
                 <li>Understanding your request</li>
-                <li>Finding relevant companies</li>
-                <li>Reviewing company sources</li>
-                <li>Verifying company information</li>
-                <li>Preparing your results</li>
+                <li>Identifying relevant companies</li>
+                <li>Reviewing publicly available company sources</li>
+                <li>Assessing available company information</li>
+                <li>Preparing your research results</li>
               </ul>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span class="faq-q">How does Skyline choose companies?</span>
+              <span class="faq-q">How does Skyline identify relevant companies?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Skyline compares your search request with publicly available company information and identifies companies that appear relevant to your requested industry, location, business type, and other search details.</p>
+              <p>Skyline compares your research request with publicly available company information and identifies companies that appear relevant to your requested industry, location, business type, and other research criteria.</p>
               <p>Results may vary depending on the information available online.</p>
             </div>
           </details>
@@ -733,7 +788,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Open a company result and select “View details” or “Open details.” The details page may show the company description, industry, location, size, website, public business information, source URLs, verification status, and last-verified date.</p>
+              <p>Open a company result and select “View details” or “Open details.” The details page may show the company description, industry, location, size, website, publicly available business information, source URLs, verification status, and last-verified date.</p>
             </div>
           </details>
 
@@ -773,17 +828,17 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Unsaved companies remain available in the current search results and may appear in your search history according to your account settings. They are not added to your Saved Companies page.</p>
+              <p>Unsaved companies remain available in the current research results and may appear in your research history according to your account settings. They are not added to your Saved Companies page.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span class="faq-q">What is search history?</span>
+              <span class="faq-q">What is research history?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Search history records your previous company-search requests so you can review or reopen them later. You can delete individual searches or clear your search history when those options are available in your account.</p>
+              <p>Research history records your previous company-research requests so you can review or reopen them later. You can delete individual research requests or clear your research history when those options are available in your account.</p>
             </div>
           </details>
 
@@ -793,20 +848,20 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Your plan determines the number of searches, research capacity, saved companies, and other available usage limits. Open the Plan and Usage section in Settings to view your current plan and usage.</p>
+              <p>Your plan determines the number of research requests, research capacity, saved companies, and other available usage limits. Open the Plan and Usage section in Settings to view your current plan and usage.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span class="faq-q">What should I do if a search fails?</span>
+              <span class="faq-q">What should I do if a research request fails?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Wait a moment and try the search again. Make the request more specific if possible. For example, include the industry and location.</p>
+              <p>Wait a moment and try the research request again. Make the request more specific if possible. For example, include the industry and location.</p>
               <p>If the problem continues, select “Contact support” and include:</p>
               <ul>
-                <li>The search request</li>
+                <li>The research request</li>
                 <li>The approximate time of the error</li>
                 <li>Any error message shown</li>
                 <li>A screenshot, if available</li>
@@ -852,7 +907,7 @@
             </summary>
             <div class="faq-answer">
               <p>Open Settings, go to the Account or Danger Zone section, and select “Delete account.”</p>
-              <p>Account deletion may permanently remove your profile, saved companies, search history, and other associated data. Review the confirmation message carefully before continuing.</p>
+              <p>Account deletion may permanently remove your profile, saved companies, research history, and other associated data. Review the confirmation message carefully before continuing.</p>
             </div>
           </details>
 
@@ -864,25 +919,26 @@
             <div class="faq-answer">
               <p>If you cannot find an answer in the Help &amp; Support section, select “Contact support.”</p>
               <p>You can also email the Skyline support team at:</p>
-              <p><a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a></p>
+              <p><a href="mailto:skylineapp4@gmail.com">skylineapp4@gmail.com</a></p>
               <p>When contacting support, describe the issue clearly and include relevant screenshots or error messages.</p>
               <p>Do not send passwords, API keys, authentication tokens, or other sensitive security information.</p>
             </div>
           </details>
 
         </div>
+
         <div class="search-empty" id="searchEmpty" hidden>
           No help articles match your search. Try different words, or contact support below.
         </div>
       </section>
 
-      <!-- ============ STILL NEED HELP ============ -->
       <section class="help-card">
         <h2 class="help-title">Still need help?</h2>
         <p class="help-desc">
-          Our support team can help with account problems, failed searches, company-information reports, and general questions about using Skyline.
+          Our support team can help with account problems, failed research requests,
+          company-information reports, and general questions about using Skyline.
         </p>
-        <a href="mailto:skylineaa1company@gmail.com" class="btn-contact">
+        <a href="mailto:skylineapp4@gmail.com" class="btn-contact">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2"/>
             <polyline points="22,6 12,13 2,6"/>
@@ -890,14 +946,14 @@
           Contact support
         </a>
         <span class="support-email">
-          Support email: <a href="mailto:skylineaa1company@gmail.com">skylineaa1company@gmail.com</a>
+          Support email: <a href="mailto:skylineapp4@gmail.com">skylineapp4@gmail.com</a>
         </span>
       </section>
 
     </main>
 
     <footer class="site-footer">
-      <span class="footer-line">Skyline AI · Company Research</span>
+      <span class="footer-line">Skyline AI · Business Research &amp; Market Intelligence</span>
       <a href="Privacy.html">Privacy Policy</a>
       <span class="sep">·</span>
       <a href="Terms.html">Terms of Service</a>
@@ -915,6 +971,7 @@
       </svg>
       <span>Home</span>
     </a>
+
     <a class="nav-item" href="Results.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <circle cx="11" cy="11" r="7"/>
@@ -922,12 +979,14 @@
       </svg>
       <span>Results</span>
     </a>
+
     <a class="nav-item" href="Saved.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <path d="M6 3h12v18l-6-4-6 4z"/>
       </svg>
       <span>Saved</span>
     </a>
+
     <a class="nav-item active" href="Settings.html" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <circle cx="12" cy="12" r="3"/>
@@ -938,7 +997,6 @@
     </a>
   </nav>
 
-  <!-- Skyline S Logo Renderer -->
   <script>
   document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('skylineLogo');
@@ -977,6 +1035,7 @@
       ctx.save();
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
+
       function buildPath(points) {
         const p = new Path2D();
         p.moveTo(points[0][0], points[0][1]);
@@ -984,6 +1043,7 @@
         p.closePath();
         return p;
       }
+
       ctx.fillStyle = DATA.navy;
       for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
       ctx.fillStyle = DATA.blue;
@@ -992,11 +1052,13 @@
     }
 
     renderLogo();
+
     let resizeTimeout;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(renderLogo, 50);
     });
+
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(() => {
         clearTimeout(resizeTimeout);
@@ -1007,7 +1069,6 @@
   });
   </script>
 
-  <!-- Help page logic -->
   <script>
   (function () {
     'use strict';
@@ -1029,66 +1090,40 @@
         .toLowerCase()
         .replace(/[^\w\s'-]/g, ' ')
         .split(/\s+/)
-        .filter(w => w.length >= 2);
+        .filter(Boolean);
     }
 
-    function applySearch() {
-      const tokens = tokenize(searchInput.value);
-      let visible = 0;
+    function matchesQuery(item, query) {
+      const text = faqText(item);
+      const tokens = tokenize(query);
+      return tokens.every(token => text.includes(token));
+    }
+
+    function filterFaqs(query) {
+      let visibleCount = 0;
 
       faqItems.forEach(item => {
-        const text = faqText(item);
-        const match = tokens.length === 0 || tokens.some(tok => text.includes(tok));
-        item.style.display = match ? '' : 'none';
-        if (match) visible++;
-        if (!match) item.open = false;
+        const shouldShow = !query || matchesQuery(item, query);
+        item.style.display = shouldShow ? '' : 'none';
+        if (shouldShow) visibleCount++;
       });
 
-      if (tokens.length > 0 && visible === 0) {
-        searchEmpty.hidden = false;
-        faqList.style.display = 'none';
-      } else {
-        searchEmpty.hidden = true;
-        faqList.style.display = '';
-      }
+      searchEmpty.hidden = visibleCount > 0;
     }
 
-    function clearCategoryHighlight() {
-      categoryCards.forEach(c => c.classList.remove('is-active'));
-    }
-
-    if (searchInput) {
-      searchInput.addEventListener('input', () => {
-        clearCategoryHighlight();
-        applySearch();
-      });
-    }
-
-    faqItems.forEach(item => {
-      item.addEventListener('toggle', () => {
-        if (item.open) {
-          faqItems.forEach(other => {
-            if (other !== item) other.open = false;
-          });
-        }
-      });
+    searchInput.addEventListener('input', function () {
+      filterFaqs(this.value.trim());
     });
 
     categoryCards.forEach(card => {
-      card.addEventListener('click', () => {
-        const keywords = (card.dataset.keywords || '').trim();
-        clearCategoryHighlight();
-        card.classList.add('is-active');
+      card.addEventListener('click', function () {
+        const keywords = this.dataset.keywords || '';
 
-        if (keywords === '') {
-          // "All topics" — clear search and show every FAQ
-          searchInput.value = '';
-          applySearch();
-        } else {
-          searchInput.value = keywords;
-          applySearch();
-        }
-        faqList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        categoryCards.forEach(other => other.classList.remove('is-active'));
+        this.classList.add('is-active');
+
+        searchInput.value = keywords;
+        filterFaqs(keywords);
       });
     });
   })();
