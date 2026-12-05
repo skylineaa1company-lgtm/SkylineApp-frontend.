@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.7: flat modal (no accordion) · 29 fields · grouped sections always visible · SVG only */
+/* v5.8: flat modal · 29 fields · tech stack replaces company size · SVG only */
 
 (() => {
   'use strict';
@@ -13,7 +13,6 @@
 
   const ICONS = {
     handshake:  s => svg('<path d="M11 17l2 2a1 1 0 0 0 1.4 0l3.6-3.6"/><path d="M18 13l2-2-6-6-2 2"/><path d="M6 11l-2 2 6 6 2-2"/><path d="M12 7L9.5 4.5a1 1 0 0 0-1.4 0L4 8.6"/>', s),
-    chevron:    s => svg('<polyline points="6 9 12 15 18 9"/>', s),
     chevronUp:  s => svg('<polyline points="18 15 12 9 6 15"/>', s),
     users:      s => svg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', s),
     dollar:     s => svg('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', s),
@@ -28,7 +27,8 @@
     check:      s => svg('<polyline points="20 6 9 17 4 12"/>', s),
     copy:       s => svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', s),
     close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s),
-    chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s)
+    chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s),
+    layers:     s => svg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', s)
   };
 
   const GROWTH_ICON = {
@@ -45,6 +45,17 @@
   const CLIENT_KIND_LABELS = {
     client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
   };
+
+  // Tech categories, in pitch-relevance order
+  const TECH_GROUPS = [
+    ['cms',       'Site platform'],
+    ['commerce',  'Commerce'],
+    ['analytics', 'Analytics & tracking'],
+    ['marketing', 'Marketing tools'],
+    ['support',   'Chat & support'],
+    ['framework', 'Framework'],
+    ['infra',     'Hosting / CDN']
+  ];
 
   const REPORT_FIELDS = [
     { value: 'companyName',            label: 'Company name' },
@@ -63,7 +74,7 @@
     { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
     { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
     { value: 'outreachAngle',          label: 'Outreach angle' },
-    { value: 'employeeCountRange',     label: 'Team size' },
+    { value: 'techStack',              label: 'Tech stack' },
     { value: 'other',                  label: 'Other' }
   ];
 
@@ -159,6 +170,16 @@
       .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
       .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); opacity: .7; text-transform: uppercase; letter-spacing: .03em; }
 
+      .tech-group { margin-bottom: 8px; }
+      .tech-group:last-child { margin-bottom: 0; }
+      .tech-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; opacity: .45; margin-bottom: 4px; }
+      .tech-chip { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.18); color: #7c3aed; white-space: nowrap; }
+      .tech-chip-cms       { background: rgba(0,223,255,.08); border-color: rgba(0,223,255,.2); color: #00B8D9; }
+      .tech-chip-analytics { background: rgba(46,204,113,.08); border-color: rgba(46,204,113,.2); color: #2ecc71; }
+      .tech-chip-marketing { background: rgba(230,126,34,.08); border-color: rgba(230,126,34,.2); color: #e67e22; }
+      .tech-chip-commerce  { background: rgba(124,58,237,.08); border-color: rgba(124,58,237,.2); color: #7c3aed; }
+      .card-tech-line { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; opacity: .7; margin-top: 3px; }
+
       .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; }
       .growth-signal-type { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; color: #00B8D9; }
       .growth-signal-summary { font-size: 13px; line-height: 1.45; }
@@ -241,7 +262,6 @@
     const dmSeniority = c.decisionMakerSeniority || cv('decision_maker_seniority') || '';
     const dmProfileUrl = c.decisionMakerProfileUrl || cv('decision_maker_profile_url') || '';
     const proofTier = c.decisionMakerProofTier || cv('decision_maker_proof_tier') || '';
-    const teamRange = c.employeeCountRange || mv('employee_count_range') || c.companySize || '';
 
     let serviceLines = c.serviceLines || cv('service_lines') || [];
     if (typeof serviceLines === 'string') serviceLines = serviceLines.split(/[,;|]/).map(s => s.trim()).filter(Boolean);
@@ -264,10 +284,19 @@
     const sourceUrlsRaw = c.sourceUrls || cv('source_urls');
     const sourceUrls = Array.isArray(sourceUrlsRaw) ? sourceUrlsRaw : [];
 
+    // ── tech_stack (replaces company size) ──
+    const techStack = c.techStack || mv('tech_stack') || null;
+    let techLabels = Array.isArray(c.techStackLabels) ? c.techStackLabels : [];
+    if (!techLabels.length && techStack) {
+      if (Array.isArray(techStack)) techLabels = techStack;
+      else if (Array.isArray(techStack.all)) techLabels = techStack.all;
+    }
+
     return {
       name, industry, location, city, country, website, domain, email, phone, emailStatus,
-      teamRange, dmName, dmTitle, dmSeniority, dmProfileUrl, proofTier,
+      dmName, dmTitle, dmSeniority, dmProfileUrl, proofTier,
       serviceLines, keyClients, growthSignal, outreachAngle, outreachCites, densityTier,
+      techStack, techLabels,
       whyMatched: c.whyMatched || cv('why_it_matches') || '',
       lastVerified: c.lastVerified || cv('last_verified') || '',
       sourceUrls,
@@ -338,6 +367,39 @@
     return html + '</div>';
   }
 
+  /** Grouped tech stack. Falls back to a flat chip list if only labels exist. */
+  function renderTechStack(techStack, techLabels) {
+    if (isMissing(techLabels)) return missing();
+
+    const grouped = techStack && typeof techStack === 'object' && !Array.isArray(techStack);
+    if (!grouped) {
+      return `<div class="chip-list">${techLabels.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>`;
+    }
+
+    const parts = [];
+    const seen = new Set();
+    for (const [key, label] of TECH_GROUPS) {
+      const items = Array.isArray(techStack[key]) ? techStack[key] : [];
+      if (!items.length) continue;
+      items.forEach(i => seen.add(i));
+      parts.push(`<div class="tech-group">
+        <div class="tech-group-label">${esc(label)}</div>
+        <div class="chip-list">${items.map(t => `<span class="tech-chip tech-chip-${key}">${esc(t)}</span>`).join('')}</div>
+      </div>`);
+    }
+
+    // Anything detected but not in a known bucket
+    const leftovers = techLabels.filter(t => !seen.has(t));
+    if (leftovers.length) {
+      parts.push(`<div class="tech-group">
+        <div class="tech-group-label">Other</div>
+        <div class="chip-list">${leftovers.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>
+      </div>`);
+    }
+
+    return parts.join('') || `<div class="chip-list">${techLabels.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>`;
+  }
+
   function row(label, valueHtml) {
     return `<div class="modal-row"><div class="modal-row-label">${esc(label)}</div><div class="modal-row-value">${valueHtml}</div></div>`;
   }
@@ -360,10 +422,10 @@
       growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
       decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: d.dmSeniority, decisionMakerProfileUrl: d.dmProfileUrl,
-      outreachAngle: d.outreachAngle, employeeCountRange: d.teamRange
+      outreachAngle: d.outreachAngle,
+      techStack: d.techLabels.join(', ')
     };
 
-    // ── Outreach angle (top, prominent) ──
     const angleHtml = d.outreachAngle ? `
       <div class="angle-block">
         <div class="angle-head">
@@ -375,7 +437,6 @@
           ? `<div class="angle-cites">Based on: ${esc(d.outreachCites.map(f => String(f).replace(/_/g,' ')).join(', '))}</div>` : ''}
       </div>` : '';
 
-    // ── Sources with show-more ──
     const refs = Array.isArray(company.sourceReferences) ? company.sourceReferences.filter(r => r && r.url) : [];
     let sourcesHtml;
     if (refs.length) {
@@ -392,7 +453,6 @@
       sourcesHtml = missing();
     }
 
-    // ── Why it matched ──
     let whyHtml;
     if (isMissing(d.whyMatched)) {
       whyHtml = missing();
@@ -409,14 +469,11 @@
       whyHtml = parts.join('');
     }
 
-    // ── Decision-maker composite row ──
     const dmComposite = d.dmName
       ? `${esc(d.dmName)}${d.dmTitle ? ' — ' + esc(d.dmTitle) : ''}${d.dmProfileUrl ? ` <a href="${esc(safeUrl(d.dmProfileUrl))}" target="_blank" rel="noopener">profile</a>` : ''}${d.proofTier ? `<span class="proof-tier-badge proof-tier-${esc(d.proofTier)}">${esc(PROOF_TIER_LABELS[d.proofTier] || d.proofTier)}</span>` : ''}`
       : missing();
 
-    // ── Optional metadata ──
     const metaRows = [];
-    if (d.teamRange) metaRows.push(row('Team size', esc(String(d.teamRange))));
     if (d.foundedYear) metaRows.push(row('Founded', esc(String(d.foundedYear))));
     if (d.dmLinkedin) metaRows.push(row('LinkedIn', linkOrMissing(d.dmLinkedin)));
     const metaHtml = metaRows.length
@@ -452,6 +509,8 @@
             <div class="modal-why" data-modal-why>${whyHtml}</div>
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
+
+          ${section('Technology', row('Tech stack', renderTechStack(d.techStack, d.techLabels)))}
 
           ${section('Contact', [
             row('Email', d.email ? esc(d.email) : missing()),
@@ -520,7 +579,6 @@
       });
     }
 
-    // See-more on Why it matched
     (function () {
       const block = overlay.querySelector('[data-modal-block-why]');
       const textEl = overlay.querySelector('[data-modal-why]');
@@ -533,7 +591,6 @@
       });
     })();
 
-    // Source show-more
     const toggleBtn = overlay.querySelector('.source-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
@@ -657,6 +714,11 @@
 
     const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
+    // Tech preview replaces the old team-size meta item
+    const techLine = d.techLabels.length
+      ? `<span class="card-tech-line">${ICONS.layers(11)} ${esc(d.techLabels.slice(0,3).join(' · '))}${d.techLabels.length > 3 ? ' +' + (d.techLabels.length - 3) : ''}</span>`
+      : '';
+
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(d.name)}">${esc(initials(d.name))}</div>
@@ -671,10 +733,10 @@
           <div class="company-meta">
             ${d.industry ? `<span class="meta">${esc(d.industry)}</span>` : ''}
             ${d.location ? `<span class="meta">${esc(d.location)}</span>` : ''}
-            ${d.teamRange ? `<span class="meta">${esc(d.teamRange)}</span>` : ''}
             ${dmLine}
           </div>
           ${serviceLine}
+          ${techLine}
           ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}</span>` : ''}
           ${growthPill}${angleHint}
         </div>
