@@ -10,25 +10,20 @@
     <link rel="stylesheet" href="Login.css" />
 </head>
 <body>
-    <!-- Decorative Background Curves -->
     <div class="bg-curve-top-left"></div>
     <div class="bg-curve-bottom-right"></div>
 
     <main class="login-wrapper">
-        <!-- Brand Section -->
         <header class="brand-section">
-            <!-- Traced S Logo Canvas -->
             <canvas id="skylineLogo" class="skyline-s-logo"></canvas>
             <h1 class="company-name">Skyline AI</h1>
             <span class="subtitle">BUSINESS RESEARCH</span>
         </header>
 
-        <!-- Login Card -->
         <div class="login-card">
             <h2 class="welcome-heading">Welcome back</h2>
-            <p class="welcome-subtitle">Continue your business research.</p>
+            <p class="welcome-subtitle">Continue your company research and market intelligence.</p>
 
-            <!-- Google Button -->
             <button type="button" class="google-btn" id="googleBtn">
                 <svg class="google-icon" viewBox="0 0 24 24" width="28" height="28">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -39,14 +34,12 @@
                 Continue with Google
             </button>
 
-            <!-- Divider -->
             <div class="divider">
                 <span class="divider-line"></span>
                 <span class="divider-text">or</span>
                 <span class="divider-line"></span>
             </div>
 
-            <!-- Form -->
             <form id="loginForm" novalidate>
                 <div class="form-group">
                     <label for="loginIdentifier" class="field-label">Username or Email</label>
@@ -70,7 +63,6 @@
                     <span class="error-msg" id="passwordError"></span>
                 </div>
 
-                <!-- Remember Me & Forgot Password Row -->
                 <div class="options-row">
                     <label class="remember-me">
                         <input type="checkbox" id="rememberMe" />
@@ -88,24 +80,24 @@
             <p class="signup-prompt">Don't have an account? <a href="signup.html">Sign up</a></p>
         </div>
 
-        <!-- Footer -->
         <footer class="login-footer">
             <a href="Privacy.html">Privacy</a>
             <span class="footer-sep">•</span>
             <a href="Terms.html">Terms</a>
+            <span class="footer-sep">•</span>
+            <a href="Data-Compliance.html">Data & Compliance</a>
             <span class="footer-sep">•</span>
             <a href="Contact.html">Contact support</a>
         </footer>
     </main>
 
     <script src="Login.js"></script>
-    
-    <!-- Traced S Logo Renderer -->
+
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const canvas = document.getElementById('skylineLogo');
         if (!canvas) return;
-        
+
         const DATA = {
             w: 1620, h: 1080,
             navy: "#00235C", blue: "#006EFE",
@@ -128,25 +120,25 @@
         function renderLogo() {
             const rect = canvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            
+
             canvas.width = rect.width * dpr;
             canvas.height = rect.height * dpr;
-            
+
             const ctx = canvas.getContext('2d');
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, rect.width, rect.height);
-            
+
             const scaleX = rect.width / DATA.w;
             const scaleY = rect.height / DATA.h;
             const scale = Math.min(scaleX, scaleY);
-            
+
             const offsetX = (rect.width - DATA.w * scale) / 2;
             const offsetY = (rect.height - DATA.h * scale) / 2;
-            
+
             ctx.save();
             ctx.translate(offsetX, offsetY);
             ctx.scale(scale, scale);
-            
+
             function buildPath(points) {
                 const p = new Path2D();
                 p.moveTo(points[0][0], points[0][1]);
@@ -154,21 +146,23 @@
                 p.closePath();
                 return p;
             }
-            
+
             ctx.fillStyle = DATA.navy;
             for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
             ctx.fillStyle = DATA.blue;
             for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
-            
+
             ctx.restore();
         }
 
         renderLogo();
+
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(renderLogo, 50);
         });
+
         const observer = new ResizeObserver(() => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(renderLogo, 50);
@@ -177,4 +171,4 @@
     });
     </script>
 </body>
-</html>
+    </html>
