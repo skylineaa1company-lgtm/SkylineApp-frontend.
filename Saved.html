@@ -4,11 +4,969 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#030914" />
-  <title>Saved companies · Skyline AI</title>
+  <title>Saved businesses · Skyline AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="Saved.css" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #030914;
+      color: #E8EDF5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background glows */
+    .bg-glow-top-right {
+      position: fixed;
+      top: -20%;
+      right: -15%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(circle, rgba(0, 110, 254, 0.12) 0%, rgba(0, 110, 254, 0.04) 35%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 50%;
+    }
+
+    .bg-glow-bottom-left {
+      position: fixed;
+      bottom: -25%;
+      left: -15%;
+      width: 65vw;
+      height: 65vw;
+      background: radial-gradient(circle, rgba(0, 180, 216, 0.10) 0%, rgba(0, 180, 216, 0.03) 40%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 50%;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      padding: 0 20px 90px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .skyline-s-logo {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #5E7A9A;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .content {
+      flex: 1;
+      padding-top: 14px;
+    }
+
+    /* Page head */
+    .page-head {
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #00B4D8;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    /* Loading dots */
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .loading-dots.visible {
+      opacity: 1;
+    }
+
+    .loading-dots span {
+      width: 5px;
+      height: 5px;
+      background: #00B4D8;
+      border-radius: 50%;
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(1) { animation-delay: 0s; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: #8DA1B9;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* ===== SEARCH ROW ===== */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 46px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: rgba(0, 180, 216, 0.5);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .search-bar svg {
+      color: #5E7A9A;
+      flex-shrink: 0;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: #E8EDF5;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      height: 100%;
+    }
+
+    .search-bar input::placeholder {
+      color: #4E6A8A;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 46px;
+      color: #B0C4DA;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .filter-btn svg {
+      color: #8DA1B9;
+    }
+
+    /* ===== COUNTER ===== */
+    .counter-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #8DA1B9;
+    }
+
+    .counter-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00B4D8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== SAVED LIST ===== */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* Business card */
+    .company-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: background 0.2s, border-color 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .company-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(0, 180, 216, 0.25);
+    }
+
+    .company-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0A1A30, #0E2240);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #00B4D8;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 180, 216, 0.15);
+      letter-spacing: -0.02em;
+    }
+
+    .company-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .company-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .company-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #7A8FA8;
+      line-height: 1.4;
+    }
+
+    .company-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .company-meta-item svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .company-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .company-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(0, 180, 216, 0.10);
+      color: #00B4D8;
+      border: 1px solid rgba(0, 180, 216, 0.15);
+    }
+
+    .company-tag.size-tag {
+      background: rgba(0, 110, 254, 0.10);
+      color: #4A9EFF;
+      border-color: rgba(0, 110, 254, 0.15);
+    }
+
+    .company-tag.date-tag {
+      background: rgba(255, 255, 255, 0.05);
+      color: #8DA1B9;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Bookmark remove button */
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #4E6A8A;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      transition: color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .remove-btn:hover {
+      color: #FF6B6B;
+      background: rgba(255, 107, 107, 0.1);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #5E7A9A;
+    }
+
+    .empty-state svg {
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .empty-state h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #8DA1B9;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    /* ===== FIND MORE BAR ===== */
+    .find-more-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(0, 110, 254, 0.15), rgba(0, 180, 216, 0.10));
+      border: 1px solid rgba(0, 180, 216, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      color: #00B4D8;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      margin-top: 8px;
+    }
+
+    .find-more-bar:hover {
+      background: linear-gradient(135deg, rgba(0, 110, 254, 0.25), rgba(0, 180, 216, 0.18));
+      border-color: rgba(0, 180, 216, 0.4);
+    }
+
+    .find-more-bar:active {
+      transform: scale(0.985);
+    }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px 0 10px;
+      font-size: 12px;
+    }
+
+    .site-footer a {
+      color: #5E7A9A;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .site-footer a:hover {
+      color: #00B4D8;
+    }
+
+    .site-footer .dot {
+      width: 3px;
+      height: 3px;
+      background: #3A5070;
+      border-radius: 50%;
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(3, 9, 20, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom, 8px));
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: #5E7A9A;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 12px;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      transition: stroke 0.2s;
+    }
+
+    .nav-item.active {
+      color: #00B4D8;
+    }
+
+    .nav-item.active svg {
+      stroke: #00B4D8;
+    }
+
+    .nav-item:hover {
+      color: #8DA1B9;
+    }
+
+    .active-bar {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 2px;
+      background: #00B4D8;
+      border-radius: 2px;
+      opacity: 0;
+    }
+
+    .nav-item.active .active-bar {
+      opacity: 1;
+    }
+
+    /* ===== MODALS ===== */
+    .filter-modal-overlay,
+    .industry-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 20, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .filter-modal-overlay:not([hidden]),
+    .industry-modal-overlay:not([hidden]) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .filter-modal-overlay[hidden],
+    .industry-modal-overlay[hidden] {
+      display: none;
+    }
+
+    .filter-modal-sheet {
+      background: #0A1525;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .filter-modal-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+
+    .filter-close-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: #8DA1B9;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    .filter-modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .filter-section {
+      margin-bottom: 24px;
+    }
+
+    .filter-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5E7A9A;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 9px 14px;
+      color: #B0C4DA;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .filter-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .filter-pill.active {
+      background: rgba(0, 180, 216, 0.15);
+      border-color: rgba(0, 180, 216, 0.5);
+      color: #00E5FF;
+    }
+
+    .filter-dropdown {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: #B0C4DA;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .filter-dropdown:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .filter-dropdown-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-dropdown-text {
+      color: #E8EDF5;
+    }
+
+    .filter-modal-footer {
+      display: flex;
+      gap: 10px;
+      padding: 16px 22px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .filter-clear-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      color: #B0C4DA;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .filter-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .filter-apply-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #006EFE, #00B4D8);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .filter-apply-btn:hover {
+      opacity: 0.9;
+    }
+
+    .filter-apply-btn:active {
+      transform: scale(0.98);
+    }
+
+    .filter-match-counter {
+      text-align: center;
+      padding: 0 22px 18px;
+      font-size: 13px;
+      color: #5E7A9A;
+    }
+
+    .filter-match-counter strong {
+      color: #00B4D8;
+      font-weight: 700;
+    }
+
+    /* Industry / location / date mini modal */
+    .industry-modal-card {
+      background: #0A1525;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .industry-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .industry-modal-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .industry-modal-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 40px;
+    }
+
+    .industry-modal-search svg {
+      color: #5E7A9A;
+      flex-shrink: 0;
+    }
+
+    .industry-modal-search input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: #E8EDF5;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .industry-modal-search input::placeholder {
+      color: #4E6A8A;
+    }
+
+    .industry-modal-body {
+      padding: 0 12px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .industry-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 14px;
+      color: #B0C4DA;
+    }
+
+    .industry-option:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .industry-option.selected {
+      color: #00E5FF;
+      background: rgba(0, 180, 216, 0.08);
+    }
+
+    .industry-option svg {
+      color: #00B4D8;
+      flex-shrink: 0;
+    }
+
+    /* Scrollbar styling */
+    .filter-modal-body::-webkit-scrollbar,
+    .industry-modal-body::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .filter-modal-body::-webkit-scrollbar-track,
+    .industry-modal-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .filter-modal-body::-webkit-scrollbar-thumb,
+    .industry-modal-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .shell {
+        padding: 0 16px 90px;
+      }
+
+      .page-title {
+        font-size: 25px;
+      }
+
+      .search-row {
+        flex-direction: column;
+      }
+
+      .filter-btn {
+        justify-content: center;
+        height: 42px;
+      }
+
+      .search-bar {
+        height: 42px;
+      }
+
+      .company-card {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .company-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+      }
+
+      .company-name {
+        font-size: 14px;
+      }
+
+      .company-meta {
+        font-size: 11px;
+        gap: 8px;
+      }
+
+      .find-more-bar {
+        font-size: 14px;
+        padding: 14px;
+      }
+
+      .filter-pills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-modal-sheet {
+        max-height: 90vh;
+      }
+    }
+
+    @media (min-width: 721px) {
+      .shell {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    /* Utility */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
 </head>
 <body>
 
@@ -26,7 +984,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-name">Skyline AI</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
+          <span class="brand-sub">BUSINESS RESEARCH</span>
         </span>
       </a>
     </header>
@@ -37,12 +995,12 @@
       <section class="page-head">
         <div class="section-label">YOUR WORKSPACE</div>
         <div class="page-title-row">
-          <h1 class="page-title">Saved companies</h1>
+          <h1 class="page-title">Saved businesses</h1>
           <span class="loading-dots" id="pageLoadingDots" aria-hidden="true">
             <span></span><span></span><span></span>
           </span>
         </div>
-        <p class="page-desc">Companies you saved for later research.</p>
+        <p class="page-desc">Businesses you saved for later research.</p>
       </section>
 
       <!-- ===== SEARCH & FILTER BAR ===== -->
@@ -51,7 +1009,7 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
           </svg>
-          <input type="text" id="searchInput" placeholder="Search saved companies" aria-label="Search saved companies" autocomplete="off" />
+          <input type="text" id="searchInput" placeholder="Search saved businesses" aria-label="Search saved businesses" autocomplete="off" />
         </div>
         <button class="filter-btn" type="button" id="filterBtn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -67,12 +1025,12 @@
       <!-- ===== COUNTER ===== -->
       <div class="counter-line">
         <span class="counter-num" id="savedCount">0</span>
-        <span id="savedCountLabel">saved companies</span>
+        <span id="savedCountLabel">saved businesses</span>
       </div>
 
-      <!-- ===== COMPANY LIST ===== -->
+      <!-- ===== BUSINESS LIST ===== -->
       <div class="saved-list" id="savedList">
-        <!-- Populated by Saved.js -->
+        <!-- Populated by JS -->
       </div>
 
       <!-- ===== FULL-WIDTH BOTTOM ACTION BAR ===== -->
@@ -82,7 +1040,7 @@
           <line x1="12" y1="8" x2="12" y2="16"/>
           <line x1="8" y1="12" x2="16" y2="12"/>
         </svg>
-        <span>Find more companies</span>
+        <span>Find more businesses</span>
       </button>
 
     </main>
@@ -133,7 +1091,7 @@
 
       <!-- Header -->
       <div class="filter-modal-head">
-        <h2 id="filterModalTitle">Filter saved companies</h2>
+        <h2 id="filterModalTitle">Filter saved businesses</h2>
         <button class="filter-close-btn" type="button" aria-label="Close filters" id="filterCloseBtn">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/>
@@ -165,7 +1123,7 @@
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                 <circle cx="12" cy="10" r="3"/>
               </svg>
-              <span class="filter-dropdown-text">All locations</span>
+              <span class="filter-dropdown-text" id="locationDropdownText">All locations</span>
             </span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
               <polyline points="6 9 12 15 18 9"/>
@@ -173,9 +1131,9 @@
           </button>
         </section>
 
-        <!-- Section 3: Company size -->
+        <!-- Section 3: Business size -->
         <section class="filter-section">
-          <div class="filter-label">Company size</div>
+          <div class="filter-label">Business size</div>
           <div class="filter-pills filter-pills-grid">
             <button class="filter-pill active" type="button" data-filter="size" data-value="">All sizes</button>
             <button class="filter-pill" type="button" data-filter="size" data-value="Micro">Micro</button>
@@ -197,7 +1155,7 @@
                 <path d="M3 9h18M8 3v4M16 3v4"/>
                 <polyline points="9 16 11 18 15 14"/>
               </svg>
-              <span class="filter-dropdown-text">Any date</span>
+              <span class="filter-dropdown-text" id="dateDropdownText">Any date</span>
             </span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
               <polyline points="6 9 12 15 18 9"/>
@@ -215,7 +1173,7 @@
 
       <!-- Match counter -->
       <div class="filter-match-counter" id="filterMatchCounter">
-        <strong>12</strong> saved companies match your filters
+        <strong>12</strong> saved businesses match your filters
       </div>
 
     </div>
@@ -240,7 +1198,7 @@
         <input type="text" id="industrySearchInput" placeholder="Search industries…" autocomplete="off" />
       </div>
       <div class="industry-modal-body" id="industryModalList">
-        <!-- Populated by Saved.js -->
+        <!-- Populated by JS -->
       </div>
     </div>
   </div>
@@ -264,7 +1222,7 @@
         <input type="text" id="locationSearchInput" placeholder="Search locations…" autocomplete="off" />
       </div>
       <div class="industry-modal-body" id="locationModalList">
-        <!-- Populated by Saved.js -->
+        <!-- Populated by JS -->
       </div>
     </div>
   </div>
@@ -288,75 +1246,447 @@
         <input type="text" id="dateSearchInput" placeholder="Search dates…" autocomplete="off" />
       </div>
       <div class="industry-modal-body" id="dateModalList">
-        <!-- Populated by Saved.js -->
+        <!-- Populated by JS -->
       </div>
     </div>
   </div>
 
-  <script src="Saved.js" defer></script>
-
-  <!-- Skyline S Logo Renderer (same as other pages) -->
+  <!-- ===== APP SCRIPT ===== -->
   <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const canvas = document.getElementById('skylineLogo');
-    if (!canvas) return;
-    const DATA = {
-      w: 1620, h: 1080,
-      navy: "#00235C", blue: "#006EFE",
-      navyPaths: [
-        [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
-        [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
-        [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
-        [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
-        [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
-        [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
-        [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
-        [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
-        [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
-      ],
-      bluePaths: [
-        [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
-      ]
-    };
-    function renderLogo() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, rect.width, rect.height);
-      const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
-      const offsetX = (rect.width - DATA.w * scale) / 2;
-      const offsetY = (rect.height - DATA.h * scale) / 2;
-      ctx.save();
-      ctx.translate(offsetX, offsetY);
-      ctx.scale(scale, scale);
-      function buildPath(points) {
-        const p = new Path2D();
-        p.moveTo(points[0][0], points[0][1]);
-        for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
-        p.closePath();
-        return p;
-      }
-      ctx.fillStyle = DATA.navy;
-      for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
-      ctx.fillStyle = DATA.blue;
-      for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
-      ctx.restore();
+  (function() {
+    'use strict';
+
+    // ===== DATA (businesses, not companies) =====
+    const businesses = [
+      { id: 1,  name: 'Acme Marketing Co.', industry: 'Marketing',   location: 'New York, US',     size: 'Medium',                    savedDate: '2025-02-14' },
+      { id: 2,  name: 'Nimbus Software',    industry: 'Software',    location: 'San Francisco, US', size: 'Large',                     savedDate: '2025-02-10' },
+      { id: 3,  name: 'ShopEase',           industry: 'E-commerce',  location: 'London, UK',        size: 'Small',                     savedDate: '2025-02-08' },
+      { id: 4,  name: 'MediCore Health',    industry: 'Healthcare',  location: 'Berlin, DE',        size: 'Enterprise',                savedDate: '2025-02-05' },
+      { id: 5,  name: 'PixelPulse',         industry: 'Marketing',   location: 'Austin, US',        size: 'Startup (not confirmed)',   savedDate: '2025-01-30' },
+      { id: 6,  name: 'CodeCraft Labs',     industry: 'Software',    location: 'Toronto, CA',       size: 'Micro',                     savedDate: '2025-01-28' },
+      { id: 7,  name: 'CartWave',           industry: 'E-commerce',  location: 'Sydney, AU',        size: 'Medium',                    savedDate: '2025-01-25' },
+      { id: 8,  name: 'VitalCare Plus',     industry: 'Healthcare',  location: 'Paris, FR',         size: 'Large',                     savedDate: '2025-01-22' },
+      { id: 9,  name: 'BrandBuzz',          industry: 'Marketing',   location: 'Chicago, US',       size: 'Small',                     savedDate: '2025-01-18' },
+      { id: 10, name: 'DataForge',          industry: 'Software',    location: 'Seattle, US',       size: 'Large',                     savedDate: '2025-01-15' },
+      { id: 11, name: 'QuickCart',          industry: 'E-commerce',  location: 'Amsterdam, NL',     size: 'Micro',                     savedDate: '2025-01-10' },
+      { id: 12, name: 'HealthBridge',       industry: 'Healthcare',  location: 'Boston, US',        size: 'Medium',                    savedDate: '2025-01-05' }
+    ];
+
+    // ===== STATE =====
+    let activeBusinesses = businesses.slice();
+    const filters = { industry: '', location: '', size: '', savedDate: '' };
+    let searchQuery = '';
+
+    // ===== DOM =====
+    const savedListEl        = document.getElementById('savedList');
+    const savedCountEl       = document.getElementById('savedCount');
+    const searchInput        = document.getElementById('searchInput');
+    const filterBtn          = document.getElementById('filterBtn');
+    const filterModal        = document.getElementById('filterModal');
+    const filterCloseBtn     = document.getElementById('filterCloseBtn');
+    const filterClearBtn     = document.getElementById('filterClearBtn');
+    const filterApplyBtn     = document.getElementById('filterApplyBtn');
+    const filterMatchCounter = document.getElementById('filterMatchCounter');
+
+    const locationDropdown     = document.getElementById('locationDropdown');
+    const locationDropdownText = document.getElementById('locationDropdownText');
+    const dateDropdown         = document.getElementById('dateDropdown');
+    const dateDropdownText     = document.getElementById('dateDropdownText');
+
+    const industryModal      = document.getElementById('industryModal');
+    const industryCloseBtn   = document.getElementById('industryCloseBtn');
+    const industryModalList  = document.getElementById('industryModalList');
+    const industrySearchInput= document.getElementById('industrySearchInput');
+
+    const locationModal      = document.getElementById('locationModal');
+    const locationCloseBtn   = document.getElementById('locationCloseBtn');
+    const locationModalList  = document.getElementById('locationModalList');
+    const locationSearchInput= document.getElementById('locationSearchInput');
+
+    const dateModal          = document.getElementById('dateModal');
+    const dateCloseBtn       = document.getElementById('dateCloseBtn');
+    const dateModalList      = document.getElementById('dateModalList');
+    const dateSearchInput    = document.getElementById('dateSearchInput');
+
+    // ===== HELPERS =====
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
     }
-    renderLogo();
-    let resizeTimeout;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(renderLogo, 50);
+
+    function initials(name) {
+      return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(function(w) { return w[0]; })
+        .join('')
+        .toUpperCase();
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // ===== RENDER LIST =====
+    function getFiltered() {
+      let list = activeBusinesses.slice();
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        list = list.filter(function(b) {
+          return b.name.toLowerCase().indexOf(q) !== -1 ||
+                 b.industry.toLowerCase().indexOf(q) !== -1 ||
+                 b.location.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+      if (filters.industry) list = list.filter(function(b) { return b.industry === filters.industry; });
+      if (filters.location) list = list.filter(function(b) { return b.location === filters.location; });
+      if (filters.size)     list = list.filter(function(b) { return b.size === filters.size; });
+      if (filters.savedDate) list = list.filter(function(b) { return b.savedDate === filters.savedDate; });
+      return list;
+    }
+
+    function render() {
+      const list = getFiltered();
+      savedCountEl.textContent = list.length;
+
+      if (list.length === 0) {
+        savedListEl.innerHTML =
+          '<div class="empty-state">' +
+            '<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">' +
+              '<path d="M6 3h12v18l-6-4-6 4z"/>' +
+            '</svg>' +
+            '<h3>No saved businesses</h3>' +
+            '<p>Try adjusting your search or filters to find what you saved.</p>' +
+          '</div>';
+        return;
+      }
+
+      savedListEl.innerHTML = list.map(function(b) {
+        const sizeClass = b.size === 'Startup (not confirmed)' ? '' : '';
+        return (
+          '<div class="company-card" data-id="' + b.id + '" role="button" tabindex="0">' +
+            '<div class="company-avatar">' + escapeHtml(initials(b.name)) + '</div>' +
+            '<div class="company-info">' +
+              '<div class="company-name">' + escapeHtml(b.name) + '</div>' +
+              '<div class="company-meta">' +
+                '<span class="company-meta-item">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                    '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
+                    '<circle cx="12" cy="10" r="3"/>' +
+                  '</svg>' +
+                  escapeHtml(b.location) +
+                '</span>' +
+                '<span class="company-meta-item">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                    '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
+                    '<path d="M3 9h18M8 3v4M16 3v4"/>' +
+                  '</svg>' +
+                  'Saved ' + escapeHtml(formatDate(b.savedDate)) +
+                '</span>' +
+              '</div>' +
+              '<div class="company-tags">' +
+                '<span class="company-tag">' + escapeHtml(b.industry) + '</span>' +
+                '<span class="company-tag size-tag">' + escapeHtml(b.size) + '</span>' +
+                '<span class="company-tag date-tag">' + escapeHtml(formatDate(b.savedDate)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button class="remove-btn" type="button" aria-label="Remove ' + escapeHtml(b.name) + ' from saved" data-remove="' + b.id + '">' +
+              '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">' +
+                '<path d="M6 3h12v18l-6-4-6 4z"/>' +
+              '</svg>' +
+            '</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    // ===== SEARCH =====
+    searchInput.addEventListener('input', function(e) {
+      searchQuery = e.target.value;
+      render();
     });
-    const observer = new ResizeObserver(() => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(renderLogo, 50);
+
+    // ===== REMOVE =====
+    savedListEl.addEventListener('click', function(e) {
+      const removeBtn = e.target.closest('[data-remove]');
+      if (!removeBtn) return;
+      e.stopPropagation();
+      const id = Number(removeBtn.getAttribute('data-remove'));
+      activeBusinesses = activeBusinesses.filter(function(b) { return b.id !== id; });
+      render();
+      updateFilterMatchCounter();
     });
-    observer.observe(canvas);
-  });
+
+    // ===== FILTER MODAL =====
+    function openModal(el)  { el.removeAttribute('hidden'); }
+    function closeModal(el) { el.setAttribute('hidden', ''); }
+
+    filterBtn.addEventListener('click', function() {
+      updateFilterMatchCounter();
+      openModal(filterModal);
+    });
+
+    filterCloseBtn.addEventListener('click', function() { closeModal(filterModal); });
+
+    filterModal.addEventListener('click', function(e) {
+      if (e.target === filterModal) closeModal(filterModal);
+    });
+
+    // Pills
+    filterModal.addEventListener('click', function(e) {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      const group = pill.getAttribute('data-filter');
+      const value = pill.getAttribute('data-value');
+      // Toggle active within group
+      const siblings = filterModal.querySelectorAll('.filter-pill[data-filter="' + group + '"]');
+      siblings.forEach(function(s) { s.classList.remove('active'); });
+      pill.classList.add('active');
+      filters[group] = value;
+      updateFilterMatchCounter();
+    });
+
+    // Clear
+    filterClearBtn.addEventListener('click', function() {
+      filters.industry = '';
+      filters.location = '';
+      filters.size = '';
+      filters.savedDate = '';
+      searchQuery = '';
+      searchInput.value = '';
+
+      filterModal.querySelectorAll('.filter-pill').forEach(function(p) {
+        p.classList.toggle('active', p.getAttribute('data-value') === '');
+      });
+      locationDropdownText.textContent = 'All locations';
+      dateDropdownText.textContent = 'Any date';
+
+      updateFilterMatchCounter();
+      render();
+    });
+
+    // Apply
+    filterApplyBtn.addEventListener('click', function() {
+      render();
+      closeModal(filterModal);
+    });
+
+    function updateFilterMatchCounter() {
+      const count = getFiltered().length;
+      filterMatchCounter.innerHTML = '<strong>' + count + '</strong> saved businesses match your filters';
+    }
+
+    // ===== LOCATION MODAL =====
+    function uniqueLocations() {
+      const seen = {};
+      const arr = [];
+      businesses.forEach(function(b) {
+        if (!seen[b.location]) { seen[b.location] = true; arr.push(b.location); }
+      });
+      return arr.sort();
+    }
+
+    locationDropdown.addEventListener('click', function() {
+      populateLocationModal('');
+      openModal(locationModal);
+    });
+
+    locationCloseBtn.addEventListener('click', function() { closeModal(locationModal); });
+    locationModal.addEventListener('click', function(e) {
+      if (e.target === locationModal) closeModal(locationModal);
+    });
+
+    function populateLocationModal(query) {
+      const q = (query || '').toLowerCase();
+      const locations = uniqueLocations().filter(function(loc) {
+        return !q || loc.toLowerCase().indexOf(q) !== -1;
+      });
+      let html = '';
+      html += '<div class="industry-option' + (filters.location === '' ? ' selected' : '') + '" data-location="">All locations</div>';
+      locations.forEach(function(loc) {
+        html += '<div class="industry-option' + (filters.location === loc ? ' selected' : '') + '" data-location="' + escapeHtml(loc) + '">' + escapeHtml(loc) + '</div>';
+      });
+      locationModalList.innerHTML = html;
+    }
+
+    locationSearchInput.addEventListener('input', function(e) {
+      populateLocationModal(e.target.value);
+    });
+
+    locationModalList.addEventListener('click', function(e) {
+      const opt = e.target.closest('[data-location]');
+      if (!opt) return;
+      filters.location = opt.getAttribute('data-location');
+      locationDropdownText.textContent = filters.location || 'All locations';
+      updateFilterMatchCounter();
+      closeModal(locationModal);
+    });
+
+    // ===== DATE MODAL =====
+    function uniqueDates() {
+      const seen = {};
+      const arr = [];
+      businesses.forEach(function(b) {
+        if (!seen[b.savedDate]) { seen[b.savedDate] = true; arr.push(b.savedDate); }
+      });
+      return arr.sort().reverse();
+    }
+
+    dateDropdown.addEventListener('click', function() {
+      populateDateModal('');
+      openModal(dateModal);
+    });
+
+    dateCloseBtn.addEventListener('click', function() { closeModal(dateModal); });
+    dateModal.addEventListener('click', function(e) {
+      if (e.target === dateModal) closeModal(dateModal);
+    });
+
+    function populateDateModal(query) {
+      const q = (query || '').toLowerCase();
+      const dates = uniqueDates().filter(function(d) {
+        return !q || formatDate(d).toLowerCase().indexOf(q) !== -1;
+      });
+      let html = '';
+      html += '<div class="industry-option' + (filters.savedDate === '' ? ' selected' : '') + '" data-date="">Any date</div>';
+      dates.forEach(function(d) {
+        html += '<div class="industry-option' + (filters.savedDate === d ? ' selected' : '') + '" data-date="' + escapeHtml(d) + '">' + escapeHtml(formatDate(d)) + '</div>';
+      });
+      dateModalList.innerHTML = html;
+    }
+
+    dateSearchInput.addEventListener('input', function(e) {
+      populateDateModal(e.target.value);
+    });
+
+    dateModalList.addEventListener('click', function(e) {
+      const opt = e.target.closest('[data-date]');
+      if (!opt) return;
+      filters.savedDate = opt.getAttribute('data-date');
+      dateDropdownText.textContent = filters.savedDate ? formatDate(filters.savedDate) : 'Any date';
+      updateFilterMatchCounter();
+      closeModal(dateModal);
+    });
+
+    // ===== INDUSTRY MODAL =====
+    function uniqueIndustries() {
+      const seen = {};
+      const arr = [];
+      businesses.forEach(function(b) {
+        if (!seen[b.industry]) { seen[b.industry] = true; arr.push(b.industry); }
+      });
+      return arr.sort();
+    }
+
+    function populateIndustryModal(query) {
+      const q = (query || '').toLowerCase();
+      const industries = uniqueIndustries().filter(function(i) {
+        return !q || i.toLowerCase().indexOf(q) !== -1;
+      });
+      let html = '';
+      industries.forEach(function(ind) {
+        const sel = filters.industry === ind ? ' selected' : '';
+        html += '<div class="industry-option' + sel + '" data-industry="' + escapeHtml(ind) + '">' + escapeHtml(ind) + '</div>';
+      });
+      if (industries.length === 0) {
+        html = '<div class="industry-option" style="cursor:default;color:#4E6A8A;">No industries found</div>';
+      }
+      industryModalList.innerHTML = html;
+    }
+
+    industryCloseBtn.addEventListener('click', function() { closeModal(industryModal); });
+    industryModal.addEventListener('click', function(e) {
+      if (e.target === industryModal) closeModal(industryModal);
+    });
+    industrySearchInput.addEventListener('input', function(e) {
+      populateIndustryModal(e.target.value);
+    });
+    industryModalList.addEventListener('click', function(e) {
+      const opt = e.target.closest('[data-industry]');
+      if (!opt) return;
+      filters.industry = opt.getAttribute('data-industry');
+      const pills = filterModal.querySelectorAll('.filter-pill[data-filter="industry"]');
+      pills.forEach(function(p) {
+        p.classList.toggle('active', p.getAttribute('data-value') === filters.industry);
+      });
+      updateFilterMatchCounter();
+      closeModal(industryModal);
+    });
+
+    // ===== INITIAL RENDER =====
+    render();
+    updateFilterMatchCounter();
+
+    // ===== LOGO (Skyline S) =====
+    const canvas = document.getElementById('skylineLogo');
+    if (canvas) {
+      const DATA = {
+        w: 1620, h: 1080,
+        navy: "#00235C", blue: "#006EFE",
+        navyPaths: [
+          [[1297,849],[1297,990],[1431,990],[1431,961],[1332,960],[1333,935],[1419,934],[1419,906],[1333,905],[1332,879],[1430,878],[1430,849]],
+          [[1092,849],[1092,990],[1127,990],[1128,988],[1128,900],[1209,989],[1249,990],[1249,849],[1213,849],[1212,941],[1129,850]],
+          [[1007,849],[1007,883],[1006,884],[1006,887],[1007,888],[1007,990],[1043,990],[1043,849]],
+          [[814,849],[814,990],[961,990],[962,989],[962,959],[852,959],[851,958],[851,849]],
+          [[593,849],[667,930],[667,990],[705,990],[705,929],[778,849],[733,849],[686,901],[681,897],[639,849]],
+          [[396,849],[396,990],[432,990],[433,928],[509,990],[561,990],[478,922],[565,849],[514,849],[434,914],[432,913],[432,849]],
+          [[201,863],[192,878],[190,896],[196,916],[206,927],[218,933],[229,935],[300,935],[307,942],[307,951],[298,959],[189,959],[189,990],[307,990],[323,986],[336,977],[346,959],[347,939],[342,925],[332,914],[313,906],[240,906],[231,900],[229,890],[238,881],[338,881],[338,849],[228,849],[209,856]],
+          [[523,338],[522,388],[535,439],[559,478],[592,508],[628,528],[682,547],[896,602],[915,615],[917,625],[898,641],[661,641],[624,647],[566,677],[479,769],[1002,769],[1040,762],[1086,743],[1110,726],[1139,691],[1151,654],[1148,621],[1130,591],[1096,564],[1000,525],[637,425],[561,385]],
+          [[565,215],[571,230],[582,243],[633,272],[785,322],[937,362],[834,306],[822,291],[825,273],[834,265],[847,261],[987,260],[1053,243],[1094,220],[1132,185],[1153,155],[1174,101],[754,101],[716,106],[656,125],[609,151],[571,186],[565,200]]
+        ],
+        bluePaths: [
+          [[543,226],[536,253],[537,285],[543,306],[568,346],[608,379],[657,403],[720,424],[952,484],[1055,516],[1090,531],[1124,551],[1156,583],[1149,542],[1130,504],[1093,463],[1053,435],[1010,414],[965,398],[779,348],[630,300],[570,268],[550,246]]
+        ]
+      };
+
+      function renderLogo() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        const scale = Math.min(rect.width / DATA.w, rect.height / DATA.h);
+        const offsetX = (rect.width - DATA.w * scale) / 2;
+        const offsetY = (rect.height - DATA.h * scale) / 2;
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+        function buildPath(points) {
+          const p = new Path2D();
+          p.moveTo(points[0][0], points[0][1]);
+          for (let i = 1; i < points.length; i++) p.lineTo(points[i][0], points[i][1]);
+          p.closePath();
+          return p;
+        }
+        ctx.fillStyle = DATA.navy;
+        for (const pts of DATA.navyPaths) ctx.fill(buildPath(pts));
+        ctx.fillStyle = DATA.blue;
+        for (const pts of DATA.bluePaths) ctx.fill(buildPath(pts));
+        ctx.restore();
+      }
+
+      renderLogo();
+      let t;
+      window.addEventListener('resize', function() {
+        clearTimeout(t);
+        t = setTimeout(renderLogo, 50);
+      });
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(function() {
+          clearTimeout(t);
+          t = setTimeout(renderLogo, 50);
+        });
+        ro.observe(canvas);
+      }
+    }
+  })();
   </script>
 </body>
-            </html>
+  </html>
