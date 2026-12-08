@@ -1,5 +1,5 @@
 /* ResultsV2.js — Skyline AI Results page */
-/* v5.9: growth signal from metadata · inferred vs verified visually distinct · SVG only */
+/* v5.10: tech stack hidden from UI · growth signal inference still active behind scenes */
 
 (() => {
   'use strict';
@@ -28,7 +28,6 @@
     copy:       s => svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', s),
     close:      s => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s),
     chart:      s => svg('<path d="M18 20V10M12 20V4M6 20v-6"/>', s),
-    layers:     s => svg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', s),
     target:     s => svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', s),
     activity:   s => svg('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>', s),
     mail:       s => svg('<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>', s),
@@ -37,7 +36,7 @@
     info:       s => svg('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>', s)
   };
 
-  // Verified announcement types (from a published source)
+  // Verified announcement types
   const GROWTH_ICON_VERIFIED = {
     hiring: ICONS.users, funding: ICONS.dollar, expansion: ICONS.expand,
     launch: ICONS.rocket, client_win: ICONS.handshake
@@ -47,14 +46,14 @@
     launch: 'Launched', client_win: 'New Client'
   };
 
-  // Inferred types (from observed tech stack)
+  // Inferred types (from observed tech stack — backend still produces these)
   const GROWTH_ICON_INFERRED = {
     active_acquisition: ICONS.target,
     marketing_investment: ICONS.mail,
     optimisation_active: ICONS.activity,
     measurement_mature: ICONS.chart,
     sales_capacity: ICONS.message,
-    recent_web_investment: ICONS.layers,
+    recent_web_investment: ICONS.sparkle,
     commerce_active: ICONS.cart
   };
 
@@ -64,16 +63,6 @@
   const CLIENT_KIND_LABELS = {
     client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press'
   };
-
-  const TECH_GROUPS = [
-    ['cms',       'Site platform'],
-    ['commerce',  'Commerce'],
-    ['analytics', 'Analytics & tracking'],
-    ['marketing', 'Marketing tools'],
-    ['support',   'Chat & support'],
-    ['framework', 'Framework'],
-    ['infra',     'Hosting / CDN']
-  ];
 
   const REPORT_FIELDS = [
     { value: 'companyName',            label: 'Company name' },
@@ -92,7 +81,6 @@
     { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
     { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
     { value: 'outreachAngle',          label: 'Outreach angle' },
-    { value: 'techStack',              label: 'Tech stack' },
     { value: 'other',                  label: 'Other' }
   ];
 
@@ -188,16 +176,6 @@
       .client-list { display: flex; flex-direction: column; gap: 4px; }
       .client-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
       .client-kind { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(128,128,128,.12); opacity: .7; text-transform: uppercase; letter-spacing: .03em; }
-
-      .tech-group { margin-bottom: 8px; }
-      .tech-group:last-child { margin-bottom: 0; }
-      .tech-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; opacity: .45; margin-bottom: 4px; }
-      .tech-chip { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.18); color: #7c3aed; white-space: nowrap; }
-      .tech-chip-cms       { background: rgba(0,223,255,.08); border-color: rgba(0,223,255,.2); color: #00B8D9; }
-      .tech-chip-analytics { background: rgba(46,204,113,.08); border-color: rgba(46,204,113,.2); color: #2ecc71; }
-      .tech-chip-marketing { background: rgba(230,126,34,.08); border-color: rgba(230,126,34,.2); color: #e67e22; }
-      .tech-chip-commerce  { background: rgba(124,58,237,.08); border-color: rgba(124,58,237,.2); color: #7c3aed; }
-      .card-tech-line { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; opacity: .7; margin-top: 3px; }
 
       /* Growth signal — verified (published) */
       .growth-signal-card { background: rgba(0,223,255,.06); border: 1px solid rgba(0,223,255,.15); border-radius: 8px; padding: 10px 12px; }
@@ -322,19 +300,11 @@
     const sourceUrlsRaw = c.sourceUrls || cv('source_urls');
     const sourceUrls = Array.isArray(sourceUrlsRaw) ? sourceUrlsRaw : [];
 
-    const techStack = c.techStack || mv('tech_stack') || null;
-    let techLabels = Array.isArray(c.techStackLabels) ? c.techStackLabels : [];
-    if (!techLabels.length && techStack) {
-      if (Array.isArray(techStack)) techLabels = techStack;
-      else if (Array.isArray(techStack.all)) techLabels = techStack.all;
-    }
-
     return {
       name, industry, location, city, country, website, domain, email, phone, emailStatus,
       dmName, dmTitle, dmSeniority, dmProfileUrl, proofTier,
       serviceLines, keyClients, outreachAngle, outreachCites, densityTier,
       growthSignal, growthStatus, growthInferred, growthTools,
-      techStack, techLabels,
       whyMatched: c.whyMatched || cv('why_it_matches') || '',
       lastVerified: c.lastVerified || cv('last_verified') || '',
       sourceUrls,
@@ -377,7 +347,7 @@
     if (isMissing(v)) return missing();
     const dt = new Date(v);
     return isNaN(dt.getTime()) ? esc(String(v))
-      : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+      : dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year: 'numeric' });
   }
 
   function renderServiceLines(arr) {
@@ -431,37 +401,6 @@
     return html + '</div>';
   }
 
-  function renderTechStack(techStack, techLabels) {
-    if (isMissing(techLabels)) return missing();
-
-    const grouped = techStack && typeof techStack === 'object' && !Array.isArray(techStack);
-    if (!grouped) {
-      return `<div class="chip-list">${techLabels.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>`;
-    }
-
-    const parts = [];
-    const seen = new Set();
-    for (const [key, label] of TECH_GROUPS) {
-      const items = Array.isArray(techStack[key]) ? techStack[key] : [];
-      if (!items.length) continue;
-      items.forEach(i => seen.add(i));
-      parts.push(`<div class="tech-group">
-        <div class="tech-group-label">${esc(label)}</div>
-        <div class="chip-list">${items.map(t => `<span class="tech-chip tech-chip-${key}">${esc(t)}</span>`).join('')}</div>
-      </div>`);
-    }
-
-    const leftovers = techLabels.filter(t => !seen.has(t));
-    if (leftovers.length) {
-      parts.push(`<div class="tech-group">
-        <div class="tech-group-label">Other</div>
-        <div class="chip-list">${leftovers.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>
-      </div>`);
-    }
-
-    return parts.join('') || `<div class="chip-list">${techLabels.map(t => `<span class="tech-chip">${esc(t)}</span>`).join('')}</div>`;
-  }
-
   function row(label, valueHtml) {
     return `<div class="modal-row"><div class="modal-row-label">${esc(label)}</div><div class="modal-row-value">${valueHtml}</div></div>`;
   }
@@ -484,8 +423,7 @@
       growthSignal: d.growthSignal ? (d.growthSignal.summary || JSON.stringify(d.growthSignal)) : '',
       decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: d.dmSeniority, decisionMakerProfileUrl: d.dmProfileUrl,
-      outreachAngle: d.outreachAngle,
-      techStack: d.techLabels.join(', ')
+      outreachAngle: d.outreachAngle
     };
 
     const angleHtml = d.outreachAngle ? `
@@ -573,8 +511,6 @@
             <div class="modal-why" data-modal-why>${whyHtml}</div>
             <button class="see-more-btn" type="button" data-modal-why-see-more hidden>See more</button>
           </div>
-
-          ${section('Technology', row('Tech stack', renderTechStack(d.techStack, d.techLabels)))}
 
           ${section('Contact', [
             row('Email', d.email ? esc(d.email) : missing()),
@@ -776,10 +712,6 @@
 
     const dmLine = d.dmName ? `<span class="meta">${esc(d.dmName)}${d.dmTitle ? ' · ' + esc(d.dmTitle) : ''}</span>` : '';
 
-    const techLine = d.techLabels.length
-      ? `<span class="card-tech-line">${ICONS.layers(11)} ${esc(d.techLabels.slice(0,3).join(' · '))}${d.techLabels.length > 3 ? ' +' + (d.techLabels.length - 3) : ''}</span>`
-      : '';
-
     return `<article class="company" data-cid="${esc(cid)}">
       <div class="company-main">
         <div class="company-logo ${gradClass(d.name)}">${esc(initials(d.name))}</div>
@@ -797,7 +729,6 @@
             ${dmLine}
           </div>
           ${serviceLine}
-          ${techLine}
           ${d.email ? `<span class="company-size">${esc(d.email)}${emailBadge}</span>` : ''}
           ${growthPill}${angleHint}
         </div>
