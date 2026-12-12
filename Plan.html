@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pricing · Skyline AI</title>
 
-  <!-- Paddle.js -->
+  <!-- Paddle.js — NOT CHANGED, live checkout dependency -->
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-  <!-- Shared Paddle checkout logic -->
+  <!-- Shared Paddle checkout logic — NOT CHANGED -->
   <script defer src="paddleCheckout.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -169,15 +169,18 @@
 
     <main>
       <p class="eyebrow">SKYLINE PLANS</p>
-      <h1 class="page-title">Simple pricing. Smarter prospecting.</h1>
-      <p class="page-sub">Find and research potential business clients without spending hours searching manually.</p>
-      <p class="page-sub">Choose a plan that matches your agency's prospecting needs.</p>
+      <!-- ✅ CHANGED: Smarter prospecting → Clearer company research -->
+      <h1 class="page-title">Simple pricing. Clearer company research.</h1>
+      <!-- ✅ CHANGED: removed "prospecting" language -->
+      <p class="page-sub">Research companies that may match your ideal customer profile without spending hours searching manually.</p>
+      <p class="page-sub">Choose a plan that matches your agency's research volume.</p>
 
       <span class="section-label">Monthly plans</span>
 
-      <!-- FREE TRIAL -->
+      <!-- ✅ CHANGED: FREE TRIAL → FREE PLAN -->
       <div class="plan-card card-free is-skeleton" id="card-free">
-        <h3 class="plan-name">Free Trial</h3>
+        <!-- ✅ CHANGED: Free Trial → Free -->
+        <h3 class="plan-name">Free</h3>
         <div class="plan-price">
           <span class="price-amount">$0</span>
         </div>
@@ -190,7 +193,8 @@
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Access to available company information</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>No payment required</li>
         </ul>
-        <button class="btn-plan btn-outline" type="button" data-tier="free">Start free trial</button>
+        <!-- ✅ CHANGED: Start free trial → Get started -->
+        <button class="btn-plan btn-outline" type="button" data-tier="free">Get started</button>
       </div>
 
       <!-- STARTER -->
@@ -200,7 +204,8 @@
           <span class="price-amount">$39</span>
           <span class="price-period">/ month</span>
         </div>
-        <p class="plan-desc">For small agencies getting started with prospecting.</p>
+        <!-- ✅ CHANGED: getting started with prospecting → starting structured company research -->
+        <p class="plan-desc">For small agencies starting structured company research.</p>
         <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>50 company credits per month</li>
@@ -210,7 +215,8 @@
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Match explanations</li>
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>Search history and saved companies</li>
         </ul>
-        <button class="btn-plan btn-primary" type="button" data-tier="starter">Get Starter</button>
+        <!-- ✅ CHANGED: Get Starter → Choose Starter -->
+        <button class="btn-plan btn-primary" type="button" data-tier="starter">Choose Starter</button>
       </div>
 
       <!-- GROWTH -->
@@ -220,7 +226,8 @@
           <span class="price-amount">$99</span>
           <span class="price-period">/ month</span>
         </div>
-        <p class="plan-desc">For growing agencies that need more prospecting capacity.</p>
+        <!-- ✅ CHANGED: more prospecting capacity → regular research needs -->
+        <p class="plan-desc">For growing agencies with regular research needs.</p>
         <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>200 company credits per month</li>
@@ -240,7 +247,8 @@
           <span class="price-amount">$249</span>
           <span class="price-period">/ month</span>
         </div>
-        <p class="plan-desc">For established agencies with higher prospecting needs.</p>
+        <!-- ✅ CHANGED: higher prospecting needs → higher research volume -->
+        <p class="plan-desc">For established agencies with higher research volume.</p>
         <p class="included-label">Included:</p>
         <ul class="plan-features">
           <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>750 company credits per month</li>
@@ -255,9 +263,10 @@
 
       <span class="section-label">One-time purchase</span>
 
-      <!-- AGENCY CREDIT PACK -->
+      <!-- ✅ CHANGED: AGENCY CREDIT PACK → COMPANY CREDIT PACK -->
       <div class="plan-card card-credit is-skeleton" id="card-credit">
-        <h3 class="plan-name">Agency Credit Pack</h3>
+        <!-- ✅ CHANGED: Agency Credit Pack → Company Credit Pack -->
+        <h3 class="plan-name">Company Credit Pack</h3>
         <div class="plan-price">
           <span class="price-amount">$59</span>
         </div>
