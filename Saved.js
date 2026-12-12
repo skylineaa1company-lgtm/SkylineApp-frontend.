@@ -1,5 +1,5 @@
 /* Saved.js — Saved companies page */
-/* v5.1: service lines, key clients, proof-tier DM link, outreach angle, optional metadata */
+/* v5.2: + Strategy 3 White-Label Report Generator */
 
 (() => {
   'use strict';
@@ -27,6 +27,9 @@
     { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
     { value: 'outreachAngle',          label: 'Outreach angle' },
     { value: 'employeeCountRange',     label: 'Team size (metadata)' },
+    { value: 'metaDescription',        label: 'Meta description' },
+    { value: 'twitterHandle',          label: 'Twitter handle' },
+    { value: 'language',               label: 'Language' },
     { value: 'other',                  label: 'Other' }
   ];
 
@@ -42,6 +45,10 @@
   let visibleCount = 0;
   let currentSearch = '';
   let booted = false;
+
+  // ✅ NEW: User State for Strategy 3
+  let currentUserTier = 'free';
+  let currentCredits = 0;
 
   let selectedIndustry = '';
   let selectedSize = '';
@@ -61,83 +68,21 @@
     } catch { return '#'; }
   }
 
-  /* ═══════════ v5.1 CONTRACT RENDERER ═══════════ */
+  /* ═══════════ v5.2 CONTRACT RENDERER ═══════════ */
   const CONTRACT_GROUPS = [
-    {
-      title: 'Company',
-      fields: [
-        ['company_name', 'Company name'],
-        ['company_domain', 'Domain'],
-        ['official_website', 'Website'],
-        ['industry', 'Industry'],
-        ['city', 'City'],
-        ['country', 'Country']
-      ]
-    },
-    {
-      title: 'Offering & Clients',
-      fields: [
-        ['service_lines', 'Service lines'],
-        ['key_clients', 'Key clients'],
-        ['growth_signal', 'Growth signal']
-      ]
-    },
-    {
-      title: 'Contact',
-      fields: [
-        ['business_email', 'Email'],
-        ['email_status', 'Email type'],
-        ['email_confidence_score', 'Email confidence'],
-        ['email_source_url', 'Email source'],
-        ['phone_number', 'Phone'],
-        ['phone_status', 'Phone status'],
-        ['phone_confidence_score', 'Phone confidence'],
-        ['phone_source_url', 'Phone source']
-      ]
-    },
-    {
-      title: 'Decision-maker',
-      fields: [
-        ['decision_maker_name', 'Name'],
-        ['decision_maker_title', 'Title'],
-        ['decision_maker_seniority', 'Seniority'],
-        ['decision_maker_profile_url', 'Profile'],
-        ['decision_maker_proof_tier', 'Proof tier']
-      ]
-    },
-    {
-      title: 'Evidence',
-      fields: [
-        ['why_it_matches', 'Why it matches'],
-        ['source_urls', 'Sources'],
-        ['last_verified', 'Last verified']
-      ]
-    }
+    { title: 'Company', fields: [['company_name', 'Company name'], ['company_domain', 'Domain'], ['official_website', 'Website'], ['industry', 'Industry'], ['city', 'City'], ['country', 'Country']] },
+    { title: 'Offering & Clients', fields: [['service_lines', 'Service lines'], ['key_clients', 'Key clients'], ['growth_signal', 'Growth signal']] },
+    { title: 'Contact', fields: [['business_email', 'Email'], ['email_status', 'Email type'], ['email_confidence_score', 'Email confidence'], ['email_source_url', 'Email source'], ['phone_number', 'Phone'], ['phone_status', 'Phone status'], ['phone_confidence_score', 'Phone confidence'], ['phone_source_url', 'Phone source']] },
+    { title: 'Decision-maker', fields: [['decision_maker_name', 'Name'], ['decision_maker_title', 'Title'], ['decision_maker_seniority', 'Seniority'], ['decision_maker_profile_url', 'Profile'], ['decision_maker_proof_tier', 'Proof tier']] },
+    { title: 'Evidence', fields: [['why_it_matches', 'Why it matches'], ['source_urls', 'Sources'], ['last_verified', 'Last verified']] }
   ];
 
-  const STATUS_LABELS = {
-    verified: 'Verified',
-    named_verified: 'Named',
-    role_based: 'Role-based',
-    range_only: 'Range',
-    derived: 'Derived',
-    not_found: 'Not found',
-    not_available_in_market: 'N/A (market)',
-    not_publicly_available: 'Not public',
-    estimated: 'Estimated',
-    generic: 'Generic'
-  };
-
+  const STATUS_LABELS = { verified: 'Verified', named_verified: 'Named', role_based: 'Role-based', range_only: 'Range', derived: 'Derived', not_found: 'Not found', not_available_in_market: 'N/A (market)', not_publicly_available: 'Not public', estimated: 'Estimated', generic: 'Generic' };
   const GROWTH_SIGNAL_ICONS = { hiring: '👥', funding: '💰', expansion: '🏢', launch: '🚀', client_win: '🤝' };
   const GROWTH_SIGNAL_LABELS = { hiring: 'Hiring', funding: 'Funded', expansion: 'Expanding', launch: 'Launched', client_win: 'New Client' };
   const PROOF_TIER_LABELS = { linkedin: 'LinkedIn profile', company_team_page: 'Company team page', third_party: 'Press / speaker / byline' };
   const CLIENT_KIND_LABELS = { client: 'Client', stockist: 'Stockist', retail_partner: 'Retail partner', press_mention: 'Press' };
-  const FIELD_FRIENDLY = {
-    service_lines: 'service lines', key_clients: 'key clients', growth_signal: 'growth signal',
-    decision_maker_name: 'DM name', decision_maker_title: 'DM title',
-    decision_maker_profile_url: 'DM profile', employee_count_range: 'team size',
-    decision_maker_linkedin: 'DM LinkedIn'
-  };
+  const FIELD_FRIENDLY = { service_lines: 'service lines', key_clients: 'key clients', growth_signal: 'growth signal', decision_maker_name: 'DM name', decision_maker_title: 'DM title', decision_maker_profile_url: 'DM profile', employee_count_range: 'team size', decision_maker_linkedin: 'DM LinkedIn' };
 
   function injectContractStyles() {
     if (document.getElementById('contractStyles')) return;
@@ -191,11 +136,43 @@
       .relaxed-fields-note { font-size: 11px; opacity: .6; margin-top: 8px; padding: 6px 10px; background: rgba(128,128,128,.08); border-radius: 6px; }
       .saved-service-line { font-size: 11px; opacity: .7; margin-top: 4px; display: block; }
       .saved-angle-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(46,204,113,.1); color: #2ecc71; margin-left: 6px; }
+      .saved-quality-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+      .saved-quality-high { background: #2ecc71; }
+      .saved-quality-mid { background: #f39c12; }
+      .saved-quality-low { background: #e74c3c; }
       .filter-option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
       .filter-option:hover { background: rgba(128,128,128,.08); }
       .filter-option.is-selected { background: rgba(0,223,255,.1); }
       .filter-option-count { margin-left: auto; font-size: 11px; opacity: .5; }
       .filter-modal-empty { padding: 20px; text-align: center; opacity: .6; font-size: 13px; }
+      .enrichment-section { margin-top: 14px; border-top: 1px solid rgba(128,128,128,.15); padding-top: 10px; }
+      .enrichment-toggle { font-size: 12px; font-weight: 600; cursor: pointer; opacity: .7; display: flex; align-items: center; gap: 6px; user-select: none; padding: 4px 0; }
+      .enrichment-toggle:hover { opacity: 1; }
+      .enrichment-toggle svg { transition: transform .2s; }
+      .enrichment-toggle.is-open svg { transform: rotate(180deg); }
+      .enrichment-body { display: none; margin-top: 8px; }
+      .enrichment-body.is-open { display: block; }
+      .enrichment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+      .enrichment-item { font-size: 12px; line-height: 1.4; }
+      .enrichment-item-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .5; margin-bottom: 1px; }
+      .enrichment-item-value { word-break: break-word; }
+      .enrichment-item-value a { color: inherit; text-decoration: underline; text-decoration-color: rgba(128,128,128,.3); }
+      .enrichment-item-value a:hover { text-decoration-color: currentColor; }
+      .enrichment-stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+      .enrichment-stat { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(128,128,128,.08); }
+      .enrichment-stat strong { font-weight: 700; }
+      .enrichment-evidence-list { font-size: 12px; line-height: 1.5; padding-left: 16px; margin: 4px 0; }
+      .enrichment-evidence-list li { margin-bottom: 2px; }
+      
+      /* ✅ NEW: Report Styles */
+      .report-actions-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:12px 16px; background:rgba(0,223,255,.05); border-radius:10px; border:1px solid rgba(0,223,255,.15); }
+      .generate-report-btn { background:#00DFFF; color:#000; font-weight:700; padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; transition:opacity .2s; }
+      .generate-report-btn:hover { opacity:0.9; }
+      .generate-report-btn:disabled { background:#ccc; cursor:not-allowed; }
+      .radio-card { border:1px solid #ddd; padding:15px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:10px; transition:border-color .2s; }
+      .radio-card:hover { border-color:#00DFFF; }
+      .radio-card.selected { border-color:#00DFFF; background:rgba(0,223,255,.05); }
+      .radio-card.disabled { opacity:0.5; cursor:not-allowed; border-color:#eee; }
     `;
     document.head.appendChild(style);
   }
@@ -311,6 +288,102 @@
     </div>`;
   }
 
+  /* ═══════════ ENRICHMENT SECTION (20 fields) ═══════════ */
+  function enrichmentHTML(company) {
+    const enr = company.enrichment || company.contract?.enrichment || {};
+    const gv = k => enr?.[k]?.value ?? null;
+
+    const metaDesc = company.metaDescription || gv('meta_description');
+    const ogTitle = company.ogTitle || gv('og_title');
+    const ogDesc = company.ogDescription || gv('og_description');
+    const twitter = company.twitterHandle || gv('twitter_handle');
+    const favicon = company.faviconUrl || gv('favicon_url');
+    const canonical = company.canonicalUrl || gv('canonical_url');
+    const lang = company.language || gv('language');
+    const themeColor = company.themeColor || gv('theme_color');
+
+    const desc = company.companyDescription || gv('company_description');
+    const bizType = company.businessType || gv('business_type');
+    const evidence = company.icpMatchEvidence || gv('icp_match_evidence');
+    const suppSources = company.supportingSources || gv('supporting_sources');
+    const resStatus = company.researchStatus || gv('research_status');
+    const matchedQuery = company.searchQueryMatched || gv('search_query_matched');
+
+    const emailDomType = company.emailDomainType || gv('email_domain_type');
+    const hasPhone = company.hasPhone ?? gv('has_phone');
+    const hasDm = company.hasDecisionMaker ?? gv('has_decision_maker');
+    const slCount = company.serviceLineCount ?? gv('service_line_count');
+    const kcCount = company.keyClientCount ?? gv('key_client_count');
+    const completeness = company.dataCompletenessPct ?? gv('data_completeness_pct');
+
+    const hasAny = metaDesc || ogTitle || ogDesc || twitter || favicon || canonical || lang || themeColor
+      || desc || bizType || (Array.isArray(evidence) && evidence.length) || matchedQuery
+      || emailDomType || completeness > 0;
+
+    if (!hasAny) return '';
+
+    const stats = [];
+    if (typeof completeness === 'number' && completeness > 0) stats.push(`<span class="enrichment-stat"><strong>${completeness}%</strong> complete</span>`);
+    if (typeof slCount === 'number' && slCount > 0) stats.push(`<span class="enrichment-stat"><strong>${slCount}</strong> services</span>`);
+    if (typeof kcCount === 'number' && kcCount > 0) stats.push(`<span class="enrichment-stat"><strong>${kcCount}</strong> clients</span>`);
+    if (emailDomType) stats.push(`<span class="enrichment-stat">Email: <strong>${esc(emailDomType.replace(/_/g, ' '))}</strong></span>`);
+    if (hasPhone === true) stats.push(`<span class="enrichment-stat">✓ Phone</span>`);
+    if (hasDm === true) stats.push(`<span class="enrichment-stat">✓ DM</span>`);
+    if (lang) stats.push(`<span class="enrichment-stat">Lang: <strong>${esc(lang)}</strong></span>`);
+    if (bizType) stats.push(`<span class="enrichment-stat">Type: <strong>${esc(bizType.replace(/_/g, ' '))}</strong></span>`);
+    if (resStatus) stats.push(`<span class="enrichment-stat">Status: <strong>${esc(resStatus)}</strong></span>`);
+
+    const statsRow = stats.length ? `<div class="enrichment-stat-row">${stats.join('')}</div>` : '';
+
+    const items = [];
+    if (metaDesc) items.push(['Meta description', esc(metaDesc)]);
+    if (ogTitle && ogTitle !== metaDesc) items.push(['OG title', esc(ogTitle)]);
+    if (ogDesc && ogDesc !== metaDesc) items.push(['OG description', esc(ogDesc)]);
+    if (twitter) items.push(['Twitter', `<a href="https://twitter.com/${esc(twitter.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(twitter.replace(/^@/, ''))}</a>`]);
+    if (canonical) items.push(['Canonical URL', `<a href="${esc(canonical)}" target="_blank" rel="noopener">${esc(canonical)}</a>`]);
+    if (favicon) items.push(['Favicon', `<img src="${esc(favicon)}" width="16" height="16" style="vertical-align:middle;border-radius:2px;" onerror="this.style.display='none'"> <span style="font-size:11px;opacity:.6;">${esc(favicon)}</span>`]);
+    if (themeColor) items.push(['Theme color', `<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${esc(themeColor)};vertical-align:middle;margin-right:4px;border:1px solid rgba(128,128,128,.2);"></span>${esc(themeColor)}`]);
+    if (matchedQuery) items.push(['Found via query', `<span style="font-size:11px;font-family:monospace;opacity:.8;">${esc(matchedQuery)}</span>`]);
+
+    let evidenceHtml = '';
+    if (Array.isArray(evidence) && evidence.length) {
+      evidenceHtml = `<div class="enrichment-item" style="grid-column:1/-1;">
+        <div class="enrichment-item-label">ICP match evidence</div>
+        <ul class="enrichment-evidence-list">${evidence.slice(0, 5).map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    let suppHtml = '';
+    if (Array.isArray(suppSources) && suppSources.length) {
+      suppHtml = `<div class="enrichment-item">
+        <div class="enrichment-item-label">Supporting sources</div>
+        <div class="enrichment-item-value">${suppSources.length} URLs captured</div>
+      </div>`;
+    }
+
+    const gridItems = items.map(([label, val]) =>
+      `<div class="enrichment-item"><div class="enrichment-item-label">${label}</div><div class="enrichment-item-value">${val}</div></div>`
+    ).join('');
+
+    const chevronSvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+    const itemCount = items.length + (evidence ? 1 : 0) + (suppHtml ? 1 : 0);
+
+    return `<div class="enrichment-section">
+      <div class="enrichment-toggle" data-enrichment-toggle>
+        ${chevronSvg}
+        <span>Enrichment data (${itemCount} fields)</span>
+      </div>
+      <div class="enrichment-body" data-enrichment-body>
+        ${statsRow}
+        <div class="enrichment-grid">
+          ${gridItems}
+          ${evidenceHtml}
+          ${suppHtml}
+        </div>
+      </div>
+    </div>`;
+  }
+
   function contractHTML(company) {
     const contract = company.contract;
     if (!contract || typeof contract !== 'object') return '';
@@ -356,7 +429,7 @@
       relaxedNote = `<div class="relaxed-fields-note">Not required for this market: ${esc(names)}</div>`;
     }
 
-    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${relaxedNote}</div>`;
+    return `<div class="contract-section">${summaryHtml}${groups}${optionalMetadataHTML(company)}${enrichmentHTML(company)}${relaxedNote}</div>`;
   }
 
   function contractVal(company, key) {
@@ -365,13 +438,14 @@
     return v;
   }
 
-  /* v5.1: unified display reader — flat fields, contract, or metadata */
   function getDisplayValues(c) {
     const contract = c?.contract;
     const cv = k => contract?.[k]?.value ?? null;
     const cs = k => contract?.[k]?.status ?? null;
     const meta = c?.optionalMetadata || contract?.optional_metadata || {};
     const mv = k => meta?.[k]?.value ?? null;
+    const enr = c?.enrichment || contract?.enrichment || {};
+    const ev = k => enr?.[k]?.value ?? null;
 
     const name = c.companyName || c.name || cv('company_name') || 'Unknown company';
     const industry = c.industry || cv('industry') || '';
@@ -401,10 +475,14 @@
     const outreachAngle = c.outreachAngle || cv('outreach_angle') || '';
     const outreachCites = c.outreachCitedFields || contract?.outreach_angle?.derived_from?.cited_fields || [];
 
+    const twitterHandle = c.twitterHandle || ev('twitter_handle') || '';
+    const dataCompletenessPct = c.dataCompletenessPct ?? ev('data_completeness_pct') ?? 0;
+
     return {
       name, industry, location, city, country, website, email, phone, emailStatus,
       teamRange, dmName, dmTitle, dmProfileUrl, proofTier,
-      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites
+      serviceLines, keyClients, growthSignal, outreachAngle, outreachCites,
+      twitterHandle, dataCompletenessPct
     };
   }
 
@@ -533,6 +611,9 @@
   function filterIcon() {
     return `<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>`;
   }
+  function filePdfIcon() {
+    return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
+  }
 
   /* ---------- skeleton ---------- */
   function renderSkeleton() {
@@ -641,13 +722,19 @@
       : '';
     const angleHint = d.outreachAngle ? `<span class="saved-angle-hint">✦ Angle</span>` : '';
 
+    let qualityDot = '';
+    if (d.dataCompletenessPct > 0) {
+      const qClass = d.dataCompletenessPct >= 80 ? 'saved-quality-high' : d.dataCompletenessPct >= 50 ? 'saved-quality-mid' : 'saved-quality-low';
+      qualityDot = `<span class="saved-quality-dot ${qClass}" title="${d.dataCompletenessPct}% data completeness"></span>`;
+    }
+
     return `
       <article class="saved-card" data-company-id="${esc(cid)}">
         <div class="card-left">
           <div class="card-head">
             <div class="card-avatar ${gradCls}"><span>${esc(initials(d.name))}</span></div>
             <div class="card-headtext">
-              <h3 class="card-name">${esc(d.name)}${angleHint}</h3>
+              <h3 class="card-name">${esc(d.name)}${angleHint}${qualityDot}</h3>
               <div class="card-meta">
                 ${d.industry ? `<span class="meta-item">${barChartIcon()}<span>${esc(d.industry)}</span></span>` : ''}
                 ${d.location ? `<span class="meta-item">${pinIcon()}<span>${esc(d.location)}</span></span>` : ''}
@@ -681,7 +768,22 @@
 
     visibleCount = 0;
 
+    // ✅ NEW: Inject Report Actions Bar
+    const headerHtml = `
+      <div class="report-actions-bar">
+        <div>
+          <strong>${filteredCompanies.length}</strong> companies ready for report
+        </div>
+        ${currentUserTier === 'agency' ? `
+          <button id="generateReportBtn" class="generate-report-btn" type="button">
+            ${filePdfIcon()} Generate Report
+          </button>
+        ` : ''}
+      </div>
+    `;
+
     el.savedList.innerHTML = `
+      ${headerHtml}
       <div id="paginated-saved"></div>
       <div class="pagination-footer">
         <div id="pagination-counter" class="pagination-counter"></div>
@@ -696,6 +798,12 @@
 
     const btn = document.getElementById('load-more-btn');
     if (btn) btn.addEventListener('click', handleLoadMore);
+
+    // ✅ NEW: Bind Report Button
+    const reportBtn = document.getElementById('generateReportBtn');
+    if (reportBtn) {
+      reportBtn.addEventListener('click', openReportModal);
+    }
 
     const container = document.getElementById('paginated-saved');
     if (container) {
@@ -1013,25 +1121,20 @@
       : (Array.isArray(cvSources) ? cvSources : []);
 
     const currentValueMap = {
-      companyName: name,
-      industry,
-      location,
-      officialWebsite: website,
-      email,
-      phoneNumber: phone,
-      companyInformation: information,
-      other: '',
-      city: d.city,
-      country: d.country,
+      companyName: name, industry, location, officialWebsite: website,
+      email, phoneNumber: phone, companyInformation: information, other: '',
+      city: d.city, country: d.country,
       serviceLines: d.serviceLines.join(', '),
       keyClients: d.keyClients.map(c => typeof c === 'object' ? c.name : c).join(', '),
       growthSignal: d.growthSignal ? JSON.stringify(d.growthSignal) : '',
-      decisionMakerName: d.dmName,
-      decisionMakerTitle: d.dmTitle,
+      decisionMakerName: d.dmName, decisionMakerTitle: d.dmTitle,
       decisionMakerSeniority: company.decisionMakerSeniority || contractVal(company, 'decision_maker_seniority'),
       decisionMakerProfileUrl: d.dmProfileUrl,
       outreachAngle: d.outreachAngle,
-      employeeCountRange: d.teamRange
+      employeeCountRange: d.teamRange,
+      metaDescription: company.metaDescription || contractVal(company, 'meta_description') || '',
+      twitterHandle: d.twitterHandle,
+      language: company.language || contractVal(company, 'language') || ''
     };
 
     const websiteHtml = website
@@ -1220,6 +1323,16 @@
       });
     }
 
+    // Enrichment toggle
+    const enrToggle = overlay.querySelector('[data-enrichment-toggle]');
+    const enrBody = overlay.querySelector('[data-enrichment-body]');
+    if (enrToggle && enrBody) {
+      enrToggle.addEventListener('click', () => {
+        enrToggle.classList.toggle('is-open');
+        enrBody.classList.toggle('is-open');
+      });
+    }
+
     function attachSeeMore(blockSelector, textSelector, btnSelector) {
       const block = overlay.querySelector(blockSelector);
       const textEl = overlay.querySelector(textSelector);
@@ -1388,7 +1501,6 @@
 
     if (!overlay || !openBtn) return;
 
-    // Draft state so Cancel discards changes.
     let draft = { industry: '', size: '', location: '', date: '' };
 
     function openMain() {
@@ -1481,6 +1593,156 @@
     syncFilterUI();
   }
 
+  /* ✅ NEW: Report Generation Logic */
+  async function fetchUserInfo() {
+    try {
+      const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        currentUserTier = data.tier;
+        currentCredits = data.usage?.totalRemaining || 0;
+      }
+    } catch (e) { 
+      console.warn('Failed to fetch user info for reports'); 
+    }
+  }
+
+  function openReportModal() {
+    const idsToExport = filteredCompanies.slice(0, 50).map(c => c.companyId);
+    
+    if (!idsToExport.length) {
+      showToast('No companies to export.', 'error');
+      return;
+    }
+
+    const canAffordWhiteLabel = currentCredits >= 5;
+
+    const html = `
+      <div class="company-modal-overlay" id="reportModalOverlay">
+        <div class="company-modal-card" style="max-width:500px;">
+          <button class="company-modal-close" type="button">&times;</button>
+          <h2>Generate Lead Report</h2>
+          <p>Select format for your ${idsToExport.length} companies:</p>
+          
+          <div class="report-options" style="display:flex; flex-direction:column; gap:15px; margin:20px 0;">
+            
+            <!-- Option 1: Standard -->
+            <label class="radio-card selected" id="optStandard">
+              <input type="radio" name="reportType" value="standard" checked>
+              <div>
+                <strong>Standard Report</strong>
+                <div style="font-size:12px; color:#666;">Includes Skyline branding. Free for Agency tier.</div>
+              </div>
+            </label>
+
+            <!-- Option 2: White Label -->
+            <label class="radio-card ${!canAffordWhiteLabel ? 'disabled' : ''}" id="optWhiteLabel">
+              <input type="radio" name="reportType" value="white_label" ${!canAffordWhiteLabel ? 'disabled' : ''}>
+              <div>
+                <strong>White-Label Client Report</strong>
+                <div style="font-size:12px; color:#666;">Removes Skyline branding. Adds YOUR logo/colors.</div>
+                <div style="font-size:11px; color:${canAffordWhiteLabel ? '#e67e22' : '#c0392b'}; font-weight:bold; margin-top:4px;">
+                  Cost: 5 Credits ${!canAffordWhiteLabel ? '(Insufficient Balance)' : ''}
+                </div>
+              </div>
+            </label>
+          </div>
+
+          ${!canAffordWhiteLabel ? `
+            <div style="text-align:center; margin-bottom:15px;">
+              <a href="/Plan.html" class="empty-cta" style="font-size:13px;">+ Buy More Credits</a>
+            </div>
+          ` : ''}
+
+          <button id="confirmReportBtn" class="cta-btn primary" style="width:100%;">Download PDF</button>
+          <div id="reportStatus" style="margin-top:10px; text-align:center; font-size:13px; color:#666;"></div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+    const overlay = document.getElementById('reportModalOverlay');
+    
+    overlay.querySelector('.company-modal-close').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+
+    // Radio selection logic
+    const optStd = document.getElementById('optStandard');
+    const optWl = document.getElementById('optWhiteLabel');
+    const radioStd = optStd.querySelector('input');
+    const radioWl = optWl.querySelector('input');
+
+    function updateSelection() {
+      if (radioStd.checked) {
+        optStd.classList.add('selected');
+        optWl.classList.remove('selected');
+      } else {
+        optWl.classList.add('selected');
+        optStd.classList.remove('selected');
+      }
+    }
+
+    radioStd.addEventListener('change', updateSelection);
+    radioWl.addEventListener('change', updateSelection);
+
+    const confirmBtn = document.getElementById('confirmReportBtn');
+    const statusEl = document.getElementById('reportStatus');
+
+    confirmBtn.addEventListener('click', async () => {
+      const type = overlay.querySelector('input[name="reportType"]:checked').value;
+      const isWhiteLabel = type === 'white_label';
+
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Generating...';
+      statusEl.textContent = 'Rendering PDF...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/reports/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ companyIds: idsToExport, whiteLabel: isWhiteLabel })
+        });
+
+        if (res.status === 402) {
+          const data = await res.json();
+          statusEl.innerHTML = `<span style="color:red">${data.message}</span>`;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Retry';
+          return;
+        }
+
+        if (!res.ok) throw new Error('Generation failed');
+
+        // Trigger Download
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Skyline_Report_${Date.now()}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+        statusEl.innerHTML = '<span style="color:green">✅ Report downloaded!</span>';
+        
+        // Update local credit cache optimistically
+        if (isWhiteLabel) {
+          currentCredits -= 5;
+        }
+        
+        setTimeout(() => overlay.remove(), 2000);
+
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `<span style="color:red">Error: ${err.message}</span>`;
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Try Again';
+      }
+    });
+  }
+
   /* ---------- boot ---------- */
   async function loadSavedCompanies() {
     const res = await fetch(`${API_BASE}/api/leads/saved-companies`, { credentials: 'include' });
@@ -1510,6 +1772,8 @@
 
     try {
       allSavedCompanies = await loadSavedCompanies();
+      // ✅ NEW: Fetch user info for report gating
+      await fetchUserInfo(); 
     } catch (err) {
       if (err && err.message === 'auth') return;
       console.error('[Saved] load failed:', err);
