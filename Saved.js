@@ -817,7 +817,13 @@
   function renderList() {
     if (!el.savedList) return;
 
+    // ✅ FIX: Find the dedicated Host for the Report Button
+    const reportHost = document.getElementById('reportActionsHost');
+
     if (filteredCompanies.length === 0) {
+      // Hide report host if empty
+      if (reportHost) reportHost.innerHTML = ''; 
+      
       if (currentSearch) renderNoSearchResults();
       else if (selectedIndustry || selectedSize || selectedLocation || selectedDate) renderNoFilterResults();
       else renderEmpty();
@@ -827,22 +833,30 @@
 
     visibleCount = 0;
 
-    // ✅ STICKY HEADER WITH GENERATE BUTTON
-    const headerHtml = `
-      <div class="report-actions-bar">
-        <div>
-          <strong>${filteredCompanies.length}</strong> companies ready
+    // ✅ FIX: Inject the Sticky Bar into the HOST, not inside savedList
+    if (reportHost) {
+      reportHost.innerHTML = `
+        <div class="report-actions-bar">
+          <div>
+            <strong>${filteredCompanies.length}</strong> companies ready
+          </div>
+          ${currentUserTier === 'agency' ? `
+            <button id="generateReportBtn" class="generate-report-btn" type="button" disabled>
+              ${filePdfIcon()} Generate Report (0 selected)
+            </button>
+          ` : ''}
         </div>
-        ${currentUserTier === 'agency' ? `
-          <button id="generateReportBtn" class="generate-report-btn" type="button" disabled>
-            ${filePdfIcon()} Generate Report (0 selected)
-          </button>
-        ` : ''}
-      </div>
-    `;
+      `;
+      
+      // Re-bind event listener since we just created the button
+      const reportBtn = document.getElementById('generateReportBtn');
+      if (reportBtn) {
+        reportBtn.addEventListener('click', openReportModal);
+      }
+    }
 
+    // Clear and rebuild the actual list container
     el.savedList.innerHTML = `
-      ${headerHtml}
       <div id="paginated-saved"></div>
       <div class="pagination-footer">
         <div id="pagination-counter" class="pagination-counter"></div>
@@ -857,12 +871,6 @@
 
     const btn = document.getElementById('load-more-btn');
     if (btn) btn.addEventListener('click', handleLoadMore);
-
-    // ✅ Bind Report Button
-    const reportBtn = document.getElementById('generateReportBtn');
-    if (reportBtn) {
-      reportBtn.addEventListener('click', openReportModal);
-    }
 
     const container = document.getElementById('paginated-saved');
     if (container) {
@@ -882,14 +890,11 @@
         }
       });
       
-      // ✅ Handle Card Click for Selection
+      // Handle Card Click for Selection
       container.addEventListener('click', (e) => {
-        // Ignore clicks on buttons inside the card
         if (e.target.closest('button')) return;
-        
         const card = e.target.closest('.saved-card');
         if (!card) return;
-        
         const id = card.dataset.companyId;
         toggleSelection(id, card);
       });
