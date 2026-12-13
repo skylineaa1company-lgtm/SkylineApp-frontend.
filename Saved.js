@@ -1,5 +1,5 @@
 /* Saved.js — Saved companies page */
-/* v5.2: + Strategy 3 White-Label Report Generator */
+/* v5.3: + Strategy 3 White-Label Reports WITH Tap-to-Select & Agency Branding */
 
 (() => {
   'use strict';
@@ -7,37 +7,38 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
   const AVATAR_PALETTE_SIZE = 41;
+  const MAX_REPORT_SELECTION = 50; // Hard cap for PDF size/performance
 
   const REPORT_FIELDS = [
-    { value: 'companyName',            label: 'Company name' },
-    { value: 'industry',               label: 'Industry' },
-    { value: 'location',               label: 'Location' },
-    { value: 'officialWebsite',        label: 'Official website' },
-    { value: 'email',                  label: 'Email' },
-    { value: 'phoneNumber',            label: 'Phone number' },
-    { value: 'companyInformation',     label: 'Description' },
-    { value: 'city',                   label: 'City' },
-    { value: 'country',                label: 'Country' },
-    { value: 'serviceLines',           label: 'Service lines' },
-    { value: 'keyClients',             label: 'Key clients' },
-    { value: 'growthSignal',           label: 'Growth signal' },
-    { value: 'decisionMakerName',      label: 'Decision-maker name' },
-    { value: 'decisionMakerTitle',     label: 'Decision-maker title' },
+    { value: 'companyName', label: 'Company name' },
+    { value: 'industry', label: 'Industry' },
+    { value: 'location', label: 'Location' },
+    { value: 'officialWebsite', label: 'Official website' },
+    { value: 'email', label: 'Email' },
+    { value: 'phoneNumber', label: 'Phone number' },
+    { value: 'companyInformation', label: 'Description' },
+    { value: 'city', label: 'City' },
+    { value: 'country', label: 'Country' },
+    { value: 'serviceLines', label: 'Service lines' },
+    { value: 'keyClients', label: 'Key clients' },
+    { value: 'growthSignal', label: 'Growth signal' },
+    { value: 'decisionMakerName', label: 'Decision-maker name' },
+    { value: 'decisionMakerTitle', label: 'Decision-maker title' },
     { value: 'decisionMakerSeniority', label: 'Decision-maker seniority' },
-    { value: 'decisionMakerProfileUrl',label: 'Decision-maker profile URL' },
-    { value: 'outreachAngle',          label: 'Outreach angle' },
-    { value: 'employeeCountRange',     label: 'Team size (metadata)' },
-    { value: 'metaDescription',        label: 'Meta description' },
-    { value: 'twitterHandle',          label: 'Twitter handle' },
-    { value: 'language',               label: 'Language' },
-    { value: 'other',                  label: 'Other' }
+    { value: 'decisionMakerProfileUrl', label: 'Decision-maker profile URL' },
+    { value: 'outreachAngle', label: 'Outreach angle' },
+    { value: 'employeeCountRange', label: 'Team size (metadata)' },
+    { value: 'metaDescription', label: 'Meta description' },
+    { value: 'twitterHandle', label: 'Twitter handle' },
+    { value: 'language', label: 'Language' },
+    { value: 'other', label: 'Other' }
   ];
 
   const el = {
-    savedList:       document.getElementById('savedList'),
-    savedCount:      document.getElementById('savedCount'),
+    savedList: document.getElementById('savedList'),
+    savedCount: document.getElementById('savedCount'),
     savedCountLabel: document.getElementById('savedCountLabel'),
-    searchInput:     document.getElementById('searchInput'),
+    searchInput: document.getElementById('searchInput'),
   };
 
   let allSavedCompanies = [];
@@ -49,15 +50,16 @@
   // ✅ NEW: User State for Strategy 3
   let currentUserTier = 'free';
   let currentCredits = 0;
+  
+  // ✅ NEW: Selection State
+  const selectedIds = new Set(); 
 
   let selectedIndustry = '';
   let selectedSize = '';
   let selectedLocation = '';
   let selectedDate = '';
 
-  const esc = s => String(s).replace(/[&<>"']/g, ch => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[ch]));
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   function safeUrl(u) {
     if (!u) return '#';
@@ -165,7 +167,7 @@
       .enrichment-evidence-list li { margin-bottom: 2px; }
       
       /* ✅ NEW: Report Styles */
-      .report-actions-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:12px 16px; background:rgba(0,223,255,.05); border-radius:10px; border:1px solid rgba(0,223,255,.15); }
+      .report-actions-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:12px 16px; background:rgba(0,223,255,.05); border-radius:10px; border:1px solid rgba(0,223,255,.15); position:sticky; top:0; z-index:10; backdrop-filter:blur(10px); }
       .generate-report-btn { background:#00DFFF; color:#000; font-weight:700; padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; transition:opacity .2s; }
       .generate-report-btn:hover { opacity:0.9; }
       .generate-report-btn:disabled { background:#ccc; cursor:not-allowed; }
@@ -173,6 +175,40 @@
       .radio-card:hover { border-color:#00DFFF; }
       .radio-card.selected { border-color:#00DFFF; background:rgba(0,223,255,.05); }
       .radio-card.disabled { opacity:0.5; cursor:not-allowed; border-color:#eee; }
+      
+      /* ✅ NEW: Selection Visuals */
+      .saved-card { position: relative; transition: all 0.2s ease; }
+      .saved-card.is-selected { border-color: #00DFFF !important; box-shadow: 0 0 0 2px rgba(0,223,255,0.2); background: rgba(0,223,255,0.02); }
+      .selection-check { 
+        position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; 
+        border-radius: 50%; background: #fff; border: 2px solid #ddd; 
+        display: flex; align-items: center; justify-content: center; 
+        opacity: 0; transform: scale(0.8); transition: all 0.2s; z-index: 5;
+      }
+      .saved-card:hover .selection-check { opacity: 1; transform: scale(1); }
+      .saved-card.is-selected .selection-check { 
+        background: #00DFFF; border-color: #00DFFF; opacity: 1; transform: scale(1); 
+      }
+      .selection-check svg { width: 14px; height: 14px; stroke: #000; stroke-width: 3; fill: none; }
+      .saved-card.is-selected .selection-check svg { stroke: #fff; }
+      
+      /* Floating Counter */
+      .floating-counter {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: #222; color: #fff; padding: 10px 20px; border-radius: 50px;
+        font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 100; display: none; align-items: center; gap: 10px;
+      }
+      .floating-counter.visible { display: flex; animation: slideUp 0.3s ease-out; }
+      @keyframes slideUp { from { transform: translate(-50%, 20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+      
+      /* Loading Spinner */
+      .spinner {
+        width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.1);
+        border-top-color: #00DFFF; border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
     `;
     document.head.appendChild(style);
   }
@@ -614,6 +650,9 @@
   function filePdfIcon() {
     return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
   }
+  function checkIcon() {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  }
 
   /* ---------- skeleton ---------- */
   function renderSkeleton() {
@@ -716,6 +755,9 @@
     const teamSize = getCompanySizeLabel(d.teamRange);
     const gradCls = avatarGradientClass(d.name);
     const cid = c.companyId;
+    
+    // ✅ NEW: Check if selected
+    const isSelected = selectedIds.has(cid);
 
     const serviceLine = d.serviceLines.length
       ? `<span class="saved-service-line">${esc(d.serviceLines.slice(0, 4).join(' · '))}${d.serviceLines.length > 4 ? ' +' + (d.serviceLines.length - 4) : ''}</span>`
@@ -729,7 +771,12 @@
     }
 
     return `
-      <article class="saved-card" data-company-id="${esc(cid)}">
+      <article class="saved-card ${isSelected ? 'is-selected' : ''}" data-company-id="${esc(cid)}">
+        <!-- ✅ NEW: Selection Checkbox Overlay -->
+        <div class="selection-check">
+          ${checkIcon()}
+        </div>
+        
         <div class="card-left">
           <div class="card-head">
             <div class="card-avatar ${gradCls}"><span>${esc(initials(d.name))}</span></div>
@@ -763,20 +810,21 @@
       if (currentSearch) renderNoSearchResults();
       else if (selectedIndustry || selectedSize || selectedLocation || selectedDate) renderNoFilterResults();
       else renderEmpty();
+      updateFloatingCounter();
       return;
     }
 
     visibleCount = 0;
 
-    // ✅ NEW: Inject Report Actions Bar
+    // ✅ NEW: Inject Report Actions Bar with Dynamic Button
     const headerHtml = `
       <div class="report-actions-bar">
         <div>
-          <strong>${filteredCompanies.length}</strong> companies ready for report
+          <strong>${filteredCompanies.length}</strong> companies ready
         </div>
         ${currentUserTier === 'agency' ? `
-          <button id="generateReportBtn" class="generate-report-btn" type="button">
-            ${filePdfIcon()} Generate Report
+          <button id="generateReportBtn" class="generate-report-btn" type="button" disabled>
+            ${filePdfIcon()} Generate Report (0 selected)
           </button>
         ` : ''}
       </div>
@@ -822,10 +870,80 @@
           else showToast('Company details unavailable.');
         }
       });
+      
+      // ✅ NEW: Handle Card Click for Selection
+      container.addEventListener('click', (e) => {
+        // Ignore clicks on buttons inside the card
+        if (e.target.closest('button')) return;
+        
+        const card = e.target.closest('.saved-card');
+        if (!card) return;
+        
+        const id = card.dataset.companyId;
+        toggleSelection(id, card);
+      });
     }
 
     loadNextBatch();
+    updateFloatingCounter();
   }
+
+  // ✅ NEW: Toggle Selection Logic
+  function toggleSelection(id, cardElement) {
+    if (selectedIds.has(id)) {
+      selectedIds.delete(id);
+      cardElement.classList.remove('is-selected');
+    } else {
+      if (selectedIds.size >= MAX_REPORT_SELECTION) {
+        showToast(`Max ${MAX_REPORT_SELECTION} companies per report.`, 'error');
+        return;
+      }
+      selectedIds.add(id);
+      cardElement.classList.add('is-selected');
+    }
+    updateFloatingCounter();
+  }
+
+  // ✅ NEW: Update Floating Counter & Button State
+  function updateFloatingCounter() {
+    const count = selectedIds.size;
+    const counterEl = document.getElementById('floatingCounter');
+    const reportBtn = document.getElementById('generateReportBtn');
+    
+    // Create floating counter if not exists
+    if (!counterEl && count > 0) {
+      const div = document.createElement('div');
+      div.id = 'floatingCounter';
+      div.className = 'floating-counter visible';
+      div.innerHTML = `<span>${count} selected</span> <button onclick="window.clearSelection()" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px;">Clear</button>`;
+      document.body.appendChild(div);
+    } else if (counterEl) {
+      if (count > 0) {
+        counterEl.classList.add('visible');
+        counterEl.querySelector('span').textContent = `${count} selected`;
+      } else {
+        counterEl.classList.remove('visible');
+      }
+    }
+
+    // Update Main Button
+    if (reportBtn) {
+      if (count > 0) {
+        reportBtn.disabled = false;
+        reportBtn.innerHTML = `${filePdfIcon()} Generate Report (${count})`;
+      } else {
+        reportBtn.disabled = true;
+        reportBtn.innerHTML = `${filePdfIcon()} Generate Report (0 selected)`;
+      }
+    }
+  }
+
+  // Global helper for Clear button
+  window.clearSelection = function() {
+    selectedIds.clear();
+    document.querySelectorAll('.saved-card.is-selected').forEach(el => el.classList.remove('is-selected'));
+    updateFloatingCounter();
+  };
 
   function loadNextBatch() {
     const container = document.getElementById('paginated-saved');
@@ -947,6 +1065,7 @@
 
       allSavedCompanies = allSavedCompanies.filter(c => String(c.companyId) !== String(companyId));
       filteredCompanies = filteredCompanies.filter(c => String(c.companyId) !== String(companyId));
+      selectedIds.delete(companyId); // Remove from selection if deleted
 
       const card = btn.closest('.saved-card');
       if (card) card.remove();
@@ -978,7 +1097,8 @@
           }
         }
       }
-
+      
+      updateFloatingCounter();
       showToast('Company removed.', 'success');
     } catch (err) {
       console.error('[Saved] remove error:', err);
@@ -1608,10 +1728,10 @@
   }
 
   function openReportModal() {
-    const idsToExport = filteredCompanies.slice(0, 50).map(c => c.companyId);
+    const idsToExport = Array.from(selectedIds);
     
     if (!idsToExport.length) {
-      showToast('No companies to export.', 'error');
+      showToast('Select at least one company.', 'error');
       return;
     }
 
@@ -1622,7 +1742,7 @@
         <div class="company-modal-card" style="max-width:500px;">
           <button class="company-modal-close" type="button">&times;</button>
           <h2>Generate Lead Report</h2>
-          <p>Select format for your ${idsToExport.length} companies:</p>
+          <p>You have selected <strong>${idsToExport.length}</strong> companies.</p>
           
           <div class="report-options" style="display:flex; flex-direction:column; gap:15px; margin:20px 0;">
             
@@ -1693,7 +1813,7 @@
       const isWhiteLabel = type === 'white_label';
 
       confirmBtn.disabled = true;
-      confirmBtn.textContent = 'Generating...';
+      confirmBtn.innerHTML = `<span class="spinner"></span> Generating...`;
       statusEl.textContent = 'Rendering PDF...';
 
       try {
