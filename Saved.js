@@ -1,5 +1,5 @@
 /* Saved.js — Saved companies page */
-/* v5.3: + Strategy 3 White-Label Reports WITH Tap-to-Select & Agency Branding */
+/* v5.4: Strategy 3 White-Label Reports WITH Tap-to-Select & Per-Report Branding */
 
 (() => {
   'use strict';
@@ -7,7 +7,7 @@
   const API_BASE = 'https://skyline-backend-8s0b.onrender.com';
   const PAGE_SIZE = 10;
   const AVATAR_PALETTE_SIZE = 41;
-  const MAX_REPORT_SELECTION = 50; // Hard cap for PDF size/performance
+  const MAX_REPORT_SELECTION = 50; 
 
   const REPORT_FIELDS = [
     { value: 'companyName', label: 'Company name' },
@@ -35,10 +35,10 @@
   ];
 
   const el = {
-    savedList: document.getElementById('savedList'),
-    savedCount: document.getElementById('savedCount'),
+    savedList:       document.getElementById('savedList'),
+    savedCount:      document.getElementById('savedCount'),
     savedCountLabel: document.getElementById('savedCountLabel'),
-    searchInput: document.getElementById('searchInput'),
+    searchInput:     document.getElementById('searchInput'),
   };
 
   let allSavedCompanies = [];
@@ -47,11 +47,11 @@
   let currentSearch = '';
   let booted = false;
 
-  // ✅ NEW: User State for Strategy 3
+  // ✅ User State
   let currentUserTier = 'free';
   let currentCredits = 0;
   
-  // ✅ NEW: Selection State
+  // ✅ Selection State
   const selectedIds = new Set(); 
 
   let selectedIndustry = '';
@@ -167,10 +167,21 @@
       .enrichment-evidence-list li { margin-bottom: 2px; }
       
       /* ✅ NEW: Report Styles */
-      .report-actions-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:12px 16px; background:rgba(0,223,255,.05); border-radius:10px; border:1px solid rgba(0,223,255,.15); position:sticky; top:0; z-index:10; backdrop-filter:blur(10px); }
-      .generate-report-btn { background:#00DFFF; color:#000; font-weight:700; padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; transition:opacity .2s; }
-      .generate-report-btn:hover { opacity:0.9; }
-      .generate-report-btn:disabled { background:#ccc; cursor:not-allowed; }
+      .report-actions-bar { 
+        display:flex; justify-content:space-between; align-items:center; 
+        margin-bottom:15px; padding:12px 16px; 
+        background:rgba(0,223,255,.05); border-radius:10px; 
+        border:1px solid rgba(0,223,255,.15); 
+        position:sticky; top:0; z-index:100; backdrop-filter:blur(10px); 
+      }
+      .generate-report-btn { 
+        background:#00DFFF; color:#000; font-weight:700; 
+        padding:8px 16px; border:none; border-radius:6px; 
+        cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; 
+        transition:opacity .2s; box-shadow: 0 2px 8px rgba(0,223,255,0.3);
+      }
+      .generate-report-btn:hover { opacity:0.9; transform: translateY(-1px); }
+      .generate-report-btn:disabled { background:#ccc; cursor:not-allowed; box-shadow:none; transform:none; }
       .radio-card { border:1px solid #ddd; padding:15px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:10px; transition:border-color .2s; }
       .radio-card:hover { border-color:#00DFFF; }
       .radio-card.selected { border-color:#00DFFF; background:rgba(0,223,255,.05); }
@@ -756,7 +767,7 @@
     const gradCls = avatarGradientClass(d.name);
     const cid = c.companyId;
     
-    // ✅ NEW: Check if selected
+    // ✅ Check if selected
     const isSelected = selectedIds.has(cid);
 
     const serviceLine = d.serviceLines.length
@@ -772,7 +783,7 @@
 
     return `
       <article class="saved-card ${isSelected ? 'is-selected' : ''}" data-company-id="${esc(cid)}">
-        <!-- ✅ NEW: Selection Checkbox Overlay -->
+        <!-- ✅ Selection Checkbox Overlay -->
         <div class="selection-check">
           ${checkIcon()}
         </div>
@@ -816,7 +827,7 @@
 
     visibleCount = 0;
 
-    // ✅ NEW: Inject Report Actions Bar with Dynamic Button
+    // ✅ STICKY HEADER WITH GENERATE BUTTON
     const headerHtml = `
       <div class="report-actions-bar">
         <div>
@@ -847,7 +858,7 @@
     const btn = document.getElementById('load-more-btn');
     if (btn) btn.addEventListener('click', handleLoadMore);
 
-    // ✅ NEW: Bind Report Button
+    // ✅ Bind Report Button
     const reportBtn = document.getElementById('generateReportBtn');
     if (reportBtn) {
       reportBtn.addEventListener('click', openReportModal);
@@ -871,7 +882,7 @@
         }
       });
       
-      // ✅ NEW: Handle Card Click for Selection
+      // ✅ Handle Card Click for Selection
       container.addEventListener('click', (e) => {
         // Ignore clicks on buttons inside the card
         if (e.target.closest('button')) return;
@@ -888,7 +899,7 @@
     updateFloatingCounter();
   }
 
-  // ✅ NEW: Toggle Selection Logic
+  // ✅ Toggle Selection Logic
   function toggleSelection(id, cardElement) {
     if (selectedIds.has(id)) {
       selectedIds.delete(id);
@@ -904,7 +915,7 @@
     updateFloatingCounter();
   }
 
-  // ✅ NEW: Update Floating Counter & Button State
+  // ✅ Update Floating Counter & Button State
   function updateFloatingCounter() {
     const count = selectedIds.size;
     const counterEl = document.getElementById('floatingCounter');
@@ -1713,7 +1724,7 @@
     syncFilterUI();
   }
 
-  /* ✅ NEW: Report Generation Logic */
+  /* ✅ NEW: Report Generation Logic with Per-Report Branding */
   async function fetchUserInfo() {
     try {
       const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
@@ -1737,13 +1748,43 @@
 
     const canAffordWhiteLabel = currentCredits >= 5;
 
+    // Helper to handle file input change -> Base64
+    const handleLogoUpload = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        showToast('Logo too large. Max 2MB.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        document.getElementById('logoPreview').src = reader.result;
+        document.getElementById('logoPreviewContainer').style.display = 'block';
+        document.getElementById('removeLogoBtn').style.display = 'inline-block';
+        window.currentLogoBase64 = reader.result; // Store globally for submission
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const removeLogo = () => {
+      document.getElementById('logoInput').value = '';
+      document.getElementById('logoPreview').src = '';
+      document.getElementById('logoPreviewContainer').style.display = 'none';
+      document.getElementById('removeLogoBtn').style.display = 'none';
+      window.currentLogoBase64 = null;
+    };
+
     const html = `
       <div class="company-modal-overlay" id="reportModalOverlay">
-        <div class="company-modal-card" style="max-width:500px;">
+        <div class="company-modal-card" style="max-width:550px;">
           <button class="company-modal-close" type="button">&times;</button>
           <h2>Generate Lead Report</h2>
           <p>You have selected <strong>${idsToExport.length}</strong> companies.</p>
           
+          <!-- REPORT TYPE SELECTION -->
           <div class="report-options" style="display:flex; flex-direction:column; gap:15px; margin:20px 0;">
             
             <!-- Option 1: Standard -->
@@ -1768,6 +1809,38 @@
             </label>
           </div>
 
+          <!-- ✅ NEW: BRANDING CUSTOMIZATION SECTION (Visible only when White Label is selected) -->
+          <div id="brandingSection" style="display:none; border-top:1px solid #eee; padding-top:15px; margin-top:15px;">
+            <h4 style="margin:0 0 10px 0; font-size:14px;">Customize This Report</h4>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+              <div>
+                <label style="font-size:12px; opacity:.7; display:block; margin-bottom:4px;">Agency Name</label>
+                <input type="text" id="customAgencyName" placeholder="e.g., Acme Marketing" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ddd;">
+              </div>
+              <div>
+                <label style="font-size:12px; opacity:.7; display:block; margin-bottom:4px;">Primary Color</label>
+                <input type="color" id="customColor" value="#00DFFF" style="width:100%; height:38px; border:none; background:transparent; cursor:pointer;">
+              </div>
+            </div>
+
+            <div style="margin-bottom:15px;">
+              <label style="font-size:12px; opacity:.7; display:block; margin-bottom:4px;">Logo Upload (PNG/JPG)</label>
+              <input type="file" id="logoInput" accept="image/png,image/jpeg" style="display:none;" onchange="handleLogoUpload(event)">
+              <button type="button" onclick="document.getElementById('logoInput').click()" style="padding:8px 12px; border:1px dashed #ccc; border-radius:6px; background:rgba(0,0,0,.02); cursor:pointer; width:100%; text-align:left;">
+                📁 Choose Image File
+              </button>
+              
+              <!-- Preview Area -->
+              <div id="logoPreviewContainer" style="display:none; margin-top:10px; position:relative;">
+                <img id="logoPreview" src="" alt="Logo Preview" style="max-height:60px; max-width:150px; object-fit:contain; border:1px solid #eee; border-radius:4px; padding:4px;">
+                <button id="removeLogoBtn" type="button" onclick="removeLogo()" style="position:absolute; top:-8px; right:-8px; background:#e74c3c; color:white; border:none; border-radius:50%; width:20px; height:20px; font-size:12px; cursor:pointer;">×</button>
+              </div>
+            </div>
+            
+            <p style="font-size:11px; opacity:.6; margin:0;">Note: These settings apply only to this generated PDF. Your account defaults remain unchanged.</p>
+          </div>
+
           ${!canAffordWhiteLabel ? `
             <div style="text-align:center; margin-bottom:15px;">
               <a href="/Plan.html" class="empty-cta" style="font-size:13px;">+ Buy More Credits</a>
@@ -1783,22 +1856,30 @@
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.getElementById('reportModalOverlay');
     
+    // Expose helpers to global scope for inline handlers
+    window.handleLogoUpload = handleLogoUpload;
+    window.removeLogo = removeLogo;
+    window.currentLogoBase64 = null;
+
     overlay.querySelector('.company-modal-close').addEventListener('click', () => overlay.remove());
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
 
-    // Radio selection logic
+    // Radio selection logic & Show/Hide Branding Section
     const optStd = document.getElementById('optStandard');
     const optWl = document.getElementById('optWhiteLabel');
     const radioStd = optStd.querySelector('input');
     const radioWl = optWl.querySelector('input');
+    const brandingSection = document.getElementById('brandingSection');
 
     function updateSelection() {
       if (radioStd.checked) {
         optStd.classList.add('selected');
         optWl.classList.remove('selected');
+        brandingSection.style.display = 'none';
       } else {
         optWl.classList.add('selected');
         optStd.classList.remove('selected');
+        brandingSection.style.display = 'block';
       }
     }
 
@@ -1812,6 +1893,27 @@
       const type = overlay.querySelector('input[name="reportType"]:checked').value;
       const isWhiteLabel = type === 'white_label';
 
+      let brandingOverride = null;
+
+      if (isWhiteLabel) {
+        // Gather custom branding data
+        const nameVal = document.getElementById('customAgencyName').value.trim();
+        const colorVal = document.getElementById('customColor').value;
+        const logoVal = window.currentLogoBase64;
+
+        // Validation: Require at least Name OR Logo for White Label
+        if (!nameVal && !logoVal) {
+           showToast('Please provide an Agency Name or Logo for White Label reports.', 'error');
+           return;
+        }
+
+        brandingOverride = {
+          companyName: nameVal || 'Your Agency',
+          primaryColor: colorVal,
+          logoUrl: logoVal // This is the Base64 string
+        };
+      }
+
       confirmBtn.disabled = true;
       confirmBtn.innerHTML = `<span class="spinner"></span> Generating...`;
       statusEl.textContent = 'Rendering PDF...';
@@ -1821,7 +1923,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ companyIds: idsToExport, whiteLabel: isWhiteLabel })
+          body: JSON.stringify({ 
+            companyIds: idsToExport, 
+            whiteLabel: isWhiteLabel,
+            brandingOverride: brandingOverride // Send custom data
+          })
         });
 
         if (res.status === 402) {
@@ -1892,7 +1998,7 @@
 
     try {
       allSavedCompanies = await loadSavedCompanies();
-      // ✅ NEW: Fetch user info for report gating
+      // ✅ Fetch user info for report gating
       await fetchUserInfo(); 
     } catch (err) {
       if (err && err.message === 'auth') return;
