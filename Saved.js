@@ -498,7 +498,7 @@ import {
     `;
   }
 
-  /* ✅ UPDATED: Render List - Single Button CTA */
+  /* ✅ Render List - Single Button CTA */
   function renderList() {
     if (!el.savedList) return;
 
@@ -516,7 +516,6 @@ import {
 
     visibleCount = 0;
 
-    // ✅ Single centered button - always visible, disabled when 0 selected
     if (reportHost) {
       reportHost.innerHTML = `
         <div class="report-actions-bar">
@@ -595,13 +594,12 @@ import {
     updateFloatingCounter();
   }
 
-  /* ✅ UPDATED: Update Button State - Single CTA */
+  /* ✅ Update Button State - Single CTA */
   function updateFloatingCounter() {
     const count = selectedIds.size;
     const counterEl = document.getElementById('floatingCounter');
     const reportBtn = document.getElementById('generateReportBtn');
     
-    // Bottom floating pill
     if (!counterEl && count > 0) {
       const div = document.createElement('div');
       div.id = 'floatingCounter';
@@ -617,7 +615,6 @@ import {
       }
     }
 
-    // ✅ Top sticky button - enable/disable based on selection
     if (reportBtn) {
       if (count > 0) {
         reportBtn.disabled = false;
@@ -1606,7 +1603,15 @@ import {
           return;
         }
 
-        if (!res.ok) throw new Error('Generation failed');
+        // ✅ IMPROVED: Read actual error message from server response
+        if (!res.ok) {
+          let errMsg = 'Generation failed';
+          try {
+            const errData = await res.json();
+            errMsg = errData.message || errData.error || errMsg;
+          } catch {}
+          throw new Error(errMsg);
+        }
 
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
@@ -1627,8 +1632,8 @@ import {
         setTimeout(() => overlay.remove(), 2000);
 
       } catch (err) {
-        console.error(err);
-        statusEl.innerHTML = `<span style="color:red">Error: ${err.message}</span>`;
+        console.error('[ReportGen] Frontend error:', err);
+        statusEl.innerHTML = `<span style="color:red">Error: ${esc(err.message)}</span>`;
         confirmBtn.disabled = false;
         confirmBtn.textContent = 'Try Again';
       }
