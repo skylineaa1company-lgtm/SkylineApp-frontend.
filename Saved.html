@@ -70,8 +70,8 @@
         <span id="savedCountLabel">saved businesses</span>
       </div>
 
-      <!-- ✅ NEW: HOST FOR REPORT ACTIONS BAR (Sticky Button) -->
-      <!-- Saved.js will inject the .report-actions-bar div here -->
+      <!-- ✅ HOST FOR REPORT ACTIONS BAR (Sticky Button) -->
+      <!-- Saved.js injects the .report-actions-bar div here -->
       <div id="reportActionsHost"></div>
 
       <!-- ===== BUSINESS LIST ===== -->
@@ -297,7 +297,8 @@
     </div>
   </div>
 
-  <script src="Saved.js" defer></script>
+  <!-- ✅ CHANGED: type="module" required for ES6 imports -->
+  <script type="module" src="Saved.js"></script>
 
   <!-- Skyline S Logo Renderer (same as other pages) -->
   <script>
@@ -363,4 +364,4 @@
   });
   </script>
 </body>
-                                                 </html>
+  </html>
