@@ -201,6 +201,138 @@ body {
   margin-right: 4px;
 }
 
+/* ✅ NEW: REPORT ACTIONS BAR (Sticky Header) */
+.report-actions-bar { 
+  display:flex; 
+  justify-content:space-between; 
+  align-items:center; 
+  margin-bottom:15px; 
+  padding:12px 16px; 
+  background:rgba(0,223,255,.05); 
+  border-radius:10px; 
+  border:1px solid rgba(0,223,255,.15); 
+  position:sticky; 
+  top:0; 
+  z-index:100; 
+  backdrop-filter:blur(10px); 
+  -webkit-backdrop-filter:blur(10px);
+}
+
+.generate-report-btn { 
+  background:#00DFFF; 
+  color:#000; 
+  font-weight:700; 
+  padding:8px 16px; 
+  border:none; 
+  border-radius:6px; 
+  cursor:pointer; 
+  font-size:13px; 
+  display:flex; 
+  align-items:center; 
+  gap:6px; 
+  transition:opacity .2s, transform .2s; 
+  box-shadow: 0 2px 8px rgba(0,223,255,0.3);
+}
+.generate-report-btn:hover { 
+  opacity:0.9; 
+  transform: translateY(-1px); 
+}
+.generate-report-btn:disabled { 
+  background:#ccc; 
+  cursor:not-allowed; 
+  box-shadow:none; 
+  transform:none; 
+  opacity: 0.6;
+}
+
+/* ✅ NEW: SELECTION VISUALS */
+.saved-card { 
+  position: relative; 
+  transition: all 0.2s ease; 
+}
+.saved-card.is-selected { 
+  border-color: #00DFFF !important; 
+  box-shadow: 0 0 0 2px rgba(0,223,255,0.2); 
+  background: rgba(0,223,255,0.02); 
+}
+.selection-check { 
+  position: absolute; 
+  top: 10px; 
+  right: 10px; 
+  width: 24px; 
+  height: 24px; 
+  border-radius: 50%; 
+  background: #fff; 
+  border: 2px solid #ddd; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  opacity: 0; 
+  transform: scale(0.8); 
+  transition: all 0.2s; 
+  z-index: 5;
+}
+.saved-card:hover .selection-check { 
+  opacity: 1; 
+  transform: scale(1); 
+}
+.saved-card.is-selected .selection-check { 
+  background: #00DFFF; 
+  border-color: #00DFFF; 
+  opacity: 1; 
+  transform: scale(1); 
+}
+.selection-check svg { 
+  width: 14px; 
+  height: 14px; 
+  stroke: #000; 
+  stroke-width: 3; 
+  fill: none; 
+}
+.saved-card.is-selected .selection-check svg { 
+  stroke: #fff; 
+}
+
+/* ✅ NEW: FLOATING COUNTER */
+.floating-counter {
+  position: fixed; 
+  bottom: 20px; 
+  left: 50%; 
+  transform: translateX(-50%);
+  background: #222; 
+  color: #fff; 
+  padding: 10px 20px; 
+  border-radius: 50px;
+  font-size: 14px; 
+  font-weight: 600; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 100; 
+  display: none; 
+  align-items: center; 
+  gap: 10px;
+}
+.floating-counter.visible { 
+  display: flex; 
+  animation: slideUp 0.3s ease-out; 
+}
+@keyframes slideUp { 
+  from { transform: translate(-50%, 20px); opacity: 0; } 
+  to { transform: translate(-50%, 0); opacity: 1; } 
+}
+
+/* ✅ NEW: LOADING SPINNER */
+.spinner {
+  width: 16px; 
+  height: 16px; 
+  border: 2px solid rgba(0,0,0,0.1);
+  border-top-color: #00DFFF; 
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { 
+  to { transform: rotate(360deg); } 
+}
+
 /* ============ SAVED LIST ============ */
 .saved-list {
   display: flex;
@@ -540,6 +672,18 @@ body {
 
   .find-more-bar { font-size: 13px; padding: 14px; }
   .counter-line { font-size: 13px; }
+  
+  /* Mobile adjustments for report bar */
+  .report-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .generate-report-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 400px) {
@@ -1735,4 +1879,4 @@ body {
 .modal-report-done svg {
   flex-shrink: 0;
   margin-top: 2px;
-    }
+  }
