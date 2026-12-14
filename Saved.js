@@ -1400,16 +1400,31 @@ import {
   }
 
   /* ═══════════ Report Generation Logic ═══════════ */
+
+  // ✅ FIXED: Checks multiple possible field names for tier and credits
   async function fetchUserInfo() {
     try {
       const res = await fetch(`${API_BASE}/api/subscription/me`, { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
-        currentUserTier = data.tier;
-        currentCredits = data.usage?.totalRemaining || 0;
+        console.log('[Saved] /api/subscription/me raw response:', JSON.stringify(data, null, 2));
+
+        // Check multiple possible tier field names
+        currentUserTier = data.tier || data.subscriptionTier || data.plan || 'free';
+
+        // Check multiple possible credit field names
+        currentCredits = data.credits
+          ?? data.creditBalance
+          ?? data.remainingCredits
+          ?? data.balance
+          ?? data.usage?.totalRemaining
+          ?? data.usage?.remaining
+          ?? 0;
+
+        console.log('[Saved] Resolved → Tier:', currentUserTier, 'Credits:', currentCredits);
       }
     } catch (e) { 
-      console.warn('Failed to fetch user info for reports'); 
+      console.warn('[Saved] Failed to fetch user info for reports:', e); 
     }
   }
 
@@ -1603,7 +1618,6 @@ import {
           return;
         }
 
-        // ✅ IMPROVED: Read actual error message from server response
         if (!res.ok) {
           let errMsg = 'Generation failed';
           try {
