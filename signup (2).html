@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Create your free account · Skyline AI</title>
+  <meta name="description" content="Create a free Skyline AI account for company research and client-ready reports. Includes 10 company credits each month. No credit card required.">
+  <meta name="theme-color" content="#030918">
+  <link rel="canonical" href="https://www.skylinehq.app/signup.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Skyline AI">
+  <meta property="og:title" content="Create your free Skyline AI account">
+  <meta property="og:description" content="Company research and client-ready reports for agencies. Start with 10 company credits each month—no credit card required.">
+  <meta property="og:url" content="https://www.skylinehq.app/signup.html">
+  <meta property="og:image" content="https://www.skylinehq.app/skyline-og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Skyline AI company research and curated branded agency report preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" href="/inter-latin.woff2" type="font/woff2" crossorigin>
+  <noscript><style>.signup-card{display:none!important}.no-js-message{display:block!important}</style></noscript>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("/inter-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #030918;
+      --panel: #0a1830;
+      --panel-2: #0d1d38;
+      --text: #f7f9ff;
+      --muted: #9aaac4;
+      --subtle: #899bb8;
+      --line: rgba(126, 157, 207, .22);
+      --blue: #4b91ff;
+      --link: #8bb8ff;
+      --green: #25e6b0;
+      --green-2: #16d69b;
+      --error: #ff91a8;
+      --error-bg: rgba(255, 105, 139, .08);
+    }
+    html { min-width: 0; background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input { font: inherit; }
+    button, a, label { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--link); text-underline-offset: 3px; }
+    a:hover { color: #bed8ff; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; top: 12px; left: 16px; z-index: 100;
+      padding: 11px 16px; border-radius: 10px;
+      background: var(--green); color: #03130f; font-weight: 750; text-decoration: none;
+      transform: translateY(-180%); transition: transform .16s ease;
+    }
+    .skip-link:focus { transform: translateY(0); color: #03130f; }
+    .signup-wrapper:focus { outline: none; }
+    :focus-visible { outline: 3px solid rgba(105, 164, 255, .9); outline-offset: 3px; }
+
+    .page-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .page-bg::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(720px 520px at 12% 4%, rgba(24, 105, 255, .19), transparent 70%),
+        radial-gradient(640px 520px at 92% 90%, rgba(22, 214, 155, .09), transparent 72%),
+        linear-gradient(155deg, #030918 0%, #061226 48%, #030918 100%);
+    }
+    .page-bg::after {
+      content: ""; position: absolute; inset: 0; opacity: .16;
+      background-image:
+        linear-gradient(rgba(112, 151, 211, .12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112, 151, 211, .12) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 76%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 76%);
+    }
+
+    .page-shell {
+      position: relative; z-index: 1;
+      min-height: 100vh; min-height: 100svh;
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      width: min(100%, 1120px); min-height: 68px;
+      margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px; min-width: 0;
+      color: var(--text); text-decoration: none;
+    }
+    .brand:hover { color: var(--text); }
+    .brand-mark { width: 38px; height: 38px; flex: 0 0 38px; filter: drop-shadow(0 8px 16px rgba(7, 92, 255, .24)); }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name { font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+    .brand-tagline { margin-top: 3px; color: var(--subtle); font-size: 8.5px; line-height: 1.2; font-weight: 600; letter-spacing: .19em; white-space: nowrap; }
+    .account-nav { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+    .login-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 11px;
+      background: rgba(13, 29, 56, .62); color: var(--text); font-weight: 650; text-decoration: none;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .login-link:hover { background: rgba(20, 42, 78, .85); border-color: rgba(126, 177, 255, .48); color: #fff; }
+
+    .signup-wrapper {
+      flex: 1 0 auto; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 20px 18px;
+    }
+    .signup-card {
+      position: relative; isolation: isolate;
+      width: min(100%, 480px);
+      margin-block: auto;
+      padding: 25px 28px 22px;
+      border: 1px solid rgba(112, 157, 224, .26);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(13, 29, 56, .94), rgba(7, 18, 38, .97));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .025);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .signup-card::before {
+      content: ""; position: absolute; top: -1px; left: 18%; right: 18%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99, 165, 255, .9), rgba(37, 230, 176, .55), transparent);
+    }
+    .card-header { margin-bottom: 18px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin: 0 0 8px; color: #8bb8ff; font-size: 10.5px; line-height: 1.4; font-weight: 750; letter-spacing: .16em;
+    }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(37, 230, 176, .7); }
+    h1 {
+      margin: 0; color: var(--text);
+      font-size: clamp(26px, 4.2vw, 31px); line-height: 1.16; font-weight: 750; letter-spacing: -.038em;
+      text-wrap: balance;
+    }
+    .card-subtitle { margin: 8px auto 0; max-width: 390px; color: var(--muted); font-size: 14px; line-height: 1.48; text-wrap: balance; }
+
+    .google-btn {
+      width: 100%; min-height: 46px; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      border: 1px solid rgba(126, 157, 207, .28); border-radius: 12px;
+      background: rgba(16, 31, 56, .92); color: var(--text);
+      font-size: 14px; font-weight: 650; cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .12s ease;
+    }
+    .google-btn:hover { background: #142746; border-color: rgba(139, 184, 255, .5); }
+    .google-btn:active { transform: translateY(1px); }
+    .google-icon { width: 19px; height: 19px; flex: 0 0 19px; }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: var(--subtle); font-size: 11.5px; white-space: nowrap; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+
+    #signupForm { display: flex; flex-direction: column; gap: 11px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-label { color: var(--text); font-size: 13px; line-height: 1.35; font-weight: 600; }
+    .required { color: var(--error); margin-left: 2px; }
+    .input-wrapper {
+      position: relative; display: flex; align-items: center;
+      min-height: 47px; border: 1px solid rgba(126, 157, 207, .26); border-radius: 11px;
+      background: rgba(4, 14, 31, .72);
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .input-wrapper:hover { border-color: rgba(126, 157, 207, .42); }
+    .input-wrapper:focus-within {
+      border-color: #5c9dff; background: rgba(5, 17, 37, .94);
+      box-shadow: 0 0 0 3px rgba(75, 145, 255, .14);
+    }
+    .input-wrapper.has-error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255, 145, 168, .08); }
+    .input-icon {
+      position: absolute; left: 14px; width: 18px; height: 18px;
+      color: #8195b5; pointer-events: none;
+    }
+    .input-wrapper input {
+      width: 100%; min-width: 0; height: 45px;
+      border: 0; outline: 0; background: transparent; color: var(--text);
+      padding: 0 42px; font-size: 16px; line-height: 1.2;
+      caret-color: var(--green);
+    }
+    .input-wrapper input::placeholder { color: #8092ae; opacity: 1; }
+    .input-wrapper input:-webkit-autofill,
+    .input-wrapper input:-webkit-autofill:hover,
+    .input-wrapper input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text);
+      -webkit-box-shadow: 0 0 0 1000px #07162d inset;
+      caret-color: var(--green);
+      transition: background-color 9999s ease-out;
+    }
+    .toggle-password {
+      position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px; padding: 0;
+      display: grid; place-items: center;
+      border: 0; border-radius: 9px; background: transparent; color: #91a5c4; cursor: pointer;
+    }
+    .toggle-password:hover { color: #fff; background: rgba(126, 157, 207, .08); }
+    .toggle-password:focus-visible { outline-offset: -3px; }
+    .toggle-password svg { width: 19px; height: 19px; }
+    .helper-text { color: var(--subtle); font-size: 11.5px; line-height: 1.35; }
+    .error-msg { display: none; color: var(--error); font-size: 12px; line-height: 1.38; font-weight: 500; }
+    .error-msg:empty { display: none !important; }
+
+    .terms-row { display: flex; flex-direction: column; gap: 4px; margin-top: 1px; }
+    .checkbox-label {
+      position: relative; display: flex; align-items: flex-start; gap: 10px;
+      min-height: 40px; padding: 2px 0; cursor: pointer;
+    }
+    .checkbox-label input[type="checkbox"] {
+      position: absolute; left: 0; top: 2px; width: 22px; height: 22px; margin: 0;
+      opacity: 0; cursor: pointer; z-index: 2;
+    }
+    .custom-checkbox {
+      width: 20px; height: 20px; flex: 0 0 20px; margin-top: 1px; pointer-events: none;
+      display: grid; place-items: center;
+      border: 1.5px solid rgba(139, 164, 204, .55); border-radius: 6px;
+      background: rgba(4, 14, 31, .75); color: #03130f;
+      transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .custom-checkbox svg { width: 13px; height: 13px; opacity: 0; transform: scale(.7); transition: opacity .12s ease, transform .12s ease; }
+    .checkbox-label input:checked + .custom-checkbox { background: var(--green); border-color: var(--green); }
+    .checkbox-label input:checked + .custom-checkbox svg { opacity: 1; transform: scale(1); }
+    .checkbox-label input:focus-visible + .custom-checkbox { outline: 3px solid rgba(105, 164, 255, .9); outline-offset: 3px; }
+    .terms-row.has-error .custom-checkbox { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255, 145, 168, .08); }
+    .terms-text { color: var(--muted); font-size: 12.5px; line-height: 1.48; }
+    .terms-link { color: var(--link); font-weight: 550; }
+
+    .form-status {
+      padding: 10px 12px; border: 1px solid rgba(255, 145, 168, .34); border-radius: 10px;
+      background: var(--error-bg); color: #ffc0cd; font-size: 12.5px; line-height: 1.45;
+    }
+    .create-btn {
+      position: relative; width: 100%; min-height: 48px; margin-top: 1px; padding: 11px 18px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 0; border-radius: 12px;
+      background: linear-gradient(110deg, var(--green), var(--green-2));
+      color: #03130f; font-size: 14.5px; font-weight: 750; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(22, 214, 155, .13);
+      transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    }
+    .create-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); box-shadow: 0 13px 30px rgba(22, 214, 155, .2); }
+    .create-btn:active:not(:disabled) { transform: translateY(0); }
+    .create-btn:focus-visible { outline-color: #a9ffe8; }
+    .create-btn:disabled { opacity: .72; cursor: wait; }
+    .btn-spinner {
+      width: 16px; height: 16px; flex: 0 0 16px; border-radius: 50%;
+      border: 2px solid rgba(3, 19, 15, .25); border-top-color: #03130f;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .form-reassurance {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px;
+      margin: 0; color: var(--subtle); font-size: 11.5px; line-height: 1.4; text-align: center;
+    }
+    .reassurance-item { display: inline-flex; align-items: center; gap: 5px; }
+    .reassurance-item svg { width: 13px; height: 13px; color: var(--green); flex: 0 0 13px; }
+
+    .signup-footer {
+      flex-shrink: 0; min-height: 44px;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 14px;
+      padding: 8px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      color: var(--subtle); font-size: 11.5px;
+    }
+    .signup-footer a { display: inline-flex; align-items: center; min-height: 28px; color: var(--subtle); text-decoration: none; }
+    .signup-footer a:hover { color: var(--text); text-decoration: underline; }
+    .footer-sep { color: rgba(137, 155, 184, .45); }
+    .no-js-message {
+      display: none; width: min(100%, 480px); margin: 40px auto; padding: 18px;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .topbar { min-height: 62px; padding: 11px 16px; gap: 10px; }
+      .brand-mark { width: 35px; height: 35px; flex-basis: 35px; }
+      .brand-name { font-size: 16px; }
+      .brand-tagline { font-size: 7.8px; letter-spacing: .17em; }
+      .account-prompt { display: none; }
+      .login-link { min-height: 40px; padding: 0 14px; font-size: 13px; }
+      .signup-wrapper { padding: 8px 16px 14px; }
+      .signup-card { padding: 22px 20px 19px; border-radius: 19px; }
+      .card-header { margin-bottom: 16px; }
+      .eyebrow { margin-bottom: 7px; font-size: 10px; }
+      .card-subtitle { font-size: 13.5px; }
+      .signup-footer { gap: 3px 10px; padding-inline: 12px; font-size: 11px; }
+    }
+    @media (max-width: 340px) {
+      .topbar { padding-inline: 13px; }
+      .brand { gap: 8px; }
+      .brand-tagline { letter-spacing: .13em; }
+      .signup-wrapper { padding-inline: 12px; }
+      .signup-card { padding-inline: 17px; }
+      .terms-text { font-size: 12px; }
+      .footer-sep { display: none; }
+      .signup-footer { gap: 2px 12px; }
+    }
+    @media (min-width: 700px) and (max-height: 810px) {
+      .topbar { min-height: 58px; padding-block: 9px; }
+      .signup-wrapper { padding-block: 5px 10px; }
+      .signup-card { padding: 19px 26px 17px; }
+      .card-header { margin-bottom: 13px; }
+      .eyebrow { margin-bottom: 5px; }
+      .card-subtitle { margin-top: 5px; }
+      .divider { margin-block: 11px; }
+      #signupForm { gap: 8px; }
+      .form-group { gap: 4px; }
+      .input-wrapper { min-height: 44px; }
+      .input-wrapper input { height: 42px; }
+      .google-btn { min-height: 43px; }
+      .create-btn { min-height: 45px; }
+      .checkbox-label { min-height: 34px; }
+      .signup-footer { min-height: 36px; padding-block: 4px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="skylineMark" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#3281ff"/><stop offset="1" stop-color="#0748c8"/></linearGradient></defs>
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#skylineMark)" stroke="#83b2ff" stroke-opacity=".45" stroke-width="2"/>
+          <text x="32" y="44" text-anchor="middle" fill="#fff" font-family="Inter,Arial,Helvetica,sans-serif" font-size="38" font-weight="800">S</text>
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">Skyline AI</span>
+          <span class="brand-tagline">COMPANY INTELLIGENCE</span>
+        </span>
+      </a>
+      <nav class="account-nav" aria-label="Account access">
+        <span class="account-prompt">Already have an account?</span>
+        <a class="login-link" href="Login.html">Log in</a>
+      </nav>
+    </header>
+
+    <main class="signup-wrapper" id="main-content" tabindex="-1">
+      <section class="signup-card visible" aria-labelledby="signup-heading">
+        <header class="card-header">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>FREE PLAN INCLUDED</p>
+          <h1 id="signup-heading">Create your free account</h1>
+          <p class="card-subtitle">Start researching companies and building client-ready reports.</p>
+        </header>
+
+        <button type="button" class="google-btn" id="googleBtn">
+          <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="divider"><span>or sign up with email</span></div>
+
+        <form id="signupForm" method="post" novalidate>
+          <div class="form-status" id="formStatus" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></div>
+
+          <div class="form-group">
+            <label for="fullName" class="field-label">Full name <span class="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Your full name" aria-describedby="fullNameError">
+            </div>
+            <span class="error-msg" id="fullNameError" aria-live="polite" aria-atomic="true"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="field-label">Email address <span class="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="you@agency.com" aria-describedby="emailError">
+            </div>
+            <span class="error-msg" id="emailError" aria-live="polite" aria-atomic="true"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="field-label">Password <span class="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <div class="input-wrapper has-toggle">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="••••••••" aria-describedby="passwordHint passwordError">
+              <button type="button" class="toggle-password" data-target="password" aria-label="Show password" aria-controls="password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.1 3.1M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7a10.8 10.8 0 0 0 4.1-.8"/></svg>
+              </button>
+            </div>
+            <span class="helper-text" id="passwordHint">At least 8 characters</span>
+            <span class="error-msg" id="passwordError" aria-live="polite" aria-atomic="true"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword" class="field-label">Confirm password <span class="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <div class="input-wrapper has-toggle">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="••••••••" aria-describedby="confirmPasswordError">
+              <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show confirm password" aria-controls="confirmPassword">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.1 3.1M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7a10.8 10.8 0 0 0 4.1-.8"/></svg>
+              </button>
+            </div>
+            <span class="error-msg" id="confirmPasswordError" aria-live="polite" aria-atomic="true"></span>
+          </div>
+
+          <div class="terms-row">
+            <label class="checkbox-label" for="termsCheck">
+              <input type="checkbox" id="termsCheck" name="terms" required aria-describedby="termsError">
+              <span class="custom-checkbox" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="terms-text">I agree to the <a href="Terms.html" class="terms-link">Terms of Service</a> and <a href="Privacy.html" class="terms-link">Privacy Policy</a>.</span>
+            </label>
+            <span class="error-msg" id="termsError" aria-live="polite" aria-atomic="true"></span>
+          </div>
+
+          <button type="submit" class="create-btn" id="createBtn">
+            <span class="btn-spinner" id="createSpinner" aria-hidden="true" hidden></span>
+            <span class="btn-label" id="createBtnLabel">Create free account</span>
+          </button>
+
+          <p class="form-reassurance">
+            <span class="reassurance-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>10 company credits each month</span>
+            <span class="reassurance-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No credit card required</span>
+          </p>
+        </form>
+      </section>
+
+      <noscript>
+        <p class="no-js-message">JavaScript is required to create your Skyline account. Please enable JavaScript, or <a href="Contact.html">contact support</a> for help.</p>
+      </noscript>
+    </main>
+
+    <footer class="signup-footer" aria-label="Legal and support">
+      <a href="Privacy.html">Privacy</a>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <a href="Terms.html">Terms</a>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <a href="Data-Compliance.html">Data &amp; Compliance</a>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <a href="Contact.html">Contact support</a>
+    </footer>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    const form = document.getElementById('signupForm');
+    const signupCard = document.querySelector('.signup-card');
+    const googleBtn = document.getElementById('googleBtn');
+    const createBtn = document.getElementById('createBtn');
+    const createBtnLabel = document.getElementById('createBtnLabel');
+    const createSpinner = document.getElementById('createSpinner');
+    const formStatus = document.getElementById('formStatus');
+    const toggleButtons = document.querySelectorAll('.toggle-password');
+    const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
+    const DEFAULT_BUTTON_LABEL = 'Create free account';
+
+    // Keep the form usable even if the session service is slow or unavailable.
+    signupCard?.classList.add('visible');
+
+    // Existing authenticated sessions still go to the workspace, never marketing '/'.
+    (async function checkExistingSession() {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+          credentials: 'include',
+          signal: controller.signal
+        });
+        if (res.ok) {
+          window.location.href = 'Home.html';
+          return;
+        }
+      } catch {
+        // An unavailable session check must not prevent a new user from signing up.
+      } finally {
+        clearTimeout(timeoutId);
+        signupCard?.classList.add('visible');
+      }
+    })();
+
+    const maxLengths = { fullName: 100, email: 254, password: 128, confirmPassword: 128 };
+    Object.entries(maxLengths).forEach(([id, max]) => {
+      document.getElementById(id)?.setAttribute('maxlength', String(max));
+    });
+
+    toggleButtons.forEach((btn) => {
+      btn.addEventListener('click', function () {
+        const input = document.getElementById(this.dataset.target);
+        if (!input) return;
+        const shouldShow = input.type === 'password';
+        const fieldName = input.id === 'confirmPassword' ? 'confirm password' : 'password';
+        input.type = shouldShow ? 'text' : 'password';
+        this.querySelector('.eye-open').style.display = shouldShow ? 'none' : 'block';
+        this.querySelector('.eye-closed').style.display = shouldShow ? 'block' : 'none';
+        this.setAttribute('aria-label', `${shouldShow ? 'Hide' : 'Show'} ${fieldName}`);
+      });
+    });
+
+    if (googleBtn) {
+      googleBtn.addEventListener('click', function () {
+        window.location.href = `${BACKEND_URL}/api/auth/google`;
+      });
+    }
+
+    let isSubmitting = false;
+    let redirecting = false;
+
+    const fieldMap = {
+      fullName: 'fullNameError',
+      email: 'emailError',
+      password: 'passwordError',
+      confirmPassword: 'confirmPasswordError',
+      termsCheck: 'termsError'
+    };
+
+    Object.keys(fieldMap).forEach((id) => {
+      const input = document.getElementById(id);
+      const eventName = input?.type === 'checkbox' ? 'change' : 'input';
+      input?.addEventListener(eventName, () => {
+        clearFieldError(id);
+        hideFormStatus();
+      });
+    });
+
+    form?.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (isSubmitting || redirecting) return;
+
+      clearErrors();
+      const fullName = document.getElementById('fullName').value.trim();
+      const username = createInitialUsername(fullName);
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const termsChecked = document.getElementById('termsCheck').checked;
+      const invalidFields = [];
+
+      if (!fullName) {
+        showError('fullNameError', 'Full name is required', 'fullName');
+        invalidFields.push('fullName');
+      }
+      if (!email || !isValidEmail(email)) {
+        showError('emailError', 'Enter a valid email address', 'email');
+        invalidFields.push('email');
+      }
+      if (!password || password.length < 8) {
+        showError('passwordError', 'Password must be at least 8 characters', 'password');
+        invalidFields.push('password');
+      }
+      if (!confirmPassword) {
+        showError('confirmPasswordError', 'Please confirm your password', 'confirmPassword');
+        invalidFields.push('confirmPassword');
+      } else if (password !== confirmPassword) {
+        showError('confirmPasswordError', 'Passwords do not match', 'confirmPassword');
+        invalidFields.push('confirmPassword');
+      }
+      if (!termsChecked) {
+        showError('termsError', 'You must agree to the Terms of Service and Privacy Policy', 'termsCheck');
+        invalidFields.push('termsCheck');
+      }
+
+      if (invalidFields.length) {
+        showFormStatus('Please correct the highlighted fields and try again.', false);
+        document.getElementById(invalidFields[0])?.focus();
+        return;
+      }
+
+      isSubmitting = true;
+      setLoading(true);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const payload = { fullName, username, email, password };
+        let result = await sendRegistration(payload, controller.signal);
+
+        // Preserve clean name-based usernames, but recover automatically if one is taken.
+        if (isUsernameConflict(result.res, result.data)) {
+          payload.username = createFallbackUsername(fullName);
+          result = await sendRegistration(payload, controller.signal);
+        }
+
+        const { res, data } = result;
+        if (!res.ok) {
+          const error = new Error(getServerMessage(data) || 'Registration failed. Please try again.');
+          error.status = res.status;
+          error.errorCode = data?.errorCode || data?.code || '';
+          throw error;
+        }
+
+        redirecting = true;
+        window.location.href = 'Home.html';
+      } catch (error) {
+        const isTimeout = error.name === 'AbortError';
+        const message = isTimeout
+          ? 'Request timed out. Check your connection and try again. If signup may have completed, try logging in first.'
+          : (error.status || error.errorCode)
+            ? (error.message || 'Registration failed. Please try again.')
+            : 'We could not reach Skyline. Check your connection and try again.';
+        routeServerError(error, message);
+      } finally {
+        clearTimeout(timeoutId);
+        if (!redirecting) {
+          isSubmitting = false;
+          setLoading(false);
+        }
+      }
+    });
+
+    // If the browser restores this page from back/forward cache, never leave it stuck loading.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && !redirecting) {
+        isSubmitting = false;
+        setLoading(false);
+      }
+    });
+
+    async function sendRegistration(payload, signal) {
+      const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+        signal
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        const error = new Error('Something went wrong. Please try again.');
+        error.status = res.status;
+        throw error;
+      }
+      return { res, data };
+    }
+
+    function createInitialUsername(fullName) {
+      return fullName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 25)
+        || 'user' + Date.now().toString().slice(-6);
+    }
+
+    function createFallbackUsername(fullName) {
+      const base = fullName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 17) || 'user';
+      const timePart = Date.now().toString(36).slice(-3);
+      let randomNumber;
+      if (window.crypto?.getRandomValues) {
+        const values = new Uint32Array(1);
+        window.crypto.getRandomValues(values);
+        randomNumber = values[0];
+      } else {
+        randomNumber = Math.floor(Math.random() * 4294967295);
+      }
+      const randomPart = randomNumber.toString(36).padStart(4, '0').slice(-4);
+      return (base + timePart + randomPart).slice(0, 25);
+    }
+
+    function isUsernameConflict(res, data) {
+      if (res.status !== 409) return false;
+      const code = String(data?.errorCode || data?.code || '').toLowerCase();
+      const message = getServerMessage(data).toLowerCase();
+      return code.includes('username') || (message.includes('username') && !message.includes('email'));
+    }
+
+    function getServerMessage(data) {
+      if (!data || typeof data !== 'object') return '';
+      return String(data.message || data.error || '');
+    }
+
+    function routeServerError(error, message) {
+      const status = error.status || 0;
+      const code = String(error.errorCode || '').toUpperCase();
+      const lowerMessage = message.toLowerCase();
+
+      if (code === 'GOOGLE_ACCOUNT' || lowerMessage.includes('google')) {
+        showError('emailError', message, 'email');
+        document.getElementById('email').focus();
+      } else if (lowerMessage.includes('username') || (lowerMessage.includes('name') && status !== 409 && !lowerMessage.includes('email'))) {
+        showError('fullNameError', message, 'fullName');
+        document.getElementById('fullName').focus();
+      } else if (status === 409 || lowerMessage.includes('email')) {
+        showError('emailError', message, 'email');
+        document.getElementById('email').focus();
+      } else if (lowerMessage.includes('password')) {
+        showError('passwordError', message, 'password');
+        document.getElementById('password').focus();
+      } else {
+        showFormStatus(message, true);
+      }
+    }
+
+    function setLoading(loading) {
+      createBtn.disabled = loading;
+      createBtn.setAttribute('aria-busy', String(loading));
+      form?.setAttribute('aria-busy', String(loading));
+      createSpinner.hidden = !loading;
+      createBtnLabel.textContent = loading ? 'Creating account…' : DEFAULT_BUTTON_LABEL;
+    }
+
+    function showError(elementId, message, inputId) {
+      const element = document.getElementById(elementId);
+      const input = document.getElementById(inputId);
+      if (!element) return;
+      element.textContent = message;
+      element.style.display = 'block';
+      input?.setAttribute('aria-invalid', 'true');
+
+      if (inputId === 'termsCheck') {
+        input?.closest('.terms-row')?.classList.add('has-error');
+        return;
+      }
+      input?.closest('.input-wrapper')?.classList.add('has-error');
+    }
+
+    function clearFieldError(inputId) {
+      const errorId = fieldMap[inputId];
+      const element = document.getElementById(errorId);
+      const input = document.getElementById(inputId);
+      if (element) {
+        element.textContent = '';
+        element.style.display = '';
+      }
+      input?.removeAttribute('aria-invalid');
+      input?.closest('.input-wrapper')?.classList.remove('has-error');
+      input?.closest('.terms-row')?.classList.remove('has-error');
+    }
+
+    function clearErrors() {
+      Object.keys(fieldMap).forEach(clearFieldError);
+      hideFormStatus();
+    }
+
+    function showFormStatus(message, moveFocus) {
+      formStatus.textContent = message;
+      formStatus.hidden = false;
+      if (moveFocus) formStatus.focus();
+    }
+
+    function hideFormStatus() {
+      formStatus.textContent = '';
+      formStatus.hidden = true;
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+  });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a53e632bf957f0',t:'MTc5NzMzNTU2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a53e632bf957f0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
