@@ -374,7 +374,6 @@
       .forgot-link { padding-inline: 0; }
     }
 </style>
-  <link rel="stylesheet" href="design-system.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -502,6 +501,23 @@
     const toggleButtons = document.querySelectorAll('.toggle-password');
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
     const DEFAULT_BUTTON_LABEL = 'Log in';
+    const RETURN_PAGES = new Set([
+      'Home.html', 'Results.html', 'Saved.html', 'History.html', 'Settings.html',
+      'Account.html', 'Password.html', 'Location.html', 'Plan.html', 'Pricing.html'
+    ]);
+
+    function postLoginDestination() {
+      const raw = new URLSearchParams(window.location.search).get('next');
+      if (!raw || raw.length > 2400 || raw.includes('\\') || raw.startsWith('//')) return 'Home.html';
+      try {
+        const target = new URL(raw, window.location.origin);
+        const page = target.pathname.replace(/^\/+/, '');
+        if (target.origin !== window.location.origin || !RETURN_PAGES.has(page)) return 'Home.html';
+        return `${page}${target.search}${target.hash}`;
+      } catch {
+        return 'Home.html';
+      }
+    }
 
     loginCard?.classList.add('visible');
 
@@ -515,7 +531,7 @@
           signal: controller.signal
         });
         if (res.ok) {
-          window.location.href = 'Home.html';
+          window.location.href = postLoginDestination();
           return;
         }
       } catch {
@@ -638,7 +654,7 @@
         }
 
         redirecting = true;
-        window.location.href = 'Home.html';
+        window.location.href = postLoginDestination();
       } catch (error) {
         const message = error.name === 'AbortError'
           ? 'Request timed out. Check your connection and try again.'
