@@ -1,3 +1,14 @@
-Skyline AI frontend — Files 7–9 source package
-Includes Help.html, History.html, Home.html, plus the shared inter-latin.woff2 font.
-The Help “Contact support” CTA now opens Contact.html, where the support email remains available. Local navigation test passed.
+Skyline AI — Contact and Features source package
+
+Pages:
+- Contact.html (uses Contact.css)
+- Features.html
+
+Included local dependencies/assets:
+- inter-latin.woff2
+- skyline-og.png
+- sample-report-cover.png
+- sample-report-page.png
+- sample-report.pdf
+
+The Contact page includes updated, measured password-reset/security/plan copy. Features includes the local sample-report thumbnail sizing fix. This package contains source and supporting assets only; it does not publish or change the live website.

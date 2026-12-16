@@ -125,6 +125,31 @@ body {
     font-size: clamp(14px, 1.8vw, 16px);
 }
 
+.plan-request {
+    margin: 8px 0 28px;
+    padding: 20px;
+    border: 1px solid rgba(74, 144, 255, 0.5);
+    border-radius: 14px;
+    background: rgba(7, 37, 84, 0.42);
+}
+.plan-request[hidden] { display: none !important; }
+.plan-request h3 { color: var(--text-primary); font-size: 18px; margin-bottom: 8px; }
+.plan-request p { margin-bottom: 14px; font-size: 14px; }
+.plan-request-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: var(--bright-blue);
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+}
+.plan-request-link:hover { filter: brightness(1.12); }
+.plan-request-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
 .contact-methods {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));

@@ -2,19 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Skyline AI · Contact Support</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="Contact.css" />
+    <style>
+        @font-face { font-family: Inter; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/inter-latin.woff2") format("woff2"); }
+        .skip-link { position: fixed; z-index: 210; top: 12px; left: 12px; padding: 10px 14px; border-radius: 9px; background: #25e6b0; color: #03151b; font-weight: 800; text-decoration: none; transform: translateY(-160%); }
+        .skip-link:focus { transform: translateY(0); }
+        :focus-visible { outline: 3px solid #25e6b0; outline-offset: 3px; }
+        .policy-footer a { color: #a9c8ff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+        .policy-footer a:hover { color: #25e6b0; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; } }
+    </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <!-- Decorative Background Curves -->
     <div class="bg-curve-top-left"></div>
     <div class="bg-curve-bottom-right"></div>
 
-    <main class="contact-wrapper">
+    <main class="contact-wrapper" id="main-content" tabindex="-1">
         <!-- Brand Header -->
         <header class="contact-header">
             <a href="index.html" class="back-link">← Back to Skyline</a>
@@ -33,7 +41,13 @@
                     credits, or how to use Skyline’s business-research features,
                     our support team is here to help.
                 </p>
-                
+
+                <section class="plan-request" id="planRequestNotice" aria-labelledby="planRequestTitle" role="status" aria-live="polite" hidden>
+                    <h3 id="planRequestTitle">Requesting the <span id="requestedPlanName"></span> plan?</h3>
+                    <p>Paid plans are part of an invoice-based early-access pilot. We’ll confirm scope, invoice terms, renewal or cancellation arrangements, and activation before payment. No card is charged on this website.</p>
+                    <a class="plan-request-link" id="planRequestEmail" href="mailto:support@skylinehq.app">Email support about this plan</a>
+                </section>
+
                 <div class="contact-methods">
                     <div class="method-item">
                         <h3>Email Support</h3>
@@ -42,8 +56,8 @@
                     </div>
 
                     <div class="method-item">
-                        <h3>Business Hours</h3>
-                        <p>We typically respond to all inquiries within 24–48 hours during business days.</p>
+                        <h3>Response times</h3>
+                        <p>We aim to reply within one to two business days. Response times can vary.</p>
                     </div>
 
                     <div class="method-item">
@@ -57,17 +71,17 @@
                     
                     <div class="faq-item">
                         <h4>How do I reset my password?</h4>
-                        <p>Click “Forgot password?” on the login page and follow the instructions sent to your email address.</p>
+                        <p>Password reset by email isn’t available yet. If you’re locked out, contact <a href="mailto:support@skylinehq.app">support@skylinehq.app</a> and we’ll help you regain access.</p>
                     </div>
 
                     <div class="faq-item">
                         <h4>Is my data secure?</h4>
-                        <p>Yes. We use industry-standard encryption and security measures. Please review our <a href="Privacy.html">Privacy Policy</a> for more details.</p>
+                        <p>We take steps to protect account and platform data. Read our <a href="Privacy.html">Privacy Policy</a> for details about the information we handle and the providers involved. Please don’t email passwords or full payment-card details.</p>
                     </div>
 
                     <div class="faq-item">
-                        <h4>Can I change my subscription plan?</h4>
-                        <p>Yes, you can manage your subscription settings from your account dashboard once logged in.</p>
+                        <h4>How do paid plans and plan changes work?</h4>
+                        <p>Free accounts are self-serve. Paid plans are currently handled through an invoice-based early-access pilot, not online card checkout. Contact support to request a paid plan or discuss a change to an existing agreement; we’ll confirm the scope and terms before payment or activation.</p>
                     </div>
 
                     <div class="faq-item">
@@ -114,5 +128,25 @@
             </div>
         </div>
     </main>
+    <script>
+      (() => {
+        const names = { starter: 'Starter', growth: 'Growth', agency: 'Agency' };
+        const requestedPlan = new URLSearchParams(window.location.search).get('plan')?.trim().toLowerCase();
+        const planName = Object.prototype.hasOwnProperty.call(names, requestedPlan) ? names[requestedPlan] : '';
+        if (!planName) return;
+
+        const notice = document.getElementById('planRequestNotice');
+        const name = document.getElementById('requestedPlanName');
+        const emailLink = document.getElementById('planRequestEmail');
+        if (!notice || !name || !emailLink) return;
+
+        name.textContent = planName;
+        const subject = `Skyline ${planName} plan request`;
+        const body = `Hello Skyline support,\n\nI would like to request the ${planName} plan. Please share the proposed scope, invoice terms, renewal or cancellation arrangements, and activation details.\n\nThank you.`;
+        emailLink.href = `mailto:support@skylinehq.app?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        emailLink.textContent = `Email support to request ${planName}`;
+        notice.hidden = false;
+      })();
+    </script>
 </body>
     </html>
