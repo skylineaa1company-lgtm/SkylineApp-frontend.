@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Acceptable Use Policy · Skyline</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: Inter;
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("/inter-latin.woff2") format("woff2");
+    }
     :root {
       --bg-main: #030914;
       --bg-card: #071527;
-      --cyan: #00E5FF;
+      --cyan: #25E6B0;
       --white: #FFFFFF;
       --muted: #94A3B8;
       --muted-dark: #64748B;
@@ -35,7 +40,24 @@
       overflow-x: hidden;
     }
 
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     body { padding-bottom: 40px; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: 12px;
+      left: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--cyan);
+      color: #03151b;
+      font-weight: 800;
+      text-decoration: none;
+      transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
     .bg-sphere-top-right,
     .bg-sphere-bottom-left,
@@ -95,9 +117,23 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
       text-decoration: none;
       color: inherit;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #075cff, #05275f);
+      box-shadow: inset 0 0 0 1px rgba(120, 180, 255, .35), 0 7px 22px rgba(0, 92, 255, .2);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 900;
+      font-style: italic;
     }
 
     .brand-name {
@@ -134,7 +170,7 @@
     }
 
     .back-btn:hover {
-      background: rgba(0, 229, 255, 0.06);
+      background: rgba(37, 230, 176, 0.07);
       border-color: var(--cyan);
       color: var(--cyan);
     }
@@ -166,8 +202,8 @@
     }
 
     .notice {
-      background: rgba(0, 229, 255, 0.06);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(37, 230, 176, 0.07);
+      border: 1px solid rgba(37, 230, 176, 0.38);
       border-radius: var(--radius);
       padding: 16px 18px;
       margin-bottom: 24px;
@@ -175,7 +211,7 @@
 
     .notice p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 15px;
       color: var(--muted);
     }
 
@@ -243,7 +279,7 @@
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: rgba(0, 229, 255, 0.10);
+      background: rgba(37, 230, 176, 0.12);
       color: var(--cyan);
       font-size: 13px;
       font-weight: 700;
@@ -251,7 +287,7 @@
     }
 
     .policy-section p {
-      font-size: 13.5px;
+      font-size: 15px;
       color: var(--muted);
       margin: 0 0 12px;
     }
@@ -262,7 +298,7 @@
       margin: 0 0 12px;
       padding-left: 20px;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 15px;
     }
 
     .policy-section li { margin-bottom: 5px; }
@@ -275,7 +311,7 @@
     .policy-section a {
       color: var(--cyan);
       text-decoration: none;
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
 
     .policy-section a:hover { text-decoration: underline; }
@@ -308,11 +344,18 @@
 
     @media (max-width: 640px) {
       .policy-section { padding: 18px 16px; }
+      .toc { padding: 16px; }
+      .toc-list a { display: block; padding: 3px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -320,15 +363,16 @@
   <div class="shell" id="top">
 
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="Skyline home">
+      <a class="brand" href="index.html" aria-label="Skyline AI home">
+        <span class="brand-mark" aria-hidden="true">S</span>
         <span>
-          <span class="brand-name">Skyline</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
+          <span class="brand-name">Skyline AI</span>
+          <span class="brand-sub">COMPANY INTELLIGENCE</span>
         </span>
       </a>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
 
       <a href="Help.html" class="back-btn">← Back to Help</a>
 
@@ -508,7 +552,7 @@
 
     <footer class="site-footer">
       <span class="footer-line">
-        Skyline · Company Research
+        Skyline · Company Intelligence
       </span>
       <a href="Privacy.html">Privacy Policy</a>
       <span class="sep">·</span>
