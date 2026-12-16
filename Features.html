@@ -1,876 +1,1298 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Skyline Features | Business Research & Company Intelligence</title>
-
-    <meta name="description" content="Explore Skyline's business-research and company-intelligence features. Research companies, review publicly available business information, and build structured company profiles.">
-
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://www.skylinehq.app/Features.html">
-
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Skyline Features">
-    <meta property="og:description" content="Discover the tools Skyline provides for business research, company profiles, and market intelligence.">
-    <meta property="og:url" content="https://www.skylinehq.app/Features.html">
-    <meta property="og:site_name" content="Skyline">
-
-    <meta name="theme-color" content="#080d1b">
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#030918" />
+    <title>
+      Skyline AI Features | Company Research, Evidence &amp; Reports
+    </title>
+    <meta
+      name="description"
+      content="Explore Skyline AI company discovery, evidence-backed profiles, contact and decision-maker research, growth signals, saved research, and agency PDF reports."
+    />
+    <link rel="canonical" href="https://www.skylinehq.app/Features.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Skyline AI" />
+    <meta
+      property="og:title"
+      content="Skyline AI Features | Company Research, Evidence &amp; Reports"
+    />
+    <meta
+      property="og:description"
+      content="Research companies, review public-source context and confidence information, then prepare standard or white-label reports for agency work."
+    />
+    <meta property="og:url" content="https://www.skylinehq.app/Features.html" />
+    <meta
+      property="og:image"
+      content="https://www.skylinehq.app/skyline-og.png"
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
-        :root {
-            --background: #080d1b;
-            --surface: #10182b;
-            --surface-light: #15213a;
-            --primary: #ffffff;
-            --secondary: #a5b1c7;
-            --accent: #65a8ff;
-            --border: rgba(255,255,255,0.09);
+      @font-face {
+        font-family: Inter;
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url("/inter-latin.woff2") format("woff2");
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #030918;
+        --bg-soft: #071226;
+        --panel: #0a1830;
+        --panel-2: #0d1d38;
+        --line: rgba(126, 157, 207, 0.19);
+        --text: #f7f9ff;
+        --muted: #9aaac4;
+        --blue: #2878ff;
+        --green: #25e6b0;
+        --green-2: #16d69b;
+        --max: 1160px;
+        --radius: 20px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 94px;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(
+            ellipse at 12% 5%,
+            rgba(0, 92, 255, 0.16),
+            transparent 34rem
+          ),
+          radial-gradient(
+            ellipse at 90% 36%,
+            rgba(0, 207, 255, 0.08),
+            transparent 32rem
+          ),
+          var(--bg);
+        color: var(--text);
+        font:
+          400 16px/1.65 Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        font-size: clamp(2.5rem, 5.7vw, 4.7rem);
+        line-height: 1.04;
+        letter-spacing: -0.06em;
+        margin: 18px 0;
+      }
+      h2 {
+        font-size: clamp(1.9rem, 3.8vw, 3.05rem);
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        margin: 14px 0;
+      }
+      h3 {
+        line-height: 1.25;
+      }
+      .container {
+        width: min(var(--max), calc(100% - 40px));
+        margin-inline: auto;
+      }
+      .skip-link {
+        position: fixed;
+        z-index: 200;
+        top: 12px;
+        left: 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--green);
+        color: #03151b;
+        font-weight: 800;
+        transform: translateY(-180%);
+      }
+      .skip-link:focus {
+        transform: none;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(3, 9, 24, 0.88);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(126, 157, 207, 0.12);
+      }
+      .nav {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        color: #fff;
+        font-size: 1.25rem;
+        font-weight: 900;
+        font-style: italic;
+        background: linear-gradient(145deg, #075cff, #05275f);
+        box-shadow:
+          inset 0 0 0 1px rgba(120, 180, 255, 0.35),
+          0 7px 22px rgba(0, 92, 255, 0.2);
+      }
+      .brand small {
+        display: block;
+        margin-top: -3px;
+        color: #7f91ae;
+        font-size: 0.57rem;
+        letter-spacing: 0.22em;
+      }
+      .nav-links,
+      .nav-actions {
+        display: flex;
+        align-items: center;
+      }
+      .nav-links {
+        gap: 22px;
+        color: #b5c2d8;
+        font-size: 0.86rem;
+        font-weight: 650;
+      }
+      .nav-links a:hover,
+      .footer-links a:hover {
+        color: #fff;
+      }
+      .nav-links a[aria-current="page"] {
+        color: #fff;
+      }
+      .nav-actions {
+        gap: 15px;
+      }
+      .login-link {
+        color: #c3cee0;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .btn {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        font-weight: 800;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease,
+          background 0.18s ease;
+      }
+      .btn-primary {
+        color: #03151b;
+        background: linear-gradient(110deg, var(--green), var(--green-2));
+        box-shadow: 0 9px 30px rgba(37, 230, 176, 0.12);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 34px rgba(37, 230, 176, 0.2);
+      }
+      .btn-secondary {
+        border-color: rgba(142, 174, 226, 0.32);
+        background: rgba(255, 255, 255, 0.025);
+        color: var(--text);
+      }
+      .btn-secondary:hover {
+        border-color: #5a91ed;
+        background: rgba(40, 120, 255, 0.1);
+      }
+      .nav .btn {
+        min-height: 42px;
+        padding: 0 16px;
+        font-size: 0.84rem;
+      }
+      .menu-btn {
+        display: none;
+        width: 42px;
+        height: 42px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        color: #fff;
+      }
+      .menu-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .menu-btn .icon-close {
+        display: none;
+      }
+      .menu-btn[aria-expanded="true"] .icon-menu {
+        display: none;
+      }
+      .menu-btn[aria-expanded="true"] .icon-close {
+        display: block;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #83b2ff;
+        font-size: 0.73rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .eyebrow:before {
+        content: "";
+        width: 22px;
+        height: 1px;
+        background: var(--blue);
+      }
+      .gradient-text {
+        background: linear-gradient(100deg, #fff 15%, #8bb8ff 72%, #42e9c0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .hero {
+        padding: clamp(64px, 9vw, 112px) 0 82px;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+        align-items: center;
+        gap: 54px;
+      }
+      .hero-copy {
+        max-width: 690px;
+      }
+      .hero-copy p {
+        max-width: 630px;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.78;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+      }
+      .trust-line {
+        margin: 15px 0 0;
+        color: #8799b6;
+        font-size: 0.83rem;
+      }
+      .hero-visual {
+        padding: 12px;
+        border: 1px solid rgba(126, 157, 207, 0.22);
+        border-radius: 24px;
+        background: linear-gradient(
+          145deg,
+          rgba(13, 29, 56, 0.93),
+          rgba(8, 22, 45, 0.95)
+        );
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.3);
+      }
+      .hero-visual img {
+        width: 100%;
+        aspect-ratio: 1200/630;
+        object-fit: contain;
+        border: 1px solid rgba(126, 157, 207, 0.18);
+        border-radius: 15px;
+        background: var(--panel);
+      }
+      .visual-caption {
+        padding: 11px 5px 2px;
+        color: #899ab5;
+        font-size: 0.78rem;
+      }
+      .section {
+        padding: 88px 0;
+      }
+      .section-alt {
+        background: linear-gradient(
+          180deg,
+          rgba(7, 18, 38, 0.68),
+          rgba(7, 18, 38, 0.38)
+        );
+        border-block: 1px solid rgba(126, 157, 207, 0.08);
+      }
+      .section-head {
+        max-width: 780px;
+        margin-bottom: 34px;
+      }
+      .section-head p {
+        color: var(--muted);
+        font-size: 1.02rem;
+        max-width: 710px;
+      }
+      .center {
+        text-align: center;
+        margin-inline: auto;
+      }
+      .center p {
+        margin-inline: auto;
+      }
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+      }
+      .feature-card {
+        min-height: 210px;
+        padding: 23px;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: linear-gradient(
+          145deg,
+          rgba(13, 29, 56, 0.85),
+          rgba(8, 22, 45, 0.88)
+        );
+        transition:
+          transform 0.18s ease,
+          border-color 0.18s ease;
+      }
+      .feature-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(75, 145, 255, 0.52);
+      }
+      .feature-icon {
+        width: 39px;
+        height: 39px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 17px;
+        border: 1px solid rgba(37, 230, 176, 0.18);
+        border-radius: 12px;
+        background: rgba(37, 230, 176, 0.08);
+        color: var(--green);
+      }
+      .feature-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+      .feature-card h3 {
+        margin-bottom: 8px;
+        font-size: 1rem;
+      }
+      .feature-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .step {
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(10, 24, 48, 0.76);
+      }
+      .step-num {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        margin-bottom: 18px;
+        border-radius: 11px;
+        background: rgba(37, 230, 176, 0.11);
+        color: var(--green);
+        font-size: 0.82rem;
+        font-weight: 850;
+      }
+      .step h3 {
+        margin-bottom: 9px;
+        font-size: 1.05rem;
+      }
+      .step p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .evidence-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+      .evidence-panel {
+        padding: clamp(24px, 4vw, 38px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: linear-gradient(
+          145deg,
+          rgba(13, 29, 56, 0.9),
+          rgba(8, 22, 45, 0.9)
+        );
+      }
+      .evidence-list {
+        display: grid;
+        gap: 13px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .evidence-list li {
+        display: flex;
+        gap: 11px;
+        color: #dbe5f4;
+        font-size: 0.92rem;
+      }
+      .check {
+        flex: 0 0 19px;
+        color: var(--green);
+        font-weight: 900;
+      }
+      .sample-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .sample-pair a {
+        display: block;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        transition:
+          transform 0.18s ease,
+          border-color 0.18s ease;
+      }
+      .sample-pair a:hover {
+        transform: translateY(-2px);
+        border-color: rgba(75, 145, 255, 0.55);
+      }
+      .sample-pair img {
+        width: 100%;
+        aspect-ratio: 1190/1684;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 10px;
+      }
+      .sample-pair span {
+        display: block;
+        padding: 10px 4px 3px;
+        color: #cdd8e9;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .note {
+        margin-top: 20px;
+        color: #8fa0bb;
+        font-size: 0.84rem;
+        line-height: 1.65;
+      }
+      .notice {
+        padding: 22px 24px;
+        border: 1px solid rgba(126, 157, 207, 0.2);
+        border-radius: 16px;
+        background: rgba(10, 24, 48, 0.72);
+      }
+      .notice strong {
+        display: block;
+        margin-bottom: 7px;
+        color: #fff;
+      }
+      .notice p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+      .cta-section {
+        padding: 88px 0;
+      }
+      .cta-box {
+        padding: clamp(28px, 5vw, 56px);
+        border: 1px solid rgba(126, 157, 207, 0.21);
+        border-radius: 24px;
+        background:
+          radial-gradient(
+            ellipse at 50% 0,
+            rgba(0, 92, 255, 0.18),
+            transparent 70%
+          ),
+          linear-gradient(145deg, #0d1d38, #08162d);
+        text-align: center;
+      }
+      .cta-box p {
+        max-width: 620px;
+        margin: 0 auto 23px;
+        color: var(--muted);
+      }
+      .cta-box .hero-actions {
+        justify-content: center;
+      }
+      .site-footer {
+        padding: 54px 0 26px;
+        background: #020714;
+        border-top: 1px solid rgba(126, 157, 207, 0.12);
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.7fr repeat(3, 1fr);
+        gap: 35px;
+      }
+      .footer-about p {
+        max-width: 350px;
+        margin: 16px 0 12px;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .footer-about > a:last-child {
+        color: #a9bad3;
+        font-size: 0.84rem;
+      }
+      .footer-col strong {
+        display: block;
+        margin-bottom: 13px;
+        font-size: 0.86rem;
+      }
+      .footer-links {
+        display: grid;
+        gap: 9px;
+        color: var(--muted);
+        font-size: 0.83rem;
+      }
+      .copyright {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: #7586a1;
+        font-size: 0.76rem;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid rgba(37, 230, 176, 0.62);
+        outline-offset: 3px;
+      }
+      @media (max-width: 900px) {
+        .nav {
+          height: 68px;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        .menu-btn {
+          display: inline-flex;
         }
-
-        html {
-            scroll-behavior: smooth;
+        .nav-actions .login-link {
+          display: none;
         }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--background);
-            color: var(--primary);
-            line-height: 1.7;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .container {
-            width: min(1120px, 90%);
-            margin: auto;
-        }
-
-        header {
-            border-bottom: 1px solid var(--border);
-            background: rgba(8,13,27,0.95);
-        }
-
-        .navbar {
-            min-height: 76px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .logo span {
-            color: var(--accent);
-        }
-
         .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            font-size: 14px;
-            color: var(--secondary);
+          display: none;
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 16px;
+          right: 16px;
+          z-index: 60;
+          max-height: calc(100dvh - 90px);
+          overflow: auto;
+          padding: 10px;
+          border: 1px solid rgba(126, 157, 207, 0.24);
+          border-radius: 14px;
+          background: rgba(7, 18, 38, 0.985);
+          box-shadow: 0 22px 55px rgba(0, 0, 0, 0.46);
+          flex-direction: column;
+          align-items: stretch;
+          gap: 2px;
         }
-
+        .nav-links.open {
+          display: flex;
+        }
+        .nav-links a {
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          padding: 10px 13px;
+          border-radius: 9px;
+        }
         .nav-links a:hover {
-            color: white;
+          background: rgba(40, 120, 255, 0.1);
         }
-
-        .nav-cta {
-            background: var(--accent);
-            color: #071020;
-            padding: 10px 18px;
-            border-radius: 7px;
-            font-weight: 700;
+        .nav-links .mobile-login-link {
+          display: flex;
+          border-top: 1px solid var(--line);
+          margin-top: 4px;
+          color: #9bc2ff;
+          font-weight: 750;
         }
-
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 34px;
+        }
+        .hero-copy {
+          max-width: 790px;
+        }
+        .hero-visual {
+          max-width: 760px;
+        }
+        .feature-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .evidence-layout {
+          grid-template-columns: 1fr;
+        }
+        .footer-grid {
+          grid-template-columns: 1.4fr 1fr 1fr;
+        }
+        .footer-about {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 640px) {
+        .container {
+          width: min(100% - 32px, var(--max));
+        }
         .hero {
-            padding: 105px 0 95px;
-            text-align: center;
-            background:
-                radial-gradient(
-                    ellipse at top,
-                    rgba(55,119,210,0.2),
-                    transparent 65%
-                );
+          padding: 58px 0 68px;
         }
-
-        .eyebrow {
-            display: inline-block;
-            color: var(--accent);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 20px;
+        .hero-grid {
+          gap: 26px;
         }
-
-        .hero h1 {
-            font-size: clamp(38px, 6vw, 65px);
-            line-height: 1.12;
-            letter-spacing: -2px;
-            max-width: 900px;
-            margin: auto;
+        .hero-copy p {
+          font-size: 1rem;
         }
-
-        .hero h1 span {
-            color: var(--accent);
+        .section {
+          padding: 68px 0;
         }
-
-        .hero p {
-            max-width: 720px;
-            margin: 25px auto 0;
-            color: var(--secondary);
-            font-size: 18px;
-        }
-
-        .hero-button {
-            display: inline-block;
-            margin-top: 32px;
-            padding: 14px 25px;
-            border-radius: 8px;
-            background: var(--accent);
-            color: #071020;
-            font-weight: 800;
-        }
-
-        section {
-            padding: 85px 0;
-        }
-
-        .section-heading {
-            max-width: 750px;
-            margin-bottom: 42px;
-        }
-
-        .section-heading h2 {
-            font-size: clamp(28px, 4vw, 40px);
-            line-height: 1.2;
-            letter-spacing: -1px;
-            margin-bottom: 16px;
-        }
-
-        .section-heading p {
-            color: var(--secondary);
-            font-size: 16px;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 22px;
-        }
-
-        .feature-card {
-            padding: 30px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background: var(--surface);
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(101,168,255,0.5);
-        }
-
-        .feature-number {
-            color: var(--accent);
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 18px;
-        }
-
-        .feature-card h3 {
-            font-size: 20px;
-            margin-bottom: 12px;
-        }
-
-        .feature-card p {
-            color: var(--secondary);
-            font-size: 15px;
-        }
-
-        .research {
-            background: var(--surface);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .research-content {
-            max-width: 850px;
-        }
-
-        .research-content p {
-            color: var(--secondary);
-            margin-bottom: 20px;
-        }
-
-        .research-list {
-            list-style: none;
-            margin-top: 25px;
-        }
-
-        .research-list li {
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
-            color: var(--secondary);
-        }
-
-        .research-list li strong {
-            color: white;
-        }
-
+        .feature-grid,
         .steps {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+          grid-template-columns: 1fr;
         }
-
-        .step {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 27px;
+        .feature-card {
+          min-height: 0;
         }
-
-        .step span {
-            color: var(--accent);
-            font-weight: 800;
-            font-size: 13px;
-            letter-spacing: 1px;
+        .sample-pair {
+          gap: 8px;
         }
-
-        .step h3 {
-            margin: 15px 0 10px;
-            font-size: 19px;
+        .sample-pair a {
+          padding: 7px;
         }
-
-        .step p {
-            color: var(--secondary);
-            font-size: 14px;
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 27px;
         }
-
-        .accuracy-box {
-            padding: 35px;
-            background: var(--surface-light);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            max-width: 850px;
+        .footer-about {
+          grid-column: 1/-1;
         }
-
-        .accuracy-box h2 {
-            font-size: 27px;
-            margin-bottom: 15px;
+        .hero-actions .btn {
+          width: 100%;
         }
-
-        .accuracy-box p {
-            color: var(--secondary);
-            margin-bottom: 14px;
+        .cta-section {
+          padding: 66px 0;
         }
-
-        .cta {
-            text-align: center;
-            background:
-                radial-gradient(
-                    ellipse at center,
-                    rgba(55,119,210,0.18),
-                    transparent 70%
-                );
+        .cta-box {
+          padding: 28px 20px;
         }
-
-        .cta h2 {
-            font-size: clamp(30px, 5vw, 45px);
-            line-height: 1.2;
-            margin-bottom: 17px;
+      }
+      @media (max-width: 360px) {
+        .nav {
+          gap: 8px;
         }
-
-        .cta p {
-            max-width: 650px;
-            margin: 0 auto 30px;
-            color: var(--secondary);
+        .brand {
+          font-size: 0.88rem;
+          gap: 8px;
+          flex: 0 0 auto;
         }
-
-        .cta-button {
-            display: inline-block;
-            padding: 14px 25px;
-            border-radius: 8px;
-            background: var(--accent);
-            color: #071020;
-            font-weight: 800;
+        .brand small {
+          display: none;
         }
-
-        footer {
-            padding: 55px 0 25px;
-            border-top: 1px solid var(--border);
-            background: #060a14;
+        .brand-mark {
+          width: 31px;
+          height: 31px;
+          font-size: 1.1rem;
         }
-
-        .footer-top {
-            display: flex;
-            justify-content: space-between;
-            gap: 40px;
-            flex-wrap: wrap;
-            padding-bottom: 35px;
+        .nav-actions {
+          gap: 6px;
+          flex: 0 0 auto;
         }
-
-        .footer-brand {
-            max-width: 350px;
+        .nav .btn {
+          min-height: 38px;
+          padding: 0 8px;
+          font-size: 0.71rem;
+          white-space: nowrap;
         }
-
-        .footer-brand p {
-            color: var(--secondary);
-            margin-top: 13px;
-            font-size: 14px;
+        .menu-btn {
+          width: 38px;
+          height: 38px;
+          flex: 0 0 38px;
         }
-
-        .footer-links h3 {
-            font-size: 14px;
-            margin-bottom: 15px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
         }
-
-        .footer-links a {
-            display: block;
-            color: var(--secondary);
-            font-size: 13px;
-            margin-bottom: 10px;
+        *,
+        *:before,
+        *:after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
         }
-
-        .footer-links a:hover {
-            color: white;
-        }
-
-        .footer-bottom {
-            border-top: 1px solid var(--border);
-            padding-top: 22px;
-            color: var(--secondary);
-            font-size: 12px;
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width: 750px) {
-            .navbar {
-                min-height: 68px;
-            }
-
-            .nav-links {
-                gap: 12px;
-                font-size: 12px;
-            }
-
-            .nav-cta {
-                padding: 8px 11px;
-            }
-
-            .hero {
-                padding: 75px 0 65px;
-            }
-
-            .hero p {
-                font-size: 16px;
-            }
-
-            section {
-                padding: 65px 0;
-            }
-
-            .features-grid,
-            .steps {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-top {
-                flex-direction: column;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .logo {
-                font-size: 22px;
-            }
-
-            .nav-links {
-                gap: 9px;
-                font-size: 11px;
-            }
-        }
+      }
     </style>
-</head>
-<body>
-
-<header>
-    <div class="container navbar">
-
-        <a href="index.html" class="logo">
-            SKYLINE<span>.</span>
-        </a>
-
-        <nav class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="About.html">About</a>
-            <a href="Features.html">Features</a>
-            <a href="Login.html">Login</a>
-            <a href="signup.html" class="nav-cta">Get Started</a>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="/" aria-label="Skyline AI home"
+          ><span class="brand-mark" aria-hidden="true">S</span
+          ><span>Skyline AI<small>COMPANY INTELLIGENCE</small></span></a
+        >
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="/">Home</a><a href="/About.html">About</a
+          ><a href="/Features.html" aria-current="page">Features</a
+          ><a href="/#how-it-works">How it works</a
+          ><a href="/#reports">Reports</a><a href="/#pricing">Pricing</a
+          ><a href="/#faq">FAQ</a
+          ><a class="mobile-login-link" href="/Login.html">Log in</a>
         </nav>
-
-    </div>
-</header>
-
-<main>
-
-    <section class="hero">
-        <div class="container">
-
-            <span class="eyebrow">Skyline Features</span>
-
+        <div class="nav-actions">
+          <a class="login-link" href="/Login.html">Log in</a
+          ><a class="btn btn-primary" href="/signup.html">Start free →</a
+          ><button
+            class="menu-btn"
+            id="menuBtn"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-controls="navLinks"
+            aria-expanded="false"
+          >
+            <svg
+              class="icon-menu"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" /></svg
+            ><svg
+              class="icon-close"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main-content">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Skyline capabilities</span>
             <h1>
-                Everything starts with
-                <span>better company research.</span>
+              Research the company.
+              <span class="gradient-text">Review the evidence.</span> Prepare
+              the report.
             </h1>
-
             <p>
-                Research companies, explore publicly available business
-                information, and build structured company profiles through
-                one AI-powered business-research platform.
+              Skyline brings company discovery, structured profiles,
+              public-source context, saved research, and agency PDF reports into
+              one workflow. Information and contacts vary by company; review the
+              evidence before relying on a detail.
             </p>
-
-            <a href="signup.html" class="hero-button">
-                Explore Skyline
-            </a>
-
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/signup.html"
+                >Start researching free →</a
+              ><a class="btn btn-secondary" href="/#pricing">View plans</a>
+            </div>
+            <p class="trust-line">
+              10 free monthly company credits · No card required · Skyline does
+              not send outreach
+            </p>
+          </div>
+          <figure class="hero-visual">
+            <img
+              src="/skyline-og.png"
+              width="1200"
+              height="630"
+              alt="Skyline AI research page preview alongside a sample company-profile report"
+              fetchpriority="high"
+            />
+            <figcaption class="visual-caption">
+              A sample of the research context and report format Skyline helps
+              agencies review.
+            </figcaption>
+          </figure>
         </div>
-    </section>
+      </section>
 
-    <section>
+      <section class="section section-alt" aria-labelledby="features-title">
         <div class="container">
-
-            <div class="section-heading">
-
-                <span class="eyebrow">Platform Capabilities</span>
-
-                <h2>
-                    Tools designed for company research and market intelligence.
-                </h2>
-
-                <p>
-                    Skyline brings important parts of company research into one
-                    organised experience for marketing and advertising agencies.
-                </p>
-
-            </div>
-
-            <div class="features-grid">
-
-                <article class="feature-card">
-
-                    <div class="feature-number">01 — DISCOVERY</div>
-
-                    <h3>AI-Powered Company Research</h3>
-
-                    <p>
-                        Research companies based on selected search criteria and
-                        explore companies that may be relevant to your agency's
-                        target market.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">02 — COMPANY PROFILES</div>
-
-                    <h3>Detailed Company Research</h3>
-
-                    <p>
-                        Explore available company information in organised
-                        profiles, making it easier to understand the companies
-                        you research.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">03 — INDUSTRY</div>
-
-                    <h3>Industry Information</h3>
-
-                    <p>
-                        Review available industry information to understand the
-                        type of business you are researching.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">04 — LOCATION</div>
-
-                    <h3>Business Location Research</h3>
-
-                    <p>
-                        Explore available location details to help identify
-                        companies within your selected geographic market.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">05 — BUSINESS INTELLIGENCE</div>
-
-                    <h3>Company Intelligence</h3>
-
-                    <p>
-                        Review publicly available company information, including
-                        business activity, services, locations, and supporting
-                        research sources.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">06 — RELEVANCE</div>
-
-                    <h3>Why a Company Matches</h3>
-
-                    <p>
-                        Understand why a researched company may match your search
-                        criteria and evaluate whether it is relevant for further
-                        research.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">07 — SOURCES</div>
-
-                    <h3>Research Source References</h3>
-
-                    <p>
-                        Review available source references associated with company
-                        information to help you investigate companies further.
-                    </p>
-
-                </article>
-
-                <article class="feature-card">
-
-                    <div class="feature-number">08 — ORGANISATION</div>
-
-                    <h3>Research History and Records</h3>
-
-                    <p>
-                        Review your previous research requests and use available
-                        record-management features to keep your research organised.
-                    </p>
-
-                </article>
-
-            </div>
-
-        </div>
-    </section>
-
-    <section class="research">
-        <div class="container">
-
-            <div class="section-heading">
-
-                <span class="eyebrow">Company Intelligence</span>
-
-                <h2>
-                    More context behind every researched company.
-                </h2>
-
-                <p>
-                    Finding a company name is only the beginning. Understanding
-                    the company is what makes research more useful.
-                </p>
-
-            </div>
-
-            <div class="research-content">
-
-                <p>
-                    Skyline is designed to organise available company information
-                    into profiles that help agencies conduct market research and
-                    business analysis.
-                </p>
-
-                <p>
-                    Depending on the information available for a particular
-                    company, a company profile may include:
-                </p>
-
-                <ul class="research-list">
-
-                    <li>
-                        <strong>Company name:</strong>
-                        The identified business.
-                    </li>
-
-                    <li>
-                        <strong>Official website:</strong>
-                        The company's website when identified.
-                    </li>
-
-                    <li>
-                        <strong>Company description:</strong>
-                        Available information about the business.
-                    </li>
-
-                    <li>
-                        <strong>Industry:</strong>
-                        The business category supported by available evidence.
-                    </li>
-
-                    <li>
-                        <strong>Location:</strong>
-                        Available city and country information.
-                    </li>
-
-                    <li>
-                        <strong>Business activity:</strong>
-                        Publicly available information about company services,
-                        locations, and business activity.
-                    </li>
-
-                    <li>
-                        <strong>Company size:</strong>
-                        Available company-size information, where confirmed.
-                    </li>
-
-                    <li>
-                        <strong>Match explanation:</strong>
-                        Context explaining why the company may fit the search.
-                    </li>
-
-                    <li>
-                        <strong>Source references:</strong>
-                        Available sources for further investigation.
-                    </li>
-
-                </ul>
-
-            </div>
-
-        </div>
-    </section>
-
-    <section>
-        <div class="container">
-
-            <div class="section-heading">
-
-                <span class="eyebrow">How It Works</span>
-
-                <h2>
-                    A more organised research process.
-                </h2>
-
-                <p>
-                    Use Skyline to move from a research request to a clearer
-                    understanding of companies relevant to your market.
-                </p>
-
-            </div>
-
-            <div class="steps">
-
-                <article class="step">
-
-                    <span>STEP 01</span>
-
-                    <h3>Define your research</h3>
-
-                    <p>
-                        Choose the criteria that describe the types of companies
-                        you want to research.
-                    </p>
-
-                </article>
-
-                <article class="step">
-
-                    <span>STEP 02</span>
-
-                    <h3>Research companies</h3>
-
-                    <p>
-                        Let Skyline's research process identify companies that may
-                        match your criteria.
-                    </p>
-
-                </article>
-
-                <article class="step">
-
-                    <span>STEP 03</span>
-
-                    <h3>Review and evaluate</h3>
-
-                    <p>
-                        Review available company profiles and decide which
-                        companies deserve further research.
-                    </p>
-
-                </article>
-
-            </div>
-
-        </div>
-    </section>
-
-    <section class="research">
-        <div class="container">
-
-            <div class="accuracy-box">
-
-                <span class="eyebrow">Information Quality</span>
-
-                <h2>
-                    Research should be useful, not misleading.
-                </h2>
-
-                <p>
-                    Company information can vary in availability and completeness.
-                    Some companies may have more publicly accessible information
-                    than others.
-                </p>
-
-                <p>
-                    Skyline is designed to help users examine available company
-                    information and supporting references. Information that cannot
-                    be confirmed should not be treated as verified.
-                </p>
-
-                <p>
-                    Users should review relevant sources and independently evaluate
-                    important business information before making decisions.
-                </p>
-
-            </div>
-
-        </div>
-    </section>
-
-    <section class="cta">
-        <div class="container">
-
-            <span class="eyebrow">Get Started</span>
-
-            <h2>
-                Research your next market opportunities.
+          <div class="section-head center">
+            <span class="eyebrow">Platform capabilities</span>
+            <h2 id="features-title">
+              The core steps from research to a useful deliverable.
             </h2>
-
             <p>
-                Start researching companies and building structured company
-                profiles with Skyline.
+              Capabilities depend on the information available for a company and
+              the features enabled for your account. Source and status context
+              is shown where available.
             </p>
-
-            <a href="signup.html" class="cta-button">
-                Create Your Account
-            </a>
-
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <circle cx="10.8" cy="10.8" r="6.8" />
+                  <path d="m16 16 5 5M8 11h6M11 8v6" /></svg
+              ></span>
+              <h3>Brief-based company discovery</h3>
+              <p>
+                Research companies against the industry, location, size, and
+                other business criteria in your brief.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="4" y="3" width="16" height="18" rx="2" />
+                  <path d="M8 8h8M8 12h8M8 16h5" /></svg
+              ></span>
+              <h3>Structured company profiles</h3>
+              <p>
+                Review company identity, activity, services, location, clients,
+                and other available context in one place.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M4 19V5M4 19h17M7 15l4-4 3 2 5-7" />
+                  <path d="M16 6h3v3" /></svg
+              ></span>
+              <h3>Growth and timing signals</h3>
+              <p>
+                Review available hiring, funding, expansion, launch, or client
+                signals, with verified and inferred context distinguished.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m4 7 8 6 8-6M7 16h4" /></svg
+              ></span>
+              <h3>Public contact research</h3>
+              <p>
+                Where found, review business email and phone details with type,
+                status, confidence, and source context.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <circle cx="9" cy="8" r="3" />
+                  <path
+                    d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"
+                  /></svg
+              ></span>
+              <h3>Decision-maker context</h3>
+              <p>
+                Where a relevant person is identified, review available name,
+                role, profile link, and proof tier.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M12 3 14 9l6 2-6 2-2 6-2-6-6-2 6-2 2-6Z" />
+                  <path d="m19 15 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" /></svg
+              ></span>
+              <h3>Match explanations and angles</h3>
+              <p>
+                Review why a company may fit and AI-assisted outreach
+                suggestions grounded in cited company fields.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    d="M4 5h16v15H4zM8 3v4M16 3v4M4 9h16M8 13h3M8 17h7"
+                  /></svg
+              ></span>
+              <h3>History and saved research</h3>
+              <p>
+                Return to previous research, keep useful companies in your
+                workspace, and organise selected profiles.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" /></svg
+              ></span>
+              <h3>Standard and white-label PDFs</h3>
+              <p>
+                Choose fields and prepare structured reports; branding and
+                credit costs depend on the plan.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5M12 8h.01" /></svg
+              ></span>
+              <h3>Evidence and confidence cues</h3>
+              <p>
+                Use sources, dates, status, and confidence information where
+                available. Inferred details are not confirmed facts.
+              </p>
+            </article>
+          </div>
         </div>
-    </section>
+      </section>
 
-</main>
-
-<footer>
-    <div class="container">
-
-        <div class="footer-top">
-
-            <div class="footer-brand">
-
-                <a href="index.html" class="logo">
-                    SKYLINE<span>.</span>
-                </a>
-
-                <p>
-                    AI-powered business research and market intelligence
-                    for marketing and advertising agencies.
-                </p>
-
-            </div>
-
-            <div class="footer-links">
-
-                <h3>Company</h3>
-
-                <a href="index.html">Home</a>
-                <a href="About.html">About Skyline</a>
-                <a href="Features.html">Features</a>
-                <a href="Contact.html">Contact</a>
-
-            </div>
-
-            <div class="footer-links">
-
-                <h3>Legal</h3>
-
-                <a href="Privacy.html">Privacy Policy</a>
-                <a href="Terms.html">Terms & Conditions</a>
-                <a href="Refund-Policy.html">Refund Policy</a>
-                <a href="Data-Compliance.html">Data & Compliance Policy</a>
-
-            </div>
-
-            <div class="footer-links">
-
-                <h3>Account</h3>
-
-                <a href="Login.html">Login</a>
-                <a href="signup.html">Get Started</a>
-
-            </div>
-
+      <section class="section" aria-labelledby="workflow-title">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">How it works</span>
+            <h2 id="workflow-title">A clear workflow from brief to report.</h2>
+            <p>
+              Use the same steps across the Skyline product: define what you
+              need, examine the match and supporting evidence, then save and
+              present the findings.
+            </p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <span class="step-num">01</span>
+              <h3>Describe the brief</h3>
+              <p>
+                Set the industry, location, size, and business criteria for the
+                research assignment.
+              </p>
+            </article>
+            <article class="step">
+              <span class="step-num">02</span>
+              <h3>Interrogate the match</h3>
+              <p>
+                Review profile details, match explanations, public-source
+                context, and what remains uncertain.
+              </p>
+            </article>
+            <article class="step">
+              <span class="step-num">03</span>
+              <h3>Save, select, and present</h3>
+              <p>
+                Keep useful companies and create a report with the fields your
+                team or client needs.
+              </p>
+            </article>
+          </div>
         </div>
+      </section>
 
-        <div class="footer-bottom">
-
-            <span>
-                © <span id="year"></span> Skyline. All rights reserved.
-            </span>
-
-            <!-- ✅ CHANGED: Business Research & Market Intelligence → Company Research -->
-            <span>
-                Company Research
-            </span>
-
+      <section class="section section-alt" aria-labelledby="evidence-title">
+        <div class="container evidence-layout">
+          <div class="evidence-panel">
+            <span class="eyebrow">Research transparency</span>
+            <h2 id="evidence-title">
+              Useful information should be reviewable.
+            </h2>
+            <p class="muted">
+              Public business information can be incomplete, change over time,
+              or be unavailable. Skyline does not guarantee every field or
+              contact detail.
+            </p>
+            <ul class="evidence-list">
+              <li>
+                <span class="check">✓</span
+                ><span
+                  >Source references and last-verified context where
+                  available.</span
+                >
+              </li>
+              <li>
+                <span class="check">✓</span
+                ><span
+                  >Status and confidence information to help evaluate
+                  fields.</span
+                >
+              </li>
+              <li>
+                <span class="check">✓</span
+                ><span
+                  >Verified announcements distinguished from inferred
+                  signals.</span
+                >
+              </li>
+              <li>
+                <span class="check">✓</span
+                ><span
+                  >Independent verification recommended before important
+                  decisions or contact.</span
+                >
+              </li>
+            </ul>
+            <p class="note">
+              Skyline does not send emails, SMS messages, calls, or other
+              communications for customers. Outreach angles are suggestions for
+              human review, not automated messages.
+            </p>
+            <a class="btn btn-secondary" href="/Data-Compliance.html"
+              >Read Data &amp; Compliance →</a
+            >
+          </div>
+          <div>
+            <div class="sample-pair">
+              <a
+                href="/sample-report.pdf"
+                aria-label="Open Skyline sample report PDF"
+                ><img
+                  src="/sample-report-cover.png"
+                  width="1190"
+                  height="1684"
+                  loading="lazy"
+                  alt="Cover page of the Skyline agency landscape sample report"
+                /><span>01 · Landscape overview</span></a
+              ><a
+                href="/sample-report.pdf"
+                aria-label="Open Skyline sample report PDF"
+                ><img
+                  src="/sample-report-page.png"
+                  width="1190"
+                  height="1684"
+                  loading="lazy"
+                  alt="Company profile and source-reference page from the Skyline sample report"
+                /><span>02 · Company profiles and sources</span></a
+              >
+            </div>
+            <p class="note">
+              View the
+              <a
+                href="/sample-report.pdf"
+                style="
+                  color: #a9c8ff;
+                  text-decoration: underline;
+                  text-underline-offset: 3px;
+                "
+                >four-page sample report</a
+              >
+              with linked source references.
+            </p>
+          </div>
         </div>
+      </section>
 
-    </div>
-</footer>
-
-<script>
-    document.getElementById("year").textContent =
-        new Date().getFullYear();
-</script>
-
-</body>
-    </html>
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta-box">
+            <span class="eyebrow">Try the workflow</span>
+            <h2>Start with a real agency brief.</h2>
+            <p>
+              Explore the core company-research workflow with 10 free monthly
+              credits. Paid plans are part of the invoice-based early-access
+              pilot; online card checkout is not currently active.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/signup.html"
+                >Create a free account →</a
+              ><a class="btn btn-secondary" href="/#pricing"
+                >View early-access plans</a
+              ><a class="btn btn-secondary" href="/sample-report.pdf"
+                >View sample report</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-about">
+            <a class="brand" href="/" aria-label="Skyline AI home"
+              ><span class="brand-mark" aria-hidden="true">S</span
+              ><span>Skyline AI<small>COMPANY INTELLIGENCE</small></span></a
+            >
+            <p>
+              Company research, source context, and client-ready reports for
+              agencies. Skyline provides research and suggestions; it does not
+              send outreach for customers.
+            </p>
+            <a href="mailto:support@skylinehq.app">support@skylinehq.app</a>
+          </div>
+          <div class="footer-col">
+            <strong>Product</strong>
+            <div class="footer-links">
+              <a href="/Features.html" aria-current="page">Features</a
+              ><a href="/#how-it-works">How it works</a
+              ><a href="/#reports">Branded reports</a
+              ><a href="/#pricing">Pricing</a
+              ><a href="/sample-report.pdf">Sample report</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <strong>Company</strong>
+            <div class="footer-links">
+              <a href="/About.html">About Skyline</a
+              ><a href="/Contact.html">Contact</a
+              ><a href="/Help.html">Help Centre</a
+              ><a href="/Login.html">Log in</a
+              ><a href="/signup.html">Create a free account</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <strong>Legal</strong>
+            <div class="footer-links">
+              <a href="/Privacy.html">Privacy Policy</a
+              ><a href="/Terms.html">Terms &amp; Conditions</a
+              ><a href="/Refund-Policy.html">Refund Policy</a
+              ><a href="/Data-Compliance.html">Data &amp; Compliance</a>
+            </div>
+          </div>
+        </div>
+        <div class="copyright">
+          © 2026 Skyline AI. Information availability varies; verify important
+          details before use.
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var button = document.getElementById("menuBtn"),
+          nav = document.getElementById("navLinks");
+        if (!button || !nav) return;
+        function close(restore) {
+          nav.classList.remove("open");
+          button.setAttribute("aria-expanded", "false");
+          button.setAttribute("aria-label", "Open navigation menu");
+          if (restore) button.focus();
+        }
+        button.addEventListener("click", function () {
+          var open = button.getAttribute("aria-expanded") !== "true";
+          button.setAttribute("aria-expanded", String(open));
+          button.setAttribute(
+            "aria-label",
+            open ? "Close navigation menu" : "Open navigation menu",
+          );
+          nav.classList.toggle("open", open);
+          if (open) nav.querySelector("a")?.focus({ preventScroll: true });
+        });
+        nav.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            close(false);
+          });
+        });
+        document.addEventListener("keydown", function (event) {
+          if (
+            event.key === "Escape" &&
+            button.getAttribute("aria-expanded") === "true"
+          )
+            close(true);
+        });
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 900) close(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

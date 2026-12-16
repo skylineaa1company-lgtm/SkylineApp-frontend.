@@ -1,20 +1,18 @@
-Skyline frontend redesign — Category 1
+Skyline public pages — Phase 1, Category 1
 
-Included replacement pages:
-- Pricing.html
-- Plan.html
-- signup.html
-- Login.html
-- Password.html
-- Account.html
-- design-system.css (shared system; required by all six pages)
+Complete replacement HTML:
+- index.html (existing landing page retained; About link added to its main nav)
+- About.html (redesigned to use the same dark navy / blue / mint visual system and product language)
+- Features.html (redesigned with consistent feature descriptions, workflow, evidence context, and no-outreach disclosure)
 
-Install: deploy/replace the six HTML files and add design-system.css in the same directory.
-All current page scripts, API calls, checkout code, and form IDs were retained. This category is a visual redesign only. No payment-provider or merchant-of-record claims were changed because the provider is not yet selected.
+The associated local assets are included at the same root level because the pages use root-relative paths. To apply, overlay these files at the root of the existing Skyline frontend site; do not replace the rest of the site with this category-only bundle. The other linked routes (signup, login, legal, contact, Help) are expected to remain in the existing site.
 
-Verification:
-- All 9 repository JavaScript files pass node --check.
-- All 6 pages load in Chromium without page errors.
-- No horizontal overflow at 320, 390, 768, 1024, and 1440 px (30 checks).
+Scope: frontend only. No backend or payment integration changes. No PayPro approval or provider-specific status is claimed.
 
-Important before payment-provider submission: Plan.html currently loads Paddle.js / paddleCheckout.js, while Privacy.html refers to Polar.sh and Lemon Squeezy. Confirm the actual provider and align checkout, privacy, and refund disclosures before applying. This visual-only package does not resolve that mismatch.
+Verification performed locally:
+- All three pages returned HTTP 200 in the browser preview.
+- No horizontal overflow at 320, 390, 768, 1024, or 1440 px.
+- Axe WCAG 2.1 A/AA check: 0 violations at 320 px.
+- Mobile nav opens and Escape closes it on About and Features.
+- One H1 per page, all images loaded with alt attributes, no browser JavaScript errors.
+- All local href/src references for these pages resolve in the full repo.
