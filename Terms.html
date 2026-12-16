@@ -3,402 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Terms & Conditions · Skyline</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-main: #030914;
-      --bg-card: #071527;
-      --cyan: #00E5FF;
-      --white: #FFFFFF;
-      --muted: #94A3B8;
-      --muted-dark: #64748B;
-      --border-faint: #0E2A47;
-      --content-max: 760px;
-      --radius: 12px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-main);
-      color: var(--white);
-      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      min-height: 100%;
-      overflow-x: hidden;
-    }
-
-    body { padding-bottom: 40px; }
-
-    .bg-sphere-top-right,
-    .bg-sphere-bottom-left,
-    .bg-grid {
-      position: fixed;
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    .bg-sphere-top-right {
-      top: -20%;
-      right: -15%;
-      width: 60vw;
-      height: 60vw;
-      max-width: 800px;
-      max-height: 800px;
-      border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(0, 110, 255, 0.15) 0%, transparent 60%);
-    }
-
-    .bg-sphere-bottom-left {
-      bottom: -20%;
-      left: -15%;
-      width: 50vw;
-      height: 50vw;
-      max-width: 700px;
-      max-height: 700px;
-      border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(0, 57, 199, 0.12) 0%, transparent 60%);
-    }
-
-    .bg-grid {
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 50vh;
-      background-image:
-        linear-gradient(rgba(108, 166, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(108, 166, 255, 0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-      transform: perspective(500px) rotateX(60deg) translateY(100px) scale(2);
-      -webkit-mask-image: linear-gradient(to top, black 0%, transparent 80%);
-      mask-image: linear-gradient(to top, black 0%, transparent 80%);
-    }
-
-    .shell {
-      width: 100%;
-      max-width: var(--content-max);
-      margin: 0 auto;
-      padding: 0 clamp(16px, 4vw, 24px);
-      position: relative;
-      z-index: 1;
-    }
-
-    .site-header { padding: 30px 0 10px; }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .brand-name {
-      font-size: clamp(20px, 4vw, 28px);
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      color: var(--white);
-    }
-
-    .brand-sub {
-      margin-top: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 4px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: 1px solid var(--border-faint);
-      border-radius: 8px;
-      padding: 8px 14px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      font-family: inherit;
-      text-decoration: none;
-      margin: 24px 0 20px;
-      transition: all 0.2s ease;
-    }
-
-    .back-btn:hover {
-      background: rgba(0, 229, 255, 0.06);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .page-head { margin-bottom: 24px; }
-
-    .eyebrow {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 3px;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .page-title {
-      font-size: clamp(28px, 5vw, 40px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0 0 8px;
-      color: var(--white);
-    }
-
-    .last-updated {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .notice {
-      background: rgba(0, 229, 255, 0.06);
-      border: 1px solid rgba(0, 229, 255, 0.35);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 24px;
-    }
-
-    .notice p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .notice strong { color: var(--white); }
-
-    .toc {
-      background: var(--bg-card);
-      border: 1px solid var(--border-faint);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 26px;
-    }
-
-    .toc-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 12px;
-    }
-
-    .toc-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .toc-list a {
-      color: var(--white);
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .toc-list a:hover { color: var(--cyan); }
-
-    .policy-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border-faint);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 16px;
-      scroll-margin-top: 20px;
-    }
-
-    .policy-section h2 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--white);
-      margin: 0 0 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-faint);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(0, 229, 255, 0.10);
-      color: var(--cyan);
-      font-size: 13px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .policy-section h3 {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--cyan);
-      margin: 16px 0 8px;
-    }
-
-    .policy-section p {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin: 0 0 12px;
-    }
-
-    .policy-section p:last-child { margin-bottom: 0; }
-
-    .policy-section ul {
-      margin: 0 0 12px;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
-
-    .policy-section li { margin-bottom: 5px; }
-
-    .policy-section strong {
-      color: var(--white);
-      font-weight: 600;
-    }
-
-    .policy-section a {
-      color: var(--cyan);
-      text-decoration: none;
-      word-break: break-all;
-    }
-
-    .policy-section a:hover { text-decoration: underline; }
-
-    .pricing-table-wrap {
-      overflow-x: auto;
-      margin: 0 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-faint);
-    }
-
-    .pricing-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 520px;
-    }
-
-    .pricing-table thead { background: rgba(0, 229, 255, 0.08); }
-
-    .pricing-table th {
-      text-align: left;
-      padding: 10px 12px;
-      font-weight: 700;
-      color: var(--cyan);
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      border-bottom: 1px solid var(--border-faint);
-    }
-
-    .pricing-table td {
-      padding: 10px 12px;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border-faint);
-      vertical-align: top;
-    }
-
-    .pricing-table tbody tr:last-child td { border-bottom: 0; }
-
-    .pricing-table td:first-child {
-      color: var(--white);
-      font-weight: 600;
-    }
-
-    .site-footer {
-      padding: 22px 0 0;
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      border-top: 1px solid var(--border-faint);
-      margin-top: 10px;
-    }
-
-    .site-footer a {
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    .site-footer a:hover { color: var(--cyan); }
-
-    .footer-line {
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .sep {
-      color: var(--muted-dark);
-      margin: 0 6px;
-    }
-
-    @media (max-width: 640px) {
-      .policy-section { padding: 18px 16px; }
-    }
-  </style>
+  <title>Terms &amp; Conditions · Skyline AI</title>
+  <meta name="description" content="Read the terms that govern your use of Skyline AI company research, reports, accounts, and plans." />
+  <meta name="theme-color" content="#05070A" />
+  <link rel="canonical" href="https://www.skylinehq.app/Terms.html" />
+  <link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="Terms.css" />
 </head>
 <body>
-
+  <a class="skip-link" href="#main-content">Skip to terms</a>
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
 
   <div class="shell" id="top">
-
     <header class="site-header">
-      <a class="brand" href="Home.html" aria-label="Skyline home">
-        <span>
-          <span class="brand-name">Skyline</span>
-          <span class="brand-sub">COMPANY RESEARCH</span>
-        </span>
-      </a>
+      <a class="brand" href="/index.html" aria-label="Skyline AI home"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-copy"><span class="brand-name">Skyline AI</span><span class="brand-sub">COMPANY INTELLIGENCE</span></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/index.html">Home</a><a href="/Plan.html">Plans</a><a href="/Help.html">Help</a><a href="/Login.html">Log in</a>
+      </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
+      <div class="page-container">
+        <a href="/index.html" class="back-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>Back to Skyline</a>
+        <section class="page-head" aria-labelledby="page-title">
+          <span class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>LEGAL INFORMATION</span>
+          <h1 class="page-title" id="page-title">Terms &amp; Conditions</h1>
+          <p class="page-intro">These terms explain how Skyline works, what to expect from company research, and the rules that apply when you use the service.</p>
+          <p class="last-updated"><span>Effective date</span><strong>December 4, 2026</strong><i aria-hidden="true"></i><span>Last updated</span><strong>December 14, 2026</strong></p>
+        </section>
 
-      <a href="Settings.html" class="back-btn">← Back to Settings</a>
+        <div class="notice" role="note"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg></span><p><strong>Using Skyline means you agree to these terms.</strong> They should be read with the <a href="Privacy.html">Privacy Policy</a>, <a href="Refund-Policy.html">Refund Policy</a>, and <a href="Data-Compliance.html">Data &amp; Compliance Policy</a>. Mandatory rights under applicable law are not limited by these terms.</p></div>
 
-      <section class="page-head">
-        <span class="eyebrow">Legal</span>
-        <h1 class="page-title">Terms &amp; Conditions</h1>
-        <p class="last-updated">
-          Effective Date: <strong>December 4, 2026</strong> ·
-          Last Updated: <strong>December 4, 2026</strong>
-        </p>
-      </section>
-
-      <div class="notice">
-        <p>
-          <strong>Terms of Use.</strong>
-          By creating an account, accessing the platform, or using any Skyline service,
-          you agree to be bound by these Terms &amp; Conditions and the applicable
-          Privacy Policy, Refund Policy, and Data &amp; Compliance Policy.
-        </p>
-      </div>
-
-      <nav class="toc" aria-label="Table of contents">
+        <div class="legal-layout">
+          <aside class="terms-sidebar" aria-label="Terms navigation">
+            <details class="toc">
+              <summary>On this page <span class="toc-toggle" aria-hidden="true">⌄</span></summary>
+      <nav class="toc-list" aria-label="Terms sections">
         <p class="toc-title">On this page</p>
         <ul class="toc-list">
           <li><a href="#s-1">1. Introduction and Acceptance</a></li>
@@ -426,8 +68,10 @@
           <li><a href="#s-23">23. Contact Information</a></li>
         </ul>
       </nav>
-
-      <section class="policy-section" id="s-1">
+            </details>
+          </aside>
+          <article class="terms-article" aria-label="Terms and conditions">
+<section class="policy-section" id="s-1">
         <h2><span class="section-num">1</span> Introduction and Acceptance</h2>
         <p>
           These Terms &amp; Conditions govern access to and use of Skyline,
@@ -538,7 +182,7 @@
         <ul>
           <li>Identifying potential clients, customers, and business partners.</li>
           <li>Conducting lawful business and market research.</li>
-          <li>Preparing decision-ready company research for your own business development activities.</li>
+          <li>Preparing decision-ready research for your own business development and, where included in your services, client-facing reports or work product.</li>
           <li>Enriching your own internal CRM systems and prospecting workflows.</li>
           <li>Reviewing publicly available business information and source references.</li>
         </ul>
@@ -573,8 +217,10 @@
           <li>Sharing account credentials to allow unauthorised individuals to access Skyline or extract data in bulk.</li>
         </ul>
         <p>
-          These restrictions do not prohibit legitimate use of research results for your own business
-          development and outreach activities.
+          These restrictions do not prohibit legitimate use of research in your business, including preparing
+          and delivering client-facing reports or work product as part of your professional services, subject
+          to your plan terms. They do prohibit selling or redistributing raw research data or compiled contact
+          lists as standalone products.
         </p>
 
         <h3>6.4 Prohibited Activities</h3>
@@ -600,7 +246,7 @@
           Skyline allows users to submit company-research requests and receive research results based on
           their selected search criteria.
         </p>
-        <p>The number of research requests and company profiles available depends on the user's subscription plan.</p>
+        <p>Company-credit allowances vary by plan. There is currently no separate monthly research-request allowance; use remains subject to the available credit balance and reasonable fair-use, technical, and abuse-prevention controls. Current plan details are published on the <a href="Plan.html">Plans page</a>.</p>
         <p>
           A company credit is deducted only when Skyline successfully delivers a qualifying company profile.
         </p>
@@ -667,7 +313,7 @@
           <li>MongoDB for database services.</li>
           <li>Render for backend hosting.</li>
           <li>Vercel for frontend hosting.</li>
-          <li>Polar.sh / Lemon Squeezy for Merchant of Record payment processing.</li>
+          <li>Payment or invoicing providers identified in a specific written offer or payment information, if used for that transaction.</li>
         </ul>
         <p>
           Your business-research queries may be processed by relevant third-party providers to generate
@@ -686,179 +332,57 @@
 
       <section class="policy-section" id="s-10">
         <h2><span class="section-num">10</span> Subscription Plans and Pricing</h2>
-        <p>Skyline offers different subscription options with different research allowances.</p>
-        <p>The current plans are:</p>
-
-        <div class="pricing-table-wrap">
+        <p>Skyline offers a free plan and paid plans for agency research. The current published monthly plan amounts and company-credit allowances are:</p>
+        <div class="pricing-table-wrap" role="region" aria-label="Plan prices and monthly company credits" tabindex="0">
           <table class="pricing-table">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th>Price</th>
-                <th>Company Credits</th>
-                <th>Research Requests</th>
-              </tr>
-            </thead>
+            <caption>Current published plans</caption>
+            <thead><tr><th scope="col">Plan</th><th scope="col">Published amount</th><th scope="col">Company credits</th></tr></thead>
             <tbody>
-              <tr>
-                <td>Free</td>
-                <td>$0</td>
-                <td>10</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>Starter</td>
-                <td>$39/month</td>
-                <td>50</td>
-                <td>5 per billing cycle</td>
-              </tr>
-              <tr>
-                <td>Growth</td>
-                <td>$99/month</td>
-                <td>200</td>
-                <td>20 per billing cycle</td>
-              </tr>
-              <tr>
-                <td>Agency</td>
-                <td>$249/month</td>
-                <td>750</td>
-                <td>75 per billing cycle</td>
-              </tr>
-              <tr>
-                <td>Company Credit Pack</td>
-                <td>$59 one-time</td>
-                <td>60 (valid for 90 days from purchase)</td>
-                <td>Uses your plan's research requests</td>
-              </tr>
+              <tr><th scope="row">Free</th><td>$0</td><td>10 per month</td></tr>
+              <tr><th scope="row">Starter</th><td>$39 per month*</td><td>50 per month</td></tr>
+              <tr><th scope="row">Growth</th><td>$99 per month*</td><td>150 per month</td></tr>
+              <tr><th scope="row">Agency</th><td>$249 per month*</td><td>430 per month</td></tr>
             </tbody>
           </table>
         </div>
-
-        <p>Prices are displayed in USD unless otherwise stated.</p>
-        <p>
-          One company credit represents one successfully delivered company-research profile.
-          A single company research request may return up to 10 company profiles.
-        </p>
-        <p>
-          Subscription prices, available features, research limits, and usage allowances may be updated
-          in accordance with these Terms and applicable law.
-        </p>
+        <p class="terms-fineprint">*Paid plans are currently offered through an invoice-based early-access pilot, not self-serve card checkout. The written offer or invoice provided for your request controls the exact price, currency, billing period, applicable taxes, service scope, and other commercial terms. No card is charged on this website. See the <a href="Plan.html">Plans page</a> for current plan details.</p>
+        <p>Prices and plan allowances may change. Any change to an accepted paid plan will be handled in accordance with its written terms and applicable law.</p>
       </section>
 
       <section class="policy-section" id="s-11">
         <h2><span class="section-num">11</span> Payments and Billing</h2>
-        <p>Skyline uses Polar.sh (and authorized Merchant of Record partners such as Lemon Squeezy) as its merchant of record and payment-processing provider.</p>
-        <p>
-          By purchasing a subscription or credit package, you authorise the applicable payment to be
-          processed through the available payment methods.
-        </p>
-        <p>For recurring subscriptions:</p>
-        <ul>
-          <li>Subscription payments are charged according to the selected billing cycle.</li>
-          <li>Subscriptions automatically renew unless cancelled before the next renewal date.</li>
-          <li>Applicable taxes may be added where required.</li>
-          <li>You are responsible for maintaining a valid payment method.</li>
-        </ul>
-        <p>
-          Skyline does not store your complete payment-card or bank credentials.
-          Payment information is handled by our Merchant of Record.
-        </p>
-        <p>
-          Payment confirmation and subscription activation are subject to successful processing and
-          confirmation by our Merchant of Record.
-        </p>
+        <p>Free accounts are available without payment. Paid plans are currently arranged through an invoice-based early-access pilot. A plan request is not itself a purchase or a promise that a plan will be activated.</p>
+        <p>Before payment, Skyline will confirm the proposed plan, scope, amount and currency, billing period, invoice and payment instructions, activation timing, and any renewal or cancellation terms in a written offer or invoice. Please review those terms before paying; the accepted written offer or invoice governs the specific transaction.</p>
+        <p>No card is charged on this website. If a payment or invoicing provider is used for a particular transaction, its identity and any applicable provider terms will be disclosed in the relevant offer, invoice, or payment information before payment. Provider terms apply only to the extent relevant to that transaction.</p>
+        <p>Any taxes, payment deadlines, and accepted payment methods will be stated in the applicable written offer or invoice or as otherwise required by law. Do not send passwords or complete payment-card details to Skyline by email.</p>
       </section>
 
       <section class="policy-section" id="s-12">
         <h2><span class="section-num">12</span> Company Credits and Research Requests</h2>
-
         <h3>12.1 Monthly Company Credits</h3>
-        <p>Monthly subscription plans include a defined number of company credits.</p>
-        <p>Unused monthly company credits do not roll over to the next billing cycle.</p>
-        <p>They reset when the next billing cycle begins.</p>
-
-        <h3>12.2 Company Credit Deduction</h3>
-        <p>
-          A company credit is deducted only when Skyline successfully delivers a qualifying company-research
-          profile.
-        </p>
-        <p>
-          A failed research request or unsuccessful profile delivery does not automatically result in a
-          company-credit deduction.
-        </p>
-
-        <h3>12.3 Research Request Limits</h3>
-        <p>
-          Research-request limits control how many company-research runs you can execute per billing cycle.
-          A single research request may return up to 10 company profiles.
-        </p>
-        <p>
-          Research-request limits are separate from company credits. A research request may use multiple
-          company credits depending on the number of companies successfully researched.
-        </p>
-
-        <h3>12.4 Credit Expiry</h3>
-        <p>Monthly subscription credits expire at the end of the applicable billing month.</p>
-        <p>One-time Company Credit Pack credits remain valid for 90 days from the date of purchase, unless a different validity period is clearly stated at the time of purchase.</p>
+        <p>The Free plan currently refreshes 10 company credits monthly. Paid plans currently include 50 credits on Starter, 150 on Growth, and 430 on Agency per billing cycle. Paid-plan credits reset at the start of the applicable cycle; unused monthly credits do not roll over. If an accepted written offer states a different allowance or cycle, that offer governs.</p>
+        <h3>12.2 How credits are used</h3>
+        <p>One company credit is used for each qualifying company profile successfully delivered. A submitted research request does not by itself use a credit, and an unsuccessful profile delivery does not automatically result in a deduction. Reopening a company already saved in your workspace currently uses no additional credit.</p>
+        <h3>12.3 Research requests and results</h3>
+        <p>There is currently no separate monthly research-request cap. Requests remain subject to your available credits, reasonable fair-use and abuse-prevention controls, technical limits, and applicable plan terms. A research run may return up to 10 profiles, but the actual number depends on your criteria and the information available; no minimum result count is promised.</p>
+        <h3>12.4 Reports</h3>
+        <p>White-label PDF reports currently use 5 company credits per report on Starter and above. Standard Skyline-branded PDF reports currently use no company credits on Agency. Contact Skyline to confirm standard-export terms for Free, Starter, or Growth. Report features and allowances may change as described in the applicable plan terms.</p>
+        <h3>12.5 One-time credit offers</h3>
+        <p>If Skyline offers a one-time credit pack, its price, quantity, expiry, permitted use, and any refund terms will be disclosed in the written offer or payment information before purchase. No pack is available unless it is expressly offered to you.</p>
       </section>
 
       <section class="policy-section" id="s-13">
         <h2><span class="section-num">13</span> Subscription Changes and Cancellation</h2>
-
-        <h3>13.1 Subscription Cancellation</h3>
-        <p>You may cancel your subscription through the available account settings or by contacting Skyline support.</p>
-        <p>Upon cancellation:</p>
-        <ul>
-          <li>Your subscription remains active until the end of the current paid billing cycle.</li>
-          <li>No further recurring subscription charges should be made after cancellation takes effect.</li>
-          <li>You retain access to applicable premium features until the paid period ends.</li>
-          <li>After the billing period expires, your account may revert to the Free plan, subject to its applicable limitations.</li>
-        </ul>
-        <p>Cancelling a subscription does not automatically delete your Skyline account.</p>
-
-        <h3>13.2 Upgrades</h3>
-        <p>When an upgrade is available:</p>
-        <ul>
-          <li>The upgraded plan takes effect after successful processing.</li>
-          <li>The applicable prorated amount for the remaining billing period may be charged through our Merchant of Record.</li>
-          <li>The upgraded plan's allowances and benefits become available once the upgrade is confirmed.</li>
-        </ul>
-
-        <h3>13.3 Downgrades</h3>
-        <p>Downgrade requests must be submitted to Skyline support.</p>
-        <p>When approved:</p>
-        <ul>
-          <li>The downgrade takes effect at the beginning of the next billing cycle.</li>
-          <li>Your current subscription benefits remain available until the current billing period ends.</li>
-          <li>The new plan's pricing and allowances apply from the next billing cycle.</li>
-        </ul>
+        <p>Paid-plan access is currently arranged through an invoice-based early-access pilot. The written offer or invoice will state the agreed plan term, any renewal arrangement, and the steps and timing for cancellation or changes. Contact Skyline support if you need help with an accepted plan.</p>
+        <p>A paid plan will not automatically renew unless an automatic renewal is expressly included in the terms presented to and accepted by you, and permitted by applicable law. Do not rely on a self-serve billing or cancellation control unless it is actually made available for your account.</p>
+        <p>Any upgrade, downgrade, or other change is subject to availability and confirmation in writing. Its price, effective date, credit balance, and any effect on existing access will be set out in the accepted change or offer. Cancelling paid access does not automatically delete your Skyline account; credit expiry and any refund are handled under the applicable written terms, Section 12, and the <a href="Refund-Policy.html">Refund Policy</a>.</p>
       </section>
 
       <section class="policy-section" id="s-14">
         <h2><span class="section-num">14</span> Refunds</h2>
-        <p>Refund requests are considered in accordance with Skyline's separate Refund Policy.</p>
-        <p>
-          If you experience a technical failure that prevents you from using a paid Skyline service,
-          you should contact Skyline support within seven (7) days of the relevant charge.
-        </p>
-        <p>Refund requests may be reviewed based on:</p>
-        <ul>
-          <li>The nature of the technical problem.</li>
-          <li>Whether the service was available.</li>
-          <li>Whether the issue prevented the purchased service from being used.</li>
-          <li>The circumstances of the payment.</li>
-          <li>Applicable consumer-protection and payment laws.</li>
-        </ul>
-        <p>Skyline does not ordinarily provide refunds solely because:</p>
-        <ul>
-          <li>Purchased research requests or credits were not used.</li>
-          <li>A user changes their mind after purchasing.</li>
-          <li>Research results do not meet subjective expectations.</li>
-          <li>A user is dissatisfied with results arising from the specificity or limitations of their search criteria.</li>
-        </ul>
-        <p>
-          Nothing in this section removes any refund or cancellation rights that cannot legally be excluded.
-        </p>
+        <p>Refund requests are handled under Skyline's <a href="Refund-Policy.html">Refund Policy</a> and applicable law. If a technical failure prevents you from using a paid service, contact Skyline support within seven (7) days of the relevant purchase, as described in that policy.</p>
+        <p>Refund eligibility depends on the circumstances, the applicable written offer or invoice, the Refund Policy, and any mandatory consumer rights. A payment or invoicing provider's process applies only if that provider was used for your transaction and identified before payment.</p>
+        <p>Nothing in these Terms limits a refund, cancellation, or other right that cannot legally be excluded.</p>
       </section>
 
       <section class="policy-section" id="s-15">
@@ -894,11 +418,12 @@
         <p>
           Company profiles, publicly available business contact information, research summaries, and
           structured results generated through Skyline are provided under a limited, non-exclusive,
-          non-transferable licence for your internal business use.
+          non-transferable licence for your business use. This includes preparing and delivering client-facing
+          reports or work product as part of your professional services, where permitted by your plan terms.
         </p>
         <p>
           This licence does not permit resale, licensing, or redistribution of raw data or compiled contact
-          lists, as explained in Section 6.
+          lists as standalone products, as explained in Section 6.
         </p>
         <p>You may not claim ownership of Skyline's software, platform, algorithms, or underlying technology.</p>
       </section>
@@ -1045,26 +570,16 @@
           <a href="https://www.skylinehq.app" target="_blank" rel="noopener">https://www.skylinehq.app</a>
         </p>
       </section>
-
+          </article>
+        </div>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <!-- ✅ CHANGED: standardized footer-line to Company Research -->
-      <span class="footer-line">
-        Skyline · Company Research
-      </span>
-      <a href="Privacy.html">Privacy Policy</a>
-      <span class="sep">·</span>
-      <a href="Refund-Policy.html">Refund Policy</a>
-      <span class="sep">·</span>
-      <a href="Data-Compliance.html">Data & Compliance Policy</a>
-      <span class="sep">·</span>
-      <a href="Help.html">Contact Support</a>
-      <span class="sep">·</span>
-      <span>© 2026 Skyline. All rights reserved.</span>
+      <a class="footer-brand" href="/index.html">Skyline AI <span>Company Intelligence</span></a>
+      <nav aria-label="Legal and support links"><a href="Privacy.html">Privacy</a><a href="Refund-Policy.html">Refund policy</a><a href="Data-Compliance.html">Data &amp; Compliance</a><a href="Help.html">Support</a></nav>
+      <span class="copyright">© 2026 Skyline AI</span>
     </footer>
-
   </div>
-
 </body>
-          </html>
+</html>
