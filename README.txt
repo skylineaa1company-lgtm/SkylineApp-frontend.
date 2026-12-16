@@ -1,7 +1,7 @@
-Refund Policy deployment files
+Data & Compliance Policy deployment package
 
-- Refund-Policy.html
-- inter-latin.woff2 (required by the local @font-face path /inter-latin.woff2)
+- Data-Compliance.html
+- inter-latin.woff2 (required at /inter-latin.woff2)
 
-Upload the HTML page and font asset to the paths expected by your site. This package does not publish anything to the live website.
-The refund policy is legal content; please confirm all refund timelines, credit validity, and invoice terms against your actual commercial terms and obtain appropriate legal review before publication.
+The page now includes a keyboard skip link, focusable main region, visible focus and reduced-motion support, local font usage, updated human-review outreach clarification, and Last Updated: December 14, 2026.
+This package is not deployed to the live website. As legal/policy language, review it for accuracy against current data practices before publishing.
