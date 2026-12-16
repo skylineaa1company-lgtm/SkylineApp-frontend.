@@ -4,10 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Privacy Policy · Skyline</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" href="/inter-latin.woff2" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("/inter-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    .skip-link {
+      position: fixed; top: 10px; left: 16px; z-index: 1000;
+      min-height: 44px; display: inline-flex; align-items: center;
+      padding: 0 16px; border-radius: 10px;
+      background: var(--cyan); color: #03151b; font-weight: 750;
+      text-decoration: none; transform: translateY(-180%);
+      transition: transform .16s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid #8bb8ff; outline-offset: 3px; }
+    main:focus-visible { outline-color: var(--cyan); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
     :root {
       --bg-main: #030914;
       --bg-card: #071527;
@@ -337,6 +357,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
@@ -354,7 +375,7 @@
       </a>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
 
       <a href="Settings.html" class="back-btn">
         ← Back to Settings
@@ -365,7 +386,7 @@
         <h1 class="page-title">Privacy Policy</h1>
         <p class="last-updated">
           Effective Date: <strong>December 4, 2026</strong> ·
-          Last Updated: <strong>December 4, 2026</strong>
+          Last Updated: <strong>December 14, 2026</strong>
         </p>
       </section>
 
@@ -400,9 +421,6 @@
         </ul>
       </nav>
 
-      <!-- Sections s-1 through s-17 remain unchanged from original. -->
-      <!-- Provider references (Polar/Lemon Squeezy/Tavily) deferred to Phase 2. -->
-
       <section class="policy-section" id="s-1">
         <h2><span class="section-num">1</span> Introduction</h2>
         <p>Welcome to Skyline.</p>
@@ -423,10 +441,12 @@
           company websites, and related business contact information.
         </p>
         <p>
-          Skyline does not sell personal consumer data, does not collect or distribute private or non-public
-          information, and does not send unsolicited emails, SMS messages, or other communications on behalf
-          of customers. Customers remain responsible for ensuring that their own outreach complies with
-          applicable privacy, anti-spam, marketing, and telecommunications laws.
+          Skyline does not sell personal consumer data or intentionally collect private, confidential, or
+          non-public information about researched businesses or contacts as part of company research. This
+          does not mean Skyline collects no personal information: account information is described in Section 2.1.
+          Skyline does not send unsolicited emails, SMS messages, or other communications on behalf of customers.
+          Customers remain responsible for ensuring that their own outreach complies with applicable privacy,
+          anti-spam, marketing, and telecommunications laws.
         </p>
         <p>
           Skyline provides source links and references where available so that customers can review the
@@ -490,22 +510,20 @@
         </ul>
         <p>
           Skyline relies on publicly accessible sources and does not intentionally collect, purchase, sell,
-          or redistribute private, confidential, or non-public personal information.
+          or redistribute private, confidential, or non-public personal information as part of company research.
         </p>
 
         <h3>2.4 Subscription and Payment Information</h3>
-        <p>When you purchase a subscription or credit package, Skyline receives and stores limited payment-related information, including:</p>
-        <ul>
-          <li>Merchant of Record customer identifiers.</li>
-          <li>Subscription plan or credit-package details.</li>
-          <li>Payment and subscription history.</li>
-          <li>Subscription status and billing-related records.</li>
-        </ul>
         <p>
-          Skyline uses Polar.sh (or an authorized Merchant of Record partner such as Lemon Squeezy) as its merchant of record and payment processor.
-          Our Merchant of Record handles payment-card and bank-account details directly.
-          Skyline does not receive or store complete payment-card numbers, bank-account credentials,
-          or card security codes.
+          Paid plans are currently offered through an invoice-based early-access pilot. Online card checkout is
+          not currently active on this website. If a payment provider is involved in a transaction, Skyline may
+          receive limited records needed to administer it, such as provider or customer identifiers, plan details,
+          payment status, and billing history.
+        </p>
+        <p>
+          Any provider that processes a payment handles complete payment-card or bank-account details under its
+          own terms and privacy practices. Skyline does not receive or store complete payment-card numbers,
+          bank-account credentials, or card security codes through this website.
         </p>
 
         <h3>2.5 Technical Information</h3>
@@ -514,9 +532,9 @@
           during account registration.
         </p>
         <p>
-          However, hosting, security, infrastructure, and payment providers may automatically process
-          limited technical information, such as IP address, device type, browser type, and log data,
-          when necessary to deliver, secure, or operate their services.
+          However, hosting, security, and infrastructure providers—and payment providers when used for a
+          transaction—may automatically process limited technical information, such as IP address, device type,
+          browser type, and log data, when necessary to deliver, secure, or operate their services.
         </p>
       </section>
 
@@ -590,38 +608,29 @@
         <h3>4.5 Vercel</h3>
         <p>Skyline uses Vercel to host and deliver its frontend website.</p>
 
-        <h3>4.6 Polar.sh / Lemon Squeezy</h3>
-        <p>Skyline uses Polar.sh (or an authorized Merchant of Record partner such as Lemon Squeezy) for payment processing, subscription management, and billing.</p>
+        <h3>4.6 Payment processing, when applicable</h3>
         <p>
-          Our Merchant of Record handles payment-card and bank-account details directly and provides Skyline with relevant
-          customer identifiers, payment history, and subscription information.
+          Paid plans are currently handled through an invoice-based early-access pilot, and online card checkout
+          is not currently active on this website. If an external payment provider is used for a transaction,
+          the provider will be identified in the relevant payment or invoice information before payment.
         </p>
         <p>
-          Each third-party provider operates under its applicable terms, privacy policies, and service agreements.
+          Any such provider processes payment details under its own terms and privacy practices. Skyline may
+          receive the limited transaction information described in Section 2.4.
         </p>
       </section>
 
       <section class="policy-section" id="s-5">
         <h2><span class="section-num">5</span> Payment Information</h2>
-        <p>Skyline uses Polar.sh or Lemon Squeezy as its Merchant of Record to process payments for subscriptions and eligible credit purchases.</p>
         <p>
-          When a customer makes a purchase, our Merchant of Record handles payment-card or bank-account information directly
-          through its payment infrastructure.
-        </p>
-        <p>Skyline receives and stores only the information required to manage customer accounts and subscriptions, including:</p>
-        <ul>
-          <li>Merchant of Record customer identifiers.</li>
-          <li>Subscription plan or credit-package details.</li>
-          <li>Payment and subscription history.</li>
-          <li>Subscription status and related billing records.</li>
-        </ul>
-        <p>
-          Skyline does not receive or store customers' complete payment-card numbers, bank-account credentials,
-          or card security codes.
+          Paid plans are currently offered through an invoice-based early-access pilot; online card checkout is
+          not currently active on this website. If an external payment provider is used for a transaction, it
+          processes complete card or bank-account details directly under its own terms and privacy practices.
         </p>
         <p>
-          Payment processing, billing, refunds, and payment-related records may also be subject to our Merchant of Record's
-          applicable terms and privacy policies.
+          Skyline may receive and retain limited transaction records needed to administer billing, such as a
+          provider or customer identifier, plan details, payment status, and transaction history. The specific
+          provider, if used, will be identified in the relevant payment or invoice information before payment.
         </p>
       </section>
 
@@ -688,8 +697,8 @@
           subject to applicable legal retention requirements.
         </p>
         <p>
-          Payment and transaction records independently maintained by Polar.sh or Lemon Squeezy may be subject to their own
-          retention requirements.
+          Payment and transaction records held by an external payment provider, if one is used for a transaction,
+          may be subject to that provider's own retention requirements.
         </p>
       </section>
 
@@ -705,8 +714,9 @@
           requirements.
         </p>
         <p>
-          Account deletion does not automatically delete information independently maintained by our Merchant of Record
-          or other third-party providers under their own legal and operational obligations.
+          Account deletion does not automatically delete information independently maintained by an external
+          payment provider, if one was used for a transaction, or by other third-party providers under their own
+          legal and operational obligations.
         </p>
         <p>For assistance with account deletion, contact:</p>
         <p><a href="mailto:support@skylinehq.app">support@skylinehq.app</a></p>
@@ -754,8 +764,7 @@
           <li>MongoDB.</li>
           <li>Render.</li>
           <li>Vercel.</li>
-          <li>Polar.sh.</li>
-          <li>Lemon Squeezy.</li>
+          <li>Payment processors, if used for a transaction and identified in the relevant payment information.</li>
         </ul>
         <p>
           Skyline does not sell, rent, or trade customer account information or research output to third
@@ -782,8 +791,9 @@
           in countries other than the country where a user resides.
         </p>
         <p>
-          International processing may occur through the infrastructure and services of OpenAI, Tavily,
-          MongoDB, Render, Vercel, Polar.sh, and Lemon Squeezy.
+          International processing may occur through the infrastructure and services of OpenAI, Tavily, MongoDB,
+          Render, Vercel, and any payment provider used for a transaction and identified in the relevant payment
+          information.
         </p>
         <p>
           The countries involved may depend on the infrastructure and services used by each provider.
