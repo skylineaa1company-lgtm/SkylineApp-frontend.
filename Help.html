@@ -4,10 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Help &amp; Support · Skyline AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
+  <link rel="preload" as="font" href="/inter-latin.woff2" type="font/woff2" crossorigin>
+<style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("/inter-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    .skip-link {
+      position: fixed; top: 10px; left: 16px; z-index: 1000;
+      min-height: 44px; display: inline-flex; align-items: center;
+      padding: 0 16px; border-radius: 10px;
+      background: #34D399; color: #062018; font-weight: 750;
+      text-decoration: none; transform: translateY(-180%);
+      transition: transform .16s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid #8bb8ff; outline-offset: 3px; }
+    main:focus { outline: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
     :root {
       --bg-main: #030914;
       --bg-card: #071527;
@@ -589,6 +609,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <div class="bg-sphere-top-right" aria-hidden="true"></div>
   <div class="bg-sphere-bottom-left" aria-hidden="true"></div>
@@ -609,7 +630,7 @@
       </a>
     </header>
 
-    <main class="content">
+    <main class="content" id="main-content" tabindex="-1">
 
       <a href="Settings.html" class="back-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -849,7 +870,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Your plan determines the number of research requests, research capacity, saved companies, and other available usage limits. Open the Plan and Usage section in Settings to view your current plan and usage.</p>
+              <p>Your plan sets your monthly company-credit allowance and any plan-specific features. One credit is used for each successfully delivered company profile; a research run can return up to 10 profiles. There is no separate monthly request cap. See <a href="Plan.html">Plan options</a> for allowances and early-access terms. Your current plan and available credits appear on Home when account data loads.</p>
             </div>
           </details>
 
@@ -897,7 +918,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-answer">
-              <p>Open Settings, select Security, and choose "Change password." Follow the instructions to create a new password.</p>
+              <p>If your account uses a Skyline password, open Settings, select Security, and choose "Change password." This option is available only for password-based sign-in. If you use another sign-in method or do not see the option, contact support for help. Password reset by email is not available yet.</p>
             </div>
           </details>
 
