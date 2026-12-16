@@ -9,18 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #030914;
-      --bg-card: #071527;
-      --cyan: #00E5FF;
-      --cyan-teal: #00B4D8;
+      --bg-main: #030918;
+      --bg-card: #0a1428;
+      --cyan: #34D399;
+      --cyan-teal: #60A5FA;
       --white: #FFFFFF;
       --muted: #94A3B8;
       --muted-dark: #64748B;
       --danger: #EF4444;
 
-      --border-faint: #0E2A47;
+      --border-faint: #294266;
       --nav-h: 88px;
-      --content-max: 720px;
+      --content-max: 1120px;
       --radius: 12px;
     }
 
@@ -39,9 +39,7 @@
       overflow-x: hidden;
     }
 
-    body {
-      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 32px);
-    }
+    body { padding-bottom: 24px; }
 
     .bg-sphere-top-right {
       position: fixed;
@@ -53,7 +51,7 @@
       max-height: 800px;
       border-radius: 50%;
       background: radial-gradient(circle at center, rgba(0, 110, 255, 0.15) 0%, transparent 60%);
-      box-shadow: inset -20px -20px 100px rgba(0, 229, 255, 0.10);
+      box-shadow: inset -20px -20px 100px rgba(52, 211, 153, 0.10);
       pointer-events: none;
       z-index: -1;
     }
@@ -68,7 +66,7 @@
       max-height: 700px;
       border-radius: 50%;
       background: radial-gradient(circle at center, rgba(0, 57, 199, 0.12) 0%, transparent 60%);
-      box-shadow: inset 20px 20px 80px rgba(0, 229, 255, 0.08);
+      box-shadow: inset 20px 20px 80px rgba(52, 211, 153, 0.08);
       pointer-events: none;
       z-index: -1;
     }
@@ -99,7 +97,22 @@
       z-index: 1;
     }
 
-    .site-header { padding: 30px 0 8px; }
+    .content { width: min(100%, 720px); margin: 0 auto; }
+
+    .site-header {
+      min-height: 76px;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid rgba(148,163,184,.2);
+    }
+
+    .desktop-nav { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #223b60; border-radius: 14px; background: #08162b; }
+    .desktop-nav a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .desktop-nav a:hover { color: var(--white); background: #10284a; }
+    .desktop-nav a[aria-current="page"] { color: var(--white); background: #15345e; box-shadow: inset 0 0 0 1px #31588d; }
 
     .brand {
       display: inline-flex;
@@ -182,7 +195,7 @@
     }
 
     .back-btn:hover {
-      background: rgba(0, 229, 255, 0.06);
+      background: rgba(52, 211, 153, 0.06);
       border-color: var(--cyan);
       color: var(--cyan);
     }
@@ -211,7 +224,7 @@
 
     .history-row:hover {
       border-color: var(--cyan);
-      background: rgba(0, 229, 255, 0.04);
+      background: rgba(52, 211, 153, 0.04);
     }
 
     .history-icon {
@@ -221,7 +234,7 @@
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      background: rgba(0, 229, 255, 0.10);
+      background: rgba(52, 211, 153, 0.10);
       color: var(--cyan);
       flex-shrink: 0;
     }
@@ -261,9 +274,9 @@
     .skeleton {
       background: linear-gradient(
         90deg,
-        rgba(0, 229, 255, 0.06) 0%,
-        rgba(0, 229, 255, 0.14) 50%,
-        rgba(0, 229, 255, 0.06) 100%
+        rgba(52, 211, 153, 0.06) 0%,
+        rgba(52, 211, 153, 0.14) 50%,
+        rgba(52, 211, 153, 0.06) 100%
       );
       background-size: 200% 100%;
       border-color: transparent !important;
@@ -291,6 +304,23 @@
       color: var(--muted);
       font-size: 13.5px;
     }
+
+    .history-retry {
+      flex: 0 0 auto;
+      min-height: 40px;
+      margin-left: auto;
+      padding: 8px 13px;
+      border: 1px solid rgba(52, 211, 153, .55);
+      border-radius: 9px;
+      background: rgba(52, 211, 153, .1);
+      color: #8ff7d8;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-retry:hover { background: rgba(52, 211, 153, .18); }
+    .history-retry:focus-visible { outline: 3px solid #8bb8ff; outline-offset: 3px; }
 
     .history-empty svg {
       color: var(--cyan);
@@ -335,7 +365,7 @@
     }
 
     .load-more-bar:hover:not(:disabled) {
-      background: rgba(0, 229, 255, 0.08);
+      background: rgba(52, 211, 153, 0.08);
     }
 
     .load-more-bar:disabled {
@@ -348,7 +378,7 @@
     .loading-spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid rgba(0, 229, 255, 0.3);
+      border: 2px solid rgba(52, 211, 153, 0.3);
       border-top-color: var(--cyan);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
@@ -386,8 +416,8 @@
       background: rgba(2, 17, 36, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(8, 200, 245, 0.45);
-      box-shadow: 0 -10px 40px rgba(8, 200, 245, 0.10);
+      border-top: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 -10px 40px rgba(52, 211, 153, 0.10);
       z-index: 100;
       border-radius: 20px 20px 0 0;
     }
@@ -398,7 +428,7 @@
         right: auto;
         transform: translateX(-50%);
         width: min(620px, 88%);
-        border: 1px solid rgba(8, 200, 245, 0.45);
+        border: 1px solid rgba(52, 211, 153, 0.45);
         border-bottom: 0;
       }
     }
@@ -431,7 +461,7 @@
 
     .nav-item.active svg {
       color: var(--cyan);
-      filter: drop-shadow(0 0 8px rgba(8, 200, 245, 0.55));
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.55));
     }
 
     .nav-item .active-bar {
@@ -443,7 +473,7 @@
       height: 3px;
       border-radius: 999px;
       background: var(--cyan);
-      box-shadow: 0 0 10px rgba(8, 200, 245, 0.7);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
     }
 
     @media (max-width: 640px) {
@@ -460,9 +490,48 @@
       .load-more-bar { max-width: 100%; font-size: 13px; height: 48px; }
     }
 
+    .bottom-nav { display: none; }
+
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px); }
+      .site-header { min-height: 68px; padding: 8px 0; border-bottom: 0; }
+      .desktop-nav { display: none; }
+      .skyline-s-logo { width: 48px; height: 46px; }
+      .brand-name { font-size: 20px; }
+      .brand-sub { font-size: 10px; letter-spacing: 4px; }
+      .page-head { margin-top: 20px; }
+      .bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        width: 100%;
+        height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 0;
+        border-top: 1px solid #223b60;
+        border-radius: 18px 18px 0 0;
+        background: rgba(6,18,38,.96);
+        box-shadow: 0 -10px 30px rgba(0,0,0,.24);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .bottom-nav .nav-item { min-width: 0; min-height: 54px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; color: var(--muted); text-decoration: none; }
+      .bottom-nav .nav-item:hover { color: var(--white); background: #10284a; }
+      .bottom-nav svg { width: 21px; height: 21px; }
+      .bottom-nav .nav-item span { font-size: 10.5px; line-height: 1.2; font-weight: 650; }
+      .history-empty { flex-wrap: wrap; }
+      .history-retry { margin-left: 34px; }
+    }
+
     @media (max-width: 400px) {
       .nav-item { font-size: 11px; }
       .nav-item svg { width: 22px; height: 22px; }
+      .desktop-nav { gap: 2px; }
+      .desktop-nav a { padding-inline: 9px; }
     }
   </style>
 </head>
@@ -481,24 +550,23 @@
         </span>
         <span class="brand-text">
           <span class="brand-name">Skyline AI</span>
-          <span class="brand-sub">BUSINESS RESEARCH</span>
+          <span class="brand-sub">COMPANY INTELLIGENCE</span>
         </span>
       </a>
+      <nav class="desktop-nav" aria-label="Workspace">
+        <a href="Home.html">Home</a>
+        <a href="Results.html">Results</a>
+        <a href="Saved.html">Saved</a>
+        <a href="History.html" aria-current="page">History</a>
+        <a href="Settings.html">Settings</a>
+      </nav>
     </header>
 
-    <main class="content">
-
-      <a href="Home.html" class="back-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-        Back to Home
-      </a>
-
+    <main class="content" id="main-content">
       <section class="page-head">
         <span class="eyebrow">HISTORY</span>
         <h1 class="page-title">Research history</h1>
-        <p class="page-desc">Every company-research request you have run on Skyline AI.</p>
+        <p class="page-desc">Review the company-research runs saved to your Skyline workspace.</p>
       </section>
 
       <div class="history-list" id="historyList"></div>
@@ -520,7 +588,7 @@
     <footer class="site-footer">
       <span>Skyline AI</span>
       <span class="dot" aria-hidden="true"></span>
-      <span>Business Research &amp; Market Intelligence</span>
+      <span>Company Research</span>
     </footer>
 
   </div>
@@ -680,7 +748,7 @@
     }
 
     function rowHtml(item) {
-      const q = item.query || 'Untitled research request';
+      const q = item.query || 'Untitled research run';
       const date = formatDate(item.createdAt);
       const target = `Results.html?q=${encodeURIComponent(q)}`;
       return `
@@ -709,7 +777,7 @@
             <circle cx="11" cy="11" r="7"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <span>No research requests yet. Start a company-research request from the Home page.</span>
+          <span>No research history yet. Start a company-research run from Home.</span>
         </div>
       `;
       paginationFooter.hidden = true;
@@ -717,15 +785,23 @@
 
     function showError(message) {
       historyList.innerHTML = `
-        <div class="history-empty">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="history-empty" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
           <span>${esc(message || 'Could not load research history.')}</span>
+          <button class="history-retry" type="button">Try again</button>
         </div>
       `;
+      historyList.querySelector('.history-retry').addEventListener('click', function () {
+        currentSkip = 0;
+        totalLoaded = 0;
+        hasMore = true;
+        showSkeletons(PAGE_SIZE);
+        loadMore(true);
+      });
       paginationFooter.hidden = true;
     }
 
@@ -767,10 +843,10 @@
         paginationFooter.hidden = false;
 
         if (hasMore) {
-          paginationCounter.textContent = `Showing ${totalLoaded} research requests`;
+          paginationCounter.textContent = `Showing ${totalLoaded} research runs`;
           loadMoreBtn.style.display = '';
         } else {
-          paginationCounter.textContent = `Showing all ${totalLoaded} research requests`;
+          paginationCounter.textContent = `Showing all ${totalLoaded} research runs`;
           loadMoreBtn.style.display = 'none';
         }
       } catch (err) {
