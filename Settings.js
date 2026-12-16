@@ -1,5 +1,5 @@
 /* Settings.js — Skyline AI Settings page */
-/* Supports password + Google account deletion */
+/* Account settings behavior: profile loading, session actions, and guarded deletion. */
 
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -12,9 +12,11 @@ document.addEventListener('DOMContentLoaded', function () {
   const locationValueEl = document.getElementById('businessLocationValue');
   const searchesCountEl = document.getElementById('searchesCount');
   const savedCountEl = document.getElementById('savedCount');
+  const changePasswordRow = document.getElementById('changePasswordRow');
+  const passwordMethodNote = document.getElementById('passwordMethodNote');
 
-  // ⭐ Tracks whether current user has a password (set after /me loads)
-  let userHasPassword = null; // null = unknown, true = password account, false = Google account
+  // null means the account's credential type is unknown; never treat missing data as passwordless.
+  let userHasPassword = null;
 
   /* ---------- 26-color map (A–Z) ---------- */
   const AVATAR_COLORS = {
@@ -62,6 +64,28 @@ document.addEventListener('DOMContentLoaded', function () {
     return parts.length > 0 ? parts.join(', ') : 'Not set';
   }
 
+  function renderPasswordMethod(value) {
+    userHasPassword = typeof value === 'boolean' ? value : null;
+    if (changePasswordRow) changePasswordRow.hidden = userHasPassword !== true;
+    if (passwordMethodNote) {
+      passwordMethodNote.hidden = false;
+      passwordMethodNote.textContent = userHasPassword === true
+        ? 'Password sign-in is active for your account.'
+        : userHasPassword === false
+          ? 'No Skyline password is set. Use the sign-in method linked to your account.'
+          : 'We could not verify your sign-in method. Password changes are paused until it can be confirmed.';
+    }
+  }
+
+  function displayCount(value) {
+    if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value);
+    if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+      const count = Number(value.trim());
+      if (Number.isSafeInteger(count)) return String(count);
+    }
+    return '—';
+  }
+
   /* ---------- Helper: redirect to login on 401 ---------- */
   function redirectToLogin() {
     const next = encodeURIComponent(location.pathname + location.search);
@@ -71,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- Helper: show fallback state ---------- */
   function showFallbackState(reason) {
     console.warn('[Settings] Falling back:', reason);
+    renderPasswordMethod(null);
     if (avatarEl) {
       avatarEl.classList.remove('skeleton');
       avatarEl.textContent = '??';
@@ -87,11 +112,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (locationValueEl) locationValueEl.textContent = 'Not set';
     if (searchesCountEl) {
       searchesCountEl.classList.remove('skeleton', 'skeleton-text');
-      searchesCountEl.textContent = '0';
+      searchesCountEl.textContent = '—';
     }
     if (savedCountEl) {
       savedCountEl.classList.remove('skeleton', 'skeleton-text');
-      savedCountEl.textContent = '0';
+      savedCountEl.textContent = '—';
     }
   }
 
@@ -158,8 +183,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = result.data;
       const user = data?.user || data || {};
 
-      // ⭐ Capture hasPassword from backend
-      userHasPassword = Boolean(user.hasPassword);
+      // Use only the server's explicit boolean; a missing field is not proof of a passwordless account.
+      renderPasswordMethod(user.hasPassword);
       console.log('[Settings] User hasPassword:', userHasPassword);
 
       const displaySource = user.username || user.fullName || '';
@@ -191,17 +216,15 @@ document.addEventListener('DOMContentLoaded', function () {
         locationValueEl.textContent = formatLocation(user.location);
       }
 
-      const stats = user.stats || {};
-      const totalSearches = Number(stats.totalSearches) || 0;
-      const totalSavedCompanies = Number(stats.totalSavedCompanies) || 0;
+      const stats = user.stats && typeof user.stats === 'object' ? user.stats : {};
 
       if (searchesCountEl) {
         searchesCountEl.classList.remove('skeleton', 'skeleton-text');
-        searchesCountEl.textContent = String(totalSearches);
+        searchesCountEl.textContent = displayCount(stats.totalSearches);
       }
       if (savedCountEl) {
         savedCountEl.classList.remove('skeleton', 'skeleton-text');
-        savedCountEl.textContent = String(totalSavedCompanies);
+        savedCountEl.textContent = displayCount(stats.totalSavedCompanies);
       }
 
       console.log('[Settings] ✅ Profile loaded:', displayName, user.email);
@@ -220,14 +243,6 @@ document.addEventListener('DOMContentLoaded', function () {
       e.stopPropagation();
     });
   });
-
-  /* ---------- View usage placeholder ---------- */
-  const viewUsageBtn = document.getElementById('viewUsageBtn');
-  if (viewUsageBtn) {
-    viewUsageBtn.addEventListener('click', () => {
-      console.log('[Settings] View usage clicked (placeholder)');
-    });
-  }
 
   /* ─────── HELPER: Fetch with timeout ─────── */
   async function fetchWithTimeout(url, options = {}, ms = 15000) {
@@ -295,66 +310,64 @@ document.addEventListener('DOMContentLoaded', function () {
   const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
   const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
   const deleteModalError = document.getElementById('deleteModalError');
+  const deleteIdentityBlock = document.getElementById('deleteIdentityBlock');
+  let deleteModalReturnFocus = null;
+  let previousBodyOverflow = '';
 
   // Password input (password accounts)
   const deletePasswordInput = document.getElementById('deletePasswordInput');
   const deletePasswordBlock = document.getElementById('deletePasswordBlock');
 
-  // Confirm input (Google accounts)
+  // Typed confirmation input (accounts without a Skyline password)
   const deleteConfirmInput = document.getElementById('deleteConfirmInput');
   const deleteConfirmBlock = document.getElementById('deleteConfirmBlock');
 
   function showDeleteModal() {
     if (!deleteModal) return;
+    if (!deleteModal.hidden) return;
 
-    // Reset state
-    if (deletePasswordInput) deletePasswordInput.value = '';
-    if (deleteConfirmInput) deleteConfirmInput.value = '';
-    if (deleteModalError) deleteModalError.hidden = true;
+    deleteModalReturnFocus = document.activeElement;
+    if (deletePasswordInput) { deletePasswordInput.value = ''; deletePasswordInput.removeAttribute('aria-invalid'); }
+    if (deleteConfirmInput) { deleteConfirmInput.value = ''; deleteConfirmInput.removeAttribute('aria-invalid'); }
+    if (deleteModalError) { deleteModalError.textContent = ''; deleteModalError.hidden = true; }
+    if (deleteIdentityBlock) deleteIdentityBlock.hidden = userHasPassword !== null;
+    if (deletePasswordBlock) deletePasswordBlock.hidden = userHasPassword !== true;
+    if (deleteConfirmBlock) deleteConfirmBlock.hidden = userHasPassword !== false;
     if (confirmDeleteBtn) {
-      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.disabled = userHasPassword === null;
       confirmDeleteBtn.textContent = 'Delete account';
     }
 
-    // ⭐ Show correct block based on account type
-    if (userHasPassword === false) {
-      // Google account → confirm-text flow
-      if (deletePasswordBlock) deletePasswordBlock.hidden = true;
-      if (deleteConfirmBlock) deleteConfirmBlock.hidden = false;
-    } else if (userHasPassword === true) {
-      // Password account → password flow
-      if (deletePasswordBlock) deletePasswordBlock.hidden = false;
-      if (deleteConfirmBlock) deleteConfirmBlock.hidden = true;
-    } else {
-      // Still loading / unknown → show password block as fallback
-      if (deletePasswordBlock) deletePasswordBlock.hidden = false;
-      if (deleteConfirmBlock) deleteConfirmBlock.hidden = true;
-    }
-
+    previousBodyOverflow = document.body.style.overflow;
     deleteModal.hidden = false;
     document.body.style.overflow = 'hidden';
-
-    // Focus correct input
-    setTimeout(() => {
-      if (userHasPassword === false) {
-        deleteConfirmInput?.focus();
-      } else {
-        deletePasswordInput?.focus();
-      }
-    }, 100);
+    if (userHasPassword === true) deletePasswordInput?.focus();
+    else if (userHasPassword === false) deleteConfirmInput?.focus();
+    else document.getElementById('closeDeleteModalBtn')?.focus();
   }
 
   function hideDeleteModal() {
-    if (!deleteModal) return;
+    if (!deleteModal || deleteModal.hidden) return;
     deleteModal.hidden = true;
-    document.body.style.overflow = '';
+    document.body.style.overflow = previousBodyOverflow;
+    if (deleteModalReturnFocus?.isConnected) deleteModalReturnFocus.focus();
+    else deleteAccountBtn?.focus();
+    deleteModalReturnFocus = null;
   }
 
-  function showDeleteError(msg) {
+  function showDeleteError(msg, input = null) {
     if (!deleteModalError) return;
     deleteModalError.textContent = msg;
     deleteModalError.hidden = false;
+    if (input) input.setAttribute('aria-invalid', 'true');
   }
+
+  [deletePasswordInput, deleteConfirmInput].filter(Boolean).forEach(input => {
+    input.addEventListener('input', () => {
+      input.removeAttribute('aria-invalid');
+      if (deleteModalError) { deleteModalError.textContent = ''; deleteModalError.hidden = true; }
+    });
+  });
 
   if (deleteAccountBtn) {
     deleteAccountBtn.addEventListener('click', showDeleteModal);
@@ -370,20 +383,42 @@ document.addEventListener('DOMContentLoaded', function () {
     deleteModal.addEventListener('click', (e) => {
       if (e.target === deleteModal) hideDeleteModal();
     });
+    deleteModal.addEventListener('keydown', (e) => {
+      if (deleteModal.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        hideDeleteModal();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = [...deleteModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.closest('[hidden]') && el.getClientRects().length > 0);
+      if (!focusable.length) { e.preventDefault(); deleteModal.querySelector('.modal-card')?.focus(); return; }
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !deleteModal.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !deleteModal.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    });
   }
 
   // Handle actual deletion
   if (confirmDeleteBtn) {
     confirmDeleteBtn.addEventListener('click', async () => {
+      if (userHasPassword === null) {
+        showDeleteError('Account sign-in method is unverified. Reload Settings before deleting this account.');
+        return;
+      }
       let body = null;
 
       if (userHasPassword === false) {
-        // ─── Google account ───
+        // ─── Account without a password ───
         if (!deleteConfirmInput) return;
         const confirmText = deleteConfirmInput.value;
 
         if (confirmText !== 'DELETE') {
-          showDeleteError('Type DELETE (all caps) to confirm account deletion.');
+          showDeleteError('Type DELETE (all caps) to confirm account deletion.', deleteConfirmInput);
           deleteConfirmInput.focus();
           return;
         }
@@ -392,10 +427,10 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         // ─── Password account ───
         if (!deletePasswordInput) return;
-        const password = deletePasswordInput.value.trim();
+        const password = deletePasswordInput.value;
 
         if (!password) {
-          showDeleteError('Please enter your password.');
+          showDeleteError('Please enter your password.', deletePasswordInput);
           deletePasswordInput.focus();
           return;
         }
@@ -416,8 +451,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const data = await res.json().catch(() => ({}));
 
+        const message = data.error || 'Failed to delete account';
+        if (res.status === 401 && /not authenticated|unauthorized/i.test(message)) {
+          redirectToLogin();
+          return;
+        }
         if (!res.ok) {
-          throw new Error(data.error || 'Failed to delete account');
+          throw new Error(message);
         }
 
         // Success! Redirect to login.
@@ -432,17 +472,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (err.name === 'AbortError') {
           showDeleteError('Request timed out. Please try again.');
         } else {
-          showDeleteError(err.message || 'Could not delete account. Please try again.');
+          const message = err.message || 'Could not delete account. Please try again.';
+          showDeleteError(message, userHasPassword === true && /password/i.test(message) ? deletePasswordInput : null);
+          if (userHasPassword === true && /password/i.test(message)) deletePasswordInput?.focus();
         }
       }
     });
   }
 
-  /* ---------- Row click placeholders ---------- */
-  document.querySelectorAll('button.row:not(.row-static)').forEach(row => {
-    row.addEventListener('click', () => {
-      const label = row.querySelector('.row-label')?.textContent || 'unknown';
-      console.log(`[Settings] Row clicked: ${label} (placeholder)`);
-    });
-  });
+  // Settings destinations use semantic links; no inert row-action handlers are registered.
 });
