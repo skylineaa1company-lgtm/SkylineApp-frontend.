@@ -185,9 +185,10 @@
     );
 
     const badgeRow = el('div', { class: 'badge-row' });
+    if (t.reviewedByAi && t.status !== 'rejected') badgeRow.append(el('span', { class: 'state-badge reviewed', text: '✓ Reviewed' }));
     if (unlocked && !isOwner) badgeRow.append(el('span', { class: 'state-badge published', text: 'Unlocked' }));
     if (isOwner && t.status) {
-      const map = { published: ['published', 'Published'], pending_review: ['pending', 'Pending review'], rejected: ['rejected', 'Rejected'], archived: ['archived', 'Archived'] };
+      const map = { published: ['published', 'Published'], pending_review: ['pending', 'In review queue'], rejected: ['rejected', 'Not approved'], archived: ['archived', 'Archived'] };
       const [cls, label] = map[t.status] || ['', t.status];
       badgeRow.append(el('span', { class: `state-badge ${cls}`, text: label }));
     }
@@ -332,7 +333,13 @@
     }
     actions.replaceChildren(...buttons);
 
-    if (t.reviewNote) node.append(el('p', { class: 'review-note', text: `Review note: ${t.reviewNote}` }));
+    if (t.status === 'published') {
+      node.append(el('p', { class: 'review-note ok', text: `✓ ${t.reviewedByAi ? 'AI approved' : 'Approved'}${t.reviewedAt ? ' · ' + formatDate(t.reviewedAt) : ''}${t.reviewNote ? ` — ${t.reviewNote}` : ''}` }));
+    } else if (t.status === 'rejected') {
+      node.append(el('p', { class: 'review-note bad', text: `Why it was not approved: ${t.reviewNote || 'Please review the template policy and resubmit.'}` }));
+    } else if (t.status === 'pending_review') {
+      node.append(el('p', { class: 'review-note', text: 'In review queue — AI review is usually instant. If it stays here, a human will check it shortly.' }));
+    }
     return node;
   }
 
@@ -460,11 +467,29 @@
       el('div', { class: 'badge-row' },
         el('span', { class: `price${Number(t.priceCredits || 0) === 0 ? ' free' : ''}`, text: priceLabel(t) }),
         el('span', { class: 'state-badge', text: `v${t.version || 1}` }),
+        t.reviewedByAi && t.status !== 'rejected' ? el('span', { class: 'state-badge reviewed', text: '✓ Reviewed' }) : null,
         el('span', { class: 'state-badge', text: `By ${t.creatorDisplayName || 'Skyline community member'}` })
       ),
       el('h2', { id: 'drawerTitle', text: t.title }),
       el('p', { class: 'lead', text: t.summary })
     );
+
+    const cs = t.creatorStats;
+    if (cs) {
+      const repLine = [
+        `${cs.templateCount} template${cs.templateCount === 1 ? '' : 's'}`,
+        cs.ratingCount > 0 ? `★ ${cs.ratingAverage} (${cs.ratingCount} rating${cs.ratingCount === 1 ? '' : 's'})` : 'No ratings yet',
+        `${cs.totalRuns} run${cs.totalRuns === 1 ? '' : 's'}`,
+        cs.memberSince ? `Since ${formatDate(cs.memberSince)}` : null
+      ].filter(Boolean).join(' · ');
+      body.append(el('div', { class: 'rep-strip' },
+        el('span', { class: 'creator-dot', text: (t.creatorDisplayName || 'Skyline').slice(0, 2).toUpperCase() }),
+        el('div', { class: 'rep-text' },
+          el('strong', { text: t.creatorDisplayName || 'Skyline community member' }),
+          el('span', { class: 'rep-stats', text: repLine })
+        )
+      ));
+    }
 
     const metrics = t.metrics || {};
     const stats = el('div', { class: 'detail-grid' },
@@ -474,6 +499,18 @@
       el('div', { class: 'detail-cell' }, el('strong', { text: 'Delivered companies' }), el('span', { text: String(metrics.deliveredCompanies || 0) }))
     );
     body.append(el('div', { class: 'section' }, el('h3', { text: 'Community stats' }), stats));
+
+    const trustLines = [
+      'Privacy checked — no private data in this template',
+      'Safety checked — no harmful or misleading content',
+      t.provenance === 'research_run' ? 'Based on a real completed research run' : 'Derived from hand-picked example companies',
+      `${t.reviewedByAi ? 'Reviewed by Skyline AI' : 'Reviewed by Skyline'}${t.reviewedAt ? ' · ' + formatDate(t.reviewedAt) : ''}`
+    ];
+    body.append(el('div', { class: 'section trust-panel' },
+      el('h3', { text: '🛡️ Trust & safety' }),
+      el('ul', { class: 'trust-list' }, ...trustLines.map((line) => el('li', { text: line }))),
+      el('p', { class: 'micro', style: 'text-align:left;margin-top:8px', text: 'Templates share targeting criteria only — never companies, contacts, or search results.' })
+    ));
 
     const criteriaSection = el('div', { class: 'section' }, el('h3', { text: locked ? 'What you get' : 'Targeting criteria' }));
     if (locked) {
@@ -609,6 +646,10 @@
     $('editMessage').textContent = newVersion
       ? 'Editing a published template creates a new version that goes back through review. The current version stays live until the new one is approved.'
       : 'Your changes will be resubmitted for review.';
+    const reasonEl = $('editReason');
+    const showReason = !newVersion && t.status === 'rejected' && t.reviewNote;
+    reasonEl.hidden = !showReason;
+    if (showReason) reasonEl.textContent = `Why it was not approved: ${t.reviewNote}`;
     $('editName').value = t.title || '';
     $('editSummary').value = t.summary || '';
     $('editTags').value = (t.tags || []).join(', ');
@@ -628,13 +669,20 @@
       toast('Price must be a whole number from 0 to 50 credits.');
       return;
     }
-    $('editOverlay').hidden = true;
+    $('editSubmit').disabled = true;
+    $('editSubmit').textContent = 'AI reviewing…';
     const res = await api(newVersion ? `/api/templates/${t.id}/new-version` : `/api/templates/${t.id}`, {
       method: newVersion ? 'POST' : 'PATCH',
       body
     });
+    $('editSubmit').disabled = false;
+    $('editSubmit').textContent = 'Save';
+    $('editOverlay').hidden = true;
     if (res.ok) {
-      toast(newVersion ? 'New version submitted for review.' : 'Changes submitted for review.');
+      const st = res.payload && res.payload.template && res.payload.template.status;
+      if (st === 'published') toast('✓ Approved — your template is live on Discover.');
+      else if (st === 'rejected') toast('Not approved. See the reason on your template card.');
+      else toast(newVersion ? 'New version submitted for review.' : 'Changes submitted for review.');
       refreshMine();
     } else if (res.status === 401) {
       return redirectToLogin();
@@ -705,7 +753,9 @@
     $('bootContainer').hidden = true;
     document.querySelector('.discover-container').hidden = false;
     ensureMine().catch(() => {}); // warm the library cache for owner/unlock badges
-    await renderTab();
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab === 'mine' || requestedTab === 'unlocked') await switchTab(requestedTab);
+    else await renderTab();
   }
 
   boot();

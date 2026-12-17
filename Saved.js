@@ -18,6 +18,7 @@
     'refreshBtn','activeFilters','savedCountSummary','listContext','noticeHost','selectionBar','selectionCount','selectionHint',
     'selectVisibleBtn','selectMatchesBtn','clearSelectionBtn','bulkRemoveBtn','generateReportBtn','createTemplateBtn','savedList','pagination','paginationCounter','loadMoreBtn',
     'publishOverlay','publishName','publishSummary','publishTags','publishPrice','publishConfirm','publishCancel','publishSubmit','publishMode',
+    'publishForm','publishResult','publishResultBadge','publishResultTitle','publishResultText','publishResultClose','publishResultAction',
     'companyDialog','companyDialogTitle','companyDialogAvatar','companyDialogDomain','companyDialogBody','companyDialogClose','companyDialogRemove','companyDialogVisit',
     'filterDialog','filterForm','filterDialogTitle','filterDialogBody','filterCloseBtn','filterCancelBtn','filterResetBtn','filterApplyBtn',
     'filterIndustry','filterCountry','filterCity','filterSize','filterDate','filterHasEmail','filterHasPhone','filterHasDm','filterFreshness','filterMatchCount',
@@ -1129,11 +1130,50 @@
     dom.publishTags.value = '';
     dom.publishPrice.value = '0';
     dom.publishConfirm.checked = false;
+    dom.publishForm.hidden = false;
+    dom.publishResult.hidden = true;
     dom.publishOverlay.hidden = false;
     dom.publishName.focus();
   }
 
-  function closeTemplateModal() { dom.publishOverlay.hidden = true; }
+  function closeTemplateModal() {
+    dom.publishOverlay.hidden = true;
+    dom.publishForm.hidden = false;
+    dom.publishResult.hidden = true;
+  }
+
+  function showPublishResult(template) {
+    const status = template && template.status;
+    const note = String((template && template.reviewNote) || '').trim();
+    dom.publishForm.hidden = true;
+    dom.publishResult.hidden = false;
+    if (status === 'published') {
+      dom.publishResultBadge.textContent = '✓';
+      dom.publishResultBadge.className = 'result-badge ok';
+      dom.publishResultTitle.textContent = 'Approved — your template is live!';
+      dom.publishResultText.textContent = `It is now on Discover.${note ? ` Review note: ${note}` : ''}`;
+      dom.publishResultAction.hidden = false;
+      dom.publishResultAction.textContent = 'View on Discover';
+      dom.publishResultAction.dataset.action = 'discover';
+    } else if (status === 'rejected') {
+      dom.publishResultBadge.textContent = '✗';
+      dom.publishResultBadge.className = 'result-badge bad';
+      dom.publishResultTitle.textContent = 'Not approved';
+      dom.publishResultText.textContent = note
+        ? `Why it was not approved: ${note} You can edit and resubmit from Discover → My published templates.`
+        : 'It did not pass marketplace review. You can edit and resubmit from Discover → My published templates.';
+      dom.publishResultAction.hidden = false;
+      dom.publishResultAction.textContent = 'Edit & resubmit on Discover';
+      dom.publishResultAction.dataset.action = 'mine';
+    } else {
+      dom.publishResultBadge.textContent = '⏳';
+      dom.publishResultBadge.className = 'result-badge queue';
+      dom.publishResultTitle.textContent = 'Submitted — in review queue';
+      dom.publishResultText.textContent = 'Instant AI review was unavailable, so a human will review it shortly. Track it under Discover → My published templates.';
+      dom.publishResultAction.hidden = true;
+      dom.publishResultAction.dataset.action = '';
+    }
+  }
 
   async function submitTemplateModal() {
     const title = dom.publishName.value.trim();
@@ -1148,7 +1188,7 @@
     const rows = buildTemplateSelectionRows();
     if (!rows.length) { showToast('Select at least one company first.', 'error'); return; }
     dom.publishSubmit.disabled = true;
-    dom.publishSubmit.textContent = 'Submitting…';
+    dom.publishSubmit.textContent = 'AI reviewing…';
     try {
       const res = await fetch(`${BACKEND_URL}/api/templates`, {
         method: 'POST', credentials: 'include',
@@ -1168,8 +1208,7 @@
         showToast(payload.message || 'Could not submit the template. Please try again.', 'error');
         return;
       }
-      closeTemplateModal();
-      showToast('Template submitted for review. Track it under Discover → My published templates.', 'success');
+      showPublishResult(payload.template || {});
     } catch {
       showToast('Network problem while submitting. Please try again.', 'error');
     } finally {
@@ -2466,6 +2505,10 @@
     dom.publishCancel.addEventListener('click', closeTemplateModal);
     dom.publishSubmit.addEventListener('click', submitTemplateModal);
     dom.publishOverlay.addEventListener('click', (e) => { if (e.target === dom.publishOverlay) closeTemplateModal(); });
+    dom.publishResultClose.addEventListener('click', closeTemplateModal);
+    dom.publishResultAction.addEventListener('click', () => {
+      window.location.href = dom.publishResultAction.dataset.action === 'mine' ? 'Discover.html?tab=mine' : 'Discover.html';
+    });
     dom.loadMoreBtn.addEventListener('click', () => {
       const processed = getProcessedRecords(); if (state.visibleCount >= processed.length) return;
       const firstNewKey = processed[state.visibleCount]?.key || null;

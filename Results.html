@@ -285,6 +285,7 @@
   <div class="modal-backdrop" id="publishOverlay" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
       <h2 id="publishTitle">Save as template</h2>
+      <div id="publishForm">
       <p>Share targeting criteria with the Skyline community. Only the criteria are published — never your company results or your identity.</p>
       <p class="publish-mode" id="publishMode"></p>
       <label for="publishName">Title</label>
@@ -302,6 +303,16 @@
       <div class="modal-actions">
         <button class="btn btn-secondary" type="button" id="publishCancel">Cancel</button>
         <button class="btn btn-primary" type="button" id="publishSubmit">Submit for review</button>
+      </div>
+      </div>
+      <div id="publishResult" hidden>
+        <div class="result-badge" id="publishResultBadge">✓</div>
+        <h3 id="publishResultTitle"></h3>
+        <p id="publishResultText"></p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" id="publishResultClose">Close</button>
+          <button class="btn btn-primary" type="button" id="publishResultAction">View on Discover</button>
+        </div>
       </div>
     </div>
   </div>
