@@ -607,6 +607,16 @@
       .nav-item svg { width: 22px; height: 22px; }
     }
   </style>
+  <script>
+    (function () {
+      // Workspace pages require a signed-in session.
+      fetch('https://skyline-backend-8s0b.onrender.com/api/auth/me', { credentials: 'include' })
+        .then(function (res) {
+          if (res.status === 401 || res.status === 403) window.location.replace('Login.html');
+        })
+        .catch(function () { /* network trouble must not force a false logout */ });
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -1005,6 +1015,14 @@
         <path d="M21 21l-4.3-4.3"/>
       </svg>
       <span>Results</span>
+    </a>
+
+    <a class="nav-item" href="Discover.html">
+
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+
+      <span class="nav-label">Discover</span>
+
     </a>
 
     <a class="nav-item" href="Saved.html">

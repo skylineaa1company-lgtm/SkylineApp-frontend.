@@ -555,6 +555,16 @@
       .desktop-nav a { padding-inline: 9px; }
     }
   </style>
+  <script>
+    (function () {
+      // Workspace pages require a signed-in session.
+      fetch('https://skyline-backend-8s0b.onrender.com/api/auth/me', { credentials: 'include' })
+        .then(function (res) {
+          if (res.status === 401 || res.status === 403) window.location.replace('Login.html');
+        })
+        .catch(function () { /* network trouble must not force a false logout */ });
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -578,6 +588,7 @@
       <nav class="desktop-nav" aria-label="Workspace">
         <a href="Home.html">Home</a>
         <a href="Results.html">Results</a>
+        <a href="Discover.html">Discover</a>
         <a href="Saved.html">Saved</a>
         <a href="History.html" aria-current="page">History</a>
         <a href="Settings.html">Settings</a>
@@ -630,6 +641,14 @@
         <path d="M21 21l-4.3-4.3"></path>
       </svg>
       <span>Results</span>
+    </a>
+
+    <a class="nav-item" href="Discover.html">
+
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+
+      <span class="nav-label">Discover</span>
+
     </a>
 
     <a class="nav-item" href="Saved.html">

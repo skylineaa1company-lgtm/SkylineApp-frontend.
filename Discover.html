@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Community ICP Templates · Skyline AI</title>
+  <meta name="description" content="Browse reusable company-research templates made by Skyline users. Preview the criteria, unlock if needed, then edit before you run research.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#030918">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" href="/inter-latin.woff2" type="font/woff2" crossorigin>
+  <noscript><style>.js-only{display:none!important}</style></noscript>
+  <link rel="stylesheet" href="Discover.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to templates</a>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="workspace-header">
+      <div class="topbar">
+        <a class="brand" href="Home.html" aria-label="Skyline AI home">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="skylineMark" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#3281ff"/><stop offset="1" stop-color="#0748c8"/></linearGradient></defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#skylineMark)" stroke="#83b2ff" stroke-opacity=".45" stroke-width="2"/>
+            <text x="32" y="44" text-anchor="middle" fill="#fff" font-family="Inter,Arial,Helvetica,sans-serif" font-size="38" font-weight="800">S</text>
+          </svg>
+          <span class="brand-copy">
+            <span class="brand-name">Skyline AI</span>
+            <span class="brand-tagline">COMPANY INTELLIGENCE</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Workspace">
+          <a href="Home.html" class="nav-item">Home</a>
+          <a href="Results.html" class="nav-item">Results</a>
+          <a href="Discover.html" class="nav-item active" aria-current="page">Discover</a>
+          <a href="Saved.html" class="nav-item">Saved</a>
+          <a href="Settings.html" class="nav-item">Settings</a>
+        </nav>
+
+        <div class="plan-slot js-only" id="planSlot" aria-live="polite" aria-atomic="true">
+          <span class="plan-pill is-loading" id="planLoading" hidden><span class="plan-spinner" aria-hidden="true"></span>Checking…</span>
+          <a href="Plan.html" class="plan-pill" id="planPill" aria-label="View plan details" hidden>
+            <span class="plan-dot" aria-hidden="true"></span>
+            <span id="planName">Plan</span>
+            <svg class="pill-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+          <button type="button" class="plan-pill is-error" id="planError" aria-label="Plan unavailable. Try again." title="Plan unavailable — select to retry" hidden>Plan unavailable</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace-main" id="main-content" tabindex="-1">
+      <div class="discover-container js-only" hidden>
+
+        <section class="title-row" aria-labelledby="pageTitle">
+          <div class="title-copy">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>COMMUNITY LIBRARY</p>
+            <h1 class="page-title" id="pageTitle">Community ICP Templates</h1>
+            <p class="page-subtitle">Browse reusable company-research templates made by Skyline users. They are editable starting points — review and adjust the criteria before you run research.</p>
+          </div>
+          <div class="title-actions">
+            <button class="btn btn-secondary" type="button" id="myTemplatesBtn">My templates</button>
+          </div>
+        </section>
+
+        <div class="tabs" role="tablist" aria-label="Template library sections">
+          <button class="tab active" role="tab" id="tab-discover" aria-selected="true" data-tab="discover">Discover</button>
+          <button class="tab" role="tab" id="tab-unlocked" aria-selected="false" data-tab="unlocked">Unlocked by me</button>
+          <button class="tab" role="tab" id="tab-mine" aria-selected="false" data-tab="mine">My published templates</button>
+        </div>
+
+        <div class="search-row" id="searchRow">
+          <label class="field search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="q" type="search" placeholder="Search templates, industries, or signals" aria-label="Search templates" maxlength="80">
+          </label>
+          <label class="field">
+            <select id="industryFilter" aria-label="Industry">
+              <option value="">All industries</option>
+            </select>
+          </label>
+          <label class="field">
+            <select id="countryFilter" aria-label="Region">
+              <option value="">Any region</option>
+            </select>
+          </label>
+          <label class="field">
+            <select id="priceFilter" aria-label="Price">
+              <option value="">Free &amp; paid</option>
+              <option value="free">Free only</option>
+              <option value="paid">Paid only</option>
+            </select>
+          </label>
+          <label class="field">
+            <select id="sortSelect" aria-label="Sort templates">
+              <option value="popular">Popular</option>
+              <option value="newest">Newest</option>
+              <option value="rating">Highest rated</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="filters-note">Templates are starting points. Preview and adjust the criteria before launching a search. Unlocking a template is a one-time purchase — running research with it still uses your normal research credits.</p>
+
+        <div class="notice-host" id="noticeHost" aria-live="polite"></div>
+
+        <section class="catalog" id="catalog" aria-label="Community templates" aria-busy="false"></section>
+
+        <div class="empty" id="emptyState" hidden>
+          <h2 id="emptyTitle">No matching templates</h2>
+          <p id="emptyMessage">Try a broader keyword or clear a filter.</p>
+        </div>
+
+        <div class="loading" id="loadingState" aria-hidden="true">
+          <span class="large-spinner"></span>
+          <p>Loading templates…</p>
+        </div>
+
+        <div class="load-more-row" id="loadMoreRow" hidden>
+          <button class="btn btn-secondary" type="button" id="loadMoreBtn">Load more</button>
+        </div>
+
+        <p class="footnote">Template creators choose what to share. Company results from their research are never published — only the targeting criteria.</p>
+      </div>
+
+      <div class="results-container js-only" id="bootContainer">
+        <section class="boot-panel" role="status" aria-live="polite">
+          <span class="large-spinner" aria-hidden="true"></span>
+          <h1>Opening the community library</h1>
+          <p id="bootMessage">Checking your workspace session…</p>
+        </section>
+      </div>
+
+      <noscript>
+        <div class="results-container no-js-container">
+          <section class="no-js-panel">
+            <h1>Community ICP Templates</h1>
+            <p>JavaScript is required to browse the template library. You can still start a brief from Home.</p>
+            <div class="empty-actions">
+              <a class="btn btn-primary" href="Home.html">Go to research</a>
+            </div>
+          </section>
+        </div>
+      </noscript>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Workspace">
+      <a href="Home.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="Results.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span class="nav-label">Results</span>
+      </a>
+      <a href="Discover.html" class="nav-item active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+        <span class="nav-label">Discover</span>
+      </a>
+      <a href="Saved.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        <span class="nav-label">Saved</span>
+      </a>
+      <a href="Settings.html" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.06 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.25.61.84 1 1.51 1H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Preview drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden>
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-top">
+        <span class="drawer-kicker">TEMPLATE PREVIEW</span>
+        <button class="icon-btn" type="button" id="drawerClose" aria-label="Close preview">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-bottom" id="drawerBottom"></div>
+    </aside>
+  </div>
+
+  <!-- Confirm modal (unlock / unpublish / remove) -->
+  <div class="modal-backdrop" id="confirmOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report modal -->
+  <div class="modal-backdrop" id="reportOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <h2 id="reportTitle">Report template</h2>
+      <p>Tell the review team what is wrong with this template. Your report is confidential.</p>
+      <label for="reportReason">Reason</label>
+      <select id="reportReason">
+        <option value="private_information">Contains private information</option>
+        <option value="misleading_claim">Misleading claim</option>
+        <option value="copyright">Copyright violation</option>
+        <option value="spam">Spam</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="reportDetails">Details (optional)</label>
+      <textarea id="reportDetails" rows="4" maxlength="1000" placeholder="Add any context that will help the review team."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="reportCancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="reportSubmit">Submit report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating modal -->
+  <div class="modal-backdrop" id="ratingOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ratingTitle">
+      <h2 id="ratingTitle">Rate this template</h2>
+      <p>Only users who ran research with a template can rate it.</p>
+      <div class="star-row" id="starRow" role="radiogroup" aria-label="Star rating">
+        <button type="button" class="star-btn" data-rating="1" aria-label="1 star">★</button>
+        <button type="button" class="star-btn" data-rating="2" aria-label="2 stars">★</button>
+        <button type="button" class="star-btn" data-rating="3" aria-label="3 stars">★</button>
+        <button type="button" class="star-btn" data-rating="4" aria-label="4 stars">★</button>
+        <button type="button" class="star-btn" data-rating="5" aria-label="5 stars">★</button>
+      </div>
+      <label for="ratingComment">Comment (optional)</label>
+      <textarea id="ratingComment" rows="3" maxlength="500" placeholder="What worked well? What should others adjust?"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="ratingCancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="ratingSubmit">Submit rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit / new-version modal -->
+  <div class="modal-backdrop" id="editOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <h2 id="editTitle">Edit template</h2>
+      <p id="editMessage">Editing a published template creates a new version that goes back through review.</p>
+      <label for="editName">Title</label>
+      <input id="editName" type="text" maxlength="100">
+      <label for="editSummary">Short description</label>
+      <textarea id="editSummary" rows="3" maxlength="500"></textarea>
+      <label for="editTags">Tags (comma separated)</label>
+      <input id="editTags" type="text" maxlength="200" placeholder="fintech, SME, Nigeria">
+      <label for="editPrice">Price in research credits (0 = free, up to 50)</label>
+      <input id="editPrice" type="number" min="0" max="50" step="1" value="0">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="editCancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="editSubmit">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="Discover.js"></script>
+</body>
+</html>
