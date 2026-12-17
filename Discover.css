@@ -385,3 +385,6 @@ body.dialog-open .workspace-main { overflow: hidden; }
 .rep-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rep-text strong { color: #f2f7ff; font-size: 13.5px; }
 .rep-stats { color: #b7c9e1; font-size: 12px; line-height: 1.45; }
+
+/* ---- Real unlock: buyer balance line ---- */
+.micro.balance-line { color: #9be8d4; font-weight: 650; font-variant-numeric: tabular-nums; }

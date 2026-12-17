@@ -541,7 +541,11 @@
         text: Number(t.priceCredits || 0) === 0 ? 'Add to my library — free' : `Unlock for ${t.priceCredits} credits`,
         onclick: (event) => handleUnlock(event.currentTarget, t)
       }));
-      buttons.push(el('p', { class: 'micro', text: 'One-time unlock. Running research with this template costs your normal research credits, charged only for companies delivered.' }));
+      const balance = currentCreditBalance();
+      if (balance !== null && Number(t.priceCredits || 0) > 0) {
+        buttons.push(el('p', { class: 'micro balance-line', text: `You have ${balance} research credits.` }));
+      }
+      buttons.push(el('p', { class: 'micro', text: 'One-time unlock · Buyer protection: taken-down templates are auto-refunded. Running research afterwards costs normal research credits.' }));
     } else {
       buttons.push(el('button', { class: 'btn btn-primary btn-block', type: 'button', text: 'Use template', onclick: () => useTemplate(t) }));
       buttons.push(el('button', { class: 'btn btn-secondary btn-block', type: 'button', text: 'Rate this template', onclick: () => openRatingModal(t) }));
@@ -553,13 +557,45 @@
     $('drawer').scrollTop = 0;
   }
 
-  async function handleUnlock(button, t) {
+  function currentCreditBalance() {
+    const credits = state.unlocked && state.unlocked.credits;
+    if (!credits) return null;
+    const value = Number(credits.totalRemaining ?? credits.remaining);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function handleUnlock(button, t) {
+    const cost = Number(t.priceCredits || 0) || 0;
+    if (cost > 0) {
+      const balance = currentCreditBalance();
+      const balanceLine = balance === null
+        ? ''
+        : balance >= cost
+          ? ` Your balance after purchase: ${balance - cost} credits.`
+          : ` You currently have ${balance} credits, which may not be enough.`;
+      confirmModal({
+        title: `Unlock for ${cost} credits?`,
+        message: `“${t.title}” costs ${cost} research credits, charged once.${balanceLine} Research runs after unlocking cost normal research credits. Buyer protection: if this template is ever taken down, the ${cost} credits are refunded automatically.`,
+        okLabel: `Unlock — ${cost} credits`,
+        onOk: () => performUnlock(button, t)
+      });
+      return;
+    }
+    performUnlock(button, t);
+  }
+
+  async function performUnlock(button, t) {
     button.disabled = true;
     const label = button.textContent;
     button.textContent = 'Working…';
     const res = await api(`/api/templates/${t.id}/unlock`, { method: 'POST' });
     if (res.ok) {
-      toast(Number(t.priceCredits || 0) === 0 ? 'Added to your library.' : `Unlocked for ${res.payload?.unlock?.creditsCharged ?? t.priceCredits} credits.`);
+      const charged = Number(res.payload?.unlock?.creditsCharged ?? t.priceCredits) || 0;
+      if (res.payload && res.payload.credits && state.unlocked) state.unlocked.credits = res.payload.credits;
+      const remaining = currentCreditBalance();
+      toast(charged === 0
+        ? 'Added to your library.'
+        : `Unlocked for ${charged} credits.${remaining !== null ? ` ${remaining} credits remaining.` : ''}`);
       t.isUnlocked = true;
       renderDrawer(t);
       refreshMine();
@@ -570,9 +606,10 @@
     if (res.status === 401 || res.status === 403) return redirectToLogin();
     const code = res.payload?.error || '';
     if (res.status === 503 && code === 'paid_unlocks_not_configured') {
-      notice('Paid unlocks not configured', 'The team has not enabled paid template purchases yet. Free templates still work.', 'error');
-    } else if (code === 'insufficient_credits' || code === 'INSUFFICIENT_CREDITS') {
-      notice('Not enough credits', 'You do not have enough research credits for this unlock. Top up your credits and try again.', 'error');
+      notice('Paid unlocks not configured', 'Paid template purchases are not enabled yet. Free templates still work.', 'error');
+    } else if (res.status === 402 || code === 'insufficient_credits' || code === 'INSUFFICIENT_CREDITS') {
+      const balance = currentCreditBalance();
+      notice('Not enough credits', `You do not have enough research credits for this unlock.${balance !== null ? ` Balance: ${balance} credits.` : ''} Top up and try again.`, 'error');
     } else {
       notice('Unlock failed', res.payload?.message || 'Please try again.', 'error');
     }
