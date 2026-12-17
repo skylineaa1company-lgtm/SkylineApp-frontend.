@@ -157,6 +157,13 @@
 
         <section class="result-panel" id="currentPanel" role="tabpanel" aria-labelledby="currentTab">
           <div class="list-context" id="currentContext" hidden></div>
+          <section class="selection-bar" id="selectionBar" aria-label="Template selection" hidden>
+            <div class="selection-copy"><strong id="selectionCount">0 selected</strong><span id="selectionHint">Select companies that match your ideal customer profile to create a template.</span></div>
+            <div class="selection-actions">
+              <button class="btn btn-quiet btn-compact" type="button" id="clearSelectionBtn" hidden>Clear</button>
+              <button class="btn btn-primary btn-compact" type="button" id="createTemplateBtn" disabled>Create template from selection</button>
+            </div>
+          </section>
           <div class="result-list" id="currentList"></div>
           <div class="pagination" id="currentPagination" hidden>
             <p class="pagination-counter" id="currentCounter"></p>
@@ -278,7 +285,8 @@
   <div class="modal-backdrop" id="publishOverlay" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
       <h2 id="publishTitle">Save as template</h2>
-      <p>Share this search's targeting criteria with the Skyline community. Only the criteria are published — never your company results or your identity.</p>
+      <p>Share targeting criteria with the Skyline community. Only the criteria are published — never your company results or your identity.</p>
+      <p class="publish-mode" id="publishMode"></p>
       <label for="publishName">Title</label>
       <input id="publishName" type="text" maxlength="100" placeholder="B2B SaaS companies expanding sales teams">
       <label for="publishSummary">Short description</label>

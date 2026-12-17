@@ -16,7 +16,8 @@
     'main-content','bootContainer','bootPanel','bootSpinner','bootTitle','bootMessage','bootActions','bootRetry','appContent',
     'usageBadge','planLoading','planPill','planName','planError','searchInput','clearSearchBtn','sortSelect','filterBtn','filterCount',
     'refreshBtn','activeFilters','savedCountSummary','listContext','noticeHost','selectionBar','selectionCount','selectionHint',
-    'selectVisibleBtn','selectMatchesBtn','clearSelectionBtn','bulkRemoveBtn','generateReportBtn','savedList','pagination','paginationCounter','loadMoreBtn',
+    'selectVisibleBtn','selectMatchesBtn','clearSelectionBtn','bulkRemoveBtn','generateReportBtn','createTemplateBtn','savedList','pagination','paginationCounter','loadMoreBtn',
+    'publishOverlay','publishName','publishSummary','publishTags','publishPrice','publishConfirm','publishCancel','publishSubmit','publishMode',
     'companyDialog','companyDialogTitle','companyDialogAvatar','companyDialogDomain','companyDialogBody','companyDialogClose','companyDialogRemove','companyDialogVisit',
     'filterDialog','filterForm','filterDialogTitle','filterDialogBody','filterCloseBtn','filterCancelBtn','filterResetBtn','filterApplyBtn',
     'filterIndustry','filterCountry','filterCity','filterSize','filterDate','filterHasEmail','filterHasPhone','filterHasDm','filterFreshness','filterMatchCount',
@@ -1078,8 +1079,8 @@
     const hiddenCount = [...state.selected].filter(token => !processedTokens.has(token)).length;
     dom.selectionCount.textContent = `${count} selected`;
     dom.selectionHint.textContent = count
-      ? `${count} of ${MAX_REPORT_SELECTION} report slots used${hiddenCount ? ` · ${hiddenCount} outside this filtered view` : ''}`
-      : `Select up to ${MAX_REPORT_SELECTION} companies for a PDF report.`;
+      ? `${count} of ${MAX_REPORT_SELECTION} selection slots used${hiddenCount ? ` · ${hiddenCount} outside this filtered view` : ''}`
+      : `Select up to ${MAX_REPORT_SELECTION} companies for a PDF report or a template.`;
     const visibleCandidates = visible.filter(record => record.canMutate && !state.selected.has(selectionToken(record)));
     const matchCandidates = processed.filter(record => record.canMutate && !state.selected.has(selectionToken(record)));
     const slots = MAX_REPORT_SELECTION - count;
@@ -1092,7 +1093,91 @@
     dom.bulkRemoveBtn.hidden = !count; dom.bulkRemoveBtn.disabled = !count || Boolean(state.mutationCount);
     dom.generateReportBtn.disabled = !count || state.report.pending;
     dom.generateReportBtn.setAttribute('aria-label', `Generate report for ${count} selected ${count === 1 ? 'company' : 'companies'}`);
+    dom.createTemplateBtn.disabled = !count || Boolean(state.mutationCount);
+    dom.createTemplateBtn.setAttribute('aria-label', `Create a template from ${count} selected ${count === 1 ? 'company' : 'companies'}`);
   }
+  // ── Template-from-selection: criteria derived server-side from picked companies ──
+  function buildTemplateSelectionRows() {
+    return selectedRecords().map(record => {
+      const raw = record.company && typeof record.company === 'object' ? record.company : {};
+      const count = Number(raw.employeeCount);
+      return {
+        industry: record.d.industry || '',
+        city: record.d.city || '',
+        country: record.d.country || '',
+        employeeCount: Number.isFinite(count) ? count : null,
+        employeeRange: record.d.employeeRange || ''
+      };
+    });
+  }
+
+  function openTemplateModal() {
+    const records = selectedRecords();
+    if (!records.length) { showToast('Select at least one company first.', 'error'); return; }
+    const industries = new Map();
+    const places = [];
+    for (const r of records) {
+      const ind = r.d.industry || '';
+      if (ind) industries.set(ind, (industries.get(ind) || 0) + 1);
+      const place = [r.d.city, r.d.country].filter(Boolean).join(', ');
+      if (place && !places.includes(place)) places.push(place);
+    }
+    const primary = [...industries.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    dom.publishName.value = `${primary || 'Selected'} companies${places.length ? ` in ${places[0]}` : ''}`.slice(0, 100);
+    dom.publishSummary.value = `Companies similar to ${records.length} hand-picked example${records.length === 1 ? '' : 's'}${primary ? `: ${primary}` : ''}${places.length ? ` in ${places.slice(0, 3).join('; ')}` : ''}. Targeting criteria are derived from the selected companies.`.slice(0, 500);
+    dom.publishMode.textContent = `Creating a template from ${records.length} selected ${records.length === 1 ? 'company' : 'companies'}. The targeting criteria (industry, locations, team size) are derived from your selection — the companies themselves are never shared.`;
+    dom.publishTags.value = '';
+    dom.publishPrice.value = '0';
+    dom.publishConfirm.checked = false;
+    dom.publishOverlay.hidden = false;
+    dom.publishName.focus();
+  }
+
+  function closeTemplateModal() { dom.publishOverlay.hidden = true; }
+
+  async function submitTemplateModal() {
+    const title = dom.publishName.value.trim();
+    const summary = dom.publishSummary.value.trim();
+    if (!title || !summary) { showToast('Add a title and short description first.', 'error'); return; }
+    if (!dom.publishConfirm.checked) { showToast('Please confirm the permissions checkbox.', 'error'); return; }
+    const priceRaw = Number(dom.publishPrice.value);
+    if (!Number.isInteger(priceRaw) || priceRaw < 0 || priceRaw > 50) {
+      showToast('Price must be a whole number from 0 to 50 credits.', 'error');
+      return;
+    }
+    const rows = buildTemplateSelectionRows();
+    if (!rows.length) { showToast('Select at least one company first.', 'error'); return; }
+    dom.publishSubmit.disabled = true;
+    dom.publishSubmit.textContent = 'Submitting…';
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/templates`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          title,
+          summary,
+          tags: dom.publishTags.value.split(',').map((t) => t.trim()).filter(Boolean),
+          priceCredits: priceRaw,
+          confirmRights: true,
+          companySelection: rows
+        })
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.status === 401) { redirectToLogin(); return; }
+      if (!res.ok) {
+        showToast(payload.message || 'Could not submit the template. Please try again.', 'error');
+        return;
+      }
+      closeTemplateModal();
+      showToast('Template submitted for review. Track it under Discover → My published templates.', 'success');
+    } catch {
+      showToast('Network problem while submitting. Please try again.', 'error');
+    } finally {
+      dom.publishSubmit.disabled = false;
+      dom.publishSubmit.textContent = 'Submit for review';
+    }
+  }
+
   function setToolbarState() {
     const ready = state.loadStatus === 'ready' && state.records.length > 0;
     dom.searchInput.disabled = !ready; dom.sortSelect.disabled = !ready; dom.filterBtn.disabled = !ready;
@@ -2377,6 +2462,10 @@
     });
     dom.bulkRemoveBtn.addEventListener('click', openBulkRemoveConfirmation);
     dom.generateReportBtn.addEventListener('click', () => openReportDialog(dom.generateReportBtn));
+    dom.createTemplateBtn.addEventListener('click', openTemplateModal);
+    dom.publishCancel.addEventListener('click', closeTemplateModal);
+    dom.publishSubmit.addEventListener('click', submitTemplateModal);
+    dom.publishOverlay.addEventListener('click', (e) => { if (e.target === dom.publishOverlay) closeTemplateModal(); });
     dom.loadMoreBtn.addEventListener('click', () => {
       const processed = getProcessedRecords(); if (state.visibleCount >= processed.length) return;
       const firstNewKey = processed[state.visibleCount]?.key || null;

@@ -110,6 +110,7 @@
             <button class="btn btn-quiet btn-compact" type="button" id="selectMatchesBtn" hidden>Select all matches</button>
             <button class="btn btn-quiet btn-compact" type="button" id="clearSelectionBtn" disabled>Clear</button>
             <button class="btn btn-quiet btn-compact danger-text" type="button" id="bulkRemoveBtn" disabled>Remove selected</button>
+            <button class="btn btn-secondary btn-compact" type="button" id="createTemplateBtn" disabled>Create template</button>
             <button class="btn btn-primary btn-compact" type="button" id="generateReportBtn" disabled>Generate report</button>
           </div>
         </section>
@@ -211,6 +212,32 @@
 
   <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
   <div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Create template modal (from selected companies) -->
+  <div class="modal-backdrop" id="publishOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
+      <h2 id="publishTitle">Create template from selection</h2>
+      <p>Share targeting criteria with the Skyline community. Only the criteria are published — never your company results or your identity.</p>
+      <p class="publish-mode" id="publishMode"></p>
+      <label for="publishName">Title</label>
+      <input id="publishName" type="text" maxlength="100" placeholder="B2B SaaS companies expanding sales teams">
+      <label for="publishSummary">Short description</label>
+      <textarea id="publishSummary" rows="3" maxlength="500" placeholder="What this template helps other users research."></textarea>
+      <label for="publishTags">Tags (comma separated)</label>
+      <input id="publishTags" type="text" maxlength="200" placeholder="fintech, SME, Nigeria">
+      <label for="publishPrice">Price in research credits (0 = free, up to 50)</label>
+      <input id="publishPrice" type="number" min="0" max="50" step="1" value="0">
+      <label class="checkline" for="publishConfirm">
+        <input id="publishConfirm" type="checkbox">
+        <span>I confirm this template contains no private company data or personal contact details, and I have the right to share these criteria.</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="publishCancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="publishSubmit">Submit for review</button>
+      </div>
+    </div>
+  </div>
+
   <script src="Saved.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a77c622b3d0a70',t:'MTc5NzM1OTA3Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a77c622b3d0a70',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
