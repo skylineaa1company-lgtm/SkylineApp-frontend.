@@ -340,12 +340,60 @@
     } else if (t.status === 'pending_review') {
       node.append(el('p', { class: 'review-note', text: 'In review queue — AI review is usually instant. If it stays here, a human will check it shortly.' }));
     }
+    const earned = state.earnings && Array.isArray(state.earnings.byTemplate)
+      ? state.earnings.byTemplate.find((x) => x.templateId === t.id)
+      : null;
+    if (earned && Number(earned.earnedCredits) > 0) {
+      node.append(el('p', {
+        class: 'review-note ok earned-line',
+        text: `💰 Earned ${fmtCredits(earned.earnedCredits)} credits from ${earned.paidUnlocks} paid unlock${Number(earned.paidUnlocks) === 1 ? '' : 's'}`
+      }));
+    }
     return node;
   }
 
   async function refreshMine() {
     state.unlocked = null;
+    state.earnings = null;
     await renderTab();
+  }
+
+  function fmtCredits(value) {
+    const n = Number(value || 0);
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  async function loadEarnings(force = false) {
+    if (state.earnings && !force) return state.earnings;
+    const res = await api('/api/templates/earnings');
+    state.earnings = res.ok ? (res.payload && res.payload.earnings) || null : null;
+    return state.earnings;
+  }
+
+  function earningsCard() {
+    const e = state.earnings || {};
+    const recent = (e.recent || []).slice(0, 4);
+    return el('div', { class: 'earnings-card' },
+      el('div', { class: 'earnings-head' },
+        el('h2', { text: 'My earnings' }),
+        el('span', { class: 'earnings-note', text: 'Paid as research credits automatically' })
+      ),
+      el('div', { class: 'earnings-big', text: `${fmtCredits(e.totalCredits)} credits earned` }),
+      el('div', { class: 'earnings-stats' },
+        el('span', { text: `This month: ${fmtCredits(e.monthCredits)}` }),
+        el('span', { text: `Paid unlocks: ${Number(e.paidUnlocks || 0)}` }),
+        el('span', { text: `Converting: ${fmtCredits(e.pendingCredits)}` })
+      ),
+      recent.length
+        ? el('div', { class: 'earnings-recent' },
+            el('strong', { text: 'Recent' }),
+            ...recent.map((r) => el('div', {
+              class: 'earnings-row',
+              text: `${Number(r.credits) >= 0 ? '+' : ''}${fmtCredits(r.credits)} credits · ${r.title}${r.at ? ' · ' + formatDate(r.at) : ''}`
+            })))
+        : null,
+      el('p', { class: 'micro', style: 'text-align:left', text: 'You earn 70% of every paid unlock. Earnings convert to research credits with 90-day validity. If a template is taken down, buyers are refunded automatically.' })
+    );
   }
 
   async function ensureMine() {
@@ -382,9 +430,11 @@
       ? (data.unlocked || []).filter((t) => t && !state.hidden.has(t.id))
       : (data.owned || []);
 
+    if (state.tab === 'mine' && rows.length) await loadEarnings();
     for (const t of rows) {
       catalog.append(state.tab === 'unlocked' ? libraryCard(t, { lockedTab: true }) : mineCard(t));
     }
+    if (state.tab === 'mine' && state.earnings) catalog.prepend(earningsCard());
 
     if (!rows.length) {
       emptyState.hidden = false;

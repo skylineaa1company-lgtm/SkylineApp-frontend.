@@ -388,3 +388,19 @@ body.dialog-open .workspace-main { overflow: hidden; }
 
 /* ---- Real unlock: buyer balance line ---- */
 .micro.balance-line { color: #9be8d4; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* ---- Creator earnings ---- */
+.earnings-card {
+  margin: 2px 0 14px; padding: 16px 18px;
+  border: 1px solid #2b4b73; border-left: 3px solid var(--green, #3ddc97);
+  border-radius: 16px; background: linear-gradient(160deg, rgba(13,33,56,.9), rgba(9,23,45,.9));
+}
+.earnings-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.earnings-head h2 { margin: 0; font-size: 17px; }
+.earnings-note { color: #9be8d4; font-size: 11.5px; font-weight: 650; }
+.earnings-big { margin: 10px 0 4px; color: #f2f7ff; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.earnings-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; color: #b7c9e1; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.earnings-recent { margin-top: 12px; padding-top: 10px; border-top: 1px solid #22406a; display: grid; gap: 5px; }
+.earnings-recent strong { color: #dce9fb; font-size: 12px; }
+.earnings-row { color: #b9d5fb; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.earned-line { margin-top: 6px; }
