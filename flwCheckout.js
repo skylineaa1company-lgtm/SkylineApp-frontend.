@@ -73,6 +73,11 @@
 
     // ── Purchase ───────────────────────────────────────────────
     async function startPurchase(payload) {
+        // Renew/extend notice for the same plan.
+        if (payload.type === 'plan' && currentPlan && currentPlan.active && currentPlan.tier === payload.tier) {
+            const renewLabel = String(payload.tier).charAt(0).toUpperCase() + String(payload.tier).slice(1);
+            if (!window.confirm('Renew / extend ' + renewLabel + ': 30 days will be added to your current expiry date. Continue?')) return;
+        }
         // Fair-switch notice when changing plans mid-cycle.
         if (payload.type === 'plan' && currentPlan && currentPlan.active && currentPlan.tier && currentPlan.tier !== payload.tier) {
             const RANK = { free: 0, starter: 1, growth: 2, agency: 3 };
@@ -144,6 +149,45 @@
             }
             box.hidden = false;
         } catch (_) { /* stays hidden */ }
+        renderPlanButtons();
+    }
+
+    // ── Plan-card button states: Current plan / Upgrade / Switch / Renew ──
+    function renderPlanButtons() {
+        const RANK = { free: 0, starter: 1, growth: 2, agency: 3 };
+        document.querySelectorAll('[data-flw-type="plan"]').forEach(function (btn) {
+            const key = String(btn.getAttribute('data-flw-key') || '').toLowerCase();
+            const cardRank = RANK[key] === undefined ? 0 : RANK[key];
+            if (!currentPlan) return; // logged out → keep "Pay now"
+            const curRank = RANK[currentPlan.tier] === undefined ? 0 : RANK[currentPlan.tier];
+            const active = currentPlan.active === true;
+            let text = 'Pay now';
+            let mode = 'buy';
+            if (active && cardRank === curRank) { text = 'Current plan \u2713'; mode = 'current'; }
+            else if (cardRank === curRank) { text = 'Renew plan'; }
+            else if (cardRank > curRank) { text = 'Upgrade'; }
+            else { text = 'Switch plan'; }
+            btn.textContent = text;
+            if (mode === 'current') {
+                btn.classList.add('flw-current');
+                btn.setAttribute('onclick', 'return false;');
+                const card = btn.closest ? btn.closest('.plan') : null;
+                if (card && !card.querySelector('.flw-ribbon')) {
+                    const ribbon = document.createElement('span');
+                    ribbon.className = 'flw-ribbon';
+                    ribbon.textContent = 'CURRENT PLAN';
+                    card.appendChild(ribbon);
+                }
+                if (card && !card.querySelector('.flw-renew')) {
+                    const renew = document.createElement('a');
+                    renew.className = 'flw-renew';
+                    renew.href = '#';
+                    renew.textContent = 'Renew / extend +30 days';
+                    renew.onclick = function (e) { e.preventDefault(); window.SkylineFlw.buyPlan(key); };
+                    btn.parentNode.insertBefore(renew, btn.nextSibling);
+                }
+            }
+        });
     }
 
     // ── Return from Flutterwave checkout: Plan.html?flw=1&tx_ref=... ──
