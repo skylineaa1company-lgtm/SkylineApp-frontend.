@@ -9,6 +9,42 @@
       const MAX_HOME_URL_LENGTH = 12000;
       const REQUEST_TIMEOUT_MS = 10000;
 
+      // ── Pass 1: onboarding banner + ?q= deep-link prefill (self-contained) ──
+      (() => {
+        try {
+          const params = new URLSearchParams(location.search);
+          const q = params.get('q');
+          const input = document.getElementById('searchInput');
+          if (q && input && !input.value) {
+            input.value = q.slice(0, 4000);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            const err = document.getElementById('searchError');
+            if (err) err.hidden = true;
+          }
+          const banner = document.getElementById('onboardingBanner');
+          const dismissBtn = document.getElementById('dismissOnboardingBtn');
+          if (banner) {
+            fetch(BACKEND_URL + '/api/subscription/me', { credentials: 'include' })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((j) => {
+                if (!j || j.ok !== true) return;
+                const ob = j.onboarding || {};
+                const dismissedRecently = ob.dismissedAt && (Date.now() - new Date(ob.dismissedAt).getTime()) < 7 * 24 * 60 * 60 * 1000;
+                if (!ob.doneAt && !dismissedRecently) banner.hidden = false;
+              })
+              .catch(() => {});
+            if (dismissBtn) dismissBtn.addEventListener('click', () => {
+              banner.hidden = true;
+              fetch(BACKEND_URL + '/api/subscription/onboarding', {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dismissed: true })
+              }).catch(() => {});
+            });
+          }
+        } catch (_) { /* non-critical */ }
+      })();
+
       const form = document.getElementById('researchForm');
 
 

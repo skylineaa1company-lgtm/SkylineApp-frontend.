@@ -1,0 +1,69 @@
+/* welcome.css — onboarding wizard (Pass 1 · Feature 1) */
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: radial-gradient(1200px 500px at 80% -10%, rgba(0, 223, 255, 0.12), transparent),
+              radial-gradient(900px 420px at 10% 110%, rgba(0, 120, 255, 0.10), transparent),
+              #0a101c;
+  color: #e8f4ff;
+}
+.wk-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px;
+}
+.wk-brand { font-weight: 700; font-size: 18px; letter-spacing: 0.02em; color: #eafcff; }
+.wk-credits {
+  font-size: 12.5px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(0, 223, 255, 0.35); color: #9fe9ff; background: rgba(0, 223, 255, 0.08);
+}
+.wk-main { max-width: 860px; margin: 4vh auto 0; padding: 0 22px 60px; text-align: center; }
+.wk-main h1 { font-size: clamp(28px, 5vw, 40px); margin: 10px 0 12px; }
+.wk-sub { color: #b7cde0; font-size: 16px; margin: 0 auto 22px; max-width: 560px; line-height: 1.55; }
+.wk-progress { display: flex; gap: 8px; justify-content: center; margin: 0 0 26px; }
+.wk-dot { width: 8px; height: 8px; border-radius: 50%; background: #24425c; transition: background 0.2s; }
+.wk-dot.on { background: #00dfff; }
+.wk-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.wk-goal {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left;
+  padding: 20px; border-radius: 14px; cursor: pointer;
+  background: rgba(15, 26, 43, 0.9); border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #e8f4ff; font-size: 14px; line-height: 1.5; transition: border-color 0.15s, transform 0.15s;
+}
+.wk-goal:hover { border-color: rgba(0, 223, 255, 0.55); transform: translateY(-2px); }
+.wk-goal[aria-pressed="true"] { border-color: #00dfff; box-shadow: 0 0 0 1px rgba(0, 223, 255, 0.35); }
+.wk-goal strong { font-size: 17px; }
+.wk-goal > span:last-child { color: #9db6cb; }
+.wk-goal-icon { font-size: 22px; }
+.wk-panel {
+  margin: 22px auto 0; max-width: 560px; text-align: left;
+  background: rgba(15, 26, 43, 0.92); border: 1px solid rgba(0, 223, 255, 0.25);
+  border-radius: 14px; padding: 22px;
+}
+.wk-panel h2 { margin: 0 0 14px; font-size: 18px; }
+.wk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.wk-chip {
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 13px;
+  background: #12233a; color: #bfe7f7; border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.wk-chip[aria-pressed="true"] { background: rgba(0, 223, 255, 0.16); border-color: #00dfff; color: #eafcff; }
+.wk-field { margin-bottom: 14px; }
+.wk-label { display: block; font-size: 12.5px; color: #8fa9bf; margin-bottom: 6px; }
+.wk-input {
+  width: 100%; padding: 11px 13px; border-radius: 9px; font-size: 14px;
+  background: #0c1728; border: 1px solid rgba(255, 255, 255, 0.14); color: #e8f4ff;
+}
+.wk-input:focus { outline: none; border-color: #00dfff; }
+.wk-cta {
+  width: 100%; padding: 13px; border-radius: 10px; border: 0; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: #04222c;
+  background: linear-gradient(135deg, #00dfff, #43b8ff);
+}
+.wk-cta:disabled { opacity: 0.45; cursor: not-allowed; }
+.wk-note { font-size: 12px; color: #7f9bb2; margin: 12px 0 0; line-height: 1.5; }
+.wk-done { margin-top: 26px; font-size: 22px; color: #7dffc8; }
+.wk-footer { text-align: center; padding: 10px 0 34px; }
+.wk-skip {
+  background: none; border: 0; color: #7492ab; font-size: 13.5px;
+  cursor: pointer; text-decoration: underline;
+}
+.wk-skip:hover { color: #a9c6dd; }

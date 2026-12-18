@@ -377,3 +377,13 @@
   cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 2px 4px;
 }
 .browse-templates-link:hover { color: var(--text); }
+
+/* ── Onboarding banner (Pass 1 · Feature 1) ── */
+.onboarding-banner {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(0, 223, 255, 0.08); border: 1px solid rgba(0, 223, 255, 0.35);
+  color: #dff6ff; font-size: 14px;
+}
+.onboarding-banner .btn { margin-left: auto; }
+@media (max-width: 640px) { .onboarding-banner .btn { margin-left: 0; } }

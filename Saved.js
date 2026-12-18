@@ -1675,6 +1675,175 @@
   }
   function selectionToken(record) { return record.canMutate && record.apiId ? `id:${record.apiId}` : `key:${record.key}`; }
   function recordByToken(token) { return state.records.find(record => selectionToken(record) === token) || null; }
+  // ── Outreach composer (Pass 1 · Feature 3) — self-contained ──
+  (() => {
+    const dlg = document.getElementById('composerDialog');
+    if (!dlg) return;
+    const ID_RE = /^[A-Za-z0-9_.@-]{1,160}$/;
+    const g = (id) => document.getElementById(id);
+    const statusEl = g('composerStatus'), resultsEl = g('composerResults');
+    const submitBtn = g('composerSubmitBtn'), cancelBtn = g('composerCancelBtn');
+    const goalSel = g('composerGoal'), toneSel = g('composerTone');
+    const senderInput = g('composerSender'), companyInput = g('composerCompany');
+    const aiBox = g('composerAi'), aiLabel = g('composerAiLabel');
+    const openBtn = g('draftOutreachBtn');
+    let lastIds = [];
+    const toast = (m) => { try { if (typeof showToast === 'function') showToast(m); else if (typeof announce === 'function') announce(m); } catch (_) {} };
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function requestScope() {
+            return { scope: 'saved', ids: lastIds };
+    }
+
+    function collectIds() {
+            try {
+        const out = [];
+        for (const token of state.selected) {
+          const record = recordByToken(token);
+          const id = record && record.apiId;
+          if (id && ID_RE.test(String(id))) out.push(String(id));
+        }
+        return out;
+      } catch (_) { return []; }
+    }
+
+    function priceLabel() {
+      const count = lastIds.length;
+      const credits = aiBox.checked ? Math.ceil(count / 10) : 0;
+      aiLabel.textContent = aiBox.checked
+        ? `AI polish \u2014 ${credits} credit${credits === 1 ? '' : 's'} for ${count} ${count === 1 ? 'email' : 'emails'}`
+        : 'AI polish (off) — free template drafts';
+      submitBtn.textContent = credits > 0 ? `Generate · ${credits} credit${credits === 1 ? '' : 's'}` : 'Generate drafts (free)';
+    }
+
+    function setStatus(msg, ok) {
+      statusEl.hidden = !msg;
+      statusEl.textContent = msg || '';
+      statusEl.className = 'composer-status ' + (ok ? 'is-status' : 'is-error');
+    }
+
+    function openComposer() {
+      lastIds = collectIds();
+      if (!lastIds.length) { toast('Select companies first.'); return; }
+      const scope = requestScope();
+      if (scope && scope.scope === 'lead' && !scope.jobId) {
+        toast('No research job is attached to this view yet.'); return;
+      }
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+      setStatus('');
+      priceLabel();
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+    }
+
+    async function submitComposer() {
+      const count = lastIds.length;
+      if (!count) return;
+      const wantAi = aiBox.checked;
+      submitBtn.disabled = true;
+      setStatus('Writing your drafts…', true);
+      try {
+        const body = Object.assign(requestScope(), {
+          goal: goalSel.value, tone: toneSel.value,
+          senderName: senderInput.value.trim().slice(0, 80),
+          senderCompany: companyInput.value.trim().slice(0, 80),
+          ai: wantAi
+        });
+        const res = await fetch(`${BACKEND_URL}/api/outreach/drafts`, {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (res.status === 401) { if (typeof redirectToLogin === 'function') redirectToLogin(); return; }
+        if (!res.ok) {
+          if (res.status === 402) { try { if (typeof loadPlan === 'function') loadPlan(); } catch (_) {} }
+          setStatus(payload.message || 'Could not generate drafts. Please try again.');
+          return;
+        }
+        setStatus(`Drafts ready${payload.cost ? ` — ${payload.cost} credit${payload.cost === 1 ? '' : 's'} charged` : ' (free)'}.`, true);
+        renderDrafts(payload);
+      } catch (_) {
+        setStatus('Network problem while generating drafts. Please try again.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function currentDrafts() {
+      return [...resultsEl.querySelectorAll('.draft-card')].map((card) => ({
+        company: card.dataset.company || '',
+        name: card.dataset.name || '',
+        email: card.dataset.email || '',
+        subject: (card.querySelector('.draft-subject') || {}).value || '',
+        body: (card.querySelector('.draft-body') || {}).value || ''
+      }));
+    }
+
+    function renderDrafts(payload) {
+      resultsEl.hidden = false;
+      const warn = payload.aiFallback ? '<p class="composer-fallback">AI polish was unavailable — showing free template drafts. No credits were charged.</p>' : '';
+      const cards = payload.drafts.map((d, i) => `
+        <article class="draft-card" data-company="${esc(d.company || '')}" data-name="${esc((d.to && d.to.name) || '')}" data-email="${esc((d.to && d.to.email) || '')}">
+          <header><strong>${esc(d.company || '')}</strong>
+            <span class="draft-micro">${esc((d.to && d.to.name) || 'Unknown contact')}${d.role ? ' · ' + esc(d.role) : ''}${d.to && d.to.email ? ' · ' + esc(d.to.email) : ''}${d.polished ? ' · AI polished' : ''}</span></header>
+          <label class="composer-label">Subject</label>
+          <input class="draft-subject" type="text" value="${esc(d.subject || '')}">
+          <label class="composer-label">Body</label>
+          <textarea class="draft-body" rows="9">${esc(d.body || '')}</textarea>
+          <button class="btn btn-quiet btn-compact draft-copy" type="button" data-i="${i}">Copy</button>
+        </article>`).join('');
+      resultsEl.innerHTML = `${warn}<div class="draft-grid">${cards}</div>
+        <div class="composer-actions">
+          <button class="btn btn-secondary btn-compact" type="button" id="draftsCsvBtn">Export drafts CSV</button>
+          <button class="btn btn-primary btn-compact" type="button" id="draftsDoneBtn">Done</button>
+        </div>`;
+      resultsEl.querySelectorAll('.draft-copy').forEach((b) => b.addEventListener('click', () => {
+        const d = currentDrafts()[Number(b.dataset.i)] || {};
+        const text = `Subject: ${d.subject}\n\n${d.body}`;
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+          .then(() => toast('Draft copied.')).catch(() => toast('Copy failed — select the text manually.'));
+      }));
+      g('draftsCsvBtn').addEventListener('click', () => {
+        const rows = [['email', 'subject', 'body', 'company']].concat(currentDrafts().map((d) => [d.email, d.subject, d.body, d.company]));
+        const csv = rows.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'outreach-drafts.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Drafts exported.');
+      });
+      g('draftsDoneBtn').addEventListener('click', () => dlg.close());
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openComposer);
+    submitBtn.addEventListener('click', submitComposer);
+    cancelBtn.addEventListener('click', () => dlg.close());
+    aiBox.addEventListener('change', priceLabel);
+
+    window.addEventListener('skyline-cmd', (e) => {
+      const id = e && e.detail && e.detail.id;
+      if (id === 'draft-outreach') openComposer();
+      else if (id === 'select-all') { const b = document.getElementById('selectVisibleBtn'); if (b) b.click(); }
+      else if (id === 'clear-selection') { const b = document.getElementById('clearSelectionBtn'); if (b && !b.disabled) b.click(); }
+      else if (id === 'report') { const b = document.getElementById('generateReportBtn'); if (b && !b.disabled) b.click(); }
+    });
+  })();
+
+  // ── Pass 1: first-run guide toast (?guide=1 from onboarding) ──
+  (() => {
+    try {
+      if (new URLSearchParams(location.search).get('guide') === '1') {
+        const tip = 'Tip: save companies → select them → Generate a PDF report or ✉ Draft outreach.';
+        if (typeof showToast === 'function') showToast(tip); else if (typeof announce === 'function') announce(tip);
+      }
+    } catch (_) {}
+  })();
+
   function selectedRecords() { return [...state.selected].map(recordByToken).filter(record => record?.canMutate); }
   function reconcileSelection() {
     for (const token of [...state.selected]) { const record = recordByToken(token); if (!record?.canMutate || record.pending) state.selected.delete(token); }

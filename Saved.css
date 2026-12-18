@@ -781,3 +781,27 @@ dialog::backdrop { background: rgba(0,5,15,.74); backdrop-filter: blur(5px); -we
 #publishResult h3 { margin: 10px 0 6px; font-size: 18px; }
 #publishResult p { max-width: 420px; margin: 0 auto; }
 #publishResult .modal-actions { justify-content: center; }
+
+/* ── Outreach composer (Pass 1 · Feature 3) ── */
+.composer-dialog { position: fixed; inset: 0; width: min(680px, calc(100% - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; border: 1px solid #3a5d89; border-radius: 18px; background: #071428; color: #e8f4ff; padding: 22px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5); }
+.composer-dialog::backdrop { background: rgba(3, 8, 16, 0.62); }
+.composer-dialog h2 { margin: 0 0 4px; font-size: 20px; }
+.composer-sub { color: #9db6cb; font-size: 13px; margin: 0 0 16px; }
+.composer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.composer-field { margin-bottom: 12px; }
+.composer-label { display: block; font-size: 12px; color: #8fa9bf; margin-bottom: 6px; }
+.composer-input, .composer-select { width: 100%; padding: 10px 12px; border-radius: 9px; background: #0c1728; border: 1px solid rgba(255, 255, 255, 0.14); color: #e8f4ff; font-size: 14px; font-family: inherit; }
+.composer-ai { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #bfe7f7; margin: 4px 0 12px; cursor: pointer; }
+.composer-status { font-size: 13px; margin: 4px 0 10px; }
+.composer-status.is-status { color: #7dffc8; }
+.composer-status.is-error { color: #ff9d9d; }
+.composer-fallback { color: #ffd479; font-size: 12.5px; margin: 8px 0; }
+.composer-actions { display: flex; gap: 10px; justify-content: flex-end; margin: 10px 0 4px; }
+.draft-grid { display: grid; gap: 12px; margin-top: 14px; }
+.draft-card { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 14px; background: rgba(12, 23, 40, 0.8); }
+.draft-card header { display: block; margin-bottom: 8px; font-size: 13.5px; }
+.draft-card .draft-micro { display: block; color: #7f9bb2; font-size: 11.5px; margin-top: 2px; }
+.draft-card textarea, .draft-card input { width: 100%; margin: 4px 0 8px; padding: 9px 11px; border-radius: 8px; background: #0a1526; border: 1px solid rgba(255, 255, 255, 0.12); color: #e8f4ff; font-size: 13px; font-family: inherit; }
+.draft-card textarea { resize: vertical; }
+@media (max-width: 560px) { .composer-row { grid-template-columns: 1fr; } }
+

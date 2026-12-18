@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome · Skyline</title>
+  <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="commandBar.css">
+</head>
+<body>
+  <header class="wk-header">
+    <div class="wk-brand">✦ Skyline</div>
+    <div class="wk-credits" id="wkCredits" hidden></div>
+  </header>
+
+  <main class="wk-main" id="wkMain">
+    <h1>Welcome to Skyline 👋</h1>
+    <p class="wk-sub">Let's get your <strong>first win</strong> — pick a goal and we'll set everything up. Takes about 2 minutes.</p>
+
+    <div class="wk-progress" aria-hidden="true">
+      <span class="wk-dot" id="wkDot1"></span><span class="wk-dot" id="wkDot2"></span><span class="wk-dot" id="wkDot3"></span>
+    </div>
+
+    <section class="wk-goals" aria-label="Choose your first goal">
+      <button class="wk-goal" type="button" data-goal="find_leads" id="goalFind">
+        <span class="wk-goal-icon" aria-hidden="true">🔎</span>
+        <strong>Find leads</strong>
+        <span>Tell us the industry — we'll pre-build your first research search.</span>
+      </button>
+      <button class="wk-goal" type="button" data-goal="templates" id="goalTemplates">
+        <span class="wk-goal-icon" aria-hidden="true">⚡</span>
+        <strong>Explore templates</strong>
+        <span>Browse targeting playbooks from the community — one click to use one.</span>
+      </button>
+      <button class="wk-goal" type="button" data-goal="report" id="goalReport">
+        <span class="wk-goal-icon" aria-hidden="true">📄</span>
+        <strong>Get a PDF report</strong>
+        <span>See how saved companies become shareable, client-ready reports.</span>
+      </button>
+    </section>
+
+    <section class="wk-panel" id="wkFindPanel" hidden aria-label="Set up your first search">
+      <h2>What should we look for?</h2>
+      <div class="wk-chips" id="wkIndustries" role="group" aria-label="Industry">
+        <button class="wk-chip" type="button" data-industry="Fintech">Fintech</button>
+        <button class="wk-chip" type="button" data-industry="SaaS">SaaS</button>
+        <button class="wk-chip" type="button" data-industry="E-commerce">E-commerce</button>
+        <button class="wk-chip" type="button" data-industry="Healthcare">Healthcare</button>
+        <button class="wk-chip" type="button" data-industry="Logistics">Logistics</button>
+        <button class="wk-chip" type="button" data-industry="Marketing agencies">Agencies</button>
+      </div>
+      <div class="wk-field">
+        <label class="wk-label" for="wkCountry">Country or city (optional)</label>
+        <input class="wk-input" id="wkCountry" type="text" maxlength="60" placeholder="e.g. Nigeria, Berlin, United States">
+      </div>
+      <button class="wk-cta" type="button" id="wkFindGo" disabled>Start my first search →</button>
+      <p class="wk-note">Your first 10 research credits are on us. Runs cost credits only for companies delivered.</p>
+    </section>
+
+    <p class="wk-done" id="wkDone" hidden>You're all set 🎉</p>
+  </main>
+
+  <footer class="wk-footer">
+    <button class="wk-skip" type="button" id="wkSkip">Skip for now</button>
+  </footer>
+
+  <script src="commandBar.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

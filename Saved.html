@@ -17,6 +17,7 @@
   <noscript><style>.js-only{display:none!important}</style></noscript>
   <link rel="stylesheet" href="Saved.css">
   
+  <link rel="stylesheet" href="commandBar.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to saved companies</a>
@@ -110,6 +111,7 @@
             <button class="btn btn-quiet btn-compact" type="button" id="selectMatchesBtn" hidden>Select all matches</button>
             <button class="btn btn-quiet btn-compact" type="button" id="clearSelectionBtn" disabled>Clear</button>
             <button class="btn btn-quiet btn-compact danger-text" type="button" id="bulkRemoveBtn" disabled>Remove selected</button>
+            <button class="btn btn-secondary btn-compact" type="button" id="draftOutreachBtn">✉ Draft outreach</button>
             <button class="btn btn-secondary btn-compact" type="button" id="createTemplateBtn" disabled>Create template</button>
             <button class="btn btn-primary btn-compact" type="button" id="generateReportBtn" disabled>Generate report</button>
           </div>
@@ -249,7 +251,48 @@
     </div>
   </div>
 
-  <script src="Saved.js"></script>
+    <dialog class="composer-dialog" id="composerDialog" aria-labelledby="composerTitle">
+    <h2 id="composerTitle">Draft outreach emails</h2>
+    <p class="composer-sub">Skyline writes the drafts — you send them from your own inbox.</p>
+    <div class="composer-row">
+      <div class="composer-field">
+        <label class="composer-label" for="composerGoal">Goal</label>
+        <select class="composer-select" id="composerGoal">
+          <option value="intro" selected>Introduce myself</option>
+          <option value="follow_up">Follow up</option>
+          <option value="break_up">Break-up email</option>
+          <option value="custom">Custom angle</option>
+        </select>
+      </div>
+      <div class="composer-field">
+        <label class="composer-label" for="composerTone">Tone</label>
+        <select class="composer-select" id="composerTone">
+          <option value="friendly" selected>Friendly</option>
+          <option value="direct">Direct</option>
+          <option value="formal">Formal</option>
+        </select>
+      </div>
+    </div>
+    <div class="composer-row">
+      <div class="composer-field">
+        <label class="composer-label" for="composerSender">Your name</label>
+        <input class="composer-input" id="composerSender" type="text" maxlength="80" autocomplete="name">
+      </div>
+      <div class="composer-field">
+        <label class="composer-label" for="composerCompany">Your company</label>
+        <input class="composer-input" id="composerCompany" type="text" maxlength="80" autocomplete="organization">
+      </div>
+    </div>
+    <label class="composer-ai"><input type="checkbox" id="composerAi" checked> <span id="composerAiLabel">AI polish — 1 credit per 10 emails</span></label>
+    <p class="composer-status" id="composerStatus" hidden></p>
+    <div class="composer-actions">
+      <button class="btn btn-quiet" type="button" id="composerCancelBtn">Cancel</button>
+      <button class="btn btn-primary" type="button" id="composerSubmitBtn">Generate drafts</button>
+    </div>
+    <div id="composerResults" hidden></div>
+  </dialog>
+  <script src="commandBar.js"></script>
+<script src="Saved.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a77c622b3d0a70',t:'MTc5NzM1OTA3Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a77c622b3d0a70',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
