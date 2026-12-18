@@ -1,13 +1,18 @@
 /* commandBar.css — shared "Ask Skyline" pill + command palette (Pass 1 · Feature 2) */
 .skb-pill {
-  position: fixed; right: 18px; bottom: 18px; z-index: 9500;
+  position: fixed; right: 18px; bottom: 84px; z-index: 9500;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none;
   background: linear-gradient(135deg, #0b1220, #12203a); color: #dff6ff;
   border: 1px solid rgba(0, 223, 255, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   font: 600 13px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 .skb-pill:hover { border-color: #00dfff; transform: translateY(-1px); }
+.skb-pill.skb-mini { padding: 10px 12px; }
+.skb-pill.skb-mini .skb-pill-text, .skb-pill.skb-mini kbd { display: none; }
+.skb-pill.skb-dragging { cursor: grabbing; opacity: 0.92; transform: scale(1.03); }
+.skb-pill.skb-snap { transition: right 0.18s ease, bottom 0.18s ease; }
 .skb-pill kbd {
   background: rgba(0, 223, 255, 0.14); border: 1px solid rgba(0, 223, 255, 0.35);
   border-radius: 5px; padding: 2px 6px; font-size: 11px; color: #7fe9ff;
@@ -47,7 +52,7 @@
   color: #5d7690; font-size: 11.5px;
 }
 @media (max-width: 640px) {
-  .skb-pill { right: 12px; bottom: 76px; padding: 9px 12px; }
+  .skb-pill { padding: 9px 12px; }
   .skb-pill .skb-pill-text { display: none; }
   .skb-panel { margin-top: 8vh; }
 }

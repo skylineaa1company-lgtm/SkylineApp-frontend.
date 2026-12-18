@@ -119,8 +119,39 @@
     pill.type = 'button';
     pill.className = 'skb-pill';
     pill.innerHTML = '<span aria-hidden="true">✦</span><span class="skb-pill-text">Ask Skyline</span><kbd>Ctrl K</kbd>';
-    pill.setAttribute('aria-label', 'Open Ask Skyline command bar');
+    pill.setAttribute('aria-label', 'Ask Skyline command bar — drag to move, click to open');
+    pill.title = 'Drag to move · click to open · Shift-click to reset position';
     document.body.appendChild(pill);
+
+    // ── Movable pill: drag to reposition (edge-snapped + persisted), mini when idle ──
+    const POS_KEY = 'skb_pill_pos_v1';
+    const clampP = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+    const defaultPos = () => ({ right: 18, bottom: 84 }); // clears the bottom-nav Settings button
+    function loadPos() {
+      try {
+        const v = JSON.parse(localStorage.getItem(POS_KEY));
+        if (v && Number.isFinite(v.right) && Number.isFinite(v.bottom)) return v;
+      } catch (_) {}
+      return defaultPos();
+    }
+    function applyPos(p) {
+      pill.style.right = clampP(p.right, 10, innerWidth - pill.offsetWidth - 10) + 'px';
+      pill.style.bottom = clampP(p.bottom, 10, innerHeight - pill.offsetHeight - 10) + 'px';
+    }
+    applyPos(loadPos());
+    window.addEventListener('resize', () => {
+      const r = parseFloat(pill.style.right) || 18, b = parseFloat(pill.style.bottom) || 84;
+      applyPos({ right: r, bottom: b });
+    });
+    let miniTimer = null;
+    function expandPill() {
+      pill.classList.remove('skb-mini');
+      clearTimeout(miniTimer);
+      miniTimer = setTimeout(() => pill.classList.add('skb-mini'), 4000);
+    }
+    expandPill();
+    pill.addEventListener('pointerenter', expandPill);
+    pill.addEventListener('focus', expandPill);
 
     const input = overlay.querySelector('.skb-input');
     const listEl = overlay.querySelector('.skb-list');
@@ -198,7 +229,52 @@
     }
     function close() { overlay.removeAttribute('open'); }
 
-    pill.addEventListener('click', open);
+    let drag = null, suppressClick = false;
+    pill.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, right: parseFloat(pill.style.right) || 18, bottom: parseFloat(pill.style.bottom) || 84, moved: false };
+      try { pill.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    pill.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      drag.moved = true;
+      pill.classList.add('skb-dragging');
+      applyPos({ right: drag.right - dx, bottom: drag.bottom - dy });
+    });
+    pill.addEventListener('pointerup', () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      pill.classList.remove('skb-dragging');
+      if (!moved) return;
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 250);
+      const r = parseFloat(pill.style.right) || 18, b = parseFloat(pill.style.bottom) || 84;
+      const snapRight = (innerWidth - (r + pill.offsetWidth)) <= r;
+      const snapped = {
+        right: snapRight ? 14 : Math.max(innerWidth - pill.offsetWidth - 14, 10),
+        bottom: b
+      };
+      pill.classList.add('skb-snap');
+      applyPos(snapped);
+      setTimeout(() => pill.classList.remove('skb-snap'), 220);
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify({ right: parseFloat(pill.style.right), bottom: parseFloat(pill.style.bottom) }));
+      } catch (_) {}
+    });
+    pill.addEventListener('click', (e) => {
+      if (suppressClick) return;
+      if (e.shiftKey) {
+        try { localStorage.removeItem(POS_KEY); } catch (_) {}
+        pill.classList.add('skb-snap');
+        applyPos(defaultPos());
+        setTimeout(() => pill.classList.remove('skb-snap'), 220);
+        return;
+      }
+      open();
+    });
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     listEl.addEventListener('click', (e) => {
       const li = e.target.closest('.skb-item');
