@@ -9,6 +9,7 @@
 
     const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
     let currency = 'USD';
+    let currentPlan = null; // { tier, active } — set by loadCurrentPlan
 
     // ── Toast ──────────────────────────────────────────────────
     function showToast(message, type) {
@@ -72,6 +73,16 @@
 
     // ── Purchase ───────────────────────────────────────────────
     async function startPurchase(payload) {
+        // Fair-switch notice when changing plans mid-cycle.
+        if (payload.type === 'plan' && currentPlan && currentPlan.active && currentPlan.tier && currentPlan.tier !== payload.tier) {
+            const RANK = { free: 0, starter: 1, growth: 2, agency: 3 };
+            const up = (RANK[payload.tier] || 0) > (RANK[currentPlan.tier] || 0);
+            const label = String(payload.tier).charAt(0).toUpperCase() + String(payload.tier).slice(1);
+            const msg = up
+                ? 'Upgrade to ' + label + ': takes effect immediately \u2014 you get the full ' + label + ' credit allowance right away and keep your remaining days. Continue?'
+                : 'Switch to ' + label + ': your unused monthly credits move to your credit pack balance (valid 90 days) \u2014 nothing is lost. Continue?';
+            if (!window.confirm(msg)) return;
+        }
         payload.currency = currency;
         showToast('Opening secure checkout\u2026', 'info');
         try {
@@ -116,6 +127,7 @@
             if (!res.ok || !data.ok) return;
             const tier = String(data.tier || 'free');
             const active = data.isActive === true;
+            currentPlan = { tier: tier, active: active };
             const title = document.getElementById('cpTitle');
             const detail = document.getElementById('cpDetail');
             const badge = document.getElementById('cpBadge');
