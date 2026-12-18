@@ -105,6 +105,35 @@
     function buyPlan(tier) { return startPurchase({ type: 'plan', tier: tier }); }
     function buyPack(packId) { return startPurchase({ type: 'pack', packId: packId }); }
 
+    // ── Current plan banner (Plan.html) — shows tier + verified status ──
+    async function loadCurrentPlan() {
+        const box = document.getElementById('currentPlanBox');
+        if (!box) return;
+        try {
+            const res = await fetch(BACKEND_URL + '/api/subscription/me', { credentials: 'include' });
+            if (res.status === 401) return; // hidden for logged-out visitors
+            const data = await res.json();
+            if (!res.ok || !data.ok) return;
+            const tier = String(data.tier || 'free');
+            const active = data.isActive === true;
+            const title = document.getElementById('cpTitle');
+            const detail = document.getElementById('cpDetail');
+            const badge = document.getElementById('cpBadge');
+            if (title) title.textContent = 'Current plan: ' + tier.charAt(0).toUpperCase() + tier.slice(1);
+            if (detail) {
+                detail.textContent = active && data.endDate
+                    ? 'Active until ' + new Date(data.endDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' \u00B7 verified payment'
+                    : (tier === 'free' ? 'Free plan \u2014 upgrade anytime' : 'Not active');
+            }
+            if (badge) {
+                badge.textContent = active ? 'Verified \u2713' : (tier === 'free' ? 'Free plan' : 'Inactive');
+                badge.style.background = active ? 'rgba(34,197,94,.18)' : 'rgba(148,163,184,.18)';
+                badge.style.color = active ? '#22c55e' : '#94a3b8';
+            }
+            box.hidden = false;
+        } catch (_) { /* stays hidden */ }
+    }
+
     // ── Return from Flutterwave checkout: Plan.html?flw=1&tx_ref=... ──
     async function handleReturn() {
         const params = new URLSearchParams(window.location.search);
@@ -157,6 +186,7 @@
     function boot() {
         initCurrency();
         refreshPrices();
+        loadCurrentPlan();
         handleReturn();
     }
     if (document.readyState === 'loading') {
