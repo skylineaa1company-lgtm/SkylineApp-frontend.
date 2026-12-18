@@ -268,7 +268,7 @@ main:focus { outline: 3px solid var(--cyan); outline-offset: 4px; }
   .site-footer { padding-bottom: 19px; }
   .bottom-nav {
     position: fixed; z-index: 100; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-    width: min(560px, calc(100% - 24px)); height: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+    width: min(560px, calc(100% - 24px)); height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
     padding: 5px; border: 1px solid rgba(108,166,255,.25); border-radius: 18px;
     background: rgba(6,14,25,.95); box-shadow: 0 12px 38px rgba(0,0,0,.45); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }

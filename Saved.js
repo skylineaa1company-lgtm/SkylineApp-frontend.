@@ -852,6 +852,19 @@
     const source = data?.reportPricing && typeof data.reportPricing === 'object' ? data.reportPricing
       : data?.reports && typeof data.reports === 'object' ? data.reports : {};
     const has = key => Object.prototype.hasOwnProperty.call(source, key);
+    // Size-based model (current): white-label = 1 credit per 5 companies, standard free, Agency discount
+    if (has('companiesPerCredit')) {
+      return {
+        sizeBased: true,
+        companiesPerCredit: asCount(source.companiesPerCredit, 5) || 5,
+        minCredits: asCount(source.minCredits, 1) || 1,
+        agencyDiscountPercent: asCount(source.agencyDiscountPercent, 0) || 0,
+        freeStandardDailyLimit: asCount(source.freeStandardDailyLimit, 10) || 10,
+        standardEnabled: source.standardEnabled !== false,
+        whiteLabelEnabled: source.whiteLabelEnabled !== false,
+        quoted: true
+      };
+    }
     const standardRaw = source.standardCredits ?? source.standardCost;
     const whiteRaw = source.whiteLabelCredits ?? source.whiteLabelCost;
     const standardCost = standardRaw === undefined ? null : asCount(standardRaw, null);
@@ -2162,6 +2175,18 @@
   function reportType() { return dom.reportForm.querySelector('input[name="reportType"]:checked')?.value || 'standard'; }
   function currentReportQuote(type = reportType()) {
     const pricing = state.plan.pricing || readReportPricing(null);
+    const count = (state.report.ids || []).length;
+    if (pricing.sizeBased) {
+      const isAgency = state.plan.tier === 'agency';
+      if (type === 'white_label') {
+        const base = Math.max(pricing.minCredits, Math.ceil(count / pricing.companiesPerCredit));
+        const cost = count > 0 ? (isAgency ? Math.ceil(base * (100 - pricing.agencyDiscountPercent) / 100) : base) : null;
+        const enabled = state.plan.status === 'ready' && pricing.whiteLabelEnabled && count > 0 && Boolean(state.plan.reportBalance);
+        return { type, cost, enabled, known: cost !== null, legacy: false, sizeBased: true, isAgency, count };
+      }
+      const enabled = state.plan.status === 'ready' && pricing.standardEnabled;
+      return { type, cost: 0, enabled, known: true, legacy: false, sizeBased: true, isAgency, count };
+    }
     if (type === 'white_label') {
       const cost = pricing.whiteLabelCost;
       const enabled = state.plan.status === 'ready' && pricing.whiteLabelEnabled !== false && cost !== null && (cost === 0 || Boolean(state.plan.reportBalance));
@@ -2218,11 +2243,22 @@
     dom.standardOption.classList.toggle('is-disabled', standardRadio.disabled);
     dom.whiteLabelOption.classList.toggle('is-disabled', whiteRadio.disabled);
     if (pricingStandardForbidden()) dom.standardDescription.textContent = 'Standard reports are not available on your current plan.';
+    else if (standard.sizeBased) {
+      const limit = state.plan.pricing?.freeStandardDailyLimit ?? 10;
+      dom.standardDescription.textContent = `Free · includes Skyline branding · ${limit} free ${limit === 1 ? 'report' : 'reports'} per day.`;
+    }
     else if (standard.known) dom.standardDescription.textContent = standard.cost === 0
       ? `${standard.legacy ? 'Included with Agency' : 'No credit charge quoted'} · includes Skyline branding.`
       : `${standard.cost} ${standard.cost === 1 ? 'credit' : 'credits'} · includes Skyline branding.`;
     else dom.standardDescription.textContent = 'A server price quote is required for Standard reports on this plan. None was provided.';
     if (state.plan.pricing?.whiteLabelEnabled === false) dom.whiteLabelDescription.textContent = 'White-Label reports are not available on your current plan.';
+    else if (white.sizeBased && white.known) {
+      const units = `${white.cost} ${white.cost === 1 ? 'credit' : 'credits'}`;
+      const scope = `for ${white.count} ${white.count === 1 ? 'company' : 'companies'}`;
+      const discount = white.isAgency && state.plan.pricing?.agencyDiscountPercent ? ` · Agency ${state.plan.pricing.agencyDiscountPercent}% off applied` : '';
+      if (white.cost > 0 && whiteBalance !== null && whiteBalance < white.cost) dom.whiteLabelDescription.textContent = `${units} ${scope}${discount} · only ${whiteBalance} available.`;
+      else dom.whiteLabelDescription.textContent = `${units} ${scope}${discount} · adds your agency branding.`;
+    }
     else if (!white.known) dom.whiteLabelDescription.textContent = 'White-Label pricing is unavailable. Retry plan status.';
     else if (white.cost > 0 && whiteBalance === null) dom.whiteLabelDescription.textContent = `${white.cost} credits · credit balance unavailable.`;
     else if (white.cost > 0 && whiteBalance < white.cost) dom.whiteLabelDescription.textContent = `${white.cost} credits required · ${whiteBalance} available.`;
@@ -2419,10 +2455,10 @@
       state.report.uncertain = uncertain; state.report.keepDraft = true;
       dom.reportRetryWrap.hidden = !uncertain; dom.reportRetryConfirm.checked = false;
       let message = error.message || 'The report could not be generated. Your selections and branding are still here.';
-      if (error.status === 402) message = `Payment or credit approval was declined: ${message}`;
-      else if (error.status === 403) message = `Permission denied: ${message}`;
+      if (error.status === 402) message = message || 'You do not have enough research credits for this report.';
+      else if (error.status === 403) message = message || 'Your current plan or permissions do not allow this report.';
       else if (error.status === 413) message = 'The report payload was too large. Use a smaller logo or fewer companies.';
-      else if (error.status === 429) message = `Too many report requests: ${message}`;
+      else if (error.status === 429) message = message || 'Too many report requests. Please wait and try again.';
       if (uncertain) message += ' The server may still have completed the request. Refresh plan usage and check before confirming a new attempt below.';
       setReportStatus(message); setReportControlsLocked(false); setButtonBusy(dom.reportSubmitBtn, false, '', 'Generate PDF'); syncReportDialog();
       dom.reportStatus.focus();
