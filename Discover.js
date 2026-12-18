@@ -185,6 +185,7 @@
     );
 
     const badgeRow = el('div', { class: 'badge-row' });
+    if (t.isOfficial) badgeRow.append(el('span', { class: 'state-badge official', text: '✓ By Skyline' }));
     if (t.reviewedByAi && t.status !== 'rejected') badgeRow.append(el('span', { class: 'state-badge reviewed', text: '✓ Reviewed' }));
     if (unlocked && !isOwner) badgeRow.append(el('span', { class: 'state-badge published', text: 'Unlocked' }));
     if (isOwner && t.status) {
@@ -212,11 +213,12 @@
       ),
       el('div', { class: 'stats' },
         el('span', { class: 'stat', text: `◷ ${metrics.completedRuns || 0} research run${Number(metrics.completedRuns) === 1 ? '' : 's'}` }),
-        stars ? el('span', { class: 'stat stars', text: stars }) : null
+        stars ? el('span', { class: 'stat stars', text: stars }) : null,
+        t.isOfficial && t.validatedCount ? el('span', { class: 'stat tested', text: `◉ Tested live: ${t.validatedCount} companies` }) : null
       ),
       badgeRow.childElementCount ? badgeRow : null,
       el('div', { class: 'card-footer' },
-        el('small', { text: Number(t.priceCredits || 0) === 0 ? 'Free to add to your template library.' : 'Unlock once; research runs cost normal credits.' }),
+        el('small', { text: t.isOfficial ? 'Free forever · Curated by Skyline AI · validated by a real research run.' : (Number(t.priceCredits || 0) === 0 ? 'Free to add to your template library.' : 'Unlock once; research runs cost normal credits.') }),
         actions
       )
     );
@@ -517,11 +519,13 @@
       el('div', { class: 'badge-row' },
         el('span', { class: `price${Number(t.priceCredits || 0) === 0 ? ' free' : ''}`, text: priceLabel(t) }),
         el('span', { class: 'state-badge', text: `v${t.version || 1}` }),
+        t.isOfficial ? el('span', { class: 'state-badge official', text: '✓ By Skyline' }) : null,
         t.reviewedByAi && t.status !== 'rejected' ? el('span', { class: 'state-badge reviewed', text: '✓ Reviewed' }) : null,
         el('span', { class: 'state-badge', text: `By ${t.creatorDisplayName || 'Skyline community member'}` })
       ),
       el('h2', { id: 'drawerTitle', text: t.title }),
-      el('p', { class: 'lead', text: t.summary })
+      el('p', { class: 'lead', text: t.summary }),
+      t.isOfficial ? el('p', { class: 'official-line', text: `Curated by Skyline AI · validated by a real research run${t.validatedCount ? ` — tested live: delivered ${t.validatedCount} companies` : ''}${t.validatedAt ? ' · ' + formatDate(t.validatedAt) : ''}` }) : null
     );
 
     const cs = t.creatorStats;
@@ -556,6 +560,7 @@
       t.provenance === 'research_run' ? 'Based on a real completed research run' : 'Derived from hand-picked example companies',
       `${t.reviewedByAi ? 'Reviewed by Skyline AI' : 'Reviewed by Skyline'}${t.reviewedAt ? ' · ' + formatDate(t.reviewedAt) : ''}`
     ];
+    if (t.isOfficial) trustLines.push('Curated by Skyline AI — validated by a real research run before publishing');
     body.append(el('div', { class: 'section trust-panel' },
       el('h3', { text: '🛡️ Trust & safety' }),
       el('ul', { class: 'trust-list' }, ...trustLines.map((line) => el('li', { text: line }))),

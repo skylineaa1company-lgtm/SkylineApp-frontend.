@@ -112,7 +112,21 @@
       .final-cta { padding: 23px 19px; }
     }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; } }
-  </style>
+  
+/* ── Flutterwave payments ── */
+.currency-toggle { display: inline-flex; gap: 6px; margin: 16px 0 2px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+.cur-btn { padding: 8px 16px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; font-size: .92rem; }
+.cur-btn.active { background: linear-gradient(135deg, var(--blue-bright), #0ea5e9); color: #fff; }
+.flw-result { margin: 14px 0 2px; padding: 12px 16px; border-radius: 12px; font-weight: 700; }
+.flw-result.success { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.45); color: #22c55e; }
+.flw-result.error { background: rgba(255,85,85,.12); border: 1px solid rgba(255,85,85,.45); color: #ff6b6b; }
+.flw-result.pending { background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.4); color: #cbd5e1; }
+.packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-top: 16px; }
+.pack { border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; }
+.pack h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.pack .price { font-size: 1.55rem; font-weight: 800; }
+.pack .credits { margin: 4px 0 12px; font-size: .86rem; color: var(--muted); }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -137,7 +151,12 @@
     </section>
 
     <section class="wrap" aria-label="Skyline monthly plans">
-      <div class="early-access"><strong>Early access:</strong> Free accounts are self-serve. Paid plans are currently activated through an invoice-based pilot. Request a plan and we'll confirm fit, terms, and activation before asking for payment. No card is charged on this website.</div>
+      <div class="early-access"><strong>Now self-serve:</strong> Pay securely by card or bank transfer (NGN) or by international card (USD) — powered by Flutterwave. What you see is what you pay. Prefer a company invoice? <a href="Contact.html?plan=enterprise">Contact us</a>.</div>
+      <div id="flwResultBanner" class="flw-result" hidden></div>
+      <div class="currency-toggle" role="group" aria-label="Choose currency">
+        <button type="button" class="cur-btn active" data-cur="USD" onclick="SkylineFlw.setCurrency('USD')">$ USD</button>
+        <button type="button" class="cur-btn" data-cur="NGN" onclick="SkylineFlw.setCurrency('NGN')">&#8358; NGN</button>
+      </div>
       <div class="plan-grid">
         <article class="plan">
           <span class="tag">Start with a real brief</span>
@@ -159,7 +178,7 @@
           <span class="tag">Independent agencies and small teams</span>
           <h2>Starter</h2>
           <p class="desc">Build a consistent company-research workflow.</p>
-          <div class="price">$39</div>
+          <div class="price" data-usd="$39" data-ngn="₦59,000" data-flw-price="plan:starter">$39</div>
           <div class="period">per month · early-access request</div>
           <div class="credits">50 company credits per month</div>
           <ul>
@@ -167,13 +186,13 @@
             <li>White-label PDFs: 5 company credits per report</li>
           </ul>
           <p class="equivalent">Plan equivalent: $0.78 per monthly credit</p>
-          <a class="button secondary" href="Contact.html?plan=starter">Request Starter</a>
+          <a class="button flw-buy" href="#" data-flw-type="plan" data-flw-key="starter" onclick="SkylineFlw.buyPlan('starter');return false;">Pay now</a>
         </article>
         <article class="plan featured">
           <span class="tag">Regular agency research</span>
           <h2>Growth</h2>
           <p class="desc">For regular new-business, strategy, and market-research work.</p>
-          <div class="price">$99</div>
+          <div class="price" data-usd="$99" data-ngn="₦149,000" data-flw-price="plan:growth">$99</div>
           <div class="period">per month · early-access request</div>
           <div class="credits">150 company credits per month</div>
           <ul>
@@ -182,13 +201,13 @@
             <li>White-label PDFs: 5 company credits per report</li>
           </ul>
           <p class="equivalent">Plan equivalent: $0.66 per monthly credit</p>
-          <a class="button" href="Contact.html?plan=growth">Request Growth</a>
+          <a class="button flw-buy" href="#" data-flw-type="plan" data-flw-key="growth" onclick="SkylineFlw.buyPlan('growth');return false;">Pay now</a>
         </article>
         <article class="plan">
           <span class="tag">Higher research volume</span>
           <h2>Agency</h2>
           <p class="desc">For established agencies working across multiple accounts.</p>
-          <div class="price">$249</div>
+          <div class="price" data-usd="$249" data-ngn="₦375,000" data-flw-price="plan:agency">$249</div>
           <div class="period">per month · early-access request</div>
           <div class="credits">430 company credits per month</div>
           <ul>
@@ -197,11 +216,42 @@
             <li>White-label PDFs: 5 company credits per report</li>
           </ul>
           <p class="equivalent">Plan equivalent: $0.58 per monthly credit</p>
-          <a class="button secondary" href="Contact.html?plan=agency">Request Agency</a>
+          <a class="button flw-buy" href="#" data-flw-type="plan" data-flw-key="agency" onclick="SkylineFlw.buyPlan('agency');return false;">Pay now</a>
         </article>
       </div>
       <p class="fineprint">A research run can return up to 10 company profiles, depending on the brief and available information. The actual number may vary; only successfully delivered profiles use company credits. Per-credit figures are monthly plan-price equivalents, not pay-as-you-go charges.</p>
 
+      <section class="credits-box" aria-labelledby="packs-title">
+        <h2 id="packs-title">Buy company credits</h2>
+        <p class="credits-intro">Top up anytime — packs stack on top of your monthly allowance and stay valid for 90 days. What you see is what you pay.</p>
+        <div class="packs">
+          <div class="pack">
+            <h3>Small</h3>
+            <div class="price" data-usd="$25" data-ngn="₦38,000" data-flw-price="pack:small">$25</div>
+            <div class="credits">30 company credits</div>
+            <a class="button flw-buy" href="#" data-flw-type="pack" data-flw-key="small" onclick="SkylineFlw.buyPack('small');return false;">Pay now</a>
+          </div>
+          <div class="pack">
+            <h3>Classic</h3>
+            <div class="price" data-usd="$59" data-ngn="₦89,000" data-flw-price="pack:classic">$59</div>
+            <div class="credits">75 company credits</div>
+            <a class="button flw-buy" href="#" data-flw-type="pack" data-flw-key="classic" onclick="SkylineFlw.buyPack('classic');return false;">Pay now</a>
+          </div>
+          <div class="pack">
+            <h3>Pro</h3>
+            <div class="price" data-usd="$139" data-ngn="₦209,000" data-flw-price="pack:pro">$139</div>
+            <div class="credits">200 company credits</div>
+            <a class="button flw-buy" href="#" data-flw-type="pack" data-flw-key="pro" onclick="SkylineFlw.buyPack('pro');return false;">Pay now</a>
+          </div>
+          <div class="pack">
+            <h3>Max</h3>
+            <div class="price" data-usd="$329" data-ngn="₦495,000" data-flw-price="pack:max">$329</div>
+            <div class="credits">500 company credits</div>
+            <a class="button flw-buy" href="#" data-flw-type="pack" data-flw-key="max" onclick="SkylineFlw.buyPack('max');return false;">Pay now</a>
+          </div>
+        </div>
+        <p class="fineprint">Pay by card, bank transfer, or USSD (NGN) or international card (USD) — secured by Flutterwave. Need a company invoice? <a href="Contact.html">Contact us</a>.</p>
+      </section>
       <section class="credits-box" aria-labelledby="credits-title">
         <h2 id="credits-title">How company credits work</h2>
         <p class="credits-intro">Your credit balance is the allowance you research against. Credits pay for research delivery—not for a promise that every possible field will be available.</p>
@@ -250,5 +300,6 @@
       <div class="footlinks"><a href="Privacy.html">Privacy</a><a href="Terms.html">Terms</a><a href="Refund-Policy.html">Refund policy</a><a href="Data-Compliance.html">Data &amp; Compliance</a><a href="Contact.html">Contact</a></div>
     </div>
   </footer>
+  <script src="flwCheckout.js"></script>
 </body>
 </html>

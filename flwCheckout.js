@@ -1,0 +1,169 @@
+// ============================================================
+// flwCheckout.js — Skyline × Flutterwave payments (shared)
+// Used by Plan.html and Pricing.html. Currency toggle, hosted
+// checkout redirect, and return-from-payment verification.
+// ============================================================
+
+(function () {
+    'use strict';
+
+    const BACKEND_URL = 'https://skyline-backend-8s0b.onrender.com';
+    let currency = 'USD';
+
+    // ── Toast ──────────────────────────────────────────────────
+    function showToast(message, type) {
+        type = type || 'info';
+        const colors = {
+            success: { bg: 'rgba(34,197,94,0.15)', border: '#22C55E', text: '#22C55E' },
+            error:   { bg: 'rgba(255,85,85,0.15)', border: '#ff5555', text: '#ff5555' },
+            info:    { bg: 'rgba(0,229,255,0.15)', border: '#00E5FF', text: '#00E5FF' }
+        };
+        const c = colors[type] || colors.info;
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        Object.assign(toast.style, {
+            position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)',
+            padding: '14px 24px', borderRadius: '10px', background: c.bg,
+            border: '1px solid ' + c.border, color: c.text, fontFamily: 'Inter, sans-serif',
+            fontSize: '14px', fontWeight: '600', zIndex: '99999', maxWidth: '90%',
+            textAlign: 'center', backdropFilter: 'blur(10px)', boxShadow: '0 8px 32px rgba(0,0,0,0.5)'
+        });
+        document.body.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 5000);
+    }
+
+    // ── Currency toggle (USD default worldwide, NGN in Nigeria) ──
+    function setCurrency(cur) {
+        currency = String(cur).toUpperCase() === 'NGN' ? 'NGN' : 'USD';
+        try { localStorage.setItem('skb_currency', currency); } catch (_) {}
+        document.querySelectorAll('[data-usd]').forEach(function (node) {
+            const text = currency === 'NGN' ? node.getAttribute('data-ngn') : node.getAttribute('data-usd');
+            if (text) node.textContent = text;
+        });
+        document.querySelectorAll('.cur-btn').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-cur') === currency);
+        });
+    }
+
+    function initCurrency() {
+        let saved = null;
+        try { saved = localStorage.getItem('skb_currency'); } catch (_) {}
+        if (saved === 'NGN' || saved === 'USD') return setCurrency(saved);
+        const tz = (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+        setCurrency(tz.indexOf('Africa/Lagos') === 0 ? 'NGN' : 'USD');
+    }
+
+    // ── Refresh amounts from the backend price API (single source of truth) ──
+    async function refreshPrices() {
+        try {
+            const res = await fetch(BACKEND_URL + '/api/payments/flw/prices', { credentials: 'include' });
+            const data = await res.json();
+            if (!res.ok || !data.ok) return;
+            document.querySelectorAll('[data-flw-price]').forEach(function (node) {
+                const ref = String(node.getAttribute('data-flw-price') || '').split(':');
+                const item = (ref[0] === 'plan' ? data.plans : data.packs)[ref[1]];
+                if (!item) return;
+                node.setAttribute('data-usd', '$' + item.USD);
+                node.setAttribute('data-ngn', '\u20A6' + Number(item.NGN).toLocaleString('en-NG'));
+            });
+            setCurrency(currency);
+        } catch (_) { /* offline or API down — static prices remain */ }
+    }
+
+    // ── Purchase ───────────────────────────────────────────────
+    async function startPurchase(payload) {
+        payload.currency = currency;
+        showToast('Opening secure checkout\u2026', 'info');
+        try {
+            const res = await fetch(BACKEND_URL + '/api/payments/flw/checkout', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({ redirectUrl: window.location.origin + '/Plan.html' }, payload))
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (res.status === 401) {
+                showToast('Please log in to upgrade.', 'error');
+                setTimeout(function () { window.location.href = 'Login.html'; }, 1500);
+                return;
+            }
+            if (!res.ok || !data.link) {
+                showToast(
+                    (data.error === 'PAYMENTS_DISABLED' || data.error === 'PAYMENTS_NOT_CONFIGURED')
+                        ? 'Payments are being set up \u2014 please check back soon.'
+                        : 'Could not start checkout. Please try again.',
+                    'error'
+                );
+                return;
+            }
+            window.location.href = data.link;
+        } catch (_) {
+            showToast('Network error \u2014 please try again.', 'error');
+        }
+    }
+
+    function buyPlan(tier) { return startPurchase({ type: 'plan', tier: tier }); }
+    function buyPack(packId) { return startPurchase({ type: 'pack', packId: packId }); }
+
+    // ── Return from Flutterwave checkout: Plan.html?flw=1&tx_ref=... ──
+    async function handleReturn() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('flw') !== '1') return;
+        const txRef = params.get('tx_ref') || '';
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+
+        const banner = document.getElementById('flwResultBanner');
+        function setBanner(cls, text) {
+            if (banner) { banner.className = 'flw-result ' + cls; banner.textContent = text; banner.hidden = false; }
+        }
+        if (!txRef) {
+            setBanner('error', 'We could not confirm this payment automatically \u2014 please contact support.');
+            return;
+        }
+        setBanner('pending', 'Confirming your payment\u2026');
+        try {
+            const res = await fetch(BACKEND_URL + '/api/payments/flw/verify', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ txRef: txRef })
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (res.ok && data.granted) {
+                setBanner('success', data.already
+                    ? 'Payment already confirmed \u2014 thank you!'
+                    : 'Payment confirmed! Your plan or credits are active.');
+                showToast('Payment confirmed', 'success');
+            } else if (res.ok && data.status === 'failed') {
+                setBanner('error', 'Payment was not completed. You have not been charged.');
+            } else if (res.ok && data.status === 'mismatch') {
+                setBanner('error', 'Payment amount did not match \u2014 our team will review this transaction.');
+            } else {
+                setBanner('pending', 'Payment received \u2014 final confirmation is processing. Refresh this page in a moment.');
+            }
+        } catch (_) {
+            setBanner('pending', 'We could not confirm instantly \u2014 your payment is safe. Refresh in a moment.');
+        }
+    }
+
+    // ── Public API ─────────────────────────────────────────────
+    window.SkylineFlw = {
+        buyPlan: buyPlan,
+        buyPack: buyPack,
+        setCurrency: setCurrency,
+        showToast: showToast
+    };
+
+    function boot() {
+        initCurrency();
+        refreshPrices();
+        handleReturn();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+
+    console.log('OK [FLW] flwCheckout.js loaded');
+})();
