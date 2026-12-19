@@ -1376,6 +1376,120 @@
     state.run.timer = null; state.run.slowTimer = null;
   }
 
+  // ── Live run tracker: stages checklist + per-company progress ──
+  const RUN_STAGES = [
+    ['queued', 'Queued'], ['understanding', 'Understanding request'], ['strategy', 'Building strategy'],
+    ['searching', 'Searching the web'], ['researching', 'Researching companies'],
+    ['preparing', 'Validating quality'], ['complete', 'Delivering results']
+  ];
+  const COMPANY_STATES = {
+    searching: { label: 'SEARCHING', icon: '\u{1F50D}' }, eval: { label: 'EVAL', icon: '\u2696\uFE0F' },
+    validating: { label: 'VALIDATING', icon: '\u{1F50E}' }, done: { label: 'VERIFIED', icon: '\u2705' },
+    partial: { label: 'MOSTLY VERIFIED', icon: '\u{1F4CE}' }, rejected: { label: 'FILTERED', icon: '\u274C' }
+  };
+
+  let trackerEls = null;
+  function ensureRunTracker() {
+    if (trackerEls && trackerEls.root.isConnected) return trackerEls;
+    const style = document.createElement('style');
+    style.textContent = `
+      .run-tracker{margin:12px 0 0;padding:14px 16px;border:1px solid rgba(96,165,250,.25);border-radius:14px;background:linear-gradient(160deg,rgba(30,41,59,.85),rgba(15,23,42,.92));font-size:13px}
+      .run-tracker h4{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
+      .rt-stages{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:12px}
+      .rt-stage{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,.12);color:#94a3b8;font-size:11.5px;transition:all .3s}
+      .rt-stage.is-active{background:rgba(59,130,246,.22);color:#bfdbfe;box-shadow:0 0 12px rgba(59,130,246,.35)}
+      .rt-stage.is-done{background:rgba(34,197,94,.16);color:#86efac}
+      .rt-stage.is-failed{background:rgba(239,68,68,.18);color:#fca5a5}
+      .rt-companies{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+      .rt-co{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.12);animation:rtIn .35s ease}
+      .rt-co.is-done{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.10)}
+      .rt-co.is-rejected{opacity:.45}
+      .rt-num{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:rgba(59,130,246,.25);color:#bfdbfe;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+      .rt-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e2e8f0;font-weight:600}
+      .rt-chips{display:flex;gap:4px}
+      .rt-chip{font-size:11px;opacity:.35;transition:all .3s}
+      .rt-chip.is-on{opacity:1;filter:drop-shadow(0 0 6px rgba(74,222,128,.7))}
+      .rt-state{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,.18);color:#93c5fd;white-space:nowrap}
+      .rt-state.s-done{background:rgba(34,197,94,.2);color:#86efac}
+      .rt-state.s-partial{background:rgba(250,204,21,.18);color:#fde68a}
+      .rt-state.s-rejected{background:rgba(148,163,184,.15);color:#94a3b8}
+      .rt-dots::after{content:'';animation:rtDots 1.2s steps(4,end) infinite}
+      @keyframes rtDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+      @keyframes rtIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+    `;
+    document.head.appendChild(style);
+    const root = el('div', { className: 'run-tracker', attrs: { id: 'runTracker' } });
+    const title = el('h4', { text: 'Live research tracker' });
+    const stages = el('div', { className: 'rt-stages' });
+    const list = el('div', { className: 'rt-companies' });
+    root.append(title, stages, list);
+    if (dom.progressCard && dom.progressCard.parentNode) dom.progressCard.after(root);
+    trackerEls = { root, stages, list, rows: new Map(), stageEls: new Map() };
+    return trackerEls;
+  }
+
+  function resetRunTracker() {
+    if (trackerEls && trackerEls.root.isConnected) trackerEls.root.remove();
+    trackerEls = null;
+    ensureRunTracker();
+  }
+
+  function handleStageEvent(payload) {
+    const t = ensureRunTracker();
+    const stage = clampText(payload && payload.stage, 40);
+    if (!stage) return;
+    const orderIdx = RUN_STAGES.findIndex(([k]) => k === stage);
+    t.stageEls.forEach((elm, key) => {
+      const idx = RUN_STAGES.findIndex(([k]) => k === key);
+      if (stage === 'failed') return;
+      elm.classList.toggle('is-done', idx < orderIdx);
+      elm.classList.toggle('is-active', idx === orderIdx);
+    });
+    if (!t.stageEls.has(stage)) {
+      const label = (RUN_STAGES.find(([k]) => k === stage) || [])[1] || stage.replace(/_/g, ' ');
+      const elm = el('div', { className: 'rt-stage', text: label });
+      t.stages.appendChild(elm);
+      t.stageEls.set(stage, elm);
+      elm.classList.add(stage === 'failed' ? 'is-failed' : 'is-active');
+    } else if (stage === 'failed') {
+      t.stageEls.get(stage).classList.add('is-failed');
+    }
+    const msg = clampText(payload && payload.message, 160);
+    if (msg && dom.progressMessage) dom.progressMessage.textContent = msg;
+  }
+
+  function handleCompanyEvent(payload) {
+    if (!payload) return;
+    const t = ensureRunTracker();
+    const key = clampText(payload.name || payload.index, 120) || `co-${payload.index}`;
+    let row = t.rows.get(key);
+    if (!row) {
+      const num = el('div', { className: 'rt-num', text: String(payload.index || t.rows.size + 1) });
+      const name = el('div', { className: 'rt-name', text: clampText(payload.name, 60) || 'Company' });
+      const chips = el('div', { className: 'rt-chips' },
+        el('span', { className: 'rt-chip', text: '\u{1F310}', attrs: { title: 'Website found' } }),
+        el('span', { className: 'rt-chip', text: '\u{1F4DE}', attrs: { title: 'Phone number' } }),
+        el('span', { className: 'rt-chip', text: '\u2709\uFE0F', attrs: { title: 'Email address' } }));
+      const state = el('div', { className: 'rt-state' });
+      row = el('div', { className: 'rt-co' }, num, name, chips, state);
+      t.list.appendChild(row);
+      t.rows.set(key, row);
+      row._chips = chips.children;
+      row._state = state;
+    }
+    const st = COMPANY_STATES[payload.state] || COMPANY_STATES.searching;
+    const terminal = payload.state === 'done' || payload.state === 'partial' || payload.state === 'rejected';
+    row._state.className = `rt-state s-${payload.state || 'searching'}${terminal ? '' : ' rt-dots'}`;
+    row._state.textContent = st.icon + ' ' + st.label;
+    row.classList.toggle('is-done', payload.state === 'done');
+    row.classList.toggle('is-rejected', payload.state === 'rejected');
+    const chips = payload.chips || {};
+    row._chips[0].classList.toggle('is-on', Boolean(chips.site));
+    row._chips[1].classList.toggle('is-on', Boolean(chips.phone));
+    row._chips[2].classList.toggle('is-on', Boolean(chips.email));
+    if (payload.message) row.title = clampText(payload.message, 120);
+  }
+
   function showProgress(title, message) {
     dom.progressCard.hidden = false;
     dom.progressTitle.textContent = title || 'Researching companies…';
@@ -2417,6 +2531,7 @@
       state.run.status = 'streaming';
       storageSet(queryStorageKey(), { state: 'streaming', requestId: state.run.requestId, jobId: state.run.jobId, at: Date.now() });
       dom.progressMessage.textContent = 'Connected. Researching and qualifying companies…';
+      resetRunTracker();
 
       reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -2435,6 +2550,14 @@
             storageSet(queryStorageKey(), { state: 'streaming', requestId: state.run.requestId, jobId, at: Date.now() });
           }
           dom.progressMessage.textContent = 'Research is running. Qualified companies will appear when the run completes.';
+        } else if (currentEvent === 'stage') {
+          const payload = parseStreamEventData(raw);
+          handleStageEvent(payload);
+          return false;
+        } else if (currentEvent === 'company') {
+          const payload = parseStreamEventData(raw);
+          handleCompanyEvent(payload);
+          return false;
         } else if (currentEvent === 'research_completed') {
           const payload = parseStreamEventData(raw);
           const expectedJob = state.run.jobId;
